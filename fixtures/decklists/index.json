@@ -1,0 +1,896 @@
+{
+ "source": "https://marvelcdb.com/api/public/decklists/by_date/<date>.json",
+ "rule": "by date backwards from 2026-10-21: the first 3 per supported identity whose cards are all supported player cards",
+ "retrieved": "2026-12-14T06:09:45+00:00",
+ "short": [],
+ "decks": [
+  {
+   "id": 66540,
+   "identity": "adam-warlock",
+   "hero": "21031a",
+   "name": "Adam Warlock",
+   "published": "2026-09-15",
+   "file": "marvelcdb-66540.json"
+  },
+  {
+   "id": 64815,
+   "identity": "adam-warlock",
+   "hero": "21031a",
+   "name": "Adam Warlock Starter",
+   "published": "2026-08-12",
+   "file": "marvelcdb-64815.json"
+  },
+  {
+   "id": 60043,
+   "identity": "adam-warlock",
+   "hero": "21031a",
+   "name": "Adam Warlock - Personal deck",
+   "published": "2026-02-27",
+   "file": "marvelcdb-60043.json"
+  },
+  {
+   "id": 68552,
+   "identity": "ant-man",
+   "hero": "12001a",
+   "name": "Ant-Man",
+   "published": "2026-10-15",
+   "file": "marvelcdb-68552.json"
+  },
+  {
+   "id": 66624,
+   "identity": "ant-man",
+   "hero": "12001a",
+   "name": "Ant-Man Avenger Fokus",
+   "published": "2026-09-17",
+   "file": "marvelcdb-66624.json"
+  },
+  {
+   "id": 65773,
+   "identity": "ant-man",
+   "hero": "12001a",
+   "name": "Ant-Man (HULK-GUEPE) Agressivité ",
+   "published": "2026-09-03",
+   "file": "marvelcdb-65773.json"
+  },
+  {
+   "id": 66077,
+   "identity": "black-panther",
+   "hero": "01040a",
+   "name": "Black Panther-Leadership",
+   "published": "2026-09-10",
+   "file": "marvelcdb-66077.json"
+  },
+  {
+   "id": 65824,
+   "identity": "black-panther",
+   "hero": "01040a",
+   "name": "Black Panther & Friends WB v1.1",
+   "published": "2026-09-05",
+   "file": "marvelcdb-65824.json"
+  },
+  {
+   "id": 65691,
+   "identity": "black-panther",
+   "hero": "01040a",
+   "name": "T'Challa - Protection",
+   "published": "2026-09-01",
+   "file": "marvelcdb-65691.json"
+  },
+  {
+   "id": 67718,
+   "identity": "black-widow",
+   "hero": "08001a",
+   "name": "Black Widow",
+   "published": "2026-10-04",
+   "file": "marvelcdb-67718.json"
+  },
+  {
+   "id": 66249,
+   "identity": "black-widow",
+   "hero": "08001a",
+   "name": "Playing Poker with Natasha Romanoff",
+   "published": "2026-09-12",
+   "file": "marvelcdb-66249.json"
+  },
+  {
+   "id": 64905,
+   "identity": "black-widow",
+   "hero": "08001a",
+   "name": "Black Widow & SHIELD",
+   "published": "2026-08-15",
+   "file": "marvelcdb-64905.json"
+  },
+  {
+   "id": 68553,
+   "identity": "captain-america",
+   "hero": "03001a",
+   "name": "Captain America",
+   "published": "2026-10-15",
+   "file": "marvelcdb-68553.json"
+  },
+  {
+   "id": 68303,
+   "identity": "captain-america",
+   "hero": "03001a",
+   "name": "\"Stun Lock\" (3.0)  -  Captain America / Protection - May '21",
+   "published": "2026-10-11",
+   "file": "marvelcdb-68303.json"
+  },
+  {
+   "id": 68323,
+   "identity": "captain-america",
+   "hero": "03001a",
+   "name": "I Can Do This All Day v.Oct26",
+   "published": "2026-10-11",
+   "file": "marvelcdb-68323.json"
+  },
+  {
+   "id": 68251,
+   "identity": "captain-marvel",
+   "hero": "01010a",
+   "name": "Captain Marvel",
+   "published": "2026-10-11",
+   "file": "marvelcdb-68251.json"
+  },
+  {
+   "id": 68181,
+   "identity": "captain-marvel",
+   "hero": "01010a",
+   "name": "Captain Marvel",
+   "published": "2026-10-10",
+   "file": "marvelcdb-68181.json"
+  },
+  {
+   "id": 68080,
+   "identity": "captain-marvel",
+   "hero": "01010a",
+   "name": "Captain Marvel",
+   "published": "2026-10-08",
+   "file": "marvelcdb-68080.json"
+  },
+  {
+   "id": 68194,
+   "identity": "colossus",
+   "hero": "32001a",
+   "name": "Colossus (Protection)",
+   "published": "2026-10-10",
+   "file": "marvelcdb-68194.json"
+  },
+  {
+   "id": 68218,
+   "identity": "colossus",
+   "hero": "32001a",
+   "name": "Colossus (Justice)",
+   "published": "2026-10-10",
+   "file": "marvelcdb-68218.json"
+  },
+  {
+   "id": 48627,
+   "identity": "colossus",
+   "hero": "32001a",
+   "name": "The No Mutant Night Guard ",
+   "published": "2025-04-08",
+   "file": "marvelcdb-48627.json"
+  },
+  {
+   "id": 68688,
+   "identity": "doctor-strange",
+   "hero": "09001a",
+   "name": "Doctor Strange arrabbiato",
+   "published": "2026-10-18",
+   "file": "marvelcdb-68688.json"
+  },
+  {
+   "id": 68537,
+   "identity": "doctor-strange",
+   "hero": "09001a",
+   "name": "Doctor Strange - Leadership 31188",
+   "published": "2026-10-15",
+   "file": "marvelcdb-68537.json"
+  },
+  {
+   "id": 67746,
+   "identity": "doctor-strange",
+   "hero": "09001a",
+   "name": "Doctor Strange \"Tough Enough\" Heroic Ally Swarm plus",
+   "published": "2026-10-04",
+   "file": "marvelcdb-67746.json"
+  },
+  {
+   "id": 68648,
+   "identity": "drax",
+   "hero": "19001a",
+   "name": "Drax / Tough Protection",
+   "published": "2026-10-17",
+   "file": "marvelcdb-68648.json"
+  },
+  {
+   "id": 68157,
+   "identity": "drax",
+   "hero": "19001a",
+   "name": "Drax-Hit me Harder",
+   "published": "2026-10-09",
+   "file": "marvelcdb-68157.json"
+  },
+  {
+   "id": 67592,
+   "identity": "drax",
+   "hero": "19001a",
+   "name": "Drax - Galaxy's Most Wanted Campaign",
+   "published": "2026-10-02",
+   "file": "marvelcdb-67592.json"
+  },
+  {
+   "id": 66823,
+   "identity": "gamora",
+   "hero": "18001a",
+   "name": "Gamora -Never stop moving",
+   "published": "2026-09-20",
+   "file": "marvelcdb-66823.json"
+  },
+  {
+   "id": 66346,
+   "identity": "gamora",
+   "hero": "18001a",
+   "name": "Gamora -Never stop moving",
+   "published": "2026-09-13",
+   "file": "marvelcdb-66346.json"
+  },
+  {
+   "id": 65903,
+   "identity": "gamora",
+   "hero": "18001a",
+   "name": "Gamora - Justice for All (Aspects)",
+   "published": "2026-09-06",
+   "file": "marvelcdb-65903.json"
+  },
+  {
+   "id": 68010,
+   "identity": "ghost-spider",
+   "hero": "27001a",
+   "name": "Ghost-Spider Sick Flips",
+   "published": "2026-10-07",
+   "file": "marvelcdb-68010.json"
+  },
+  {
+   "id": 67807,
+   "identity": "ghost-spider",
+   "hero": "27001a",
+   "name": "Ghost-Spider (Into the Spider-Verse)",
+   "published": "2026-10-04",
+   "file": "marvelcdb-67807.json"
+  },
+  {
+   "id": 65064,
+   "identity": "ghost-spider",
+   "hero": "27001a",
+   "name": "Ghost Spider - Protección",
+   "published": "2026-08-19",
+   "file": "marvelcdb-65064.json"
+  },
+  {
+   "id": 67646,
+   "identity": "groot",
+   "hero": "16001a",
+   "name": "Justice Groot",
+   "published": "2026-10-03",
+   "file": "marvelcdb-67646.json"
+  },
+  {
+   "id": 67693,
+   "identity": "groot",
+   "hero": "16001a",
+   "name": "Groot gray",
+   "published": "2026-10-03",
+   "file": "marvelcdb-67693.json"
+  },
+  {
+   "id": 67697,
+   "identity": "groot",
+   "hero": "16001a",
+   "name": "Groot",
+   "published": "2026-10-03",
+   "file": "marvelcdb-67697.json"
+  },
+  {
+   "id": 67984,
+   "identity": "hawkeye",
+   "hero": "04001a",
+   "name": "Queso Cheeeeeeeeeeze pull",
+   "published": "2026-10-07",
+   "file": "marvelcdb-67984.json"
+  },
+  {
+   "id": 67515,
+   "identity": "hawkeye",
+   "hero": "04001a",
+   "name": "Hawkeye",
+   "published": "2026-09-30",
+   "file": "marvelcdb-67515.json"
+  },
+  {
+   "id": 67086,
+   "identity": "hawkeye",
+   "hero": "04001a",
+   "name": "Hawkeye Casi basico. Aliados vengadores.",
+   "published": "2026-09-23",
+   "file": "marvelcdb-67086.json"
+  },
+  {
+   "id": 68092,
+   "identity": "hulk",
+   "hero": "10001a",
+   "name": "Hulk - Physical Smash (Multiplayer)",
+   "published": "2026-10-08",
+   "file": "marvelcdb-68092.json"
+  },
+  {
+   "id": 67717,
+   "identity": "hulk",
+   "hero": "10001a",
+   "name": "Hulk",
+   "published": "2026-10-04",
+   "file": "marvelcdb-67717.json"
+  },
+  {
+   "id": 67726,
+   "identity": "hulk",
+   "hero": "10001a",
+   "name": "Hulk",
+   "published": "2026-10-04",
+   "file": "marvelcdb-67726.json"
+  },
+  {
+   "id": 68636,
+   "identity": "iron-man",
+   "hero": "01029a",
+   "name": "IRON MAN REPURPOSE V2",
+   "published": "2026-10-17",
+   "file": "marvelcdb-68636.json"
+  },
+  {
+   "id": 68515,
+   "identity": "iron-man",
+   "hero": "01029a",
+   "name": "REPURPOSE",
+   "published": "2026-10-14",
+   "file": "marvelcdb-68515.json"
+  },
+  {
+   "id": 68280,
+   "identity": "iron-man",
+   "hero": "01029a",
+   "name": "Avengers Leader (Core)",
+   "published": "2026-10-11",
+   "file": "marvelcdb-68280.json"
+  },
+  {
+   "id": 66381,
+   "identity": "ironheart",
+   "hero": "29001a",
+   "name": "IRONHEART insane draw+ramp (multiplayer beat cop)",
+   "published": "2026-09-14",
+   "file": "marvelcdb-66381.json"
+  },
+  {
+   "id": 65981,
+   "identity": "ironheart",
+   "hero": "29001a",
+   "name": "IRONHEART insane draw+ramp",
+   "published": "2026-09-08",
+   "file": "marvelcdb-65981.json"
+  },
+  {
+   "id": 65870,
+   "identity": "ironheart",
+   "hero": "29001a",
+   "name": "IronHeart",
+   "published": "2026-09-06",
+   "file": "marvelcdb-65870.json"
+  },
+  {
+   "id": 67566,
+   "identity": "ms-marvel",
+   "hero": "05001a",
+   "name": "Ms. Marvel  agr",
+   "published": "2026-10-01",
+   "file": "marvelcdb-67566.json"
+  },
+  {
+   "id": 67571,
+   "identity": "ms-marvel",
+   "hero": "05001a",
+   "name": "Ms. Marvel  agr 2",
+   "published": "2026-10-01",
+   "file": "marvelcdb-67571.json"
+  },
+  {
+   "id": 66901,
+   "identity": "ms-marvel",
+   "hero": "05001a",
+   "name": "Ms. Marvel Protection - More Defense",
+   "published": "2026-09-20",
+   "file": "marvelcdb-66901.json"
+  },
+  {
+   "id": 65334,
+   "identity": "nebula",
+   "hero": "22001a",
+   "name": "Nebula NO FRIENDS, JUST WEAPONS",
+   "published": "2026-08-25",
+   "file": "marvelcdb-65334.json"
+  },
+  {
+   "id": 65285,
+   "identity": "nebula",
+   "hero": "22001a",
+   "name": "Nebula test",
+   "published": "2026-08-24",
+   "file": "marvelcdb-65285.json"
+  },
+  {
+   "id": 65154,
+   "identity": "nebula",
+   "hero": "22001a",
+   "name": "Nebula Amnesia",
+   "published": "2026-08-22",
+   "file": "marvelcdb-65154.json"
+  },
+  {
+   "id": 61917,
+   "identity": "nova",
+   "hero": "28001a",
+   "name": "Champion Super Nova (Con of Heroes 2026)",
+   "published": "2026-05-03",
+   "file": "marvelcdb-61917.json"
+  },
+  {
+   "id": 61701,
+   "identity": "nova",
+   "hero": "28001a",
+   "name": "Nova aggressif",
+   "published": "2026-04-26",
+   "file": "marvelcdb-61701.json"
+  },
+  {
+   "id": 61582,
+   "identity": "nova",
+   "hero": "28001a",
+   "name": "Champagne Supernova",
+   "published": "2026-04-22",
+   "file": "marvelcdb-61582.json"
+  },
+  {
+   "id": 67565,
+   "identity": "quicksilver",
+   "hero": "14001a",
+   "name": "Quicksilver Old",
+   "published": "2026-10-01",
+   "file": "marvelcdb-67565.json"
+  },
+  {
+   "id": 67572,
+   "identity": "quicksilver",
+   "hero": "14001a",
+   "name": "Quicksilver 2",
+   "published": "2026-10-01",
+   "file": "marvelcdb-67572.json"
+  },
+  {
+   "id": 67236,
+   "identity": "quicksilver",
+   "hero": "14001a",
+   "name": "Quicksilver e sorella",
+   "published": "2026-09-25",
+   "file": "marvelcdb-67236.json"
+  },
+  {
+   "id": 68599,
+   "identity": "rocket",
+   "hero": "16029a",
+   "name": "RACOON JUSTICIA GMW",
+   "published": "2026-10-16",
+   "file": "marvelcdb-68599.json"
+  },
+  {
+   "id": 67841,
+   "identity": "rocket",
+   "hero": "16029a",
+   "name": "Ain’t nothing like me ‘cept me! - mod",
+   "published": "2026-10-05",
+   "file": "marvelcdb-67841.json"
+  },
+  {
+   "id": 67154,
+   "identity": "rocket",
+   "hero": "16029a",
+   "name": "A Confusing Creature With A Confusing Gun v1.2 - GMW Ronan",
+   "published": "2026-09-24",
+   "file": "marvelcdb-67154.json"
+  },
+  {
+   "id": 68846,
+   "identity": "scarlet-witch",
+   "hero": "15001a",
+   "name": "Scarlet Witch con Justicia",
+   "published": "2026-10-21",
+   "file": "marvelcdb-68846.json"
+  },
+  {
+   "id": 68848,
+   "identity": "scarlet-witch",
+   "hero": "15001a",
+   "name": "Scarlet Witch and family v2",
+   "published": "2026-10-21",
+   "file": "marvelcdb-68848.json"
+  },
+  {
+   "id": 67599,
+   "identity": "scarlet-witch",
+   "hero": "15001a",
+   "name": "Scarlet Witch (Avengers, ASSEMBLE!)",
+   "published": "2026-10-02",
+   "file": "marvelcdb-67599.json"
+  },
+  {
+   "id": 41591,
+   "identity": "shadowcat",
+   "hero": "32030a",
+   "name": "Shadowcat Can Dance All Day",
+   "published": "2024-08-24",
+   "file": "marvelcdb-41591.json"
+  },
+  {
+   "id": 41083,
+   "identity": "shadowcat",
+   "hero": "32030a",
+   "name": "Shadowcat",
+   "published": "2024-08-06",
+   "file": "marvelcdb-41083.json"
+  },
+  {
+   "id": 23072,
+   "identity": "shadowcat",
+   "hero": "32030a",
+   "name": "Shadowcat Pre Con Deck",
+   "published": "2022-10-01",
+   "file": "marvelcdb-23072.json"
+  },
+  {
+   "id": 68106,
+   "identity": "she-hulk",
+   "hero": "01019a",
+   "name": "Agents of S.H.I.E.L.D.",
+   "published": "2026-10-08",
+   "file": "marvelcdb-68106.json"
+  },
+  {
+   "id": 67753,
+   "identity": "she-hulk",
+   "hero": "01019a",
+   "name": "She-Hulk Aggression for Ultron",
+   "published": "2026-10-04",
+   "file": "marvelcdb-67753.json"
+  },
+  {
+   "id": 67758,
+   "identity": "she-hulk",
+   "hero": "01019a",
+   "name": "She-Hulk Justice",
+   "published": "2026-10-04",
+   "file": "marvelcdb-67758.json"
+  },
+  {
+   "id": 67999,
+   "identity": "spdr",
+   "hero": "31001a",
+   "name": "SP//dr TestAR",
+   "published": "2026-10-07",
+   "file": "marvelcdb-67999.json"
+  },
+  {
+   "id": 65295,
+   "identity": "spdr",
+   "hero": "31001a",
+   "name": "SP//dr Gets Ready To Rumble",
+   "published": "2026-08-24",
+   "file": "marvelcdb-65295.json"
+  },
+  {
+   "id": 64969,
+   "identity": "spdr",
+   "hero": "31001a",
+   "name": "AK77 SP//dr Suit & Justice for Me",
+   "published": "2026-08-17",
+   "file": "marvelcdb-64969.json"
+  },
+  {
+   "id": 67136,
+   "identity": "spectrum",
+   "hero": "21001a",
+   "name": "Spectrum Always ready not to protect",
+   "published": "2026-09-23",
+   "file": "marvelcdb-67136.json"
+  },
+  {
+   "id": 66085,
+   "identity": "spectrum",
+   "hero": "21001a",
+   "name": "Spectrum",
+   "published": "2026-09-10",
+   "file": "marvelcdb-66085.json"
+  },
+  {
+   "id": 62984,
+   "identity": "spectrum",
+   "hero": "21001a",
+   "name": "Spectrum vs. Mad Titan 1.0",
+   "published": "2026-06-13",
+   "file": "marvelcdb-62984.json"
+  },
+  {
+   "id": 68817,
+   "identity": "spider-ham",
+   "hero": "30001a",
+   "name": "SuperHam nonstop",
+   "published": "2026-10-20",
+   "file": "marvelcdb-68817.json"
+  },
+  {
+   "id": 67711,
+   "identity": "spider-ham",
+   "hero": "30001a",
+   "name": "Spider-Pig [Swinging around] {Pork 'n Beans}",
+   "published": "2026-10-03",
+   "file": "marvelcdb-67711.json"
+  },
+  {
+   "id": 64904,
+   "identity": "spider-ham",
+   "hero": "30001a",
+   "name": "Spider-Ham: Pim Pam Pow",
+   "published": "2026-08-15",
+   "file": "marvelcdb-64904.json"
+  },
+  {
+   "id": 68765,
+   "identity": "spider-man",
+   "hero": "01001a",
+   "name": "Spider-Man VGP 29th Dec '25",
+   "published": "2026-10-19",
+   "file": "marvelcdb-68765.json"
+  },
+  {
+   "id": 68654,
+   "identity": "spider-man",
+   "hero": "01001a",
+   "name": "Spider-Man",
+   "published": "2026-10-17",
+   "file": "marvelcdb-68654.json"
+  },
+  {
+   "id": 68591,
+   "identity": "spider-man",
+   "hero": "01001a",
+   "name": "Spider-Man Protection for Ultron with She-Hulk",
+   "published": "2026-10-16",
+   "file": "marvelcdb-68591.json"
+  },
+  {
+   "id": 68393,
+   "identity": "spider-man-miles-morales",
+   "hero": "27030a",
+   "name": "Basic Miles",
+   "published": "2026-10-12",
+   "file": "marvelcdb-68393.json"
+  },
+  {
+   "id": 68313,
+   "identity": "spider-man-miles-morales",
+   "hero": "27030a",
+   "name": "Back to the Basics",
+   "published": "2026-10-11",
+   "file": "marvelcdb-68313.json"
+  },
+  {
+   "id": 67583,
+   "identity": "spider-man-miles-morales",
+   "hero": "27030a",
+   "name": "Spider-Man Super Aggression",
+   "published": "2026-10-01",
+   "file": "marvelcdb-67583.json"
+  },
+  {
+   "id": 67724,
+   "identity": "spider-woman",
+   "hero": "04031a",
+   "name": "Spider-Woman (SHIELD)",
+   "published": "2026-10-04",
+   "file": "marvelcdb-67724.json"
+  },
+  {
+   "id": 67658,
+   "identity": "spider-woman",
+   "hero": "04031a",
+   "name": "Spider-Woman",
+   "published": "2026-10-03",
+   "file": "marvelcdb-67658.json"
+  },
+  {
+   "id": 66834,
+   "identity": "spider-woman",
+   "hero": "04031a",
+   "name": "Spider-Woman - A-Force intervention",
+   "published": "2026-09-20",
+   "file": "marvelcdb-66834.json"
+  },
+  {
+   "id": 68823,
+   "identity": "star-lord",
+   "hero": "17001a",
+   "name": "Quill Avenger",
+   "published": "2026-10-20",
+   "file": "marvelcdb-68823.json"
+  },
+  {
+   "id": 68824,
+   "identity": "star-lord",
+   "hero": "17001a",
+   "name": "Quill Avenger",
+   "published": "2026-10-20",
+   "file": "marvelcdb-68824.json"
+  },
+  {
+   "id": 68034,
+   "identity": "star-lord",
+   "hero": "17001a",
+   "name": "Starlord leadership",
+   "published": "2026-10-07",
+   "file": "marvelcdb-68034.json"
+  },
+  {
+   "id": 66167,
+   "identity": "thor",
+   "hero": "06001a",
+   "name": "Thor Javy",
+   "published": "2026-09-12",
+   "file": "marvelcdb-66167.json"
+  },
+  {
+   "id": 66250,
+   "identity": "thor",
+   "hero": "06001a",
+   "name": "Justice for Thor - WB v1.3",
+   "published": "2026-09-12",
+   "file": "marvelcdb-66250.json"
+  },
+  {
+   "id": 66088,
+   "identity": "thor",
+   "hero": "06001a",
+   "name": "Justice for Thor - WB v1.2",
+   "published": "2026-09-10",
+   "file": "marvelcdb-66088.json"
+  },
+  {
+   "id": 64293,
+   "identity": "valkyrie",
+   "hero": "25001a",
+   "name": "Valkyrie Blue",
+   "published": "2026-07-31",
+   "file": "marvelcdb-64293.json"
+  },
+  {
+   "id": 63730,
+   "identity": "valkyrie",
+   "hero": "25001a",
+   "name": "Valkyrie - Annabelle Airlines",
+   "published": "2026-07-17",
+   "file": "marvelcdb-63730.json"
+  },
+  {
+   "id": 62531,
+   "identity": "valkyrie",
+   "hero": "25001a",
+   "name": "Valkyrie Asgardian Aegis",
+   "published": "2026-05-26",
+   "file": "marvelcdb-62531.json"
+  },
+  {
+   "id": 68663,
+   "identity": "venom",
+   "hero": "20001a",
+   "name": "Venom - Street Justice",
+   "published": "2026-10-17",
+   "file": "marvelcdb-68663.json"
+  },
+  {
+   "id": 68664,
+   "identity": "venom",
+   "hero": "20001a",
+   "name": "Venom - Street Justice",
+   "published": "2026-10-17",
+   "file": "marvelcdb-68664.json"
+  },
+  {
+   "id": 68534,
+   "identity": "venom",
+   "hero": "20001a",
+   "name": "Lockdown -- Venom Stun Aggression",
+   "published": "2026-10-15",
+   "file": "marvelcdb-68534.json"
+  },
+  {
+   "id": 68511,
+   "identity": "vision",
+   "hero": "26001a",
+   "name": "Vision test commandement",
+   "published": "2026-10-14",
+   "file": "marvelcdb-68511.json"
+  },
+  {
+   "id": 68512,
+   "identity": "vision",
+   "hero": "26001a",
+   "name": "Vision test commandement",
+   "published": "2026-10-14",
+   "file": "marvelcdb-68512.json"
+  },
+  {
+   "id": 68048,
+   "identity": "vision",
+   "hero": "26001a",
+   "name": "Vision & Friends",
+   "published": "2026-10-08",
+   "file": "marvelcdb-68048.json"
+  },
+  {
+   "id": 65375,
+   "identity": "war-machine",
+   "hero": "23001a",
+   "name": "War Machine - Cheap Aggression v1",
+   "published": "2026-08-25",
+   "file": "marvelcdb-65375.json"
+  },
+  {
+   "id": 64968,
+   "identity": "war-machine",
+   "hero": "23001a",
+   "name": "AK77 War Machine & Co - Leadership",
+   "published": "2026-08-17",
+   "file": "marvelcdb-64968.json"
+  },
+  {
+   "id": 64853,
+   "identity": "war-machine",
+   "hero": "23001a",
+   "name": "Confuse",
+   "published": "2026-08-14",
+   "file": "marvelcdb-64853.json"
+  },
+  {
+   "id": 68027,
+   "identity": "wasp",
+   "hero": "13001a",
+   "name": "la ciencia manda",
+   "published": "2026-10-07",
+   "file": "marvelcdb-68027.json"
+  },
+  {
+   "id": 66340,
+   "identity": "wasp",
+   "hero": "13001a",
+   "name": "Defend The Nest | Wasp/Protection v1.0",
+   "published": "2026-09-13",
+   "file": "marvelcdb-66340.json"
+  },
+  {
+   "id": 65256,
+   "identity": "wasp",
+   "hero": "13001a",
+   "name": "Wasp Bug’s Eternal Spear",
+   "published": "2026-08-23",
+   "file": "marvelcdb-65256.json"
+  }
+ ]
+}

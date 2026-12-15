@@ -52,7 +52,7 @@ def package_assets_only(out_dir: Path, version: str):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--rid', choices=['linux-x64', 'win-x64'], default='linux-x64')
+    parser.add_argument('--rid', choices=['linux-x64', 'win-x64', 'osx-arm64', 'osx-x64'], default='linux-x64')
     parser.add_argument('--version', default='dev')
     parser.add_argument('--out-dir', default='.local/releases')
     parser.add_argument('--with-art', action='store_true', help='Bundle assets/mvp/cards/ inside the OS release archive')

@@ -294,6 +294,8 @@ internal sealed class MainWindow : Window
         if (!string.IsNullOrWhiteSpace(env)) return env;
         if (OperatingSystem.IsWindows())
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "champions-offline");
+        if (OperatingSystem.IsMacOS())
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Application Support", "champions-offline");
         var xdg = Environment.GetEnvironmentVariable("XDG_STATE_HOME");
         if (!string.IsNullOrWhiteSpace(xdg))
             return Path.Combine(xdg, "champions-offline");

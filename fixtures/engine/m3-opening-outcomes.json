@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "fixtureId": "m4-m3-opening-outcomes",
+  "evidenceClass": "reviewed-live-subset",
+  "source": {
+    "path": "research/gameplay/reviewed/m3-opening.json",
+    "sha256": "b9e49bff05829a64a7a2ef3597b69f64001caffd0edbf776f5f43fcce8cf4e1a"
+  },
+  "limits": [
+    "A constructed shuffle-index tape reproduces visible snapshot order; it does not recover or predict the live PRNG.",
+    "Deck array treated as a chosen initial ordering for this keep-hand comparison; no live future draw ordering is asserted.",
+    "Only retained hand/discard/upgrade/form/readiness/health fields are compared; damaged token fields and adapted availability are excluded."
+  ],
+  "randomTape": [
+    18,
+    15,
+    2,
+    7,
+    22,
+    12,
+    7,
+    16,
+    26,
+    24,
+    11,
+    1,
+    4,
+    24,
+    0,
+    7,
+    3,
+    11,
+    20,
+    0,
+    6,
+    5,
+    0,
+    12,
+    11,
+    8,
+    0,
+    8,
+    11,
+    3,
+    1,
+    5,
+    5,
+    3,
+    2,
+    2,
+    3,
+    1,
+    0,
+    19,
+    23,
+    22,
+    27,
+    9,
+    8,
+    11,
+    21,
+    21,
+    6,
+    19,
+    14,
+    8,
+    2,
+    13,
+    3,
+    11,
+    7,
+    8,
+    0,
+    2,
+    8,
+    5,
+    5,
+    5,
+    0,
+    4,
+    2,
+    0,
+    1
+  ],
+  "initialHand": [
+    "01065",
+    "01009",
+    "01007",
+    "01061",
+    "01085",
+    "01091"
+  ],
+  "steps": [
+    {
+      "requestEvent": "event-000844",
+      "responseEvent": "event-000845",
+      "action": "Mulligan",
+      "sourceDefinition": null,
+      "resourceDefinitions": [],
+      "expected": {
+        "hand": [
+          "01065",
+          "01009",
+          "01007",
+          "01061",
+          "01085",
+          "01091"
+        ],
+        "discard": [],
+        "upgrades": [],
+        "heroForm": false,
+        "ready": true,
+        "villainHealth": 14
+      }
+    },
+    {
+      "requestEvent": "event-000852",
+      "responseEvent": "event-000853",
+      "action": "InitiatePlayCard",
+      "sourceDefinition": "01065",
+      "resourceDefinitions": [],
+      "expected": {
+        "hand": [
+          "01065",
+          "01009",
+          "01007",
+          "01061",
+          "01085",
+          "01091"
+        ],
+        "discard": [],
+        "upgrades": [],
+        "heroForm": false,
+        "ready": true,
+        "villainHealth": 14
+      }
+    },
+    {
+      "requestEvent": "event-000863",
+      "responseEvent": "event-000864",
+      "action": "PlayCard",
+      "sourceDefinition": "01065",
+      "resourceDefinitions": [
+        "01009",
+        "01085"
+      ],
+      "expected": {
+        "hand": [
+          "01007",
+          "01061",
+          "01091"
+        ],
+        "discard": [
+          "01009",
+          "01085"
+        ],
+        "upgrades": [
+          "01065"
+        ],
+        "heroForm": false,
+        "ready": true,
+        "villainHealth": 14
+      }
+    },
+    {
+      "requestEvent": "event-000870",
+      "responseEvent": "event-000874",
+      "action": "ChangeForm",
+      "sourceDefinition": null,
+      "resourceDefinitions": [],
+      "expected": {
+        "hand": [
+          "01007",
+          "01061",
+          "01091"
+        ],
+        "discard": [
+          "01009",
+          "01085"
+        ],
+        "upgrades": [
+          "01065"
+        ],
+        "heroForm": true,
+        "ready": true,
+        "villainHealth": 14
+      }
+    },
+    {
+      "requestEvent": "event-000881",
+      "responseEvent": "event-000882",
+      "action": "Attack",
+      "sourceDefinition": null,
+      "resourceDefinitions": [],
+      "expected": {
+        "hand": [
+          "01007",
+          "01061",
+          "01091"
+        ],
+        "discard": [
+          "01009",
+          "01085"
+        ],
+        "upgrades": [
+          "01065"
+        ],
+        "heroForm": true,
+        "ready": false,
+        "villainHealth": 12
+      }
+    }
+  ]
+}

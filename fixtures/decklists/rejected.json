@@ -1,0 +1,10 @@
+{
+ "about": "Pinned MarvelCDB decklists our deck rules reject under the Rules Reference v1.8, though MarvelCDB accepts them. Kept by hand (scripts/fetch-decklists.py does not write this file); the Q3.6 check requires each to fail with its reason, and the fuzz skips them.",
+ "decks": {
+  "67086": {"identity": "hawkeye", "reason": "Mockingbird is unique; include it at most once", "rule": "RR Unique Icon: the Core Mockingbird and Hawkeye's Mockingbird share the subtitle Bobbi Morse, so they match; Appendix I forbids matching cards in a deck"},
+  "67693": {"identity": "groot", "reason": "Order and Chaos needs a Quicksilver or Scarlet Witch identity (team-up)", "rule": "RR Team-Up: a team-up card can be included only if the identity matches one of the named characters"},
+  "68515": {"identity": "iron-man", "reason": "The deck must include exactly 2x Supersonic Punch (found 3); The deck must include exactly 1x War Machine (found 0)", "rule": "RR Appendix I: a deck includes its identity's cards in their exact quantities (it has 3 Supersonic Punch and no War Machine)"},
+  "67711": {"identity": "spider-ham", "reason": "Spider-Ham matches the identity and cannot be included", "rule": "RR Unique Icon: a deck cannot include a card with the same title as its identity (the Spider-Ham ally)"},
+  "68034": {"identity": "star-lord", "reason": "The deck must include exactly 1x Bad Boy (found 2); The deck must include exactly 1x Nova Prime (found 0); Bad Boy is unique; include it at most once", "rule": "RR Appendix I: a unique card at most once, and the identity's cards in their exact quantities (it has 2 Bad Boy and no Nova Prime)"}
+ }
+}
