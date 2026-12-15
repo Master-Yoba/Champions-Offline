@@ -89,9 +89,14 @@ fn main() {
                     NewWindowResponse::Deny
                 });
             if testing {
+                let smoke = if cfg!(all(target_os = "macos", target_arch = "x86_64")) {
+                    concat!("window.__boardTestTimeoutMs = 300000;", include_str!("smoke.js"))
+                } else {
+                    include_str!("smoke.js")
+                };
                 window = window
                     .on_document_title_changed(|_, title| eprintln!("WebView: {title}"))
-                    .initialization_script(include_str!("smoke.js"));
+                    .initialization_script(smoke);
             }
             let main = window.build()?;
             if testing {

@@ -10,7 +10,9 @@
   setInterval(() => {
     document.title = 'Testing ' + stage + ' at ' + Math.round(performance.now() / 1000) + 's';
   }, 10000);
-  setTimeout(() => report('timeout: ' + stage), 150000);
+  // Each navigation gets a budget. A reload timeout must never look like a cold start.
+  const navigation = sessionStorage.getItem('test-game') ? 'reload' : 'initial';
+  setTimeout(() => report('timeout: ' + navigation + ' ' + stage), window.__boardTestTimeoutMs || 150000);
   window.addEventListener('DOMContentLoaded', async () => {
     try {
       stage = 'Blazor render';

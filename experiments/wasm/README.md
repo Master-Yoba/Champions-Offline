@@ -82,6 +82,8 @@ python3 experiments/wasm/desktop.py
 
 On Windows use Git Bash for the board build or transfer the staged .local/wasm-board directory from Linux. Use a graphical session or Xvfb on Linux. Packages and SHA-256 files are written to experiments/wasm/dist/desktop. Run `node experiments/wasm/board-smoke.mjs --webkit` with the root npm dependencies and Playwright WebKit installed for the full gameplay and migration check. Each package is extracted or mounted and the executable runs with `--self-test` on a temporary origin. This checks Blazor rendering, worker startup, game creation and a reload from IndexedDB. CI also checks both Mach-O architectures and runs the same DMG on Intel. The macOS app is ad hoc signed and has no Apple notarization. Windows builds require the WebView2 runtime.
 
+Intel macOS self-tests allow five minutes per navigation, including the reload. Other platforms allow 150 seconds each. The process deadline covers both loads plus one minute. Only an explicit Intel timeout before the first render gets one fresh launch. Crashes, gameplay failures and recovery failures stop the test immediately. Run `python3 experiments/wasm/test_desktop.py` to check the retry policy.
+
 The shell serves embedded files only on 127.0.0.1 port 43871. Keep this port free and run one instance at a time. The fixed origin preserves WebView storage between launches. Use Offline settings to import desktop saves and install the separate card ZIP. The self-test does not access the normal profile. These packages are for testing and do not replace the native releases.
 
 ## W7 · Browser and installable PWA

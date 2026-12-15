@@ -16,6 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+      - run: python3 experiments/wasm/test_desktop.py
       - run: experiments/wasm/build-board.sh
       - name: Check gameplay, recovery and Endeavor in WebKit
         run: |
@@ -85,6 +86,7 @@ jobs:
   intel:
     needs: desktop
     runs-on: macos-15-intel
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

@@ -143,7 +143,8 @@ def main():
             status_data = None
             # A cold start on hosted Intel Macs can take longer than 15 seconds.
             started = time.monotonic()
-            while time.monotonic() - started < 90:
+            startup_limit = 180 if args.expect_arch == 'x86_64' else 90
+            while time.monotonic() - started < startup_limit:
                 if proc.poll() is not None:
                     raise SystemExit(f'Host exited prematurely (code {proc.returncode})')
                 try:
@@ -154,7 +155,7 @@ def main():
                 except Exception:
                     time.sleep(0.25)
             if status_data is None:
-                raise SystemExit('Timed out waiting for Host /__local/status')
+                raise SystemExit(f'Host /__local/status not ready after {startup_limit}s')
 
             print(f'Host /__local/status OK after {time.monotonic() - started:.1f}s:', json.dumps(status_data))
 

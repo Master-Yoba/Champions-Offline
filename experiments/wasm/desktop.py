@@ -6,6 +6,7 @@ import platform
 import shutil
 import subprocess
 import tempfile
+import time
 import urllib.parse
 import zipfile
 
@@ -69,12 +70,25 @@ def build():
 
 def smoke(binary, work):
     result = work / 'desktop-smoke.txt'
-    proc = subprocess.run([binary, '--self-test'], cwd=work, timeout=180)
-    report = urllib.parse.unquote(result.read_text()) if result.exists() else 'No WebView report'
-    print(platform.machine(), report, flush=True)
-    proc.check_returncode()
-    if report != 'passed':
-        raise SystemExit('Desktop self-test failed')
+    intel = SYSTEM == 'Darwin' and platform.machine() == 'x86_64'
+    # Two independent page loads plus WebView launch and shutdown overhead.
+    deadline = 2 * (300 if intel else 150) + 60
+    attempts = 2 if intel else 1
+    for attempt in range(1, attempts + 1):
+        result.unlink(missing_ok=True)
+        started = time.monotonic()
+        print(f'{platform.machine()} desktop smoke {attempt}/{attempts}, limit {deadline}s', flush=True)
+        proc = subprocess.run([binary, '--self-test'], cwd=work, timeout=deadline)
+        report = urllib.parse.unquote(result.read_text()) if result.exists() else 'No WebView report'
+        print(f'{report} after {time.monotonic() - started:.1f}s', flush=True)
+        if (attempt < attempts and proc.returncode == 1
+                and report in ('timeout: initial starting', 'timeout: initial Blazor render')):
+            print('::warning::Intel WebView startup timed out. Retrying once on a fresh origin.', flush=True)
+            continue
+        proc.check_returncode()
+        if report != 'passed':
+            raise SystemExit('Desktop self-test failed')
+        return
 
 
 def test(arch):
