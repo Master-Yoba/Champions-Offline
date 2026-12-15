@@ -1,0 +1,6 @@
+{
+  "appId": "org.championsoffline.engineprobe",
+  "appName": "Champions Engine Lab",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" }
+}

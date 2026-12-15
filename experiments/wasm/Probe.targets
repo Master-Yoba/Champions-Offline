@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Engine/Engine.csproj" />
+    <Compile Include="../Probe.cs;../../../tests/Engine/Kit.cs;../../../tests/Engine/Fuzz.cs" />
+  </ItemGroup>
+</Project>

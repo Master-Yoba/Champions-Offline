@@ -1,0 +1,18 @@
+:root { color-scheme:dark; font:16px/1.45 system-ui,sans-serif; background:#0b1523; color:#f1f5fb }
+body { margin:0; padding: max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left)) }
+main { max-width:48rem; margin:auto }
+header,footer,.stats,#hand,#actions { display:flex; flex-wrap:wrap; gap:.65rem }
+header { justify-content:space-between; color:#74e6ce; font-size:.8rem; letter-spacing:.06em }
+h1 { font-size:clamp(1.45rem,5vw,2.1rem); margin:.7rem 0 }
+article { flex:1; padding:1rem; border-radius:.8rem; background:#173157; border-top:3px solid #6aa9ff }
+article+article { background:#442639; border-color:#ff867c }
+strong { display:block; font-size:1.2rem }
+small,#metrics { color:#b0c1db; font-size:.8rem }
+#hand span { padding:.35rem .65rem; background:#1e3048; border-radius:.4rem }
+button { font:inherit; font-weight:600; padding:.7rem 1rem; min-height:46px; border:none; border-radius:.55rem; background:#7ce6ce; color:#08232e; cursor:pointer }
+button:disabled { opacity:.5 }
+button:hover:enabled { filter:brightness(1.12) }
+footer { margin:1.25rem 0 .4rem; border-top:1px solid #35445c; padding-top:1rem }
+footer button { background:#233550; color:white; font-size:.9rem }
+#result { color:#74e6ce }
+#error { color:#ff998b; overflow-wrap:anywhere }

@@ -233,16 +233,30 @@ public sealed class Catalog
         // Supported cards: everything any supported setup can put into a game, plus every player
         // card of a loaded pack, because deck import (C4) can reach cards no offered deck uses.
         var set = new HashSet<string>(StringComparer.Ordinal);
-        // A setup's cards are its identity and deck's (player cards, obligation, nemesis) plus its scenario, difficulty and
-        // modules' (encounter sets), neither depending on the other's choice. So the union over every setup is the union
-        // over every module choice with the first identity's first deck, and over every identity and deck with each
-        // scenario's first module choice: about 15,000 recipes instead of one per setup (over a million since C10.5).
-        var firstIdentity = supportedIdentitiesList[0];
-        var covering = from i in supportedIdentitiesList from deck in i.Decks from sc in supportedScenarios from difficulty in sc.Difficulties
-                       from modules in i == firstIdentity && deck == firstIdentity.Decks[0] ? ScenarioModules[sc.Scenario] : ScenarioModules[sc.Scenario].Take(1)
-                       select new GameSetup(i.Identity, deck, sc.Scenario, difficulty, modules);
-        // Alternative sets (Standard II) are a choice by rule: their cards join with each scenario's first module choice.
-        foreach (var setup in covering.SelectMany(x => ReferenceEquals(x.Modules, ScenarioModules[x.Scenario][0]) ? AlternativeChoices(x.Scenario, x.Difficulty).Select(a => x with { AlternativeSets = a.Count == 0 ? null : a }) : [x]))
+        // A deck contributes the same cards to every scenario. Prefer one that includes
+        // obligations and nemeses, so one recipe per deck covers its whole contribution.
+        IEnumerable<GameSetup> CoverageRecipes()
+        {
+            var playable = supportedScenarios.Where(sc => sc.Difficulties.Count > 0 && ScenarioModules[sc.Scenario].Count > 0).ToList();
+            var first = playable.OrderByDescending(sc => Scenarios[sc.Scenario].PlayerEncounterCards).First();
+            foreach (var identity in supportedIdentitiesList)
+                foreach (var deck in identity.Decks)
+                    yield return new(identity.Identity, deck, first.Scenario, first.Difficulties[0], ScenarioModules[first.Scenario][0]);
+
+            // Recipes adds modules by set union. For coverage only, combine their IDs once
+            // per scenario, preserving quantity overrides and the normal alternative sets.
+            var starter = supportedIdentitiesList.First(i => i.Decks.Count > 0);
+            foreach (var sc in playable)
+            {
+                var choices = ScenarioModules[sc.Scenario];
+                var combined = choices.SelectMany(m => m).Distinct().ToList();
+                foreach (var difficulty in sc.Difficulties)
+                    foreach (var alternative in AlternativeChoices(sc.Scenario, difficulty))
+                        yield return new(starter.Identity, starter.Decks[0], sc.Scenario, difficulty,
+                            alternative.Count == 0 ? combined : choices[0], AlternativeSets: alternative.Count == 0 ? null : alternative);
+            }
+        }
+        foreach (var setup in CoverageRecipes())
         {
             var (player, encounter, nemesis) = Recipes(setup);
             var identity = Identities[setup.Identity]; var scenario = Scenarios[setup.Scenario];

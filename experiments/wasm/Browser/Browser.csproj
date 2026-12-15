@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishTrimmed>false</PublishTrimmed>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <WasmEnableHotReload>false</WasmEnableHotReload>
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../../content/supported.json;../../../content/campaigns.json;../../../content/identities.json;../../../content/decks.json;../../../content/scenarios.json;../../../content/card-corrections.json" LogicalName="content/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../content/cards/*.json" LogicalName="content/cards/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Import Project="../Probe.targets" />
+</Project>

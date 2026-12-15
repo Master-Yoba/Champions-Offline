@@ -20,7 +20,7 @@ sealed class Fuzzer(GameEngine e)
         public int VillainStagesAdvanced { get; set; }
     }
 
-    private sealed record Candidate(Command Command, int Weight, string Label);
+    internal sealed record Candidate(Command Command, int Weight, string Label);
 
     // prepare: stage the new game (Kang (I) defeated, so play reaches the separate game areas).
     public Result Play(GameSetup setup, uint seed, Coverage coverage, int maxCommands = 4000, int probeEvery = 7, string? failureDirectory = null, Func<GameState, GameState>? prepare = null)
@@ -94,7 +94,7 @@ sealed class Fuzzer(GameEngine e)
         $"phase {s.Phase}, decision {s.Decision is not null}, payment {s.Payment is not null}, window {s.Window?.Kind.ToString() ?? "none"}, activation {s.Activation is not null}, ack {s.Acknowledgment?.Kind ?? "none"}, queue {s.Queue.Count}";
 
     // Every command that should be accepted in this state, weighted to keep games moving.
-    private List<Candidate> Candidates(GameState s, Random rng, bool sensible)
+    internal List<Candidate> Candidates(GameState s, Random rng, bool sensible)
     {
         var p = s.Player.Id; var list = new List<Candidate>();
         var urgent = s.MainScheme.Threat >= Math.Max(1, s.MainScheme.Limit - 4) || s.Zones[Zone.SideSchemes].Count > 0;
