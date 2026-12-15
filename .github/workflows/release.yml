@@ -77,4 +77,16 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          body: |
+            ## Quick Start
+            1. Download the build for your platform (`win-x64.zip`, `linux-x64.tar.gz`, `osx-arm64.dmg` for Apple Silicon, or `osx-x64.dmg` for Intel Mac).
+            2. Launch **Marvel Champions: Offline Edition** (`ChampionsOffline.exe` on Windows, `./ChampionsOffline` on Linux, or drag `Marvel Champions Offline Edition.app` to Applications on macOS).
+            3. Click **Download Card Assets** in the launcher (or manually download `champions-offline-card-assets-v1.zip` from [assets-v1](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1) and click **Import Assets Zip...**).
+            4. Optionally enable **Allow LAN access** and click **Start Game**.
+
+            ## macOS Gatekeeper (Unsigned App)
+            After dragging `Marvel Champions Offline Edition.app` into **Applications**, run this once in Terminal to clear quarantine on both the launcher and embedded server:
+            ```sh
+            xattr -cr "/Applications/Marvel Champions Offline Edition.app"
+            ```
           files: dist/*

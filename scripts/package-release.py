@@ -28,6 +28,58 @@ def run(args, **kwargs):
     subprocess.run(args, cwd=ROOT, check=True, **kwargs)
 
 
+def build_macos_dmg(stage: Path, out_dir: Path, name: str, version: str) -> Path:
+    """Wrap the staged release into a macOS .app bundle inside a drag-to-Applications .dmg."""
+    app_name = 'Marvel Champions Offline Edition.app'
+    dmg_stage = ROOT / f'.local/dmg-stage-{name}'
+    if dmg_stage.exists():
+        shutil.rmtree(dmg_stage)
+    macos_dir = dmg_stage / app_name / 'Contents' / 'MacOS'
+    macos_dir.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(stage, macos_dir)
+
+    plist = f'''<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>Marvel Champions: Offline Edition</string>
+    <key>CFBundleDisplayName</key>
+    <string>Marvel Champions: Offline Edition</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.champions-offline.launcher</string>
+    <key>CFBundleVersion</key>
+    <string>{version.lstrip('v') or '0.1.0'}</string>
+    <key>CFBundleShortVersionString</key>
+    <string>{version.lstrip('v') or '0.1.0'}</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleExecutable</key>
+    <string>ChampionsOffline</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>LSMinimumSystemVersion</key>
+    <string>12.0</string>
+</dict>
+</plist>
+'''
+    (dmg_stage / app_name / 'Contents' / 'Info.plist').write_text(plist)
+    os.symlink('/Applications', dmg_stage / 'Applications')
+
+    dmg_path = out_dir / f'{name}.dmg'
+    if dmg_path.exists():
+        dmg_path.unlink()
+    subprocess.run([
+        'hdiutil', 'create',
+        '-volname', f'Champions Offline {version}',
+        '-srcfolder', str(dmg_stage),
+        '-ov', '-format', 'UDZO',
+        str(dmg_path),
+    ], check=True)
+    shutil.rmtree(dmg_stage)
+    return dmg_path
+
+
 def write_zip(source_dir: Path, archive_path: Path, arc_prefix: str):
     with zipfile.ZipFile(archive_path, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
         for p in sorted(source_dir.rglob('*')):
@@ -211,6 +263,8 @@ def main():
     if args.rid == 'win-x64':
         archive = out_dir / f'{name}.zip'
         write_zip(stage, archive, name)
+    elif args.rid.startswith('osx-') and shutil.which('hdiutil'):
+        archive = build_macos_dmg(stage, out_dir, name, args.version)
     else:
         archive = out_dir / f'{name}.tar.gz'
         with tarfile.open(archive, 'w:gz') as tar:
