@@ -6,6 +6,13 @@ static class RefactorChecks
     // Supported definitions whose printed text is handled outside a card script, and where.
     static readonly Dictionary<string, string> Unscripted = new()
     {
+        ["34025"]="Energy", ["34026"]="Genius", ["34027"]="Strength",
+        ["35024"]="Energy", ["35025"]="Genius", ["35026"]="Strength",
+        ["36027"]="Energy", ["36028"]="Genius", ["36029"]="Strength",
+        ["37022"]="Energy", ["37023"]="Genius", ["37024"]="Strength",
+        ["38021"]="Energy", ["38022"]="Genius", ["38023"]="Strength",
+        ["33013"] = "Rockslide: printed Retaliate 1",
+        ["33024"] = "Energy: deckbuilding limit only", ["33025"] = "Genius: deckbuilding limit only", ["33026"] = "Strength: deckbuilding limit only",
         ["01088"] = "Energy: deckbuilding limit only", ["01089"] = "Genius: deckbuilding limit only", ["01090"] = "Strength: deckbuilding limit only",
         ["21023"] = "Energy: deckbuilding limit only", ["21024"] = "Genius: deckbuilding limit only", ["21025"] = "Strength: deckbuilding limit only",
         ["22024"] = "Energy (Nebula reprint): deckbuilding limit only", ["22025"] = "Genius (Nebula reprint): deckbuilding limit only", ["22026"] = "Strength (Nebula reprint): deckbuilding limit only",

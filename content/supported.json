@@ -138,6 +138,36 @@
       "code": "mut_gen",
       "name": "Mutant Genesis",
       "playerCards": true
+    },
+    {
+      "code": "cyclops",
+      "name": "Cyclops",
+      "playerCards": true
+    },
+    {
+      "code": "phoenix",
+      "name": "Phoenix",
+      "playerCards": true
+    },
+    {
+      "code": "wolv",
+      "name": "Wolverine",
+      "playerCards": true
+    },
+    {
+      "code": "storm",
+      "name": "Storm",
+      "playerCards": true
+    },
+    {
+      "code": "gambit",
+      "name": "Gambit",
+      "playerCards": true
+    },
+    {
+      "code": "rogue",
+      "name": "Rogue",
+      "playerCards": true
     }
   ],
   "modularSets": [
@@ -198,7 +228,11 @@
     "zero_tolerance",
     "sentinels",
     "acolytes",
-    "future_past"
+    "future_past",
+    "deathstrike",
+    "shadow_king",
+    "exodus",
+    "reavers"
   ],
   "identities": [
     {
@@ -421,6 +455,42 @@
       "identity": "shadowcat",
       "decks": [
         "shadowcat-aggression"
+      ]
+    },
+    {
+      "identity": "cyclops",
+      "decks": [
+        "cyclops-leadership"
+      ]
+    },
+    {
+      "identity": "phoenix",
+      "decks": [
+        "phoenix-justice"
+      ]
+    },
+    {
+      "identity": "wolverine",
+      "decks": [
+        "wolverine-aggression"
+      ]
+    },
+    {
+      "identity": "storm",
+      "decks": [
+        "storm-leadership"
+      ]
+    },
+    {
+      "identity": "gambit",
+      "decks": [
+        "gambit-justice"
+      ]
+    },
+    {
+      "identity": "rogue",
+      "decks": [
+        "rogue-protection"
       ]
     }
   ],
@@ -758,7 +828,11 @@
     "zero_tolerance": "zero-tolerance",
     "sentinels": "sentinels",
     "acolytes": "acolytes",
-    "future_past": "future-past"
+    "future_past": "future-past",
+    "deathstrike": "deathstrike",
+    "shadow_king": "shadow-king",
+    "exodus": "exodus",
+    "reavers": "reavers"
   },
   "clientModuleNames": {
     "enchantress": "Enchantress (modular)",

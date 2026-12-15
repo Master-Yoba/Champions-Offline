@@ -455,6 +455,7 @@ public sealed partial class GameEngine
     // A card leaving play to its owner's hand: attachments are discarded and its state reset.
     internal void ReturnToHand(GameState s,string id)
     {
+        if(s.Cards[id].Zone==Zone.Minions && ReplaceMinionDeparture(s,id))return;
         var leavingAlly=s.Cards[id].Zone==Zone.Allies;
         if(leavingAlly)Script(s,id).BeforeLeavingPlay(this,s,id);
         s.Cards[id].Counters["internal:leaving-play"]=1;

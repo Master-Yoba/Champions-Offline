@@ -1,6 +1,6 @@
 # Pinned MarvelCDB decklists (Q3.6)
 
-Public decklists from MarvelCDB, pinned for the engine checks and the fuzz: three for each supported identity (111 decks),
+Public decklists from MarvelCDB, pinned for the engine checks and the fuzz: three for each supported identity (129 decks),
 chosen by a rule a re-run reproduces (`index.json`: by publication date backwards from 2026-10-21, the first three per
 identity whose cards are all supported player cards). Fetched on 2026-10-22 with
 
@@ -35,3 +35,9 @@ Rules Reference though MarvelCDB accepts them, with the reason each must fail wi
 Checks (`tests/Engine/DecklistChecks.cs`): every deck imports and is legal, except the rejected ones; each identity's first
 deck plays one fuzz game against a rotation of the supported scenarios. `MC_DECKLISTS=all` plays every deck with two seeds
 (`MC_DECKLIST_SEEDS=n` for more); on 2026-10-22 all 79 legal decks played 10 seeds each (790 games) to a result, and on 2026-10-23 all 82 (820 games), then all 85 with Vision (850 games).
+
+C15 added three decks per Cycle 6 hero on 2026-12-15. The daily API responses
+were read in order from the original cutoff through 2025-11-16, using the
+fetcher’s supported-card filter for the six new identities. Earlier selections
+are unchanged. Deck 68798 includes the Wolverine ally alongside his identity.
+The rejection test checks that conflict explicitly.

@@ -125,7 +125,7 @@ public sealed partial class GameEngine
     // title or subtitle (FFG ruling, July 2025, on Sinister Motives' Team-Up event).
     private bool TeamUpInPlay(GameState s,string id)=>DeckRules.TeamUp(Definition(s,id)) is not {} names||names.All(name=>
         Definition(s,s.Player.IdentityId).Name==name||s.Zones[Zone.Allies].Any(a=>Controls(s,a)&&(Definition(s,a).Name==name||Definition(s,a).Subname==name)));
-    public bool CanPlay(GameState s,string id,out string reason,bool ignorePayment=false)
+    public bool CanPlay(GameState s,string id,out string reason,bool ignorePayment=false,bool waiveResourceCost=false)
     {
         reason="Card is not in your hand.";
         if(!s.Zones[Zone.Hand].Contains(id)&&!(s.Zones[Zone.PlayerDiscard].Contains(id)&&Script(s,id).PlayFromDiscard)&&!PlayableAttached(s,id)&&!PlayableSetAside(s,id))return false;
@@ -146,7 +146,7 @@ public sealed partial class GameEngine
         reason="No eligible target.";
         if(script.RequiresPlayTarget && PlayTargets(s,id).Count==0)return false;
         // A pending payment may cost less than the card (Team-Building Exercise).
-        reason="Insufficient available resources.";if(!CanAfford(s,id,s.Payment is {Ability:false} p&&p.CardId==id?p.Cost:Math.Max(0,MinimumCost(s,id)-PlayDiscount(s,id))))return false;
+        reason="Insufficient available resources.";if(!waiveResourceCost&&!CanAfford(s,id,s.Payment is {Ability:false} p&&p.CardId==id?p.Cost:Math.Max(0,MinimumCost(s,id)-PlayDiscount(s,id))))return false;
         // RR Requirement (Resources): the listed resources must be spent while paying, so they must be available.
         if(!(ignorePayment&&s.Payment is {Ability:false} paying&&paying.CardId==id)&&!RequirementAvailable(s,id))return false;
         reason="";return true;
@@ -166,11 +166,16 @@ public sealed partial class GameEngine
     public static int EventsPlayedThisTurn(GameState s,string trait)=>s.TurnUses.GetValueOrDefault(EventsPlayedKey(s,trait));
     // The largest discount your identity's play interrupt offers for a card in your hand (Star-Lord).
     internal int PlayDiscount(GameState s,string id)=>s.Zones[Zone.Hand].Contains(id)&&s.Payment is null?Script(s,s.Player.IdentityId).PlayDiscountOffer(this,s,s.Player.IdentityId,id):0;
+    internal void PlayWithoutResourceCost(GameState s,string id)
+    {
+        CardPaid(s,id);PlayPaid(s,id,null,[]);
+    }
     private void PlayPaid(GameState s,string id,string? target,List<string> symbols,bool played=true,string? controller=null)
     {
         var d=Definition(s,id);
+        var exhausted=s.Cards[id].Zone==Zone.Captured && s.Cards[id].AttachedTo is {} holder && Script(s,holder).AttachedAllyEntersExhausted;
         var zone=d.Type switch {"ally"=>Zone.Allies,"support"=>Zone.Supports,"upgrade"=>Zone.Upgrades,_=>Zone.PlayerDiscard};
-        Move(s,id,zone);if(controller is not null)GiveControl(s,id,controller);s.Cards[id].Ready=true;s.Cards[id].Damage=0;s.Cards[id].Status=new();s.Cards[id].AttachedTo=null;
+        Move(s,id,zone);if(controller is not null)GiveControl(s,id,controller);s.Cards[id].Ready=!exhausted;s.Cards[id].Damage=0;s.Cards[id].Status=new();s.Cards[id].AttachedTo=null;
         Emit(s,"PlayCard","Played "+d.Name+".",id);
         if(played)CardPlaying(s,id);
         if(played&&d.Type=="ally")s.RoundUses["allies-played"]=s.RoundUses.GetValueOrDefault("allies-played")+1;
@@ -342,6 +347,7 @@ public sealed partial class GameEngine
         }
         var bonus=Script(s,id!).AllyPowerBonus(this,s,id!,attack);
         var amount=Value(s,id!,attack?Stat.Attack:Stat.Thwart)+bonus;
+        s.LastingEffects.RemoveAll(l=>l.TargetId==id && l.Kind==LastingKind.StatModifier && l.CardType=="next-ally-power");
         if(attack)
         {
             // "When an ally you control attacks" interrupts (Last Stand) change the attack.
@@ -351,16 +357,23 @@ public sealed partial class GameEngine
         }
         else
         {
-            Script(s,id!).QueueThwartInterrupt(this,s,id!);
-            s.Queue.Add(new(EffectKind.RemoveThreat,id!,c.TargetId,amount,Detail:Thwarting));
-            Script(s,id!).QueueThwartConsequence(this,s,id!,d);
-            // After the ally thwarts (Power Gloves).
-            QueueTriggers(s,CollectTriggers(s,new(EventKind.AllyThwarted,id,c.TargetId)),prepend:false);
+            var w=new InterruptWindow{Kind=WindowKind.AllyThwarting,SourceId=id!,TargetId=c.TargetId!,Amount=amount};
+            if(Options(s,w).Count>0){w.Id=NextId(s);s.Window=w;}
+            else AllyThwartEffects(s,w);
         }
+    }
+    private void AllyThwartEffects(GameState s,InterruptWindow w)
+    {
+        var id=w.SourceId;
+        Script(s,id).QueueThwartInterrupt(this,s,id);
+        s.Queue.Add(new(EffectKind.RemoveThreat,id,w.TargetId,w.Amount,Detail:Thwarting));
+        Script(s,id).QueueThwartConsequence(this,s,id,Definition(s,id));
+        QueueTriggers(s,CollectTriggers(s,new(EventKind.AllyThwarted,id,w.TargetId)),prepend:false);
     }
     // Overkill from the attack (Hand Cannon's window) or the ally's own keyword (Laser Blaster).
     private List<Effect> AllyAttackEffects(GameState s,string ally,string target,int amount,bool overkill=false)=>
-        [new(EffectKind.Damage,ally,target,amount,Detail:overkill||HasKeyword(s,ally,Keyword.Overkill)?"ally-attack-overkill":"ally-attack"),new(EffectKind.Consequence,ally,Amount:Value(s,ally,Stat.AttackConsequence))];
+        [new(EffectKind.Damage,ally,target,amount,Detail:overkill||HasKeyword(s,ally,Keyword.Overkill)?"ally-attack-overkill":"ally-attack"),new(EffectKind.Consequence,ally,Amount:Math.Max(0,Value(s,ally,Stat.AttackConsequence)+Script(s,ally).ExtraAttackConsequence(s,ally,target)
+            -s.Zones[Zone.Upgrades].Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades])).Sum(u=>Script(s,u).AllyAttackConsequenceReduction(s,u,target))))];
     public List<LegalAction> LegalActions(GameState s)
     {
         var actions=new List<LegalAction>();

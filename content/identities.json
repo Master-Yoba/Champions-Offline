@@ -152,7 +152,7 @@
       "alterEgoFace": "18001b",
       "obligation": "18024",
       "nemesisSet": "gam_nemesis",
-      "offAspectEvents": { "count": 6, "traits": ["Attack", "Thwart"] }
+      "offAspectCards": { "type": "event", "count": 6, "traits": ["Attack", "Thwart"] }
     },
     {
       "id": "drax",
@@ -273,6 +273,57 @@
       "obligation": "32055",
       "nemesisSet": "shadowcat_nemesis",
       "companion": ["32031b"]
+    },
+    {
+      "id": "cyclops",
+      "heroFace": "33001a",
+      "alterEgoFace": "33001b",
+      "obligation": "33027",
+      "nemesisSet": "cyclops_nemesis",
+      "offAspectCards": {
+        "type": "ally",
+        "traits": [
+          "X-Men"
+        ]
+      }
+    },
+    {
+      "id": "phoenix",
+      "heroFace": "34001a",
+      "alterEgoFace": "34001b",
+      "obligation": "34028",
+      "nemesisSet": "phoenix_nemesis",
+      "companion": ["34002b"]
+    },
+    {
+      "id": "wolverine",
+      "heroFace": "35001a",
+      "alterEgoFace": "35001b",
+      "obligation": "35027",
+      "nemesisSet": "wolverine_nemesis"
+    },
+    {
+      "id": "storm",
+      "heroFace": "36001a",
+      "alterEgoFace": "36001b",
+      "obligation": "36030",
+      "nemesisSet": "storm_nemesis",
+      "weatherSet": "storm_weather_deck"
+    },
+    {
+      "id": "gambit",
+      "heroFace": "37001a",
+      "alterEgoFace": "37001b",
+      "obligation": "37025",
+      "nemesisSet": "gambit_nemesis",
+      "counter": "charge"
+    },
+    {
+      "id": "rogue",
+      "heroFace": "38001a",
+      "alterEgoFace": "38001b",
+      "obligation": "38024",
+      "nemesisSet": "rogue_nemesis"
     }
   ]
 }

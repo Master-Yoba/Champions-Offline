@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "cyclops-optic-blast",
+  "name": "Cyclops: Optic Blast",
+  "group": "Cycle 6",
+  "description": "Attach Practiced Defense to Rhino. Use Optic Blast with Ruby Quartz Visor, select Rhino and play Full Blast with Energy.",
+  "setup": { "identity": "cyclops", "scenario": "rhino", "modules": ["bomb_scare"] },
+  "hand": ["33006", "33008", "33024", "33009", "33025"],
+  "upgrades": ["33003"]
+}

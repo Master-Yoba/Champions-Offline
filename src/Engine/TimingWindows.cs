@@ -79,8 +79,8 @@ public sealed partial class GameEngine
     }
     // Windows after something one player did (changed form, attacked, defended, played an event or ally, used a basic
     // power, cleared a scheme): their responses are that player's ("after you change form", "after your hero defends").
-    private static bool PlayersOwnWindow(WindowKind kind)=>kind is WindowKind.FormChanged or WindowKind.HeroAttackResolved or WindowKind.HeroThwartResolved or WindowKind.AllyAttackResolved or WindowKind.AllyAttacking
-        or WindowKind.HeroDefended or WindowKind.HeroDefending or WindowKind.BasicPower or WindowKind.EventPlaying or WindowKind.EventPlayed or WindowKind.AllyPlayed or WindowKind.PreparationResolved or WindowKind.SchemeCleared or WindowKind.BasicPowerUsed;
+    private static bool PlayersOwnWindow(WindowKind kind)=>kind is WindowKind.FormChanged or WindowKind.HeroAttackResolved or WindowKind.HeroThwartResolved or WindowKind.AllyAttackResolved or WindowKind.AllyAttacking or WindowKind.AllyThwarting
+        or WindowKind.HeroDefended or WindowKind.HeroDefending or WindowKind.BasicPower or WindowKind.AbilityAttack or WindowKind.EventPlaying or WindowKind.EventPlayed or WindowKind.AllyPlayed or WindowKind.PreparationResolved or WindowKind.SchemeCleared or WindowKind.BasicPowerUsed;
     private IEnumerable<WindowOption> PlayerOptions(GameState s,InterruptWindow w,IEnumerable<string> sources)=>
         // Cards played as if from hand count as hand cards (Jocasta's attached Defense event).
         s.Zones[Zone.Hand].Concat(DiscardPlayCards(s)).Where(id=>!w.UsedCards.Contains(id)&&!PlayPrevented(s,id)&&CanAfford(s,id)&&RequirementAvailable(s,id)&&Script(s,id).InterruptEligible(this,s,id,w))
@@ -196,12 +196,17 @@ public sealed partial class GameEngine
                 }break;
             case WindowKind.EncounterReveal:case WindowKind.Treachery:s.Queue.InsertRange(0,w.After);break;
             // Then what an interrupt left for after the power (Leading Blow: "if that attack still deals damage").
+            case WindowKind.AbilityAttack:
+                if(EnemyTargets(s,true).Contains(w.TargetId))
+                    Prepend(s,new Effect(EffectKind.Damage,w.SourceId,w.TargetId,w.Amount,Detail:w.Overkill?"attack-overkill":"attack"));
+                break;
             case WindowKind.BasicPower:s.Queue.InsertRange(0,BasicPowerEffects(s,w).Concat(w.After));break;
             case WindowKind.BoostCounted:s.Queue.InsertRange(0,w.After);break;
             case WindowKind.EnemyActivating:s.Queue.InsertRange(0,w.After);break;
             case WindowKind.BoostTurning:s.Queue.InsertRange(0,w.After);if(s.Activation is not null)OpenBoostRevealed(s,w.SourceId);break;
             case WindowKind.SchemeCleared:s.Queue.InsertRange(0,w.After);break;
-            case WindowKind.AllyAttacking:s.Queue.InsertRange(0,AllyAttackEffects(s,w.SourceId,w.TargetId,w.Amount,w.Overkill).Concat(w.After));break;
+            case WindowKind.AllyThwarting:AllyThwartEffects(s,w);break;
+            case WindowKind.AllyAttacking:if(EnemyTargets(s).Contains(w.TargetId))s.Queue.InsertRange(0,AllyAttackEffects(s,w.SourceId,w.TargetId,w.Amount,w.Overkill).Concat(w.After));break;
             // After windows resolve nothing themselves; responses already queued their effects.
             case WindowKind.EventPlaying:case WindowKind.EventPlayed:case WindowKind.BoostRevealed:case WindowKind.AttackInitiated:case WindowKind.HeroAttackResolved:case WindowKind.HeroThwartResolved:case WindowKind.AllyAttackResolved:case WindowKind.FormChanged:case WindowKind.MinionEntered:case WindowKind.MinionEngaging:case WindowKind.HeroDefended:case WindowKind.HeroDefending:case WindowKind.PreparationResolved:case WindowKind.Surge:case WindowKind.AllyPlayed:case WindowKind.BasicPowerUsed:
                 if(w.Kind is WindowKind.HeroAttackResolved or WindowKind.HeroDefended)ClearFlippedToSolid(s);
@@ -213,6 +218,6 @@ public sealed partial class GameEngine
         var s=Restore(Checkpoint(state));RequireQuiet(s);Require(s.Phase==Phase.VillainBoundary&&VillainsInPlay(s).Any(v=>v.Health>0),"Round cannot advance");
         QueueTriggers(s,CollectTriggers(s,new(EventKind.RoundEnded)),prepend:false);
         s.LastingEffects.RemoveAll(l=>l.Until==Expiry.EndOfRound);PassFirstPlayer(s);s.CurrentPlayer=s.FirstPlayer;s.Round++;s.Turn++;StartRoundLimits(s);StartTurnLimits(s);EndTurnEffects(s);EndPhaseEffects(s);s.Phase=Phase.Player;s.BoundaryReason=null;
-        Emit(s,"Round","A new player turn begins.");QueueTriggers(s,CollectTriggers(s,new(EventKind.PlayerTurnBegan)),prepend:false);Drain(s);return s;
+        Emit(s,"Round","A new player turn begins.");QueueTriggers(s,CollectTriggers(s,new(EventKind.PlayerPhaseBegan)),prepend:false);QueueTriggers(s,CollectTriggers(s,new(EventKind.PlayerTurnBegan)),prepend:false);Drain(s);return s;
     }
 }

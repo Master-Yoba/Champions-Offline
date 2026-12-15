@@ -1,7 +1,7 @@
 {
  "source": "https://marvelcdb.com/api/public/decklists/by_date/<date>.json",
  "rule": "by date backwards from 2026-10-21: the first 3 per supported identity whose cards are all supported player cards",
- "retrieved": "2026-12-14T06:09:45+00:00",
+ "retrieved": "2026-12-15T17:41:52+00:00",
  "short": [],
  "decks": [
   {
@@ -173,6 +173,30 @@
    "file": "marvelcdb-48627.json"
   },
   {
+   "id": 65570,
+   "identity": "cyclops",
+   "hero": "33001a",
+   "name": "Ciclope - Liderazgo",
+   "published": "2026-08-30",
+   "file": "marvelcdb-65570.json"
+  },
+  {
+   "id": 59368,
+   "identity": "cyclops",
+   "hero": "33001a",
+   "name": "Giant Size X-Men #1",
+   "published": "2026-02-15",
+   "file": "marvelcdb-59368.json"
+  },
+  {
+   "id": 58236,
+   "identity": "cyclops",
+   "hero": "33001a",
+   "name": "50 Shades of X-Men",
+   "published": "2026-01-15",
+   "file": "marvelcdb-58236.json"
+  },
+  {
    "id": 68688,
    "identity": "doctor-strange",
    "hero": "09001a",
@@ -219,6 +243,30 @@
    "name": "Drax - Galaxy's Most Wanted Campaign",
    "published": "2026-10-02",
    "file": "marvelcdb-67592.json"
+  },
+  {
+   "id": 67986,
+   "identity": "gambit",
+   "hero": "37001a",
+   "name": "5 Card Stud 2.0",
+   "published": "2026-10-07",
+   "file": "marvelcdb-67986.json"
+  },
+  {
+   "id": 67364,
+   "identity": "gambit",
+   "hero": "37001a",
+   "name": "Gambit | MAZO DEFINITIVO",
+   "published": "2026-09-27",
+   "file": "marvelcdb-67364.json"
+  },
+  {
+   "id": 66744,
+   "identity": "gambit",
+   "hero": "37001a",
+   "name": "Gambito Agresividad",
+   "published": "2026-09-19",
+   "file": "marvelcdb-66744.json"
   },
   {
    "id": 66823,
@@ -461,6 +509,30 @@
    "file": "marvelcdb-61582.json"
   },
   {
+   "id": 68182,
+   "identity": "phoenix",
+   "hero": "34001a",
+   "name": "Phoenix (Agression X-men)",
+   "published": "2026-10-10",
+   "file": "marvelcdb-68182.json"
+  },
+  {
+   "id": 68233,
+   "identity": "phoenix",
+   "hero": "34001a",
+   "name": "Phoenix",
+   "published": "2026-10-10",
+   "file": "marvelcdb-68233.json"
+  },
+  {
+   "id": 68119,
+   "identity": "phoenix",
+   "hero": "34001a",
+   "name": "Phoenix (Agression)",
+   "published": "2026-10-09",
+   "file": "marvelcdb-68119.json"
+  },
+  {
    "id": 67565,
    "identity": "quicksilver",
    "hero": "14001a",
@@ -507,6 +579,30 @@
    "name": "A Confusing Creature With A Confusing Gun v1.2 - GMW Ronan",
    "published": "2026-09-24",
    "file": "marvelcdb-67154.json"
+  },
+  {
+   "id": 65292,
+   "identity": "rogue",
+   "hero": "38001a",
+   "name": "Pícara Protección 1 Alliados",
+   "published": "2026-08-24",
+   "file": "marvelcdb-65292.json"
+  },
+  {
+   "id": 65247,
+   "identity": "rogue",
+   "hero": "38001a",
+   "name": "Pícara Protección 1",
+   "published": "2026-08-23",
+   "file": "marvelcdb-65247.json"
+  },
+  {
+   "id": 62321,
+   "identity": "rogue",
+   "hero": "38001a",
+   "name": "Rogue",
+   "published": "2026-05-18",
+   "file": "marvelcdb-62321.json"
   },
   {
    "id": 68846,
@@ -749,6 +845,30 @@
    "file": "marvelcdb-68034.json"
   },
   {
+   "id": 67363,
+   "identity": "storm",
+   "hero": "36001a",
+   "name": "Stolen Thunder!",
+   "published": "2026-09-27",
+   "file": "marvelcdb-67363.json"
+  },
+  {
+   "id": 56851,
+   "identity": "storm",
+   "hero": "36001a",
+   "name": "Storm- autorità - Test",
+   "published": "2025-12-01",
+   "file": "marvelcdb-56851.json"
+  },
+  {
+   "id": 56436,
+   "identity": "storm",
+   "hero": "36001a",
+   "name": "Meat Shield",
+   "published": "2025-11-18",
+   "file": "marvelcdb-56436.json"
+  },
+  {
    "id": 66167,
    "identity": "thor",
    "hero": "06001a",
@@ -891,6 +1011,30 @@
    "name": "Wasp Bug’s Eternal Spear",
    "published": "2026-08-23",
    "file": "marvelcdb-65256.json"
+  },
+  {
+   "id": 68798,
+   "identity": "wolverine",
+   "hero": "35001a",
+   "name": "Wolverine",
+   "published": "2026-10-20",
+   "file": "marvelcdb-68798.json"
+  },
+  {
+   "id": 68083,
+   "identity": "wolverine",
+   "hero": "35001a",
+   "name": "Wolverine: Slash, Thwart, Heal and Slash Again v. 2",
+   "published": "2026-10-08",
+   "file": "marvelcdb-68083.json"
+  },
+  {
+   "id": 67331,
+   "identity": "wolverine",
+   "hero": "35001a",
+   "name": "Wolverine",
+   "published": "2026-09-27",
+   "file": "marvelcdb-67331.json"
   }
  ]
 }

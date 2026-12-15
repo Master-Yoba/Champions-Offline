@@ -121,7 +121,7 @@ internal sealed class NightNurse : CardScript
         Emit(s,"Status","The Night Nurse discarded a "+kind+" status card.",id);
     }
 }
-[Card("09020")]
+[Card("09020","38013")]
 internal sealed class Unflappable : CardScript
 {
     // Response: after you defend against an attack and take no damage, exhaust → draw 1 card. Only your

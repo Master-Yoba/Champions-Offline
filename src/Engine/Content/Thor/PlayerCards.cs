@@ -35,7 +35,7 @@ internal abstract class BasicPowerInterrupt : CardScript
     public override bool InterruptEligible(GameEngine e,GameState s,string id,InterruptWindow w)=>w.Kind==WindowKind.BasicPower&&s.Player.Form==Form.Hero&&Eligible(e,s,w);
     protected abstract bool Eligible(GameEngine e,GameState s,InterruptWindow w);
 }
-[Card("06015")]
+[Card("06015","35019")]
 internal sealed class MeanSwing : BasicPowerInterrupt
 {
     // Hero Interrupt: when your hero makes a basic attack, exhaust a Weapon upgrade on your hero → +3 ATK for this attack.
@@ -50,7 +50,7 @@ internal sealed class MeanSwing : BasicPowerInterrupt
     }
     public override void HandleEffect(GameEngine e,GameState s,Effect effect)=>Exhaust(s,effect.TargetId!);
 }
-[Card("06032")]
+[Card("06032", "33017")]
 internal sealed class Teamwork : BasicPowerInterrupt
 {
     // Hero Interrupt: when you use your basic thwart or attack power, exhaust an ally you control →
@@ -87,7 +87,7 @@ internal sealed class HallOfHeroes : CardScript
     public override bool CanUseAbility(GameEngine e,GameState s,string id)=>s.Player.Form==Form.AlterEgo&&s.Cards[id].Ready&&s.Cards[id].Counters.GetValueOrDefault("glory")>=3;
     public override void UseAbility(GameEngine e,GameState s,string id,string? target){s.Cards[id].Counters["glory"]-=3;e.DrawCards(s,3);}
 }
-[Card("06018")]
+[Card("06018","35015")]
 internal sealed class BattleFury : CardScript
 {
     // Response: after your hero attacks and defeats a minion, deal 1 damage to your hero and discard Battle Fury → ready your hero.

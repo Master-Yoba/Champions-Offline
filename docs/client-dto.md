@@ -1096,3 +1096,23 @@ projected. "GV2" is `Components.Game.V2`.
   `Zone.SetAside` with `Pile = "future_past"` until defeated campaign side schemes move its top card into
   `Zone.EncounterDeck` (without a `SetAsidePile` override on `32166`–`32170`, `EngineProjection` keeps them in the
   default set-aside group while set aside).
+
+## Cycle 6 hero packs
+
+The six heroes use existing board commands and DTOs. The table lists the
+interaction checks for each hero.
+
+| Step | Existing client path | Snapshot and interaction |
+| --- | --- | --- |
+| Cyclops | `AvailableActionDto.SourceCardId / AbilityIndex / ValidTargets / TargetOptions`, `EngineProjection.AttachedCards` | Select a Tactic and a legal enemy by instance. Check villain and minion attachment lists, Optic Blast eligibility, end-of-round removal and active player independently of first player. |
+| Phoenix | `PlayerStateDto.Upgrades`, `CardDto.UniqueId / CardId / Tokens / ActiveKeywords` | Keep one unique ID across a face change. Show the correct art, traits, modifiers and typed Power counts at 1 → 0 and 3 → 4. Check the open resource prompt on restore. |
+| Wolverine | `AvailableActionDto`, `PendingCardPaymentDto.CardUniqueId / OriginalCost / CurrentCost / TargetCardId`, `PlayerStateDto.Health` | Start from the Claws action. Show eligible events and legal targets, then the health change once committed. Cancel before commitment and compare the entire state. Never represent health as generated resources. |
+| Storm | `PlayerStateDto.WeatherDeck / WeatherDeckCount`, `PermanentZones.cs` line 240, `BoardV2.cs` case `weather` | The button invokes `OnOpenPile("weather")` for a positive count. The viewer reads the viewing seat's deck. Project three inactive cards and one active support after setup. Reopen after swapping, undoing and changing seats. |
+| Gambit | `PlayerStateDto.Tokens`, `TokenDto.Type / Count`, `InterruptOptionDto` | Show Charge on the identity and legal spend options on the acting seat. Preserve zero versus pass and the remaining count across an out-of-turn interrupt. Restrict encounter previews to their viewer. |
+| Rogue | `CardDto.AttachedCards`, target options and owner/seat mapping | Follow one instance from set-aside to another player's character, then to an enemy and back. Check its owner, host, targeting, temporary traits and discard selection after reload. |
+
+The player projection includes positive Charge counters on identities and typed
+Power counters on cards. Storm's weatherDeckCount tracks her separate pile.
+After mulligan the projection includes its cards in alphabetical order. Weather
+stays outside the hand and draw deck. Existing choice and payment commands
+resolve the pack actions.

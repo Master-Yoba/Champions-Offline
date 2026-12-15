@@ -112,17 +112,17 @@ for entry in supported['identities']:
                      and not (c[-1] in 'ab' and c[:-1] in pool) and c not in faces}
         require(all(cards.get(c) == q for c, q in signature.items()), 'Identity cards not in exact quantities: ' + deck_id)
         by_title = {}
-        # Gamora's Skilled Tactician: up to N events with these traits from other aspects.
-        off = identity.get('offAspectEvents') or {'count': 0, 'traits': []}
-        def off_aspect(card): return card['type_code'] == 'event' and any(t.strip() in off['traits'] for t in (card.get('traits') or '').split('.'))
+        # Some identities allow extra cards from other aspects by type and trait.
+        off = identity.get('offAspectCards', {})
+        def off_aspect(card): return card['type_code'] == off.get('type') and any(t.strip() in off['traits'] for t in (card.get('traits') or '').split('.'))
         others = sum(q for c, q in cards.items() if c not in signature and pool[c].get('faction_code') not in (deck['aspect'], deck.get('aspect2'), 'basic') and off_aspect(pool[c]))
-        require(others <= off['count'], f'{others} off-aspect events exceed {off["count"]}: {deck_id}')
+        require(off.get("count") is None or others <= off["count"], f'{others} off-aspect cards exceed limit: {deck_id}')
         for code, quantity in cards.items():
             card = pool[code]; faction = card.get('faction_code')
             # A two-aspect deck (Spider-Woman) names its second aspect as aspect2.
             # Adam Warlock (aspectCount 4, deck aspect "all") takes cards of every aspect.
             all_aspects = identity.get('aspectCount') == 4
-            require(code in signature or faction in (deck['aspect'], deck.get('aspect2'), 'basic') or all_aspects and faction in ('aggression', 'justice', 'leadership', 'protection') or off['count'] > 0 and off_aspect(card), f'{code} is neither {deck["aspect"]}, basic nor an identity card: {deck_id}')
+            require(code in signature or faction in (deck['aspect'], deck.get('aspect2'), 'basic') or all_aspects and faction in ('aggression', 'justice', 'leadership', 'protection') or off_aspect(card), f'{code} is neither {deck["aspect"]}, basic nor an identity card: {deck_id}')
             # Required identity quantities override the general title limit (Wakanda Forever: five).
             if code in signature: continue
             if card.get('is_unique'):

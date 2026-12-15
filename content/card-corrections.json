@@ -218,6 +218,42 @@
         "name": "Attack on Xavier's"
       },
       "reason": "Main scheme 2A of Mansion Attack prints \"Attack on Xavier's\" on all four identical sides (126A–129A), so the order cannot be deduced; MarvelCDB names it after its back, The Courtyard."
+    },
+    "34031": {
+      "fields": {
+        "text": "Peril.\n<b>When Revealed</b>: If Dark Phoenix is in play, she activates against you. If Dark Phoenix is not in play, place 1 threat on Consume the World and this card gains surge."
+      },
+      "reason": "Fiery Rage omits its reveal effect in the pinned snapshot. Verified against the printed card."
+    },
+    "34028": {
+      "fields": {
+        "text": "<b><i>Give to the Jean Grey player.</i></b>\n<b>When Revealed</b>: If you have the [[Unleashed]] trait, search the encounter deck, discard pile, and set-aside area for Dark Phoenix and reveal her. Then, remove Burning Hunger from the game. If you have the [[Restrained]] trait, remove 1 power counter from Phoenix Force and this card gains surge. Discard this card."
+      },
+      "reason": "Burning Hunger has no text in the pinned snapshot. Transcribed from the printed obligation."
+    },
+    "38001a": {
+      "fields": {
+        "text": "<i>Skin Contact</i> − <b>Action</b>: Find Touched and attach it to another character. You gain each of the attached character's [[TRAITS]] until the end of the round. (Limit once per round.)\n<b>Forced Response</b>: After the player phase begins, find Touched and set it aside."
+      },
+      "reason": "Rules Reference v1.8, Rogue Hero Pack errata. Find Touched before moving it."
+    },
+    "38001b": {
+      "fields": {
+        "text": "<b>Setup</b>: Find your Touched upgrade and set it aside.\n<i>Withdrawn</i> − <b>Forced Response</b>: After you change to this form, find Touched and set it aside."
+      },
+      "reason": "Rules Reference v1.8, Rogue Hero Pack errata. Find Touched before moving it."
+    },
+    "38007": {
+      "fields": {
+        "text": "<b>Hero Action</b>: Find Touched and attach it to a character other than Rogue and deal 2 damage to that character → heal 2 damage from Rogue and ready her. You gain each of the attached character's [[TRAITS]] until the end of the round."
+      },
+      "reason": "Rules Reference v1.8, Rogue Hero Pack errata. Find Touched before moving it."
+    },
+    "38026": {
+      "fields": {
+        "text": "<b>When Defeated</b>: The defeating player searches the encounter deck and discard pile for a copy of the Misled treachery and shuffles it into their deck."
+      },
+      "reason": "Rules Reference v1.8, Rogue Hero Pack errata. Identify the defeating player."
     }
   }
 }

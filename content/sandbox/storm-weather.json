@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "storm-weather",
+  "name": "Storm: Weather Control",
+  "group": "Cycle 6",
+  "description": "Open the Weather deck, then use Weather Control to switch Clear Skies to Thunderstorm. Deal 2 damage to Rhino and inspect the new deck.",
+  "setup": { "identity": "storm", "scenario": "rhino", "modules": ["shadow_king"] },
+  "hand": ["36009", "36011", "36027", "36028"],
+  "upgrades": ["36006", "36007"]
+}

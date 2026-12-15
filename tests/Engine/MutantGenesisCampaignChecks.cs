@@ -104,6 +104,29 @@ static class MutantGenesisCampaignChecks
             return s;
         }
 
+        Test("C15.6 Cyclops and Phoenix retain roles and reset Phoenix Force between chapters", () =>
+        {
+            var run = NewRun();
+            CampaignLaunchSeat[] pair = [new("cyclops", "cyclops-leadership", "leadership", null), new("phoenix", "phoenix-justice", "justice", null)];
+            var game = MulliganAll(e.Create("mg-pair", 5, setup: Launch(run, pair)));
+            foreach (var choice in new[] { "brawler", "skip", "skip", "commander", "skip", "skip" })
+                game = Choose(game, choice);
+            CardInstance Force(GameState state) => state.ZonesOf(1)[Zone.Upgrades].Select(id => state.Cards[id]).Single(card => card.DefinitionId == "34002a");
+            Force(game).Counters["power"] = 1;
+            game.Phase = Phase.GameOver;
+            game.Result = "Victory";
+            game.Queue.Clear();
+            CampaignPlay.Record(c, campaign, run, game, now);
+            run = JsonSerializer.Deserialize<CampaignRun>(JsonSerializer.Serialize(run))!;
+            Check(run.ChapterIndex == 1 && Logged(run, "role", 1) == "brawler" && Logged(run, "role", 2) == "commander", "Roles restored after victory");
+            var next = Launch(run, pair);
+            var second = MulliganAll(e.Create("mg-pair-next", 5, setup: next));
+            second = Settle(second, st => st.Decision!.Options[0].Value);
+            Check(Force(second).Counters["power"] == 4, "Fresh Phoenix Force");
+            CampaignPlay.Record(c, campaign, run, Finish(next, false), now);
+            Check(run.ChapterIndex == 1, "Defeat permits a retry");
+        });
+
         Test("campaign structure: 5 chapters in order, all campaign cards supported, prologues and instructions present", () =>
         {
             Check(campaign.Chapters.Select(x => x.Id).SequenceEqual(["sabretooth", "project-wideawake", "master-mold", "mansion-attack", "magneto"]), "Chapter IDs in order");

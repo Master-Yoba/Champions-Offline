@@ -19,6 +19,7 @@ internal abstract class CardScript
     public virtual bool UsesAttackInitiationWindow => false;
     public virtual bool PlayFromDiscard => false;
     // A card in play (`holder`) whose attached cards (`Zone.Captured`) may be played as if in hand (Hawkeye's Quiver).
+    public virtual bool AttachedAllyEntersExhausted=>false;
     public virtual bool PlaysAttachedCard(GameEngine e, GameState s, string holder, string card) => false;
     // The payment for a card this card holds was cancelled (The Bifrost returns the ally to the deck).
     public virtual void PaymentCancelled(GameEngine e, GameState s, string holder, string card) { }
@@ -69,6 +70,7 @@ internal abstract class CardScript
     public virtual bool SpentForAnyPlayer(GameEngine e, GameState s, string id) => false;
     // "When a player card would be placed into a discard pile from play, exhaust [this card] → shuffle that card into its
     // owner's deck instead" (Pinpoint): pays its cost and returns true to replace the discard of `card`.
+    public virtual bool ReplacesMinionDeparture(GameEngine e,GameState s,string source,string minion)=>false;
     public virtual bool ReplacesDiscardFromPlay(GameEngine e, GameState s, string id, string card) => false;
     // On an attachment on your identity: the type each card in your hand's printed resource is treated as (Haywire: Energy).
     public virtual string? HandResourceSymbol(GameEngine e, GameState s, string id) => null;
@@ -105,6 +107,9 @@ internal abstract class CardScript
     public virtual bool PreventsReadyAndFormChange => false;
     // An attachment on an identity in hero form stopping it from changing to alter-ego form (Targeted for Elimination, while
     // engaged with a SENTINEL minion). Static: read where the form change is checked.
+    public virtual bool SharedSupportModifiers=>false;
+    public virtual bool BlocksHeroChange=>false;
+    public virtual void OnDetached(GameEngine e,GameState s,string id,string host){}
     public virtual bool BlocksAlterEgoChange(GameState s, string id) => false;
     // "Attached character cannot ready" without the form-change half (Restrained).
     public virtual bool PreventsReady => PreventsReadyAndFormChange;
@@ -118,6 +123,11 @@ internal abstract class CardScript
     public virtual int ExtraWhenRevealed => 0;
     public virtual void MainSchemeCompleted(GameEngine e, GameState s, string id) { }
     // On the main scheme: a losing condition of its own, checked as the queue advances (The Grand Collection); the message.
+    public virtual bool SuppressAmplify(GameState s,string id)=>false;
+    public virtual void OnUpgradeAttached(GameEngine e,GameState s,string id,string target){}
+    public virtual CardDefinition AllyDefinition(CardDefinition card)=>card;
+    public virtual bool BlocksActivation(GameState s,string id,string enemy)=>false;
+    public virtual bool ReplacesAttackDamage(GameEngine e,GameState s,string id,string target,int amount)=>false;
     public virtual string? LossCondition(GameEngine e, GameState s, string id) => null;
     // On the main scheme: a winning condition of its own ("If there is no threat here, the players win": The Great Escape).
     public virtual string? WinCondition(GameEngine e, GameState s, string id) => null;
@@ -147,6 +157,10 @@ internal abstract class CardScript
     public virtual int EnemyDamageReduction(GameEngine e, GameState s, string id, string target) => 0;
     // A card in play increasing any amount of damage an enemy takes ("Increase all damage Venom takes by 1": the Ringing Bell
     // Tower), never an amount of 0.
+    public virtual bool TakesFirstTurn => false;
+    public virtual int AttackDamageBonusAgainst(GameState s, string source, string target) => 0;
+    public virtual int AllyAttackConsequenceReduction(GameState s, string source, string target) => 0;
+    public virtual bool GrantsOverkillAgainst(GameState s, string source, string target) => false;
     public virtual int EnemyDamageIncrease(GameEngine e, GameState s, string id, string target) => 0;
     // A card in play offering the attacking player to replace damage an attack would deal to `target` ("you may place that
     // many chime counters here instead": the Quiet Bell Tower): the choice's label, or null. Accepted, ReplaceAttackDamage
@@ -462,6 +476,7 @@ internal abstract class CardScript
     // Boost icons this card in play adds to an encounter card (The Next Evolution: +1 on each).
     public virtual int BoostIconModifier(GameEngine e, GameState s, string source, string card) => 0;
     // Added to this ally's basic power as it is used (Scarlet Witch: the boost icons of a discarded encounter card).
+    public virtual int ExtraAttackConsequence(GameState s,string id,string enemy)=>0;
     public virtual int AllyPowerBonus(GameEngine e, GameState s, string id, bool attack) => 0;
     // This enemy's attacks deal indirect damage (Starshark).
     public virtual bool AttackDealsIndirect(GameEngine e, GameState s, string id) => false;

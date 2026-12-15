@@ -595,6 +595,23 @@ var heldPhantom=georgeDto.GetProperty("hand").EnumerateArray().FirstOrDefault(x=
 Assert(heldPhantom.ValueKind==JsonValueKind.Object&&heldPhantom.GetProperty("isPhantom").GetBoolean()&&heldPhantom.GetProperty("faceUp").GetBoolean()&&heldPhantom.GetProperty("cardId").GetString()=="27002","George Stacy's held event is a face-up phantom beside the hand");
 Console.WriteLine("C12.6 frozen DTO checks passed: an event held facedown by George Stacy, playable as if from hand.");
 
+state=engine.CreateSandbox("weather-contract",new("weather","Weather","",new("storm","rhino",["shadow_king"])));
+var weather=Player(Check());
+Assert(weather.GetProperty("weatherDeckCount").GetInt32()==3 &&
+    weather.GetProperty("weatherDeck").EnumerateArray().Select(c=>c.GetProperty("cardId").GetString()).Order().SequenceEqual(new[]{"36003","36004","36005"}),
+    "Weather deck excludes the active Clear Skies");
+Apply(new(CommandKind.UseAbility,state.Player.Id,state.Player.IdentityId));
+state=engine.Restore(engine.Checkpoint(state));
+var swap=state.Decision!;
+Apply(new(CommandKind.Choose,state.Player.Id,DecisionId:swap.Id,ChoiceId:swap.Options.Single(o=>state.Cards[o.Value].DefinitionId=="36004").Id));
+Assert(Player(Check()).GetProperty("weatherDeck").EnumerateArray().Any(c=>c.GetProperty("cardId").GetString()=="36002"),"Clear Skies returned to the deck");
+Console.WriteLine("C15.4 weather deck and restored swap passed.");
+state=engine.CreateSandbox("charge-contract",new("charge","Charge","",new("gambit","rhino",["exodus"]),IdentityCounters:new(){{"charge",2}}));
+Apply(new(CommandKind.UseAbility,state.Player.Id,state.Player.IdentityId));
+var chargeToken=Player(Check()).GetProperty("tokens").EnumerateArray().Single(t=>t.GetProperty("type").GetString()=="Charge");
+Assert(chargeToken.GetProperty("count").GetInt32()==3,"Charged identity token");
+Console.WriteLine("C15.5 identity Charge token passed.");
+
 // G4: deck builder replies decode as the pinned client's contracts, with no field the client does not know.
 await DeckBuilderContracts();
 async Task DeckBuilderContracts()
@@ -679,7 +696,7 @@ async Task CampaignContracts()
 
         // Offline Edition client pages: Cards library, Records, Achievements, Nameplates.
         var libIndex=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryIndexDto>(await Call("GET","/api/library"));
-        Assert(libIndex.Heroes.Count==37&&libIndex.Villains.Count==33&&libIndex.Sets.Count>=60,$"Library index counts: {libIndex.Heroes.Count}/{libIndex.Villains.Count}/{libIndex.Sets.Count}");
+        Assert(libIndex.Heroes.Count==engine.Catalog.SupportedIdentityList.Count&&libIndex.Villains.Count==33&&libIndex.Sets.Count>=60,$"Library index counts: {libIndex.Heroes.Count}/{libIndex.Villains.Count}/{libIndex.Sets.Count}");
         var heroDetail=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryDetailDto>((await adapter.HandleAsync(new("GET","/api/library/hero",null,"profile:contract"){Query=new Dictionary<string,string>{["name"]="Spider-Man"}},default)).Payload);
         Assert(heroDetail.Kind=="heroes"&&heroDetail.Sections.Count>=3,"Hero library detail");
         var villainDetail=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryDetailDto>(await Call("GET","/api/library/villain/rhino"));
@@ -697,7 +714,7 @@ async Task CampaignContracts()
         var achProgress=await Call("GET","/api/achievements/progress");
         Assert(achProgress.GetProperty("first_win").GetProperty("isUnlocked").GetBoolean(),"Achievement unlock persisted");
         var nameplates=Decode<MarvelChampions.Web.Shared.Contracts.MyNameplatesDto>(await Call("GET","/api/nameplates/me"));
-        Assert(nameplates.Heroes.Count==37&&nameplates.Villains.Count==33&&nameplates.Available==(37+33)*3,"Nameplates subjects");
+        Assert(nameplates.Heroes.Count==engine.Catalog.SupportedIdentityList.Count&&nameplates.Villains.Count==33&&nameplates.Available==(engine.Catalog.SupportedIdentityList.Count+33)*3,"Nameplates subjects");
         var updatedNp=Decode<MarvelChampions.Web.Shared.Contracts.MyNameplatesDto>(await Call("PUT","/api/nameplates/me",new{wornTitleId="hero:spider-man:t1",hidden=true,dynamic=1}));
         Assert(updatedNp.WornTitleId=="hero:spider-man:t1"&&updatedNp.Hidden&&updatedNp.Dynamic==MarvelChampions.Web.Shared.Contracts.NameplateDynamic.Hero,"Nameplate preferences updated");
         var reportReply=await Call("POST","/api/feedback",new{gameSessionId=launched.GameId,turnNumber=1,phase="Player",category="Bug",text="Local diagnostic test",heroName="Spider-Man",villainName="Crossbones",contextJson="{\"test\":true}"});

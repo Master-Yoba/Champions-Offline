@@ -91,6 +91,8 @@ public sealed partial class GameEngine
     {
         PlaceEvent(s,id,Script(s,id).EventDestination(this,s,id));
         s.Cards[id].Counters.Remove("event:damage");s.Cards[id].Counters.Remove("event:threat");
+        s.Cards[id].Counters.Remove("event:pierce-first");
+        s.Cards[id].Counters.Remove("event:charges");
         OpenAfterWindow(s,WindowKind.EventPlayed,id,s.Player.IdentityId);
     }
     // Counterspell: an attachment on your hero cancels an event you play, then is discarded. Status
@@ -128,7 +130,7 @@ public sealed partial class GameEngine
     // activation ("Each boost card gains [boost]").
     public int AmplifyIcons(GameState s)=>AmplifySources(s).Sum(x=>x.Count);
     public IEnumerable<(string Id,int Count)> AmplifySources(GameState s)=>s.Zones[Zone.MainScheme].Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments])
-        .Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Villain]).Concat(s.Zones[Zone.Minions]).Select(id=>(id,Definition(s,id).Amplify)).Where(x=>x.Item2>0);
+        .Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Villain]).Concat(s.Zones[Zone.Minions]).Select(id=>(id,Script(s,id).SuppressAmplify(s,id)?0:Definition(s,id).Amplify)).Where(x=>x.Item2>0);
     // The boost icons on an encounter card: printed, its own bonus (Time-Travel Tactics) and cards in play (The Next
     // Evolution).
     public int BoostIcons(GameState s,string id)=>Math.Max(0,Definition(s,id).Boost+Script(s,id).BoostIconBonus(this,s,id)+ModifierSources(s).Sum(m=>Script(s,m).BoostIconModifier(this,s,m,id)));

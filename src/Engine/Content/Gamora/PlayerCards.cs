@@ -103,15 +103,15 @@ internal sealed class DraxAlly : CardScript
 }
 // Hero Action (attack/thwart): deal 2 damage to an enemy. Remove 2 threat from a scheme. Stunned or confused cancels all of
 // it, removing each of those status cards (RR Labeled Ability; FFG ruling July 2023).
-[Card("18020")]
+[Card("18020","37020","37019","38020")]
 internal sealed class HitAndRun : CardScript
 {
     public override List<string> PlayTargets(GameEngine e, GameState s, string id) => e.EnemyTargets(s, true);
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)
     {
         if (e.CancelLabelled(s, id)) return;
-        e.QueueTarget(s, id, EffectKind.Damage, 2, "attack");
-        e.QueueTarget(s, id, EffectKind.RemoveThreat, 2, "scheme");
+        e.QueueTarget(s, id, EffectKind.Damage, s.Cards[id].DefinitionId is "37019" or "38020"?4:2, "attack");
+        e.QueueTarget(s, id, EffectKind.RemoveThreat, s.Cards[id].DefinitionId is "37019" or "38020"?4:2, "scheme");
     }
 }
 // Hero Action (attack): deal 2 damage to the villain (5 instead if there is no threat on the main scheme).

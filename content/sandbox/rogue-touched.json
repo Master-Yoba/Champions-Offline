@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "rogue-touched",
+  "name": "Rogue: Skin Contact",
+  "group": "Cycle 6",
+  "description": "Use Skin Contact on Rhino, then play Southern Cross. Check the stun and the attack bonus from Rogue’s Jacket.",
+  "setup": { "identity": "rogue", "scenario": "rhino", "modules": ["reavers"] },
+  "hand": ["38006", "38021", "38022", "38007"],
+  "upgrades": ["38004"]
+}

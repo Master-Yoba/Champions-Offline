@@ -31,7 +31,7 @@ internal sealed class Quake : CardScript
         Exhaust(s,effect.SourceId);if(s.Zones[Zone.Minions].Contains(effect.TargetId!))e.Prepend(s,new Effect(EffectKind.Damage,effect.SourceId,effect.TargetId,2,Detail:"damage"));
     }
 }
-[Card("08013")]
+[Card("08013","37014")]
 internal sealed class StealthStrike : CardScript
 {
     // Hero Action (attack): deal 4 damage to an enemy. If it is defeated by this attack, remove 2 threat from a scheme.

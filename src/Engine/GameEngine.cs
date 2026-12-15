@@ -77,8 +77,10 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         if (scenario.ModulesSetAside) foreach (var set in setup.Modules) foreach (var (code, quantity) in Catalog.EncounterSetCards(set)) for (var i = 0; i < quantity; i++) Add(code, Zone.SetAside);
         foreach (var card in setup.Campaign?.EncounterCards ?? []) Add(card, Zone.EncounterDeck);
         foreach (var card in Catalog.InvocationCards(identity)) Add(card, Zone.InvocationDeck);
+        foreach (var card in Catalog.WeatherCards(identity)) Add(card, Zone.WeatherDeck);
         Shuffle(s, Zone.PlayerDeck, random); Shuffle(s, Zone.EncounterDeck, random);
         if (s.Zones[Zone.InvocationDeck].Count > 0) Shuffle(s, Zone.InvocationDeck, random);
+        if (s.Zones[Zone.WeatherDeck].Count > 0) Shuffle(s, Zone.WeatherDeck, random);
         AddSeats(s, setup, Add);
         // RR Appendix II, step 3: the players select a first player; setup steps "in player order" start with them,
         // and they mulligan first.
@@ -114,8 +116,10 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
             if (encounter.ContainsKey(identity.Obligation)) add(identity.Obligation, Zone.EncounterDeck);
             foreach (var (code, quantity) in nemesis.OrderBy(p => p.Key, StringComparer.Ordinal)) for (var i = 0; i < quantity; i++) add(code, Zone.SetAside);
             foreach (var card in Catalog.InvocationCards(identity)) add(card, Zone.InvocationDeck);
+            foreach (var card in Catalog.WeatherCards(identity)) add(card, Zone.WeatherDeck);
             Shuffle(s, Zone.PlayerDeck, random);
             if (s.Zones[Zone.InvocationDeck].Count > 0) Shuffle(s, Zone.InvocationDeck, random);
+            if (s.Zones[Zone.WeatherDeck].Count > 0) Shuffle(s, Zone.WeatherDeck, random);
         }
         s.CurrentPlayer = 0;
         Shuffle(s, Zone.EncounterDeck, random);
@@ -176,8 +180,8 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
     // other R7 fields default to one player holding the first player token and the active villain.
     private static string Migrate(string json)
     {
-        // A checkpoint written since C8.2 has every zone; only older ones need the JSON rewritten.
-        if (json.Contains("\"VictoryDisplay\":", StringComparison.Ordinal) && json.Contains($"\"SchemaVersion\":{SchemaVersion},", StringComparison.Ordinal)) return json;
+        // A checkpoint written since C15.4 has every zone; only older ones need the JSON rewritten.
+        if (json.Contains("\"WeatherDeck\":", StringComparison.Ordinal) && json.Contains($"\"SchemaVersion\":{SchemaVersion},", StringComparison.Ordinal)) return json;
         if (System.Text.Json.Nodes.JsonNode.Parse(json) is not System.Text.Json.Nodes.JsonObject node
             || node["SchemaVersion"]?.GetValue<int>() is not (>= 6 and <= SchemaVersion) || node["Zones"] is not System.Text.Json.Nodes.JsonObject zones) return json;
         var version = node["SchemaVersion"]!.GetValue<int>();
@@ -186,7 +190,10 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
             foreach (var (single, list) in new[] { ("Player", "Players"), ("Villain", "Villains") })
                 if (node[single] is { } value) { node.Remove(single); node[list] = new System.Text.Json.Nodes.JsonArray(value); }
         // Zones added later (C5.7 the Invocation deck; C8.2 The Collection and the victory display) start empty.
-        foreach (var zone in new[] { Zone.InvocationDeck, Zone.InvocationDiscard, Zone.Collection, Zone.VictoryDisplay }) zones.TryAdd(zone.ToString(), new System.Text.Json.Nodes.JsonArray());
+        foreach (var zone in new[] { Zone.InvocationDeck, Zone.InvocationDiscard, Zone.Collection, Zone.VictoryDisplay, Zone.WeatherDeck }) zones.TryAdd(zone.ToString(), new System.Text.Json.Nodes.JsonArray());
+        if(node["Players"] is System.Text.Json.Nodes.JsonArray players)
+            foreach(var player in players)if(player?["Zones"] is System.Text.Json.Nodes.JsonObject personal)
+                personal.TryAdd(nameof(Zone.WeatherDeck),new System.Text.Json.Nodes.JsonArray());
         // Keep the zones in declaration order, as a new game writes them.
         var ordered = zones.OrderBy(pair => Enum.TryParse<Zone>(pair.Key, out var zone) ? (int)zone : int.MaxValue).Select(pair => pair.Key).ToList();
         foreach (var key in ordered) { var value = zones[key]; zones.Remove(key); zones[key] = value; }
@@ -260,8 +267,11 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
                     case CommandKind.Attack: case CommandKind.Thwart: BasicPower(s, command); break;
                     case CommandKind.AllyAttack: case CommandKind.AllyThwart: AllyPower(s, command); break;
                     case CommandKind.Recover:
-                        Require(CanRecover(s), "Cannot recover now"); Exhaust(s, s.Player.IdentityId); Heal(s, s.Player.IdentityId, Value(s, s.Player.IdentityId, Stat.Recovery));
-                        QueueTriggers(s, CollectTriggers(s, new(EventKind.Recovered, s.Player.IdentityId)), prepend: false); break;
+                        Require(CanRecover(s), "Cannot recover now"); Exhaust(s, s.Player.IdentityId);
+                        var replacements=CollectTriggers(s,new(EventKind.Recovering,s.Player.IdentityId));
+                        QueueTriggers(s,replacements,prepend:false);
+                        s.Queue.Add(new(EffectKind.BasicRecovery,s.Player.IdentityId,Cards:replacements.Select(t=>t.SourceId).ToList()));
+                        break;
                     case CommandKind.InitiatePlay: BeginPayment(s, command); break;
                     case CommandKind.CancelPayment:
                         Require(s.Payment is not null, "No pending payment");
@@ -376,12 +386,14 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
     // The next player after the one acting now, in player order from the first player; null after the last.
     internal static int? NextInOrder(GameState s)
     {
-        var order=PlayerOrder(s).ToList();var at=order.IndexOf(s.Player);
+        var order=PlayerOrder(s).ToList();
+        if(s.Phase==Phase.Player && s.PrioritySeat is int first && order.Remove(s.Players[first])) order.Insert(0,s.Players[first]);
+        var at=order.IndexOf(s.Player);
         return at>=0&&at+1<order.Count?s.Players.IndexOf(order[at+1]):null;
     }
-    public CardDefinition Definition(GameState s, string id) => s.Cards[id].FacedownSourceId is {} source ? Script(s, source).FacedownMinionDefinition!
+    public CardDefinition Definition(GameState s, string id) => s.Cards[id].AllySourceId is {} upgrade ? Script(s,upgrade).AllyDefinition(Catalog.Definitions[s.Cards[id].DefinitionId]) : s.Cards[id].FacedownSourceId is {} source ? Script(s, source).FacedownMinionDefinition!
         : s.Cards[id].MinionSourceId is {} role ? Script(s, role).MinionDefinition(Catalog.Definitions[s.Cards[id].DefinitionId])! : Catalog.Definitions[s.Cards[id].DefinitionId];
-    internal static CardScript Script(GameState s, string id) => CardRegistry.For(s.Cards[id].FacedownSourceId is null && s.Cards[id].MinionSourceId is null && !TextBlanked(s, id) ? s.Cards[id].DefinitionId : "");
+    internal static CardScript Script(GameState s, string id) => CardRegistry.For(s.Cards[id].AllySourceId is null && s.Cards[id].FacedownSourceId is null && s.Cards[id].MinionSourceId is null && !TextBlanked(s, id) ? s.Cards[id].DefinitionId : "");
     // The identity of the player acting now (the setup's own for the first player).
     // The current player's identity, as its current version (Ironheart's Level Up!).
     public IdentityDefinition Identity(GameState s) => Catalog.Identities[s.Player.Identity ?? s.Setup.Identity].AtVersion(s.Player.Version);
