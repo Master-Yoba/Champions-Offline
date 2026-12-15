@@ -25,9 +25,7 @@ jobs:
           - os: windows-latest
             rid: win-x64
           - os: macos-latest
-            rid: osx-arm64
-          - os: macos-latest
-            rid: osx-x64
+            rid: macos-universal
     runs-on: ${{ matrix.os }}
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
@@ -61,7 +59,7 @@ jobs:
         shell: bash
         run: |
           archive=$(ls dist/champions-offline-* | grep -v '\.sha256$' | head -n 1)
-          python3 scripts/test-release.py "$archive" --rid ${{ matrix.rid }}
+          python3 scripts/test-release.py "$archive" --rid ${{ matrix.rid }} ${{ matrix.rid == 'macos-universal' && '--expect-arch arm64' || '' }}
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -69,8 +67,20 @@ jobs:
           name: release-${{ matrix.rid }}
           path: dist/*
 
-  publish:
+  macos-intel:
     needs: build
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-macos-universal
+          path: dist
+      - name: Test the same universal DMG on Intel
+        run: python3 scripts/test-release.py dist/*.dmg --rid macos-universal --expect-arch x86_64
+
+  publish:
+    needs: [build, macos-intel]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -85,7 +95,7 @@ jobs:
           generate_release_notes: true
           body: |
             ## Quick Start
-            1. Download the build for your platform (`win-x64.zip`, `linux-x64.tar.gz`, `osx-arm64.dmg` for Apple Silicon, or `osx-x64.dmg` for Intel Mac).
+            1. Download the build for your platform (`win-x64.zip`, `linux-x64.tar.gz`, or `macos-universal.dmg` for Apple Silicon and Intel Macs).
             2. Launch **Marvel Champions: Offline Edition** (`ChampionsOffline.exe` on Windows, `./ChampionsOffline` on Linux, or drag `Marvel Champions Offline Edition.app` to Applications on macOS).
             3. Click **Download Card Assets** in the launcher (or manually download `champions-offline-card-assets-v1.zip` from [assets-v1](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1) and click **Import Assets Zip...**).
             4. Optionally enable **Allow LAN access** and click **Start Game**.

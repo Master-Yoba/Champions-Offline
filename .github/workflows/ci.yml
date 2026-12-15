@@ -71,7 +71,7 @@ jobs:
           - os: windows-latest
             rid: win-x64
           - os: macos-latest
-            rid: osx-arm64
+            rid: macos-universal
     runs-on: ${{ matrix.os }}
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
@@ -91,4 +91,25 @@ jobs:
         run: |
           python3 scripts/package-release.py --rid ${{ matrix.rid }} --version ci --out-dir dist
           archive=$(ls dist/champions-offline-* | grep -v '\.sha256$' | head -n 1)
-          python3 scripts/test-release.py "$archive" --rid ${{ matrix.rid }}
+          python3 scripts/test-release.py "$archive" --rid ${{ matrix.rid }} ${{ matrix.rid == 'macos-universal' && '--expect-arch arm64' || '' }}
+
+      - name: Upload the universal DMG for native Intel testing
+        if: matrix.rid == 'macos-universal'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos-universal
+          path: dist/*.dmg
+          if-no-files-found: error
+          retention-days: 1
+
+  macos-intel:
+    needs: package-smoke
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-macos-universal
+          path: dist
+      - name: Test the same universal DMG on Intel
+        run: python3 scripts/test-release.py dist/*.dmg --rid macos-universal --expect-arch x86_64

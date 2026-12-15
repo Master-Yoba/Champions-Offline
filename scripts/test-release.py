@@ -57,11 +57,31 @@ def extract_release(archive: Path, tmp: Path) -> Path:
     raise SystemExit(f'Unsupported archive format: {archive}')
 
 
+def verify_universal(pkg_root: Path, expected_arch: str):
+    native = platform.machine()
+    if native not in ('arm64', 'x86_64') or (expected_arch and expected_arch != native):
+        raise SystemExit(f'Expected native {expected_arch or "macOS"} runner, got {native}')
+    for entry in (pkg_root / 'ChampionsOffline', pkg_root / 'app/Host'):
+        subprocess.run(['lipo', str(entry), '-verify_arch', 'arm64', 'x86_64'], check=True)
+        for arch in ('arm64', 'x86_64'):
+            binary = entry.parent / arch / entry.name
+            if not os.access(binary, os.X_OK):
+                raise SystemExit(f'Missing executable: {binary}')
+            subprocess.run(['lipo', str(binary), '-verify_arch', arch], check=True)
+            # Prevent an accidental fallback to the other runtime during the native test.
+            if arch != native:
+                binary.unlink()
+    print(f'Universal launcher and Host verified, running native {native} smoke test')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', help='Path to built release archive (.tar.gz, .zip, or .dmg)')
-    parser.add_argument('--rid', required=True, choices=['linux-x64', 'win-x64', 'osx-arm64', 'osx-x64'])
+    parser.add_argument('--rid', required=True, choices=['linux-x64', 'win-x64', 'osx-arm64', 'osx-x64', 'macos-universal'])
+    parser.add_argument('--expect-arch', choices=['arm64', 'x86_64'])
     args = parser.parse_args()
+    if args.rid == 'macos-universal' and not args.archive.endswith('.dmg'):
+        parser.error('Expected a universal .dmg')
 
     archive = Path(args.archive).resolve()
     if not archive.exists():
@@ -80,6 +100,9 @@ def main():
         for req in [launcher, host, pkg_root / 'assets/mvp/asset-map.json', pkg_root / '.local/host-client/prepared.json', pkg_root / '.local/rebuilt-client/build.json']:
             if not req.is_file():
                 raise SystemExit(f'Missing required packaged file: {req}')
+
+        if args.rid == 'macos-universal':
+            verify_universal(pkg_root, args.expect_arch)
 
         # Skip native execution when cross-compiling (e.g. osx-x64 on arm64 macOS without Rosetta)
         is_cross = (args.rid == 'osx-x64' and platform.machine() == 'arm64')

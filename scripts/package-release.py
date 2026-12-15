@@ -148,9 +148,61 @@ def package_assets_only(out_dir: Path, version: str, include_future_art: bool = 
     print(f'Card assets archive: {archive} ({len(added)} files, {archive.stat().st_size:,} bytes, sha256={sha})')
 
 
+def publish_runtime(rid: str, host_dir: Path, launcher_dir: Path, include_launcher: bool):
+    dotnet = dotnet_cmd()
+    run([
+        dotnet, 'publish', 'src/Host/Host.csproj',
+        '-c', 'Release',
+        '-r', rid,
+        '--self-contained', 'true',
+        '--source', 'https://api.nuget.org/v3/index.json',
+        '-p:RestoreLockedMode=false',
+        '-p:RestoreForceEvaluate=true',
+        '-p:PublishSingleFile=false',
+        '--nologo',
+        '-o', str(host_dir),
+    ])
+
+    if include_launcher and (ROOT / 'src/Launcher/Launcher.csproj').exists():
+        launcher_stage = ROOT / f'.local/launcher-stage-{rid}'
+        if launcher_stage.exists():
+            shutil.rmtree(launcher_stage)
+        launcher_stage.mkdir(parents=True)
+        run([
+            dotnet, 'publish', 'src/Launcher/Launcher.csproj',
+            '-c', 'Release',
+            '-r', rid,
+            '--self-contained', 'true',
+            '-p:PublishSingleFile=true',
+            '-p:IncludeNativeLibrariesForSelfExtract=true',
+            '--nologo',
+            '-o', str(launcher_stage),
+        ])
+        launcher_bin = 'ChampionsOffline.exe' if rid == 'win-x64' else 'ChampionsOffline'
+        shutil.copy2(launcher_stage / launcher_bin, launcher_dir / launcher_bin)
+        if rid != 'win-x64':
+            (launcher_dir / launcher_bin).chmod(0o755)
+        shutil.rmtree(launcher_stage)
+
+
+def publish_universal(stage: Path):
+    # Publish both self-contained runtimes, keeping a single shared content tree.
+    for arch, rid in [('arm64', 'osx-arm64'), ('x86_64', 'osx-x64')]:
+        (stage / arch).mkdir()
+        publish_runtime(rid, stage / 'app' / arch, stage / arch, True)
+
+    # Keep both existing entry points stable for Finder, the GUI and play.sh.
+    bootstrap = stage / 'ChampionsOffline'
+    run(['xcrun', 'clang', '-arch', 'arm64', '-arch', 'x86_64',
+         '-mmacosx-version-min=12.0', '-Os', '-Wall', '-Wextra', '-Werror',
+         'tools/Package/macos-bootstrap.c', '-o', str(bootstrap)])
+    run(['codesign', '--force', '--sign', '-', str(bootstrap)])
+    shutil.copy2(bootstrap, stage / 'app' / 'Host')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--rid', choices=['linux-x64', 'win-x64', 'osx-arm64', 'osx-x64'], default='linux-x64')
+    parser.add_argument('--rid', choices=['linux-x64', 'win-x64', 'osx-arm64', 'osx-x64', 'macos-universal'], default='linux-x64')
     parser.add_argument('--version', default='dev')
     parser.add_argument('--out-dir', default='.local/releases')
     parser.add_argument('--with-art', action='store_true', help='Bundle assets/mvp/cards/ inside the OS release archive')
@@ -164,6 +216,12 @@ def main():
     if args.assets_only:
         package_assets_only(out_dir, args.version, include_future_art=args.include_future_art)
         return
+
+    if args.rid == 'macos-universal':
+        if args.no_launcher:
+            parser.error('The universal app requires the GUI launcher')
+        if not all(shutil.which(tool) for tool in ('hdiutil', 'xcrun', 'codesign')):
+            parser.error('Building a universal DMG requires macOS and Xcode command line tools')
 
     rebuilt = not args.frozen_client
     run(['node', 'scripts/prepare-host-client.mjs'])
@@ -179,40 +237,10 @@ def main():
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
 
-    dotnet = dotnet_cmd()
-    run([
-        dotnet, 'publish', 'src/Host/Host.csproj',
-        '-c', 'Release',
-        '-r', args.rid,
-        '--self-contained', 'true',
-        '--source', 'https://api.nuget.org/v3/index.json',
-        '-p:RestoreLockedMode=false',
-        '-p:RestoreForceEvaluate=true',
-        '-p:PublishSingleFile=false',
-        '--nologo',
-        '-o', str(stage / 'app'),
-    ])
-
-    if not args.no_launcher and (ROOT / 'src/Launcher/Launcher.csproj').exists():
-        launcher_stage = ROOT / f'.local/launcher-stage-{args.rid}'
-        if launcher_stage.exists():
-            shutil.rmtree(launcher_stage)
-        launcher_stage.mkdir(parents=True)
-        run([
-            dotnet, 'publish', 'src/Launcher/Launcher.csproj',
-            '-c', 'Release',
-            '-r', args.rid,
-            '--self-contained', 'true',
-            '-p:PublishSingleFile=true',
-            '-p:IncludeNativeLibrariesForSelfExtract=true',
-            '--nologo',
-            '-o', str(launcher_stage),
-        ])
-        launcher_bin = 'ChampionsOffline.exe' if args.rid == 'win-x64' else 'ChampionsOffline'
-        shutil.copy2(launcher_stage / launcher_bin, stage / launcher_bin)
-        if args.rid != 'win-x64':
-            (stage / launcher_bin).chmod(0o755)
-        shutil.rmtree(launcher_stage)
+    if args.rid == 'macos-universal':
+        publish_universal(stage)
+    else:
+        publish_runtime(args.rid, stage / 'app', stage, not args.no_launcher)
 
     current = json.loads((ROOT / 'vendor/client/current.json').read_text())
     snapshot_id = current['snapshotId']
@@ -285,7 +313,7 @@ def main():
     if args.rid == 'win-x64':
         archive = out_dir / f'{name}.zip'
         write_zip(stage, archive, name)
-    elif args.rid.startswith('osx-') and shutil.which('hdiutil'):
+    elif args.rid == 'macos-universal' or (args.rid.startswith('osx-') and shutil.which('hdiutil')):
         archive = build_macos_dmg(stage, out_dir, name, args.version)
     else:
         archive = out_dir / f'{name}.tar.gz'
