@@ -352,7 +352,7 @@ public sealed partial class EngineProjection(GameEngine engine)
         var phase=s.Phase switch {Phase.Mulligan=>"Mulligan Phase",Phase.Discard=>"Discard Phase",Phase.Villain or Phase.VillainBoundary=>"Villain Phase",Phase.GameOver=>"Game Over",_=>"Player Phase"};
         // The client treats zero as unsequenced. Undo creates a new revision too.
         var root=Obj(new {
-            gameId=s.GameId,turnNumber=s.Turn,currentPhase=phase,activePlayerId=WireId(s,s.CurrentPlayer),gameOver=s.Phase==Phase.GameOver,result=s.Result,resultMessage=s.BoundaryReason??"",
+            gameId=s.GameId,turnNumber=s.Turn,currentPhase=phase,activePlayerId=WireId(s,s.CurrentPlayer),gameOver=s.Phase==Phase.GameOver,result=s.Result,resultMessage=s.BoundaryReason??"",tutorialId=s.Setup.TutorialId,
             accelerationTokens=s.Counters.GetValueOrDefault("acceleration"),totalAccelerationThreat=engine.Acceleration(s),
             encounterDeckCount=deck.Count+pendingBoost.Count,encounterDiscardCount=s.Zones[Zone.EncounterDiscard].Count+shownBoost.Count,
             victoryDisplayCount=s.Zones[Zone.VictoryDisplay].Count,setAsideCount=s.Zones[Zone.SetAside].Count+s.Zones[Zone.MainSchemeDeck].Count,dealtEncounterCardsCount=shownDealt,dealtBoostCardsCount=s.Activation is {Attack:false}?s.Zones[Zone.Boost].Count:0,canPeekEncounterTop=GameEngine.EncounterTopVisible(s),

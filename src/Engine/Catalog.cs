@@ -117,7 +117,8 @@ public sealed record PlayerDeckList(string Name, string Aspect, Dictionary<strin
 public sealed record GameSetup(string Identity, string Deck, string Scenario, string Difficulty, List<string> Modules, PlayerDeckList? DeckList = null, CampaignSetup? Campaign = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<SeatSetup>? Seats = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] int FirstPlayer = 0,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<string>? AlternativeSets = null)
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<string>? AlternativeSets = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? TutorialId = null)
 {
     // AlternativeSets: the alternative encounter sets used instead of the difficulty's own (Standard II), in catalog order.
     public static GameSetup Default => new("spider-man", "spider-man-justice-core", "rhino", "standard", ["bomb_scare"]);

@@ -130,6 +130,11 @@ if (engineEnabled)
 {
     app.MapGet("/local-bootstrap.js", () => Results.File(Path.Combine(projectRoot, ".local/host-client/engine-bootstrap.js"), "text/javascript"));
     app.MapGet("/__local/supported", (EngineAdapter driver) => Results.Ok(driver.Supported()));
+    // Dynamic daily/weekly challenge pool filtered to combinations playable in the current engine catalog.
+    app.MapGet("/data/vt-challenges.json", (EngineAdapter driver) =>
+        client.PhysicalPath("/data/vt-challenges.json") is { } vtPath
+            ? Results.Text(driver.FilterVtChallenges(File.ReadAllText(vtPath)), "application/json; charset=utf-8")
+            : Results.NotFound());
     // Offline deck import: the body is a MarvelCDB "Text file" or "Octgn file" download (or API JSON).
     app.MapPost("/__local/decks/import", async (HttpContext context, EngineAdapter driver) =>
     {
@@ -202,10 +207,9 @@ app.MapFallback("/{**path}", async context =>
         return;
     }
     var result = client.FileResult(path);
-    // Card art the client asks for but the project does not pin (unsupported content in hidden parts of its pages, such as
-    // the rotating daily challenge's villain): the player card back, not a 404. Every supported card's art is pinned
-    // (scripts/verify-project.py).
-    if (result is null && path.StartsWith("/images/cards/", StringComparison.Ordinal)) result = client.FileResult("/images/player-card-back.svg");
+    // VillainArt on the daily/weekly/random cards asks for /images/cards/<CODE>.webp; serve local .jpg art when available.
+    if (result is null && path.StartsWith("/images/cards/", StringComparison.Ordinal))
+        result = client.CardArtWebpFallback(path) ?? client.FileResult("/images/player-card-back.svg");
     var staticPrefix = new[] { "/_framework", "/images", "/css", "/js", "/fonts", "/sounds", "/_content", "/data" }
         .Any(prefix => path == prefix || path.StartsWith(prefix + '/', StringComparison.Ordinal));
     if (result is null && (path == "/" || (!Path.HasExtension(path) && !staticPrefix && context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.Ordinal))))

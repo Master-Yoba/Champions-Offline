@@ -134,6 +134,8 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
             if(catalog.ModularSets.FirstOrDefault(m=>ClientModule(m)==id) is not {} set)return null;
             modules.Add(set);
         }
+        // Scenarios with 0 modular sets (e.g. Wrecking Crew): ignore a randomizer-attached modular set.
+        if(catalog.ScenarioModules.TryGetValue(setup.VillainId??"",out var sc)&&sc.Count>0&&sc[0].Count==0)modules.Clear();
         return (modules,alternatives);
     }
     // The offered setup for a request's choices, starting from a listed setup of its deck, scenario and difficulty.
@@ -249,7 +251,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
                         pack=catalog.Packs[hero.PackCode].Name,signatureCardCount=deck.Cards.Where(c=>catalog.Definitions[c.Key].SetCode==hero.SetCode).Sum(c=>c.Value)};}));
                 case "/api/announcement":case "/api/game/open":case "/api/feedback/my/resolved":return Reply(200,Array.Empty<object>());
                 case "/api/live-games":return Reply(200,new{gamesInProgress=0,windowMinutes=10});
-                case "/api/randomizer/config":return Reply(200,new{disabledVillainIds=Array.Empty<string>()});
+                case "/api/randomizer/config":return Reply(200,RandomizerConfig());
                 // I8 client: there are no release notes and no league season. G2 serves campaigns.
                 case "/api/labs":return Reply(200,new{campaigns=campaignStore is not null&&campaignDefinitions.Count>0});
                 case "/api/changelog":return Reply(200,Array.Empty<object>());
@@ -263,7 +265,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
                 // G1: requests a signed-in client makes for online-only features (Endeavor, the alt-art
                 // wall, challenge ladders and daily/weekly challenges).
                 case "/api/endeavor/state":case "/api/altart/wall":return new(200,JsonSerializer.SerializeToElement<object?>(null));
-                case "/api/challenge-progress":case "/api/challenge-assignments/daily":case "/api/challenge-assignments/weekly":case "/api/reminders/preferences":return Reply(200,new{});
+                case "/api/reminders/preferences":return Reply(200,new{});
             }
         }
         if(HandleLibrary(request) is {} libraryReply)return libraryReply;
@@ -271,12 +273,12 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         if(HandleAchievements(request) is {} achievementsReply)return achievementsReply;
         if(await HandleNameplatesAsync(request,cancellationToken) is {} nameplatesReply)return nameplatesReply;
         if(await HandleFeedbackAsync(request,cancellationToken) is {} feedbackReply)return feedbackReply;
+        if(await HandleChallengesAsync(request,cancellationToken) is {} challengeReply)return challengeReply;
+        if(await HandleTutorialAsync(request,cancellationToken) is {} tutorialReply)return tutorialReply;
         if(await HandleCampaignAsync(method,path,body,owner,request.OwnerName,cancellationToken) is {} campaignReply)return campaignReply;
         if(await HandleDeckBuilderAsync(method,path,body,owner,cancellationToken) is {} deckReply)return deckReply;
         if(await HandleHistoryAsync(request,cancellationToken) is {} historyReply)return historyReply;
         if(method=="POST"&&path=="/api/support/event")return Reply(200,new{accepted=false});
-        if(method=="POST"&&path is "/api/challenge-assignments/daily" or "/api/challenge-assignments/weekly" or "/api/challenge-progress/played" or "/api/challenge-progress/won"||method=="DELETE"&&path=="/api/challenge-progress")
-            return Reply(200,new{recorded=false});
         if(method=="POST"&&path=="/api/challenge/validate-deck")
         {
             var requested=body is { } input && input.TryGetProperty("deckId",out var deck)&&deck.ValueKind==JsonValueKind.Number&&deck.TryGetInt64(out var number)?number:(long?)null;

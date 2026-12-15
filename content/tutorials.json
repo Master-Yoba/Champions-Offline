@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "tutorials": [
+    {
+      "id": "rhino",
+      "identity": "spider-man",
+      "deck": "spider-man-justice-core",
+      "scenario": "rhino",
+      "difficulty": "standard",
+      "modules": ["bomb_scare"],
+      "openingHand": ["01086", "01006", "01005", "01089", "01087", "01060"],
+      "playerDeckTop": ["01003", "01083", "01088"],
+      "encounterDeckTop": ["01099", "01101", "01109"]
+    }
+  ]
+}

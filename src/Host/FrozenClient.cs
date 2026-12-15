@@ -82,10 +82,22 @@ internal sealed class FrozenClient
         types.Mappings[".webmanifest"] = "application/manifest+json";
     }
 
+    public string? PhysicalPath(string path) => files.TryGetValue(path, out var physical) ? physical : null;
+
     public IResult? FileResult(string path)
     {
         if (!files.TryGetValue(path, out var physical)) return null;
         return Results.File(physical, types.TryGetContentType(physical, out var type) ? type : "application/octet-stream");
+    }
+
+    // VillainArt requests /images/cards/<CODE>.webp (uppercase); local card art is stored as lowercase .jpg.
+    public IResult? CardArtWebpFallback(string path)
+    {
+        if (!path.StartsWith("/images/cards/", StringComparison.Ordinal) || !path.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))
+            return null;
+        var code = path["/images/cards/".Length..^".webp".Length];
+        return FileResult($"/images/cards/{code.ToLowerInvariant()}.jpg")
+            ?? FileResult($"/images/cards/{code}.jpg");
     }
 
     private static JsonDocument Read(string root, string path) => JsonDocument.Parse(File.ReadAllBytes(Within(root, path)));

@@ -3,10 +3,8 @@
   const engine = window.__mcEnginePreview === true;
   const css = document.createElement('style');
   css.textContent = `
-    .front__code,.front__score,.livegames,.front__rotating,.front__cols,
-    /* I9: the Play page's shared deck box feeds only the daily, weekly and random starts hidden above; the custom
-       scenario builder has its own. */
-    .newdeck,.db__draft,.db__target,.encdeck-btn,
+    .front__code,.front__score,.livegames,${engine?'#oneshot-card,':'.front__rotating,.newdeck,'}.front__cols,
+    .db__draft,.db__target,.encdeck-btn,
     ${engine?'':'.build__seats button:not(:first-child),'}.build__go select,
     ${engine?'':'.build__deckentry input,.build__deckentry > button:not(.precon-pick__open),'}
     .build__head p,.app__footer,.site-footer,${engine?'.cmps__join,.crun__modes,':'.journeys,.build__row:has(.playmode__opts),'}[data-mc-excluded] { display:none!important; }
@@ -34,8 +32,8 @@
   document.head.append(css);
   // Suppress art for excluded online catalog entries before any fetch is attempted.
   const placeholder='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
-  // Since I9 villain art for the hidden challenge cards is requested as /images/cards/<code>.webp; local art is .jpg.
-  const approved=value=>{ const mapped=localImage(value);return /^https?:/.test(mapped)||/^\/images\/cards\/[^/]+\.webp$/.test(mapped)?placeholder:mapped; };
+  // In non-engine demo mode, villain art for hidden challenge cards is suppressed; in engine mode, the host maps .webp -> local .jpg.
+  const approved=value=>{ const mapped=localImage(value);return /^https?:/.test(mapped)||(!engine&&/^\/images\/cards\/[^/]+\.webp$/.test(mapped))?placeholder:mapped; };
   const set=Element.prototype.setAttribute;
   Element.prototype.setAttribute=function(name,value){return set.call(this,name,this instanceof HTMLImageElement&&name.toLowerCase()==='src'?approved(value):value);};
   const descriptor=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
@@ -75,20 +73,20 @@
       // Playtest hosts (--sandbox) also offer starting from a staged position.
       if(engine)fetch('/__local/sandbox/positions').then(r=>r.ok?r.json():[]).then(positions=>{if(!positions.length)return;const link=document.createElement('a');link.href='/__local/sandbox';link.textContent='Sandbox';restart.before(link);}).catch(()=>{});
     }
-    if(engine)document.querySelectorAll('.build__deckentry').forEach(deckFileImport);
+    if(engine)document.querySelectorAll('.build__deckentry,.newdeck .startline').forEach(deckFileImport);
     if(location.pathname!==lastPath){lastPath=location.pathname;lastStage=null;canEndTurn=false;step.textContent=location.pathname.startsWith('/game/')?'Loading…':engine?'Choose a precon, paste a MarvelCDB deck link, or import a deck file, then pick any scenario to play solo or multi-handed.':'Choose Spider-Man, then Rhino. Fixed solo setup: Justice · Standard I · Bomb Scare. No game engine yet.';}
     fitGuide();
     // Local profiles (G1, engine modes): sign in, profile page, Cards library, Records, Trophies and Nameplates.
-    const allowed=['/','/test','/?ui=v2','#main',...(engine?['/login','/profile/edit','/cards','/records','/achievements','/nameplates']:[])];
+    const allowed=['/','/test','/?ui=v2','#main',...(engine?['/play','/learn','/login','/profile/edit','/cards','/records','/achievements','/nameplates']:[])];
     // Campaigns (G2, engine modes): the campaign pages, sign-in on the way to them, and a chapter game from its run.
     const campaignLink=href=>engine&&(/^\/campaigns(\/|$)/.test(href)||href.startsWith('/login?')||location.pathname.startsWith('/campaigns/run/')&&/^\/game\/[\w-]+$/.test(href));
     // Decks, Cards and History (G4, engine modes): deck builder, card library detail routes, and game history.
     const libraryLink=href=>engine&&(/^\/decks(\/new|\/edit\/[\w-]+)?(\?.*)?$/.test(href)||/^\/cards(\/|$)/.test(href)||href==='/history');
     document.querySelectorAll('#app a[href]').forEach(a=>{const href=a.getAttribute('href');if(!allowed.includes(href)&&!campaignLink(href)&&!libraryLink(href))exclude(a);});
-    // The home page's journeys keep only the Campaigns and Your decks cards; the others lead to online-only features.
+    // The home page's journeys keep Learn to play, Campaigns, and Your decks; the others lead to online-only features.
     if(engine)document.querySelectorAll('.journeys').forEach(section=>{
       const cards=[...section.querySelectorAll('article.journey')];
-      cards.forEach(card=>card.toggleAttribute('data-mc-excluded',!/^\/(campaigns|decks)(\/|$)/.test(card.querySelector('.journey__next')?.getAttribute('href')??'')));
+      cards.forEach(card=>card.toggleAttribute('data-mc-excluded',!/^\/(campaigns|decks|learn)(\/|$)/.test(card.querySelector('.journey__next')?.getAttribute('href')??'')));
       section.toggleAttribute('data-mc-excluded',!cards.some(card=>!card.hasAttribute('data-mc-excluded')));
     });
     // Campaign runs are solo (the CSS above hides invite codes, play modes and extra hands): no Friends panel, and

@@ -705,9 +705,36 @@ async Task CampaignContracts()
         Assert(reportId!=Guid.Empty&&File.Exists(reportFile)&&File.ReadAllText(reportFile).Contains("checkpoint"),"Local bug report saved with checkpoint");
         await Call("POST",$"/api/feedback/{reportId}/withdraw");
         Assert(!File.Exists(reportFile),"Withdrawn bug report removed");
+        // Play something new: dynamic randomizer config, filtered vt-challenges, and local challenge progress.
+        var rndCfg=Decode<MarvelChampions.Web.Shared.Contracts.RandomizerConfigDto>(await Call("GET","/api/randomizer/config"));
+        Assert(!rndCfg.DisabledVillainIds.Contains("rhino")&&!rndCfg.DisabledModuleIds.Contains("bomb-scare"),"Supported villain/module enabled in randomizer");
+        Assert(rndCfg.DisabledVillainIds.Contains("apocalypse")&&rndCfg.DisabledDifficulties.Contains("Standard III")&&!rndCfg.DisabledDifficulties.Contains("Standard II"),"Unsupported villain/difficulty disabled in randomizer");
+        var snapId=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"vendor/client/current.json"))).RootElement.GetProperty("snapshotId").GetString()!;
+        var vtFiltered=JsonDocument.Parse(adapter.FilterVtChallenges(File.ReadAllText(Path.Combine(root,"vendor/client",snapId,"data/vt-challenges.json")))).RootElement.GetProperty("challenges");
+        Assert(vtFiltered.GetArrayLength()>=100&&vtFiltered.EnumerateArray().All(c=>!rndCfg.DisabledVillainIds.Contains(c.GetProperty("villainId").GetString()!)),$"Filtered vt-challenges playable ({vtFiltered.GetArrayLength()})");
+        await Call("POST","/api/challenge-assignments/daily",new{dateKey="2026-12-15",vtChallengeId="default-modular-rhino"});
+        var dailyHist=await Call("GET","/api/challenge-assignments/daily");
+        Assert(dailyHist.GetProperty("2026-12-15").GetString()=="default-modular-rhino","Daily assignment persisted");
+        await Call("POST","/api/challenge-assignments/weekly",new{dateKey="2026-12-14",vtChallengeId="smash-and-grab"});
+        var weeklyHist=await Call("GET","/api/challenge-assignments/weekly");
+        Assert(weeklyHist.GetProperty("2026-12-14").GetString()=="smash-and-grab","Weekly assignment persisted");
+        var wonProg=await Call("POST","/api/challenge-progress/won",new{challengeId="daily-2026-12-15",difficulty="Expert",standardLevel=2,expertLevel=1,heroName="Spider-Man"});
+        Assert(wonProg.GetProperty("wonExpert").GetBoolean()&&wonProg.GetProperty("bestStandard").GetInt32()==2,"Challenge win persisted");
+        var allProg=await Call("GET","/api/challenge-progress");
+        Assert(allProg.GetProperty("daily-2026-12-15").GetProperty("wonStandard").GetBoolean(),"Challenge progress reloaded");
+        var heroProg=await Call("GET","/api/challenge-progress/heroes");
+        Assert(heroProg.GetProperty("daily-2026-12-15")[0].GetProperty("heroName").GetString()=="Spider-Man","Challenge hero win recorded");
+        await Call("DELETE","/api/challenge-progress");
+        Assert((await Call("GET","/api/challenge-progress")).EnumerateObject().Count()==0,"Challenge progress cleared");
+        var wcPreset=await Call("POST","/api/challenge/play-preset",new{name="Random - Spider-Man vs Wrecking Crew",heroId="Spider-Man",villainId="wrecking-crew",moduleIds=new[]{"Standard","bomb-scare"},difficulty="Standard",deckId=31300,aspect="justice"});
+        Assert(!string.IsNullOrEmpty(wcPreset.GetProperty("gameSessionId").GetString()),"Wrecking Crew randomizer roll with attached module starts cleanly");
+        var tutJson=await Call("POST","/api/game/tutorial/rhino");
+        var tutSnap=JsonSerializer.Deserialize<MarvelChampions.Web.Shared.Models.GameStateSnapshot>(tutJson,new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        var tutHand=tutSnap.Players.Values.First().Hand!;
+        Assert(tutSnap.TutorialId=="rhino"&&tutSnap.CurrentPhase=="Mulligan Phase"&&tutHand.Count==6&&tutHand.Any(c=>c.Name=="First Aid")&&tutHand.Any(c=>c.Name=="Aunt May")&&tutHand.Any(c=>c.Name=="Swinging Web Kick"),"Learn to play Rhino tutorial starts with scripted hand and TutorialId");
     }
     finally{temp.Delete(true);}
-    Console.WriteLine("G2 + Cards/Records/Achievements/Nameplates frozen DTO checks passed.");
+    Console.WriteLine("G2 + Cards/Records/Achievements/Nameplates/Challenges/Tutorial frozen DTO checks passed.");
 }
 
 // Optional full reviewed replay check: npm run test:compare creates these computed checkpoints.
