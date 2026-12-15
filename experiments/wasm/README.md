@@ -131,3 +131,24 @@ node experiments/wasm/board-smoke.mjs --web --webkit
 ```
 
 Every browser test starts a temporary local server, plays a game, verifies profiles and Endeavor, stops the server and opens the saved game offline. Chromium also checks installation eligibility, backup integrity, cache repair and switching versions between sessions.
+
+## W8 · iPhone and iPad
+
+Download `champions-offline-ios-unsigned.ipa` and the matching SHA-256 file from a release or the **release-ios-unsigned** artifact of the **iOS sideload IPA** workflow. Extract the workflow ZIP first. The IPA targets arm64 devices running iOS or iPadOS 17 or later. It is unsigned and needs signing at installation. Import the IPA into a sideloading tool such as AltStore Classic, SideStore or Sideloadly, and follow the tool's signing and refresh instructions. No Apple account or signing certificate is used by this build workflow.
+
+The game runs locally. Save the original assets-v1 ZIP in Files, open **Offline** in the game and choose **Install or repair card art**. This optional ZIP stays separate from the IPA. Profiles, games, Endeavor progress and cached images live in the app's local storage. Keep the same signing identity and bundle identifier when updating. Deleting the app can remove all local data.
+
+### Building
+
+A manual workflow run produces the IPA artifact. Version tags also include the IPA and checksum in the regular GitHub release. The board builds on Linux. Xcode builds the device and simulator binaries separately on a macOS runner. To reproduce on a Mac with Xcode, an iPhone and iPad simulator runtime, Node, Python 3 and the pinned .NET SDK, run from the repository root
+
+```sh
+npm ci --prefix experiments/wasm --ignore-scripts
+experiments/wasm/build-board.sh
+python3 experiments/wasm/apple/build.py
+python3 experiments/wasm/apple/simulate.py
+```
+
+The generated project and IPA live in `experiments/wasm/dist/apple/`. Use `--stage-only` on Linux to inspect the generated project. The device archive can be checked on any platform with `python3 experiments/wasm/apple/build.py --verify path/to/app.ipa`.
+
+The simulator runner uses dedicated CI devices and terminates the app between checks. It exercises Blazor startup, game creation, the opening hand, Endeavor and installing a small ZIP containing the application icon. It verifies the game revision, journey and cached fixture after relaunch. The smoke harness is compiled only for the simulator. Real-device signing, full-size ZIP imports, touch ergonomics and memory limits require separate device testing.

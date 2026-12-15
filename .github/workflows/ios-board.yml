@@ -1,0 +1,65 @@
+name: iOS sideload IPA
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: experiments/wasm/build-board.sh
+      - run: tar -C .local -cf board.tar wasm-board
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-web-assets
+          path: board.tar
+          retention-days: 1
+
+  ios:
+    needs: assets
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-web-assets
+      - name: Prepare Capacitor and Xcode
+        run: |
+          mkdir -p .local
+          tar -xf board.tar -C .local
+          npm ci --prefix experiments/wasm --ignore-scripts
+          xcodebuild -version
+          xcrun simctl list runtimes
+      - name: Build unsigned device IPA and separate simulator app
+        run: |
+          version=0.1.0
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" =~ ^v([0-9]+\.[0-9]+\.[0-9]+) ]]; then
+            version="${BASH_REMATCH[1]}"
+          fi
+          python3 experiments/wasm/apple/build.py --version "$version" --number "$GITHUB_RUN_NUMBER"
+      - name: Check iPhone and iPad gameplay, artwork and recovery after termination
+        run: python3 experiments/wasm/apple/simulate.py
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-simulator-diagnostics
+          path: experiments/wasm/dist/apple/reports/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-ios-unsigned
+          path: experiments/wasm/dist/apple/*.ipa*
+          if-no-files-found: error

@@ -79,14 +79,21 @@ jobs:
       - name: Test the same universal DMG on Intel
         run: python3 scripts/test-release.py dist/*.dmg --rid macos-universal --expect-arch x86_64
 
+  ios:
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/ios-board.yml
+    permissions:
+      contents: read
+
   publish:
-    needs: [build, macos-intel]
+    needs: [build, macos-intel, ios]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: dist
+          pattern: release-*
           merge-multiple: true
 
       - name: Create GitHub Release
@@ -99,6 +106,9 @@ jobs:
             2. Launch **Marvel Champions: Offline Edition** (`ChampionsOffline.exe` on Windows, `./ChampionsOffline` on Linux, or drag `Marvel Champions Offline Edition.app` to Applications on macOS).
             3. Click **Download Card Assets** in the launcher (or manually download `champions-offline-card-assets-v1.zip` from [assets-v1](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1) and click **Import Assets Zip...**).
             4. Optionally enable **Allow LAN access** and click **Start Game**.
+
+            ## iPhone and iPad
+            Download `champions-offline-ios-unsigned.ipa` for iOS or iPadOS 17 or later. Sign it using your sideloading tool and your own Apple account when installing. Download the separate assets-v1 ZIP to Files and select it under **Offline → Install or repair card art**. Keep the same signing identity and bundle ID when updating to preserve local data.
 
             ## macOS Gatekeeper (Unsigned App)
             After dragging `Marvel Champions Offline Edition.app` into **Applications**, run this once in Terminal to clear quarantine on both the launcher and embedded server:
