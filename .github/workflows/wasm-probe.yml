@@ -27,6 +27,7 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           node experiments/wasm/smoke.mjs
+      - uses: android-actions/setup-android@v3
       - name: Build Capacitor debug APK
         run: |
           sdkmanager "platforms;android-37" "build-tools;37.0.0"
