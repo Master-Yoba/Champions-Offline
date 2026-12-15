@@ -35,19 +35,40 @@ def write_zip(source_dir: Path, archive_path: Path, arc_prefix: str):
                 zf.write(p, f'{arc_prefix}/{p.relative_to(source_dir).as_posix()}')
 
 
-def package_assets_only(out_dir: Path, version: str):
+def package_assets_only(out_dir: Path, version: str, include_future_art: bool = False):
     out_dir.mkdir(parents=True, exist_ok=True)
     archive = out_dir / f'champions-offline-card-assets-{version}.zip'
     assets_root = ROOT / 'assets/mvp'
     if not (assets_root / 'asset-map.json').exists():
         raise SystemExit('assets/mvp/asset-map.json not found')
+    added = set()
     with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as zf:
         for p in sorted(assets_root.rglob('*')):
             if p.is_file():
-                zf.write(p, f'assets/mvp/{p.relative_to(assets_root).as_posix()}')
+                arc = f'assets/mvp/{p.relative_to(assets_root).as_posix()}'
+                zf.write(p, arc)
+                added.add(arc)
+        if include_future_art:
+            live_art = ROOT / '.cache/live-art'
+            if not live_art.exists():
+                raise SystemExit('.cache/live-art not found')
+            future_count = 0
+            for p in sorted(live_art.iterdir()):
+                if not p.is_file() or p.suffix.lower() not in ('.webp', '.jpg', '.png'):
+                    continue
+                prefix = p.stem[:2]
+                if not (prefix.isdigit() and int(prefix) > 32):
+                    continue
+                arc = f'assets/mvp/cards/{p.name.lower()}'
+                if arc in added:
+                    continue
+                zf.write(p, arc)
+                added.add(arc)
+                future_count += 1
+            print(f'Included {future_count} pre-fetched future card assets (packs 33-60)')
     sha = digest(archive)
     archive.with_suffix(archive.suffix + '.sha256').write_text(f'{sha}  {archive.name}\n')
-    print(f'Card assets archive: {archive} ({archive.stat().st_size:,} bytes, sha256={sha})')
+    print(f'Card assets archive: {archive} ({len(added)} files, {archive.stat().st_size:,} bytes, sha256={sha})')
 
 
 def main():
@@ -57,13 +78,14 @@ def main():
     parser.add_argument('--out-dir', default='.local/releases')
     parser.add_argument('--with-art', action='store_true', help='Bundle assets/mvp/cards/ inside the OS release archive')
     parser.add_argument('--assets-only', action='store_true', help='Only build the standalone card-assets zip')
+    parser.add_argument('--include-future-art', action='store_true', help='With --assets-only, also bundle pre-fetched packs 33-60 from .cache/live-art')
     parser.add_argument('--frozen-client', action='store_true', help='Ship frozen client assemblies instead of rebuilding src/Client/')
     parser.add_argument('--no-launcher', action='store_true', help='Skip building the Avalonia GUI launcher')
     args = parser.parse_args()
 
     out_dir = (ROOT / args.out_dir).resolve()
     if args.assets_only:
-        package_assets_only(out_dir, args.version)
+        package_assets_only(out_dir, args.version, include_future_art=args.include_future_art)
         return
 
     rebuilt = not args.frozen_client
