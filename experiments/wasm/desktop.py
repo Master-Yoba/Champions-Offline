@@ -90,13 +90,14 @@ def test(arch):
             mount = work / 'mount'
             run('hdiutil', 'attach', '-readonly', '-nobrowse', '-mountpoint', mount, package)
             try:
-                app = mount / 'Champions Offline.app'
-                binary = app / 'Contents/MacOS' / BINARY
-                run('lipo', binary, '-verify_arch', 'arm64', 'x86_64')
-                run('codesign', '--verify', '--deep', '--strict', app)
-                smoke(binary, work)
+                app = work / 'Champions Offline.app'
+                run('ditto', mount / app.name, app)
             finally:
                 run('hdiutil', 'detach', mount)
+            binary = app / 'Contents/MacOS' / BINARY
+            run('lipo', binary, '-verify_arch', 'arm64', 'x86_64')
+            run('codesign', '--verify', '--deep', '--strict', app)
+            smoke(binary, work)
         elif SYSTEM == 'Windows':
             with zipfile.ZipFile(package) as archive:
                 archive.extract(BINARY + '.exe', work)

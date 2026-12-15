@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use std::{net::TcpListener, thread};
+use std::{net::TcpListener, sync::Arc, thread};
 use tauri::{webview::NewWindowResponse, WebviewUrl, WebviewWindowBuilder};
 use tiny_http::{Header, Method, Response, Server, StatusCode};
 
@@ -9,7 +9,7 @@ use tiny_http::{Header, Method, Response, Server, StatusCode};
 const BOARD_PORT: u16 = 43871;
 const ART_RELEASE: &str = "https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1";
 
-fn serve(app: tauri::AppHandle, server: Server, host: String, testing: bool) {
+fn serve(app: tauri::AppHandle, server: Arc<Server>, host: String, testing: bool) {
     let assets = app.asset_resolver();
     for request in server.incoming_requests() {
         let local = request.headers().iter().any(|header| {
@@ -20,8 +20,12 @@ fn serve(app: tauri::AppHandle, server: Server, host: String, testing: bool) {
             continue;
         }
         let path = request.url().split('?').next().unwrap_or("/");
+        if testing && (path == "/" || path.ends_with(".js") || path.ends_with("Board.wasm")) {
+            eprintln!("Serving {path}");
+        }
         if testing && path.starts_with("/__smoke/") {
             let result = path.trim_start_matches("/__smoke/");
+            eprintln!("Self-test: {result}");
             let ok = result == "passed";
             let written = std::fs::write("desktop-smoke.txt", result).is_ok();
             let _ = request.respond(Response::empty(StatusCode(204)));
@@ -61,8 +65,18 @@ fn main() {
             let origin = url.origin();
             let server = Server::from_listener(listener, None)
                 .map_err(|error| std::io::Error::other(error.to_string()))?;
-            let handle = app.handle().clone();
-            thread::spawn(move || serve(handle, server, host, testing));
+            // Blazor and the worker request large assets concurrently. A slow
+            // socket must not stall every other request during startup.
+            let server = Arc::new(server);
+            for _ in 0..4 {
+                let handle = app.handle().clone();
+                let server = Arc::clone(&server);
+                let host = host.clone();
+                thread::spawn(move || serve(handle, server, host, testing));
+            }
+            if testing {
+                eprintln!("Opening desktop self-test window at {url}");
+            }
             let mut window = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
                 .title("Champions Offline")
                 .inner_size(1360.0, 900.0)
@@ -75,9 +89,15 @@ fn main() {
                     NewWindowResponse::Deny
                 });
             if testing {
-                window = window.initialization_script(include_str!("smoke.js"));
+                window = window
+                    .on_document_title_changed(|_, title| eprintln!("WebView: {title}"))
+                    .initialization_script(include_str!("smoke.js"));
             }
-            window.build()?;
+            let main = window.build()?;
+            if testing {
+                main.set_focus()?;
+                eprintln!("Window ready");
+            }
             Ok(())
         })
         .run(tauri::generate_context!())

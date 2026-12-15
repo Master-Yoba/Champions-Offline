@@ -1,13 +1,20 @@
 // Injected only by --self-test on a temporary origin. Exercise the installed
 // webview, both .NET runtimes and a real IndexedDB restore after reloading.
 (() => {
-  const report = result => fetch('/__smoke/' + encodeURIComponent(result.slice(0, 500)));
+  const report = result => {
+    document.title = 'Test result: ' + result;
+    return fetch('/__smoke/' + encodeURIComponent(result.slice(0, 500)));
+  };
   let stage = 'starting';
   window.addEventListener('error', event => { if (event.message) report(stage + ': ' + event.message); });
+  setInterval(() => {
+    document.title = 'Testing ' + stage + ' at ' + Math.round(performance.now() / 1000) + 's';
+  }, 10000);
   setTimeout(() => report('timeout: ' + stage), 150000);
   window.addEventListener('DOMContentLoaded', async () => {
     try {
       stage = 'Blazor render';
+      document.title = stage;
       while (![...document.querySelectorAll('#app button')].some(b => b.textContent.trim() === 'Build one'))
         await new Promise(resolve => setTimeout(resolve, 200));
       stage = 'worker';
