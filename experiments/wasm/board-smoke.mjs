@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { chromium, _android } from 'playwright';
+import { chromium, webkit, _android } from 'playwright';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +16,8 @@ async function launch() {
     const view = await device.webView({ pkg: app }, { timeout: 90000 });
     page = await view.page();
   } else {
-    browser = await chromium.launchPersistentContext('', process.argv.includes('--phone')
+    const engine = process.argv.includes('--webkit') ? webkit : chromium;
+    browser = await engine.launchPersistentContext('', process.argv.includes('--phone')
       ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
       : { viewport: { width: 1600, height: 1000 } });
     page = await browser.newPage();

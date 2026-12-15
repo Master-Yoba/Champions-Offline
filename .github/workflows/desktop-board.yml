@@ -15,6 +15,11 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: experiments/wasm/build-board.sh
+      - name: Check gameplay, recovery and Endeavor in WebKit
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps webkit
+          node experiments/wasm/board-smoke.mjs --webkit
       - run: tar -C .local -cf board.tar wasm-board
       - uses: actions/upload-artifact@v4
         with:

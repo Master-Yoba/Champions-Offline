@@ -47,8 +47,14 @@ def build():
             image.mkdir()
             run('ditto', app, image / app.name)
             (image / 'Applications').symlink_to('/Applications')
-            run('hdiutil', 'create', '-ov', '-volname', 'Champions Offline', '-srcfolder',
-                image, '-format', 'UDZO', package)
+            # hdiutil's automatic volume estimate can underallocate for the
+            # large universal binary. Reserve filesystem space before compression.
+            mib = 1024 * 1024
+            payload = sum(p.stat().st_size for p in app.rglob('*') if p.is_file())
+            size = (payload + mib - 1) // mib + 128
+            print(f'DMG volume {size} MiB, runner free {shutil.disk_usage(tmp).free // mib} MiB', flush=True)
+            run('hdiutil', 'create', '-ov', '-volname', 'Champions Offline', '-fs', 'HFS+',
+                '-size', f'{size}m', '-srcfolder', image, '-format', 'UDZO', package)
     elif SYSTEM == 'Windows':
         with zipfile.ZipFile(package, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
             archive.write(TARGET / 'release' / (BINARY + '.exe'), BINARY + '.exe')
