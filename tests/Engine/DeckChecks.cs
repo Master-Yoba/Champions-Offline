@@ -48,7 +48,7 @@ static class DeckChecks
         {
             foreach (var deck in c.Decks.Values)
             {
-                Check(DeckRules.Validate(c, deck.Identity, deck.Aspect, deck.Cards) is { IsValid: true, Count: 40 } check && check.Aspect == deck.Aspect, deck.Id + " is legal");
+                Check(DeckRules.Validate(c, deck.Identity, deck.Aspect, deck.Cards) is { IsValid: true } check && check.Count==(deck.Identity=="rogue"?41:40) && check.Aspect == deck.Aspect, deck.Id + " is legal");
                 foreach (var (label, content) in new[] { ("text", Text(deck.Identity, deck.Cards)), ("octgn", Octgn(deck.Identity, deck.Cards)) })
                 {
                     var result = DeckImport.Parse(c, content);
@@ -80,6 +80,11 @@ static class DeckChecks
             // Mutant Genesis (C14.0): Electromagnetic Blast's magnet counter, and Surprise Attack's back as printed.
             Check(c.Definitions["32153"].Text.Contains("Place 1 magnet counter on the main scheme"), "Electromagnetic Blast places a magnet counter");
             Check(c.Definitions["32174b"].Name == "Reactivate Defenses", "Reactivate Defenses as printed");
+            Check(c.Definitions["34028"].Text.Contains("Dark Phoenix") && c.Definitions["34028"].Text.Contains("gains surge"), "Burning Hunger has both printed branches");
+            // Rules Reference v1.8, Rogue Hero Pack errata.
+            Check(new[] { "38001a", "38007" }.All(id => c.Definitions[id].Text.Contains("Find Touched")), "Find Touched before moving it");
+            Check(c.Definitions["38001b"].Text.Contains("Find your Touched upgrade") && c.Definitions["38001b"].Text.Contains("form, find Touched"), "Setup and Withdrawn find Touched");
+            Check(c.Definitions["38026"].Text.Contains("The defeating player") && c.Definitions["38026"].Traits.Length == 0, "Mystique's Manipulations uses the defeating player and has no trait");
         });
         Test("MarvelCDB's stale real_traits are not used: the shown traits are kept (scripts/fetch-cards.py)", () =>
         {
@@ -225,7 +230,7 @@ static class DeckChecks
             Check(Fails("{not json", "not valid MarvelCDB JSON") && Fails("{\"slots\":{}}", "hero_code"), "Broken JSON");
             Check(Fails("{\"hero_code\":\"99001a\",\"slots\":{}}", "Hero 99001a is not supported"), "Unsupported hero");
             Check(Fails("{\"hero_code\":\"01001a\",\"slots\":{},\"meta\":\"{\\\"aspect\\\":\\\"justice\\\",\\\"aspect2\\\":\\\"aggression\\\"}\"}", "has one aspect"), "A second aspect for a one-aspect hero (Q3.6: two-aspect identities import theirs)");
-            Check(Fails("Deck\n\nWolverine\nPacks: Wolverine\n\n1x Adamantium (Wolverine)", "Hero Wolverine is not supported"), "Unsupported text hero");
+            Check(Fails("Deck\n\nMoon Knight\nPacks: Moon Knight\n\n1x Moon Knight (Moon Knight)", "Hero Moon Knight is not supported"), "Unsupported text hero");
             var text = Text("spider-man", Starter("spider-man")) + "\n1x Moon Knight (Moon Knight)";
             Check(Fails(text, "Unknown card: Moon Knight (Moon Knight)"), "Unknown text pack names the card and pack");
             Check(Fails("Just some notes", "Not a MarvelCDB text deck"), "Plain text");

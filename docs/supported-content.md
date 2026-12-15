@@ -5,9 +5,9 @@ The playable setups are exactly those in [`content/supported.json`](../content/s
 ## Setups
 
 Every hero deck can play every scenario in Standard or Expert, with Standard II or Expert II instead of Standard I or Expert I
-where the scenario uses them. Most scenarios take any one of the fifty-eight modular sets that are not their own,
+where the scenario uses them. Most scenarios take any one of the sixty-two modular sets that are not their own,
 Crossbones any three, Red Skull, Ebony Maw, Thanos, Hela, Loki and Sabretooth any two, The Hood any seven, and The Wrecking Crew and The Sinister Six none:
-2,988,342 listed setups with 37 decks, and 58,702,620,248 with The Hood's seven-set choices and the alternative difficulty
+4,181,750 listed setups with 43 decks, and 112,570,406,060 with The Hood's seven-set choices and the alternative difficulty
 sets, which the host checks by rule instead of listing (C11.3–C14.8):
 
 | Hero | Deck |
@@ -49,6 +49,12 @@ sets, which the host checks by rule instead of listing (C11.3–C14.8):
 | SP//dr Suit / Peni Parker | Printed Protection starter, 40 cards (`spdr-protection`, MarvelCDB ID 21004); the identity split over two cards |
 | Colossus / Piotr Rasputin | The rulebook's Protection starter, 40 cards (`colossus-protection`, local deck ID 902201) |
 | Shadowcat / Kitty Pryde | The rulebook's Aggression starter, 40 cards plus Solid / Phased (`shadowcat-aggression`, local deck ID 902202) |
+| Cyclops | Leadership starter, 40 cards (`cyclops-leadership`, deck ID 23548) |
+| Phoenix | Justice starter, 41 cards (`phoenix-justice`, deck ID 23546) |
+| Wolverine | Aggression starter, 41 cards (`wolverine-aggression`, deck ID 40815) |
+| Storm | Leadership starter, 40 cards (`storm-leadership`, deck ID 28756) |
+| Gambit | Justice starter, 40 cards (`gambit-justice`, deck ID 28755) |
+| Rogue | Protection starter, 41 cards (`rogue-protection`, deck ID 49725) |
 
 | Scenario | Villain stages | Main scheme | Difficulty | Modular sets |
 | --- | --- | --- | --- | --- |
@@ -94,7 +100,7 @@ Shadow Black Order, Armies of Titan, Children of Thanos, the Infinity Gauntlet, 
 Enchantress, and from The Hood Beasty Boys, Brothers Grimm, Crossfire's Crew, Mister Hyde, Ransacked Armory, Sinister
 Syndicate, State of Emergency, Streets of Mayhem and Wrecking Crew (its modular set, labelled "Wrecking Crew (modular)"),
 and from Sinister Motives City in Chaos, Down to Earth, Symbiotic Strength, Personal Nightmare, Whispers of Paranoia,
-Guerrilla Tactics, Sinister Assault, Goblin Gear and Osborn Tech, from the Nova pack Armadillo, from the Ironheart pack Zzzax, from the Spider-Ham pack The Inheritors, from the SP//dr pack Iron Spider's Sinister Six, and from Mutant Genesis Brotherhood, Mystique, Zero Tolerance, Sentinels, Acolytes and Future Past. With the five Core modules these make fifty-eight interchangeable sets. The Infinity Gauntlet needs exactly one villain from the start, so Tower Defense does not
+Guerrilla Tactics, Sinister Assault, Goblin Gear and Osborn Tech, from the Nova pack Armadillo, from the Ironheart pack Zzzax, from the Spider-Ham pack The Inheritors, from the SP//dr pack Iron Spider's Sinister Six, and from Mutant Genesis Brotherhood, Mystique, Zero Tolerance, Sentinels, Acolytes and Future Past. Cycle 6 adds Lady Deathstrike, Shadow King, Exodus and Reavers. With the five Core modules these make sixty-two interchangeable sets. The Infinity Gauntlet needs exactly one villain from the start, so Tower Defense does not
 offer it, and FFG advises against it with Kang, which does not either.
 
 The villain preselects its recommended modular sets; change them in **Modular sets** on the setup screen. For a
@@ -158,7 +164,7 @@ Clash of the Titans) is decided by the player acting, at the same screen (decisi
 
 ## Not supported yet
 
-Other heroes and scenarios beyond Mutant Genesis, modular sets beyond the fifty-eight supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Standard III and Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the five supported boxes (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives and Mutant Genesis), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
+Other heroes and scenarios beyond MC38, modular sets beyond the sixty-two supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Standard III and Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the five supported boxes (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives and Mutant Genesis), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
 
 ## Known differences from the live game
 

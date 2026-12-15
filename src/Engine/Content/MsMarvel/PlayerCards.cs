@@ -11,7 +11,7 @@ internal sealed class Nova : CardScript
     public override bool ResolveWindowAbility(GameEngine e,GameState s,string id,InterruptWindow w){e.Prepend(s,new Effect(EffectKind.Damage,id,w.SourceId,2));return false;}
     public override CardPresentation Presentation=>new(OfferDescription:"Spend an energy resource to deal 2 damage to the attacking enemy.");
 }
-[Card("05014")]
+[Card("05014","38015")]
 internal sealed class PreemptiveStrike : CardScript
 {
     public override bool InterruptEligible(GameEngine e,GameState s,string id,InterruptWindow w)=>s.Player.Form==Form.Hero&&w.Kind==WindowKind.BoostRevealed&&w.Detail=="attack"&&w.Amount>0;
@@ -43,7 +43,7 @@ internal sealed class EnergyBarrier : CardScript
 }
 [Card("05018")]internal sealed class Lockjaw : CardScript{public override bool PlayFromDiscard=>true;}
 [Card("05019","05020","05021")]internal sealed class Resources : CardScript;
-[Card("05023")]
+[Card("05023","36026")]
 internal sealed class Endurance : CardScript
 {
     public override int ModifyStat(GameEngine e,GameState s,string source,string target,Stat stat)=>target==s.Player.IdentityId&&stat==Stat.HitPoints?3:0;
@@ -75,7 +75,7 @@ internal sealed class MoraleBoost : CardScript
     public override void OnPlayed(GameEngine e,GameState s,string id,string? target,List<string> symbols)
     {foreach(var stat in new[]{Stat.Attack,Stat.Thwart,Stat.Defense})GameEngine.AddLastingEffect(s,new(LastingKind.StatModifier,id,1,Expiry.EndOfRound,s.Player.IdentityId,stat));}
 }
-[Card("05033")]
+[Card("05033","34024")]
 internal sealed class DownTime : CardScript
 {
     public override int ModifyStat(GameEngine e,GameState s,string source,string target,Stat stat)=>target==s.Player.IdentityId&&stat==Stat.Recovery&&s.Player.Form==Form.AlterEgo?2:0;

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "phoenix-psionic-bond",
+  "name": "Phoenix: Psionic Bond",
+  "group": "Cycle 6",
+  "description": "Use Psionic Bond and Energy to pay for Telekinetic Attack. Check Phoenix Force after payment and use White Hot Room in alter-ego form.",
+  "setup": { "identity": "phoenix", "scenario": "rhino", "modules": ["bomb_scare"] },
+  "hand": ["34010", "34025", "34013"],
+  "supports": ["34004"],
+  "upgrades": ["34005"],
+  "heroDamage": 2
+}

@@ -113,13 +113,13 @@ internal sealed class MutantProtectors : CardScript
     }
 }
 
-[Card("32018", "32047")]
+[Card("32018", "32047", "35020", "38017")]
 internal sealed class AspectEnergy : CardScript
 {
     public override void OnSpent(GameEngine e, GameState s, string id, string payingFor)
     {
         if (s.Player.Form != Form.Hero || !s.Cards.ContainsKey(payingFor) || e.Definition(s, payingFor).Type != "event") return;
-        bool attack = s.Cards[id].DefinitionId == "32047";
+        bool attack = s.Cards[id].DefinitionId is "32047" or "35020";
         if (!e.HasTrait(s, payingFor, attack ? "Attack" : "Defense")) return;
         var label = attack ? "Deal 1 additional damage" : "Draw 1 card";
         var offer = new TriggerOffer(id, e.Definition(s, id).Name + " — " + label + "?", "use", label,
@@ -133,7 +133,7 @@ internal sealed class AspectEnergy : CardScript
     }
 }
 
-[Card("32019")]
+[Card("32019","37017")]
 internal sealed class ProfessorX : CardScript
 {
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
@@ -161,7 +161,7 @@ internal sealed class ProfessorX : CardScript
     }
 }
 
-[Card("32020")]
+[Card("32020","36023")]
 internal sealed class XJet : CardScript
 {
     public override bool ResourceForAnyPlayer => true;
@@ -258,13 +258,13 @@ internal sealed class TeamStrike : CardScript
     }
 }
 
-[Card("32048")]
+[Card("32048","35021")]
 internal sealed class ColossusAlly : CardScript
 {
     public override int OwnCostModifier(GameEngine e, GameState s, string id) => Mutants.Either(e, s, s.Player.IdentityId) ? -1 : 0;
 }
 
-[Card("32049")]
+[Card("32049","36025","37018")]
 internal sealed class XMansion : CardScript
 {
     public override bool SharedAction => true;

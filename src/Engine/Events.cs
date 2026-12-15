@@ -2,7 +2,7 @@ using static MarvelChampions.Local.Engine.Operations;
 namespace MarvelChampions.Local.Engine;
 
 // Game events and triggered abilities (docs/architecture.md, "Events and triggered abilities").
-public enum EventKind { AttackInitiated, DamageWouldBeDealt, EnemyDefeated, CardEnteredPlay, RoundEnded, AttackResolved, EnemyAttacked, EnemySchemed, EnemyDamaged, EnemyWouldBeDefeated, SchemeInitiated, SchemeDefeated, PlayerTurnBegan, ThreatPlaced, AllyDefeated, PlayerTurnEnded, FormChanged, Recovered, BasicPowerUsed, AllyThwarted, VillainPhaseBegan, ExcessDamageDealt, ConsequentialDamage, PlayerDeckReset, AbilityResolved, EnemyDealtDamage, VillainStageDefeated, AllyLeftPlay, CardPlayed, CharacterDefending, ThreatCleared, IdentityDamaged, ResourcesGenerated, ToughDiscarded, GuardIgnored, PatrolIgnored, CrisisIgnored, HeroDefended }
+public enum EventKind { AttackInitiated, DamageWouldBeDealt, EnemyDefeated, CardEnteredPlay, RoundEnded, AttackResolved, EnemyAttacked, EnemySchemed, EnemyDamaged, EnemyWouldBeDefeated, SchemeInitiated, SchemeDefeated, PlayerTurnBegan, ThreatPlaced, AllyDefeated, PlayerTurnEnded, FormChanged, Recovered, BasicPowerUsed, AllyThwarted, VillainPhaseBegan, ExcessDamageDealt, ConsequentialDamage, PlayerDeckReset, AbilityResolved, EnemyDealtDamage, VillainStageDefeated, AllyLeftPlay, CardPlayed, CharacterDefending, ThreatCleared, IdentityDamaged, ResourcesGenerated, ToughDiscarded, GuardIgnored, PatrolIgnored, CrisisIgnored, HeroDefended, PlayerPhaseBegan, Recovering }
 
 // Rules Reference p. 5, Simultaneous Timing Priority, in order. Constant abilities and
 // lasting effects are applied through Value() and never appear here; status cards
@@ -66,6 +66,11 @@ public sealed partial class GameEngine
     internal List<Trigger> CollectTriggers(GameState s, GameEvent ev)
     {
         var triggers = TriggerSources(s).ToArray().SelectMany(id => Script(s, id).Triggers(this, s, id, ev)).ToList();
+        if(ev.Kind==EventKind.PlayerTurnEnded && ev.Amount==1)
+            foreach(var l in s.LastingEffects.Where(l=>l.CardType=="return-ally" && l.TargetId!=null && s.Cards[l.TargetId].Zone==Zone.Allies))
+                triggers.Add(new(l.SourceId,AbilityType.ForcedResponse,Effects:AsCharacterPlayer(s,l.TargetId!,new Effect(EffectKind.Chosen,l.SourceId,l.TargetId,Detail:"return"))));
+        if(ev.Kind==EventKind.AttackResolved && ev.SourceId is {} attack && s.Zones[Zone.Resolving].Contains(attack))
+            triggers.AddRange(Script(s,attack).Triggers(this,s,attack,ev));
         if (ev.Kind is not (EventKind.PlayerTurnBegan or EventKind.PlayerTurnEnded))
             foreach (var p in OtherPlayers(s).ToList())
                 triggers.AddRange(AsOtherPlayer(s, p, () => OwnSources(s).ToArray().SelectMany(id => Script(s, id).Triggers(this, s, id, ev)).ToList())

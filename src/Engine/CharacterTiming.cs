@@ -18,8 +18,9 @@ public sealed partial class GameEngine
         else if(s.Zones[Zone.Allies].Contains(id)&&s.Cards[id].Damage>=HitPoints(s,id))
         {
             var excess=s.Cards[id].Counters.ContainsKey(ExcessConsequentialDamage);
+            var consequential=s.Cards[id].Counters.ContainsKey("internal:lethal-consequence");
             Count(s,"alliesDefeated");Discard(s,id,defeated:true);
-            if(s.Zones[Zone.PlayerDiscard].Contains(id)){Script(s,id).WhenDefeated(this,s,id,excess);if(s.Zones[Zone.PlayerDiscard].Contains(id))QueueTriggers(s,CollectTriggers(s,new(EventKind.AllyDefeated,id,id)),prepend:true);}
+            if(s.Zones[Zone.PlayerDiscard].Contains(id)){Script(s,id).WhenDefeated(this,s,id,excess);if(s.Zones[Zone.PlayerDiscard].Contains(id))QueueTriggers(s,CollectTriggers(s,new(EventKind.AllyDefeated,id,id,Amount:consequential?1:0)),prepend:true);}
         }
     }
     // On an ally: the excess consequential damage it took, until it is defeated by it (SP//dr).

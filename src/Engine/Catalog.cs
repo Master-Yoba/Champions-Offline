@@ -7,7 +7,7 @@ namespace MarvelChampions.Local.Engine;
 // One playable identity: its faces, obligation and nemesis set (content/identities.json).
 // InvocationSet: a second deck the identity starts with (Doctor Strange's Invocation deck).
 // AspectCount: aspects chosen during deck-building (Spider-Woman's Double Agent: 2).
-// OffAspectEvents: events with one of these traits a one-aspect deck may take from other aspects, up to Count (Gamora's
+// OffAspectCards: cards of the named type with any listed trait a one-aspect deck may take from other aspects, up to Count if specified (Gamora's
 // Skilled Tactician: 6 attack and/or thwart events); they count toward the deck size (Gamora rulesheet FAQ).
 // SecondHeroFace: a three-sided identity's other hero form (Ant-Man's Giant form; HeroFace is Tiny).
 // Companion: an identity split over two cards (SP//dr): the other card's faces, [alter-ego form's, hero form's] (the Inactive
@@ -15,9 +15,9 @@ namespace MarvelChampions.Local.Engine;
 // Counter: the type of counter the identity card holds (Drax: vengeance), which a counter placed on "your identity" takes.
 // Versions: the later identity cards of a progressing identity, each its [hero face, alter-ego face] (Ironheart: Versions 2
 // and 3, set aside at setup and swapped in by Level Up!).
-public sealed record OffAspectEvents(int Count, List<string> Traits);
+public sealed record OffAspectCards(string Type, List<string> Traits, int? Count = null);
 public sealed record IdentityDefinition(string Id, string HeroFace, string AlterEgoFace, string Obligation, string NemesisSet, string? InvocationSet = null, int AspectCount = 1, string? SecondHeroFace = null,
-    OffAspectEvents? OffAspectEvents = null, List<List<string>>? Versions = null, string? Counter = null, List<string>? Companion = null)
+    OffAspectCards? OffAspectCards = null, List<List<string>>? Versions = null, string? Counter = null, List<string>? Companion = null, string? WeatherSet = null)
 {
     public string FaceFor(Form form) => form == Form.Hero ? HeroFace : AlterEgoFace;
     public IReadOnlyList<string> HeroFaces => SecondHeroFace is null ? [HeroFace] : [HeroFace, SecondHeroFace];
@@ -261,6 +261,7 @@ public sealed class Catalog
             var (player, encounter, nemesis) = Recipes(setup);
             var identity = Identities[setup.Identity]; var scenario = Scenarios[setup.Scenario];
             set.UnionWith(InvocationCards(identity));
+            set.UnionWith(WeatherCards(identity));
             if (scenario.ModulesSetAside) set.UnionWith(ModulePool(SupportedScenarios[setup.Scenario]).SelectMany(EncounterSetCards).Select(x => x.Code));
             set.UnionWith(player.Keys.Concat(encounter.Keys).Concat(nemesis.Keys).Concat(identity.AllFaces).Concat(scenario.VillainList.SelectMany(v => v.Stages[setup.Difficulty])));
             foreach (var stage in scenario.MainSchemeStages) { set.Add(stage); if (stage.EndsWith('b') && Definitions.ContainsKey(stage[..^1] + "a")) set.Add(stage[..^1] + "a"); }
@@ -296,6 +297,8 @@ public sealed class Catalog
         return null;
     }
 
+    public IEnumerable<string> WeatherCards(IdentityDefinition identity) =>
+        identity.WeatherSet is { } set ? Definitions.Values.Where(d=>d.SetCode==set).Select(d=>d.Id).Order(StringComparer.Ordinal) : [];
     public IEnumerable<string> InvocationCards(IdentityDefinition identity) =>
         identity.InvocationSet is { } set ? Definitions.Values.Where(d => d.SetCode == set).OrderBy(d => d.Id, StringComparer.Ordinal).Select(d => d.Id) : [];
     // A scenario's module choices: its listed combinations, or every ModuleCount-set combination of

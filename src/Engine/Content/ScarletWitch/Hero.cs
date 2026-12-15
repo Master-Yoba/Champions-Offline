@@ -275,7 +275,7 @@ internal sealed class Multitasking : CardScript
 }
 // Hero Action (attack): the villain schemes. Deal 4 damage to the villain. Guard is checked as the attack is initiated:
 // a guard minion entering during the villain's scheme does not stop the damage (FFG ruling, May 2023).
-[Card("15014")]
+[Card("15014","34019")]
 internal sealed class SwiftRetribution : CardScript
 {
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)

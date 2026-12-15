@@ -1,11 +1,11 @@
 using System.Text.Json.Serialization;
 namespace MarvelChampions.Local.Engine;
 
-public enum Zone { Identity, Villain, MainScheme, PlayerDeck, Hand, PlayerDiscard, Allies, Upgrades, Supports, EncounterDeck, EncounterDiscard, SetAside, Minions, SideSchemes, DealtEncounter, Removed, Attachments, Resolving, Boost, Captured, MainSchemeDeck, Environments, InvocationDeck, InvocationDiscard, Collection, VictoryDisplay }
+public enum Zone { Identity, Villain, MainScheme, PlayerDeck, Hand, PlayerDiscard, Allies, Upgrades, Supports, EncounterDeck, EncounterDiscard, SetAside, Minions, SideSchemes, DealtEncounter, Removed, Attachments, Resolving, Boost, Captured, MainSchemeDeck, Environments, InvocationDeck, InvocationDiscard, Collection, VictoryDisplay, WeatherDeck }
 public enum Form { AlterEgo, Hero }
 public enum Phase { Mulligan, Player, Discard, VillainBoundary, GameOver, Villain }
 public enum CommandKind { Mulligan, ChangeForm, Attack, Thwart, Recover, InitiatePlay, CancelPayment, PlayCard, Choose, UseAbility, AllyAttack, AllyThwart, EndTurn, DiscardCard, ConfirmDiscard, Interrupt, Defend, Acknowledge, Undo, Concede }
-public enum EffectKind { FuryResponse, FuryTarget, Damage, RemoveThreat, Draw, Heal, Stun, Target, BlackCat, Consequence, Discard, AllyLimit, Interrogation, ResolveWindow, BeginWindow, ReadyHero, AddThreat, Activate, SelectDefender, RevealBoost, ResolveActivation, FinishActivation, DealEncounters, RevealNext, RevealCard, WhenRevealed, FinishReveal, RoundEnd, StageSetup, DamageFriendly, ObligationChoice, ObligationResolve, ShuffleNemesis, AssignDamage, ResolveAssigned, RandomDiscard, Acknowledge, StartVillainPhase, AfterWindow, Chosen, DiscardFromHand, ResumeWindow, ActivateMinions, AttachEncounter, IndirectDamage, CompleteScheme, RepeatReveal, RestoreActivation, AllyAttackPaid, RestrictedLimit, DefeatScheme, OfferTriggers, ResolveEvent, FinishEvent, BoostCard, FinishBoostCard, FinishBoosts, CancelDefeatedAttack, OfferAttackInitiation, FinishInvocation, VillainPhaseStepOneEnded, Divide, CountBoost, SetPlayer, PlayerSetup, GiveControl, CampaignStep, DividedRetaliate }
+public enum EffectKind { FuryResponse, FuryTarget, Damage, RemoveThreat, Draw, Heal, Stun, Target, BlackCat, Consequence, Discard, AllyLimit, Interrogation, ResolveWindow, BeginWindow, ReadyHero, AddThreat, Activate, SelectDefender, RevealBoost, ResolveActivation, FinishActivation, DealEncounters, RevealNext, RevealCard, WhenRevealed, FinishReveal, RoundEnd, StageSetup, DamageFriendly, ObligationChoice, ObligationResolve, ShuffleNemesis, AssignDamage, ResolveAssigned, RandomDiscard, Acknowledge, StartVillainPhase, AfterWindow, Chosen, DiscardFromHand, ResumeWindow, ActivateMinions, AttachEncounter, IndirectDamage, CompleteScheme, RepeatReveal, RestoreActivation, AllyAttackPaid, RestrictedLimit, DefeatScheme, OfferTriggers, ResolveEvent, FinishEvent, BoostCard, FinishBoostCard, FinishBoosts, CancelDefeatedAttack, OfferAttackInitiation, FinishInvocation, VillainPhaseStepOneEnded, Divide, CountBoost, SetPlayer, PlayerSetup, GiveControl, CampaignStep, DividedRetaliate, BasicRecovery }
 public enum TimingWindow { Action, Response, Resolution }
 public sealed record Resource(string Symbol, int Amount);
 public sealed record CardDefinition(string Id, string Name, string Type, string Aspect, int Cost,
@@ -27,6 +27,7 @@ public sealed record CardInstance(string Id, string DefinitionId, string OwnerId
     // A faceup card treated as a minion while an attachment says so (Fallen Warrior: an ally as an Undead minion); that
     // attachment's script supplies its definition, and its own text is blank.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? MinionSourceId { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AllySourceId { get; set; }
     public bool Ready { get; set; } = true;
     public string? AttachedTo { get; set; }
     public Statuses Status { get; set; } = new();
@@ -139,7 +140,7 @@ public sealed record OfferedAbility(string Description, string AbilityText, stri
 // Required: for paid abilities, the resource symbol every paid resource must have (wild also counts).
 public sealed record PendingPayment(string Id, string OwnerId, string CardId, int Cost, string? TargetId = null, bool Ability = false, string? Required = null, bool Variable = false, string? RecruitSource = null);
 // "Would" windows (before the event resolves) and "after" windows (responses once it has).
-public enum WindowKind { AttackDamage, VillainScheme, ThreatPlacement, Treachery, HeroAttackResolved, AllyAttackResolved, FormChanged, CharacterDamage, MinionEntered, EncounterReveal, HeroDefended, CharacterDefeat, HeroDefending, EventPlaying, EventPlayed, BoostRevealed, AttackInitiated, BasicPower, PreparationResolved, Surge, EnemyAttackResolved, AllyPlayed, BoostCounted, SchemeCleared, AllyAttacking, HeroThwartResolved, MinionEngaging, BoostTurning, EnemyActivating, BasicPowerUsed }
+public enum WindowKind { AttackDamage, VillainScheme, ThreatPlacement, Treachery, HeroAttackResolved, AllyAttackResolved, FormChanged, CharacterDamage, MinionEntered, EncounterReveal, HeroDefended, CharacterDefeat, HeroDefending, EventPlaying, EventPlayed, BoostRevealed, AttackInitiated, BasicPower, PreparationResolved, Surge, EnemyAttackResolved, AllyPlayed, BoostCounted, SchemeCleared, AllyAttacking, HeroThwartResolved, MinionEngaging, BoostTurning, EnemyActivating, BasicPowerUsed, AbilityAttack, AllyThwarting }
 // One option offered in the current window: a card in hand (paid when used) or an ability of
 // the identity or a card in play.
 public sealed record WindowOption(string CardId, bool FromHand, int Cost, string? Required = null);
@@ -200,6 +201,9 @@ public sealed class GameState
     // CurrentPlayer is the player acting now; ActiveVillain holds the active villain counter.
     public List<PlayerState> Players { get; set; } = [new()];
     public int FirstPlayer { get; set; }
+    // Snapshot the turn-order change at phase start. Playing or losing its source mid-phase cannot give a second turn.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? PrioritySeat { get; set; }
     public int CurrentPlayer { get; set; }
     // The villains, active villain counter and main scheme: the central game area's (stored), or, while the player acting
     // now is in a game area of their own (M1.5: Kang's stage 3), that area's.
@@ -228,7 +232,7 @@ public sealed class GameState
     // of the player acting now (CurrentPlayer), so "your hand" is s.Zones[Zone.Hand].
     [JsonPropertyName("Zones")] public Dictionary<Zone, List<string>> StoredZones { get; set; } = [];
     [JsonIgnore] public ZoneView Zones => new(this, CurrentPlayer);
-    public static readonly IReadOnlySet<Zone> PlayerZones = new HashSet<Zone> { Zone.Identity, Zone.PlayerDeck, Zone.Hand, Zone.PlayerDiscard, Zone.Allies, Zone.Upgrades, Zone.Supports, Zone.InvocationDeck, Zone.InvocationDiscard };
+    public static readonly IReadOnlySet<Zone> PlayerZones = new HashSet<Zone> { Zone.Identity, Zone.PlayerDeck, Zone.Hand, Zone.PlayerDiscard, Zone.Allies, Zone.Upgrades, Zone.Supports, Zone.InvocationDeck, Zone.InvocationDiscard, Zone.WeatherDeck };
     // Zones a game area of its own holds (M1.5): its villain, main scheme, side schemes, minions and attachments. Environments
     // are in every player's game area while the players are split (RR v1.8 FAQ, The Once and Future Kang; Q3.3 E14).
     public static readonly IReadOnlySet<Zone> AreaZones = new HashSet<Zone> { Zone.Villain, Zone.MainScheme, Zone.SideSchemes, Zone.Minions, Zone.Attachments };
@@ -269,6 +273,8 @@ public sealed record Transition(bool Accepted, GameState State, string? Error);
 
 public sealed class Activation
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? RedirectDamageTo { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? ThwartIfUndamaged { get; set; }
     public string Id { get; set; } = "";
     public string EnemyId { get; set; } = "";
     public string? EncounterCardId { get; set; }

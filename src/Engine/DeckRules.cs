@@ -73,7 +73,7 @@ public static class DeckRules
         {
             4 => FourAspects(catalog, alterEgo, known, signature, errors),
             2 => TwoAspects(catalog, alterEgo, aspect, known, signature, errors),
-            _ => OneAspect(catalog, aspect, known, errors, id.OffAspectEvents, hero.Name)
+            _ => OneAspect(catalog, aspect, known, errors, id.OffAspectCards, hero.Name)
         };
         if (resolved.Length == 0 && id.AspectCount == 1) warnings.Add("The deck has no aspect cards");
 
@@ -105,19 +105,19 @@ public static class DeckRules
         return new(errors, warnings, resolved, count, aspect2);
     }
 
-    static (string, string) OneAspect(Catalog catalog, string? aspect, Dictionary<string, int> known, List<string> errors, OffAspectEvents? offAspect = null, string identity = "")
+    static (string, string) OneAspect(Catalog catalog, string? aspect, Dictionary<string, int> known, List<string> errors, OffAspectCards? offAspect = null, string identity = "")
     {
-        // An identity that may take some events from other aspects (Gamora): the deck's aspect is the chosen one, or the one
-        // its other aspect cards use (the most cards when only such events are aspect cards); up to Count of those events
+        // An identity that may take certain cards from other aspects: the deck's aspect is the chosen one, or the one
+        // its other aspect cards use (the most cards when only eligible cards have aspects); up to Count of those cards
         // from other aspects are allowed.
         if (offAspect is not null)
         {
-            bool Eligible(string c) => catalog.Definitions[c] is { Type: "event" } d && Aspects.Contains(d.Aspect) && offAspect.Traits.Any(d.Traits.Contains);
+            bool Eligible(string c) => catalog.Definitions[c] is var d && d.Type == offAspect.Type && Aspects.Contains(d.Aspect) && offAspect.Traits.Any(d.Traits.Contains);
             var main = aspect is { Length: > 0 } ? aspect : known.Keys.Where(c => Aspects.Contains(catalog.Definitions[c].Aspect) && !Eligible(c)).Select(c => catalog.Definitions[c].Aspect).Distinct().Order().FirstOrDefault()
                 ?? known.Where(c => Eligible(c.Key)).GroupBy(c => catalog.Definitions[c.Key].Aspect).OrderByDescending(g => g.Sum(c => c.Value)).ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key).FirstOrDefault();
             var off = known.Where(c => Eligible(c.Key) && catalog.Definitions[c.Key].Aspect != main).ToList();
             var allowed = off.Sum(c => c.Value);
-            if (allowed > offAspect.Count) errors.Add($"{identity} may include up to {offAspect.Count} {string.Join(" and/or ", offAspect.Traits.Select(t => t.ToLowerInvariant()))} events from other aspects (found {allowed})");
+            if (offAspect.Count is int limit && allowed > limit) errors.Add($"{identity} may include up to {offAspect.Count} {string.Join(" and/or ", offAspect.Traits.Select(t => t.ToLowerInvariant()))} {offAspect.Type}s from other aspects (found {allowed})");
             known = known.Where(c => !off.Any(o => o.Key == c.Key)).ToDictionary(c => c.Key, c => c.Value);
         }
         var used = known.Keys.Select(c => catalog.Definitions[c].Aspect).Where(Aspects.Contains).Distinct().Order().ToList();

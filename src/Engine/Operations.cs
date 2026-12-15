@@ -45,7 +45,7 @@ public static class Operations
         // Mystique's Shapeshifter treacheries, discarded from a hand or deck, go to the encounter discard pile (Mutant Genesis).
         if (destination == Zone.PlayerDiscard && card.OwnerId == "encounter" && card.Zone is Zone.Hand or Zone.PlayerDeck && CardRegistry.For(card.DefinitionId).DiscardsToEncounterPile)
             destination = Zone.EncounterDiscard;
-        var moved = card with { Zone = destination, FacedownSourceId = destination == Zone.Minions ? card.FacedownSourceId : null, MinionSourceId = destination == Zone.Minions ? card.MinionSourceId : null,
+        var moved = card with { Zone = destination, AllySourceId = destination == Zone.Allies ? card.AllySourceId : null, FacedownSourceId = destination == Zone.Minions ? card.FacedownSourceId : null, MinionSourceId = destination == Zone.Minions ? card.MinionSourceId : null,
             ControllerId = destination is Zone.Allies or Zone.Upgrades or Zone.Supports ? card.ControllerId : null,
             // An area zone's card is in the game area of the player acting now (M1.5).
             Area = GameState.AreaZones.Contains(destination) ? s.Player.Area : null,
@@ -110,6 +110,7 @@ public static class Operations
     // What blocks an identity's change of form: an attachment that stops both (All Tied Up) or the ready lock, as
     // before Restrained, which stops only readying.
     public static bool FormChangeBlocked(GameState s,string id) => s.Zones[Zone.Attachments].Any(a=>s.Cards[a].AttachedTo==id&&CardRegistry.For(s.Cards[a].DefinitionId).PreventsReadyAndFormChange)
+        || id==s.Player.IdentityId&&s.Player.Form==Form.AlterEgo&&s.Zones[Zone.Supports].Any(c=>GameEngine.Script(s,c).BlocksHeroChange)
         || id==s.Player.IdentityId&&GameEngine.ReadyLocked(s)
         || id==s.Player.IdentityId&&s.Player.Form==Form.Hero&&s.Zones[Zone.Attachments].Any(a=>s.Cards[a].AttachedTo==id&&CardRegistry.For(s.Cards[a].DefinitionId).BlocksAlterEgoChange(s,a));
     public static void Ready(GameState s, string id, bool byRules = false)

@@ -117,6 +117,7 @@ public sealed partial class GameEngine
         // A villain held at 0 hit points (Proxima Midnight: "cannot be defeated while Corvus Glaive has any hit points
         // remaining") is still in play: it still activates.
         if(!EnemyTargets(s).Contains(e.SourceId)&&VillainOf(s,e.SourceId) is not {Health:0})return;
+        if(AreaPlayers(s).SelectMany(p=>s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades]).Any(u=>s.Cards[u].AttachedTo==e.SourceId && Script(s,u).BlocksActivation(s,u,e.SourceId)))return;
         // "When an enemy would activate" interrupts (Web Binding: cancel that activation), before anything of the activation.
         if(!s.Cards[e.SourceId].Counters.Remove(ActivatingOffered))
         {
@@ -143,6 +144,7 @@ public sealed partial class GameEngine
         var a=new Activation{Id=NextId(s),EnemyId=e.SourceId,EncounterCardId=e.TargetId,Attack=attack,TargetId=s.Player.IdentityId,
             Amount=Value(s,e.SourceId,attack?Stat.Attack:Stat.Scheme)+e.Amount,SkipBaseBoost=e.Optional||e.Detail=="attack-noboost",NoBoostCards=e.Detail=="attack-noboost",StunDamaged=e.Detail=="stampede"};
         if(atAlly){a.TargetId=e.Cards![0];a.AtAlly=true;}
+        if(attack)a.Amount=Math.Max(0,a.Amount-s.LastingEffects.Where(l=>l.Kind==LastingKind.Ability && l.CardType=="attack-reduction" && l.TargetId==s.Player.IdentityId && (villain || EngagedPlayer(s,e.SourceId)==s.Player)).Sum(l=>l.Amount));
         if(attack)a.Overkill=HasKeyword(s,e.SourceId,Keyword.Overkill)||e.Detail=="attack-overkill";
         // A treachery that makes the enemy attack stays in Resolving until its reveal finishes, after the attack, so a deck
         // reset its boost card causes does not shuffle it back (RR v1.8 FAQ, Assault; Q3.3 E10).
@@ -309,6 +311,8 @@ public sealed partial class GameEngine
             if(s.Player.Form==Form.Hero)
                 // The characters the attack damaged (Shake it Off) as the window's detail.
                 Prepend(s,new Effect(EffectKind.AfterWindow,a.EnemyId,s.Player.IdentityId,a.IdentityDamageDealt??(a.TargetId==s.Player.IdentityId?a.DamageDealt:0),Detail:nameof(WindowKind.EnemyAttackResolved)+"|"+string.Join(",",a.Damaged)));
+            if(a.ThwartIfUndamaged is {} response && !a.Damaged.Contains(s.Player.IdentityId))
+                Prepend(s,new Effect(EffectKind.Target,response,Amount:2,Detail:"scheme"));
             Count(s,a.DefenderId is null?"attacksUndefended":"attacksDefended");
             // The result screen's Stats tab credits each defence to the player whose character defended (I9).
             if(a.DefenderId is {} defender&&s.Cards.TryGetValue(defender,out var defending))Count(s,"attacksDefended:"+defending.OwnerId);
@@ -334,6 +338,11 @@ public sealed partial class GameEngine
         var a=s.Activation;
         // RR Activation: an activating minion that left play (an interrupt defeated it) ends its activation; its damage is not dealt.
         if(a is not null&&!IsVillain(s,a.EnemyId)&&s.Cards.TryGetValue(a.EnemyId,out var attacker)&&Definition(s,a.EnemyId).Type=="minion"&&attacker.Zone!=Zone.Minions)return;
+        if(a?.RedirectDamageTo is {} recipient && w.TargetId==s.Player.IdentityId && EnemyTargets(s).Contains(recipient))
+        {
+            if(w.Amount>0)Prepend(s,new Effect(EffectKind.Damage,a.EnemyId,recipient,w.Amount));
+            return;
+        }
         // An attack that deals indirect damage (Starshark): its damage, after defense, is dealt as indirect damage to the
         // attacked player in step four; only the defender (or the identity, undefended) counts as attacked (RR Indirect
         // Damage; FFG ruling 193).
@@ -371,6 +380,10 @@ public sealed partial class GameEngine
         // "When [this enemy]'s attack would deal any amount of damage to a character, increase that amount" (Controller).
         if(a is not null&&tough==0&&w.Amount>0&&Script(s,a.EnemyId).AttackDamageIncrease(this,s,a.EnemyId,w.TargetId) is var more and >0)
         {w.Amount+=more;Emit(s,"Increase",$"{TargetName(s,a.EnemyId)}'s attack deals {more} more damage to {TargetName(s,w.TargetId)}.",a.EnemyId,w.TargetId,more);}
+        // A forced interrupt on taking attack damage only sees damage left after constants and Tough.
+        if(tough==0&&w.Amount>0)
+            foreach(var u in AreaPlayers(s).SelectMany(p=>s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades]).ToArray())
+                if(s.Cards[u].AttachedTo==w.TargetId && Script(s,u).ReplacesAttackDamage(this,s,u,w.TargetId,w.Amount)){w.Amount=0;break;}
         var health=w.TargetId==s.Player.IdentityId?s.Player.Health:HitPoints(s,w.TargetId)-s.Cards[w.TargetId].Damage;
         var overflow=a is {Overkill:true}&&w.TargetId!=s.Player.IdentityId&&tough==0?Math.Max(0,w.Amount-health):0;
         DamageCharacter(s,w.TargetId,w.Amount,resolved:true);
@@ -492,8 +505,11 @@ public sealed partial class GameEngine
     {
         QueueTriggers(s,CollectTriggers(s,new(EventKind.RoundEnded)),prepend:false);
         // The villain phase ends with the round: its end-of-phase effects expire too.
-        s.LastingEffects.RemoveAll(l=>l.Until==Expiry.EndOfRound);PassFirstPlayer(s);s.CurrentPlayer=s.FirstPlayer;s.Round++;s.Turn++;StartRoundLimits(s);StartTurnLimits(s);EndTurnEffects(s);EndPhaseEffects(s);s.Phase=Phase.Player;s.BoundaryReason=null;
+        s.LastingEffects.RemoveAll(l=>l.Until==Expiry.EndOfRound);PassFirstPlayer(s);
+        s.PrioritySeat=PlayerOrder(s).Select(p=>(int?)s.Players.IndexOf(p))
+            .FirstOrDefault(i=>s.ZonesOf(i!.Value)[Zone.Upgrades].Any(u=>Script(s,u).TakesFirstTurn));
+        s.CurrentPlayer=s.PrioritySeat??s.FirstPlayer;s.Round++;s.Turn++;StartRoundLimits(s);StartTurnLimits(s);EndTurnEffects(s);EndPhaseEffects(s);s.Phase=Phase.Player;s.BoundaryReason=null;
         Emit(s,"Round","A new player turn begins.");
-        QueueTriggers(s,CollectTriggers(s,new(EventKind.PlayerTurnBegan)),prepend:false);
+        QueueTriggers(s,CollectTriggers(s,new(EventKind.PlayerPhaseBegan)),prepend:false);QueueTriggers(s,CollectTriggers(s,new(EventKind.PlayerTurnBegan)),prepend:false);
     }
 }

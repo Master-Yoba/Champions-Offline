@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "gambit-royal-flush",
+  "name": "Gambit: Royal Flush",
+  "group": "Cycle 6",
+  "description": "Use Charge de Card, then play Royal Flush and spend three counters. Choose Rhino three times.",
+  "setup": { "identity": "gambit", "scenario": "rhino", "modules": ["exodus"] },
+  "hand": ["37007", "37022", "37023"],
+  "identityCounters": { "charge": 2 }
+}

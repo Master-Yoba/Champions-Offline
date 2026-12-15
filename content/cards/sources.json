@@ -24,6 +24,12 @@
       "sha256": "dbb7d36026a4324cfeca9df6bf46fe76c1eb31d7b8638012532a9249b4c186e6",
       "url": "https://marvelcdb.com/api/public/cards/core.json?encounter=1"
     },
+    "cyclops": {
+      "cards": 36,
+      "fetchedAt": "2026-12-15T15:15:36Z",
+      "sha256": "c4d59a8866170a87fc023a7903d8bfa0af64001ccc5049574af9ca0686a17107",
+      "url": "https://marvelcdb.com/api/public/cards/cyclops.json?encounter=1"
+    },
     "drax": {
       "cards": 34,
       "fetchedAt": "2026-10-20T16:47:51Z",
@@ -41,6 +47,12 @@
       "fetchedAt": "2026-10-20T16:47:51Z",
       "sha256": "5e7d70753fcb7b3690deb2b22c99396faf81ca1da0664f646ae5b9d5f23ca67f",
       "url": "https://marvelcdb.com/api/public/cards/gam.json?encounter=1"
+    },
+    "gambit": {
+      "cards": 36,
+      "fetchedAt": "2026-12-15T15:15:38Z",
+      "sha256": "42eabcc0019c7f007cac45c7b2da6760b0dda7d02b372a4dd5045a2d49b81164",
+      "url": "https://marvelcdb.com/api/public/cards/gambit.json?encounter=1"
     },
     "gmw": {
       "cards": 207,
@@ -102,11 +114,23 @@
       "sha256": "ffd5e2c399defbe6f5994ddb7dd08d6b9a245c1d0aacd33576cb901b8ba0c3dd",
       "url": "https://marvelcdb.com/api/public/cards/nova.json?encounter=1"
     },
+    "phoenix": {
+      "cards": 37,
+      "fetchedAt": "2026-12-15T15:15:36Z",
+      "sha256": "f6f1601a64a8663be76562cfa4c98b2e2a286cab1685bbd9c92e4ac61a06c373",
+      "url": "https://marvelcdb.com/api/public/cards/phoenix.json?encounter=1"
+    },
     "qsv": {
       "cards": 33,
       "fetchedAt": "2026-10-01T16:24:16Z",
       "sha256": "256e7e8e5c2fee4f976990937572fdb574ab0810817d311a31cc7b7aa1feada0",
       "url": "https://marvelcdb.com/api/public/cards/qsv.json?encounter=1"
+    },
+    "rogue": {
+      "cards": 36,
+      "fetchedAt": "2026-12-15T15:15:39Z",
+      "sha256": "6ca08dbbb3dab8b0dfb7ebdbbc26a6a1b16a0ee6f258164d295b2322bd89da36",
+      "url": "https://marvelcdb.com/api/public/cards/rogue.json?encounter=1"
     },
     "scw": {
       "cards": 32,
@@ -137,6 +161,12 @@
       "fetchedAt": "2026-10-20T16:47:51Z",
       "sha256": "c814a84bd0b49eeeb1ed22f21328dceca8d1c966012cba3c286963b8d186b218",
       "url": "https://marvelcdb.com/api/public/cards/stld.json?encounter=1"
+    },
+    "storm": {
+      "cards": 40,
+      "fetchedAt": "2026-12-15T15:15:37Z",
+      "sha256": "b4150d78af93c62fba9a7cb0d21797aa09f2421ee686f87d4c6f3494ca9bdf89",
+      "url": "https://marvelcdb.com/api/public/cards/storm.json?encounter=1"
     },
     "thor": {
       "cards": 35,
@@ -185,6 +215,12 @@
       "fetchedAt": "2026-10-21T13:56:10Z",
       "sha256": "3c35feabc45e7816a57f505b12cc76841c071deaf76f4bb708b3a192de62ca29",
       "url": "https://marvelcdb.com/api/public/cards/warm.json?encounter=1"
+    },
+    "wolv": {
+      "cards": 38,
+      "fetchedAt": "2026-12-15T15:15:37Z",
+      "sha256": "9f79ba35496b910e2258ddf99dcfefed74641f4ff7c1d6bdc7a6c1de62c36cda",
+      "url": "https://marvelcdb.com/api/public/cards/wolv.json?encounter=1"
     },
     "wsp": {
       "cards": 36,

@@ -26,7 +26,7 @@ public sealed partial class GameEngine
             value += s.Zones[Zone.Attachments].Where(a => s.Cards[a].AttachedTo == id).Sum(a => stat == Stat.Attack ? Definition(s, a).Attack : Definition(s, a).Scheme);
         foreach (var source in ModifierSources(s)) value += Script(s, source).ModifyStat(this, s, source, id, stat);
         // The upgrade may still be controlled by the teammate who attached it.
-        if (s.Players.Count>1 && s.Cards[id].Zone==Zone.Allies)
+        if (s.Players.Count>1 && s.Cards[id].Zone is Zone.Allies or Zone.Minions or Zone.Villain)
             foreach (var p in OtherPlayers(s))
                 foreach (var upgrade in s.ZonesOf(p)[Zone.Upgrades])
                     if (s.Cards[upgrade].AttachedTo==id)
@@ -51,6 +51,7 @@ public sealed partial class GameEngine
         s.Cards.TryGetValue(l.SourceId, out var from) && s.Cards.TryGetValue(id, out var card) && (l.Player == AnyPlayer || (card.ControllerId ?? card.OwnerId) == (l.Player ?? from.OwnerId)) && card.Zone is Zone.Identity or Zone.Allies;
     private IEnumerable<string> ModifierSources(GameState s) =>
         s.Zones[Zone.Identity].Concat(s.Zones[Zone.Allies]).Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Upgrades])
+            .Concat(s.Players.Count==1 ? [] : OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Supports]).Where(c=>Script(s,c).SharedSupportModifiers))
             .Concat(s.Zones[Zone.Environments]).Concat(s.Zones[Zone.MainScheme]).Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Villain]).Concat(s.Zones[Zone.Minions]).Concat(s.Zones[Zone.SideSchemes]);
 
     // Keywords that apply as a card enters play: Toughness (tough status) and Uses (counters).

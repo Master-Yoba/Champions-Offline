@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "wolverine-claws",
+  "name": "Wolverine: Lunging Strike",
+  "group": "Cycle 6",
+  "description": "Use Wolverine’s Claws. Cancel, then use them again to play Lunging Strike against Rhino.",
+  "setup": { "identity": "wolverine", "scenario": "rhino", "modules": ["deathstrike"] },
+  "hand": ["35010"]
+}
