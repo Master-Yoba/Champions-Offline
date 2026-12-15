@@ -1,2 +1,5 @@
 vendor/client/** -text
 assets/mvp/** -text
+content/** -text
+client-patches/** -text
+fixtures/** -text
