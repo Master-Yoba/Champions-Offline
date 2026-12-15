@@ -270,6 +270,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         if(await HandleRecordsAsync(request,cancellationToken) is {} recordsReply)return recordsReply;
         if(HandleAchievements(request) is {} achievementsReply)return achievementsReply;
         if(await HandleNameplatesAsync(request,cancellationToken) is {} nameplatesReply)return nameplatesReply;
+        if(await HandleFeedbackAsync(request,cancellationToken) is {} feedbackReply)return feedbackReply;
         if(await HandleCampaignAsync(method,path,body,owner,request.OwnerName,cancellationToken) is {} campaignReply)return campaignReply;
         if(await HandleDeckBuilderAsync(method,path,body,owner,cancellationToken) is {} deckReply)return deckReply;
         if(await HandleHistoryAsync(request,cancellationToken) is {} historyReply)return historyReply;

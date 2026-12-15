@@ -35,8 +35,30 @@ def build_macos_dmg(stage: Path, out_dir: Path, name: str, version: str) -> Path
     if dmg_stage.exists():
         shutil.rmtree(dmg_stage)
     macos_dir = dmg_stage / app_name / 'Contents' / 'MacOS'
+    resources_dir = dmg_stage / app_name / 'Contents' / 'Resources'
     macos_dir.parent.mkdir(parents=True, exist_ok=True)
+    resources_dir.mkdir(parents=True, exist_ok=True)
     shutil.copytree(stage, macos_dir)
+
+    icon_entry = ''
+    icon_src = ROOT / 'src/Launcher/Assets/app-icon-1024.png'
+    if icon_src.is_file() and shutil.which('sips') and shutil.which('iconutil'):
+        iconset = ROOT / f'.local/iconset-{name}.iconset'
+        if iconset.exists():
+            shutil.rmtree(iconset)
+        iconset.mkdir(parents=True)
+        for px, fname in [
+            (16, 'icon_16x16.png'), (32, 'icon_16x16@2x.png'),
+            (32, 'icon_32x32.png'), (64, 'icon_32x32@2x.png'),
+            (128, 'icon_128x128.png'), (256, 'icon_128x128@2x.png'),
+            (256, 'icon_256x256.png'), (512, 'icon_256x256@2x.png'),
+            (512, 'icon_512x512.png'), (1024, 'icon_512x512@2x.png'),
+        ]:
+            subprocess.run(['sips', '-z', str(px), str(px), str(icon_src), '--out', str(iconset / fname)],
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(['iconutil', '-c', 'icns', str(iconset), '-o', str(resources_dir / 'AppIcon.icns')], check=True)
+        shutil.rmtree(iconset)
+        icon_entry = '    <key>CFBundleIconFile</key>\n    <string>AppIcon</string>\n'
 
     plist = f'''<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -56,7 +78,7 @@ def build_macos_dmg(stage: Path, out_dir: Path, name: str, version: str) -> Path
     <string>APPL</string>
     <key>CFBundleExecutable</key>
     <string>ChampionsOffline</string>
-    <key>NSHighResolutionCapable</key>
+{icon_entry}    <key>NSHighResolutionCapable</key>
     <true/>
     <key>LSMinimumSystemVersion</key>
     <string>12.0</string>

@@ -48,6 +48,13 @@ internal sealed class MainWindow : Window
         _saveDir = ResolveSaveDir();
 
         Title = "Marvel Champions: Offline Edition";
+        try
+        {
+            using var iconStream = typeof(MainWindow).Assembly.GetManifestResourceStream("MarvelChampions.Offline.Launcher.Assets.app-icon.png");
+            if (iconStream is not null)
+                Icon = new WindowIcon(iconStream);
+        }
+        catch { }
         Width = 640;
         Height = 600;
         MinWidth = 540;

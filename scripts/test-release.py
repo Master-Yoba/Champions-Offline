@@ -46,6 +46,8 @@ def extract_release(archive: Path, tmp: Path) -> Path:
                 raise SystemExit('Missing Applications symlink in .dmg')
             if not (app_dir / 'Contents/Info.plist').is_file():
                 raise SystemExit('Missing Info.plist in .app bundle')
+            if not (app_dir / 'Contents/Resources/AppIcon.icns').is_file():
+                raise SystemExit('Missing Contents/Resources/AppIcon.icns in .app bundle')
             copied = tmp / 'Marvel Champions Offline Edition.app'
             shutil.copytree(app_dir, copied)
             return copied / 'Contents/MacOS'

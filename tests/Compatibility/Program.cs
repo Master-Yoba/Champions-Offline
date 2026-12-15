@@ -699,6 +699,12 @@ async Task CampaignContracts()
         Assert(nameplates.Heroes.Count==37&&nameplates.Villains.Count==33&&nameplates.Available==(37+33)*3,"Nameplates subjects");
         var updatedNp=Decode<MarvelChampions.Web.Shared.Contracts.MyNameplatesDto>(await Call("PUT","/api/nameplates/me",new{wornTitleId="hero:spider-man:t1",hidden=true,dynamic=1}));
         Assert(updatedNp.WornTitleId=="hero:spider-man:t1"&&updatedNp.Hidden&&updatedNp.Dynamic==MarvelChampions.Web.Shared.Contracts.NameplateDynamic.Hero,"Nameplate preferences updated");
+        var reportReply=await Call("POST","/api/feedback",new{gameSessionId=launched.GameId,turnNumber=1,phase="Player",category="Bug",text="Local diagnostic test",heroName="Spider-Man",villainName="Crossbones",contextJson="{\"test\":true}"});
+        var reportId=reportReply.GetProperty("id").GetGuid();
+        var reportFile=reportReply.GetProperty("filePath").GetString()!;
+        Assert(reportId!=Guid.Empty&&File.Exists(reportFile)&&File.ReadAllText(reportFile).Contains("checkpoint"),"Local bug report saved with checkpoint");
+        await Call("POST",$"/api/feedback/{reportId}/withdraw");
+        Assert(!File.Exists(reportFile),"Withdrawn bug report removed");
     }
     finally{temp.Delete(true);}
     Console.WriteLine("G2 + Cards/Records/Achievements/Nameplates frozen DTO checks passed.");
