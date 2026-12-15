@@ -4,19 +4,39 @@ A local, offline way to play *Marvel Champions: The Card Game* solo or multi-han
 
 **Playable content:** 37 heroes from Core through Mutant Genesis (2,238 supported cards), 33 scenarios (Standard & Expert I/II), 58 modular sets, and 5 full campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, and Mutant Genesis). See [docs/supported-content.md](docs/supported-content.md).
 
-## Play Offline (Prebuilt Releases)
+## Choose a download
 
-Ready-to-play self-contained builds for **Windows (x64)**, **Linux (x64)**, and **macOS (Apple Silicon & Intel)** are published under [GitHub Releases](https://github.com/Master-Yoba/Champions-Offline/releases) — no .NET SDK or Node required:
+Get the app from the [latest release](https://github.com/Master-Yoba/Champions-Offline/releases/latest). Each download has a matching SHA-256 file. Card images are a separate [one-time ZIP download](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1).
 
-1. Download the release for your OS (`win-x64.zip`, `linux-x64.tar.gz`, or `macos-universal.dmg` for Apple Silicon and Intel Macs).
-2. Launch **Marvel Champions: Offline Edition** (`ChampionsOffline.exe` on Windows, `./ChampionsOffline` on Linux, or drag `Marvel Champions Offline Edition.app` to Applications on macOS) — click **Download Card Assets** (or manually download `champions-offline-card-assets-v1.zip` from [assets-v1](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1) and use **Import Assets Zip...**), optionally enable **Allow LAN access**, and click **Start Game**.
-   - On macOS (unsigned app), clear quarantine once after copying to Applications:
-     ```sh
-     xattr -cr "/Applications/Marvel Champions Offline Edition.app"
-     ```
-   - CLI launchers (`play.bat` / `./play.sh`) are also included.
+**Choose the desktop launcher for LAN play.** It runs the game on one computer and opens the board in a browser. Other devices can connect to that computer and use its profiles. Choose a **standalone build** to keep the game and saves on each device. Standalone builds use WebAssembly and are experimental.
 
-Pass `--bind 0.0.0.0` to play from another device on your LAN, or `--data-dir <path>` to choose the save directory.
+| Platform | Desktop launcher with LAN hosting | Standalone offline app |
+| --- | --- | --- |
+| Windows x64 | `champions-offline-v…-win-x64.zip` | `champions-desktop-win-x64.zip` (WebView2) |
+| Linux x64 | `champions-offline-v…-linux-x64.tar.gz` | `champions-desktop-linux-amd64.deb` (WebKitGTK) |
+| macOS, Intel and Apple Silicon | `champions-offline-v…-macos-universal.dmg` | `champions-desktop-universal.dmg` (macOS 13+) |
+| Android | Connect in a browser | `champions-offline-android-debug.apk` |
+| iPhone and iPad | Connect in a browser | `champions-offline-ios-unsigned.ipa` (iOS or iPadOS 17+) |
+| Browser | Open the launcher's address | `champions-web.zip` (self-hosted PWA) |
+
+### Desktop launcher
+
+1. Extract the archive and run `ChampionsOffline.exe` on Windows or `./ChampionsOffline` on Linux. On macOS, drag `Marvel Champions Offline Edition.app` to Applications. The Mac app is unnotarized.
+2. Select **Download Card Assets** or use **Import Assets Zip...** with the card ZIP.
+3. For other devices on your trusted network, enable **Allow LAN access**. Click **Start Game** and keep the host running while you play.
+
+The command-line launchers (`play.bat` and `./play.sh`) accept `--bind 0.0.0.0` for LAN access and `--data-dir <path>` for custom save storage.
+
+### Standalone apps and browser
+
+- **Desktop** — Extract the Windows ZIP, install the Debian package, or copy the app from the universal DMG.
+- **Android** — Install the debug APK. Signing keys can change between builds and prevent in-place updates. Uninstalling clears local saves.
+- **iPhone and iPad** — Sign the IPA with your own Apple account using a sideloading tool. Keep the same signing identity and bundle ID for updates.
+- **Browser** — Extract the web ZIP and serve its contents at the root of a dedicated HTTPS origin. For local testing, run `python3 -m http.server 8080 --bind 127.0.0.1` in the extracted site and open `http://127.0.0.1:8080/`. Keep the same origin to retain saves.
+
+In each app, select **Offline → Install or repair card art** and choose the downloaded ZIP without extracting it. On iOS, save the ZIP to Files first. Profiles stay on each device and do not sync with the LAN host. Use **Portable profile backup** before changing installations or clearing storage. Keep backups private. They exclude artwork.
+
+See the [standalone build and hosting guide](experiments/wasm/README.md) for platform requirements, tests and offline storage details. Mobile builds have passed emulator or simulator tests. Full-size art imports and memory use on physical devices still need verification.
 
 ## Build from Source / Self-Host
 

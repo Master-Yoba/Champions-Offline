@@ -272,3 +272,7 @@ answers Hunting Down Heroes' choice after a reload. The sandbox includes **Taskm
 replacement, the main scheme's Delay tokens and reloading an indirect-damage decision in the
 original client. The developer sandbox includes **Absorbing Man environments** and
 **Absorbing Man Avalanche**. See [C6.2](history/progress/c6.2.md) for focused setups and acceptance evidence.
+
+## Public releases
+
+From v0.2.0, releases include three launcher builds for desktop and six standalone builds covering desktop, mobile and browser. See the [download table](../README.md#choose-a-download) and [platform guide](../experiments/wasm/README.md). The tag workflow verifies all nine packages and their SHA-256 files before publishing. The browser package ships as a ZIP and deployment is independent.

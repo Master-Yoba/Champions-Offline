@@ -1,5 +1,7 @@
 name: Android offline board
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -32,10 +34,16 @@ jobs:
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           "$sdk" "platforms;android-36" "build-tools;36.0.0"
           experiments/wasm/android-board.sh
+      - name: Prepare debug APK and checksum
+        run: |
+          mkdir android-package
+          cp experiments/wasm/dist/mobile/android/app/build/outputs/apk/debug/app-debug.apk android-package/champions-offline-android-debug.apk
+          cd android-package
+          sha256sum champions-offline-android-debug.apk > champions-offline-android-debug.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: champions-offline-android-debug
-          path: experiments/wasm/dist/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          name: release-android
+          path: android-package/
           if-no-files-found: error
   emulator:
     needs: board
@@ -49,7 +57,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - uses: actions/download-artifact@v4
         with:
-          name: champions-offline-android-debug
+          name: release-android
           path: apk
       - name: Enable hardware acceleration for the Android emulator
         run: |
@@ -66,7 +74,7 @@ jobs:
           disk-size: 2048M
           emulator-boot-timeout: 300
           script: |
-            adb install apk/app-debug.apk
+            adb install apk/champions-offline-android-debug.apk
             adb shell svc wifi disable
             adb shell svc data disable
             adb shell cmd connectivity airplane-mode enable

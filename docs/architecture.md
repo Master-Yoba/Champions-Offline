@@ -1,5 +1,9 @@
 # Architecture
 
+## Runtime choices
+
+The launcher starts the ASP.NET Host described below. LAN browsers share the host's data directory. Standalone builds use the [WASM board](../experiments/wasm/README.md) with a local engine worker, IndexedDB profiles and cached artwork. Tauri embeds it on desktop and Capacitor on Android and iOS. The static PWA runs it at a dedicated origin. Serving the PWA over LAN distributes the app to each browser and keeps saves separate.
+
 How the local game is put together today. The frozen browser client stays unchanged; a local ASP.NET host replaces the online service. An opt-in build of its application assemblies from recovered sources (`src/Client/`, D040) can replace them at serve time. A pure C# engine computes every rule, and card behaviour lives in content files. Rules come from the official [Rules Reference](rules/README.md) (D030); the live game is the reference only for look and feel, and later for challenge runs and Endeavor.
 
 ```text

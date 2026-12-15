@@ -11,43 +11,9 @@ permissions:
 
 jobs:
   package:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: global.json
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-      - name: Build static site
-        run: |
-          npm ci --ignore-scripts
-          npm ci --prefix experiments/wasm --ignore-scripts
-          experiments/wasm/build-web.sh
-          mkdir web-package
-          cp .local/champions-web.zip web-package/
-          cd web-package
-          sha256sum champions-web.zip > champions-web.zip.sha256
-          unzip -tq champions-web.zip
-      - name: Install browser engines
-        run: npx playwright install --with-deps chromium firefox webkit
-      - name: Chromium gameplay, backup, update and offline recovery
-        run: node experiments/wasm/board-smoke.mjs --web
-      - name: Firefox gameplay and offline recovery
-        run: node experiments/wasm/board-smoke.mjs --web --firefox
-      - name: WebKit gameplay and offline recovery
-        run: node experiments/wasm/board-smoke.mjs --web --webkit
-      - uses: actions/upload-artifact@v4
-        with:
-          name: champions-web
-          path: web-package/
-          if-no-files-found: error
-      - uses: actions/upload-pages-artifact@v3
-        if: inputs.publish && github.ref == 'refs/heads/main'
-        with:
-          path: .local/wasm-web
+    uses: ./.github/workflows/web-package.yml
+    with:
+      publish: ${{ inputs.publish }}
 
   deploy:
     if: inputs.publish && github.ref == 'refs/heads/main'

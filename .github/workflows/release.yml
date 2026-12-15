@@ -85,8 +85,26 @@ jobs:
     permissions:
       contents: read
 
+  android:
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/android-board.yml
+    permissions:
+      contents: read
+
+  desktop:
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/desktop-board.yml
+    permissions:
+      contents: read
+
+  web:
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: ./.github/workflows/web-package.yml
+    permissions:
+      contents: read
+
   publish:
-    needs: [build, macos-intel, ios]
+    needs: [build, macos-intel, ios, android, desktop, web]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
@@ -96,16 +114,35 @@ jobs:
           pattern: release-*
           merge-multiple: true
 
+      - name: Check all nine packages and their SHA-256 files
+        working-directory: dist
+        run: |
+          for file in champions-offline-"${GITHUB_REF_NAME}"-{win-x64.zip,linux-x64.tar.gz,macos-universal.dmg} \
+                      champions-desktop-{win-x64.zip,linux-amd64.deb,universal.dmg} \
+                      champions-offline-{android-debug.apk,ios-unsigned.ipa} champions-web.zip; do
+            test -s "$file"
+            tr -d '\r' < "$file.sha256" | sha256sum --check --strict
+          done
+          test "$(find . -type f | wc -l)" -eq 18
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          fail_on_unmatched_files: true
           body: |
-            ## Quick Start
+            ## Desktop launcher and LAN play
             1. Download the build for your platform (`win-x64.zip`, `linux-x64.tar.gz`, or `macos-universal.dmg` for Apple Silicon and Intel Macs).
             2. Launch **Marvel Champions: Offline Edition** (`ChampionsOffline.exe` on Windows, `./ChampionsOffline` on Linux, or drag `Marvel Champions Offline Edition.app` to Applications on macOS).
             3. Click **Download Card Assets** in the launcher (or manually download `champions-offline-card-assets-v1.zip` from [assets-v1](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1) and click **Import Assets Zip...**).
             4. Optionally enable **Allow LAN access** and click **Start Game**.
+
+            ## Standalone offline builds (experimental)
+            These run the engine locally on each device. Saves are separate from the launcher. Download the [card art ZIP](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1) and use **Offline → Install or repair card art**. Back up profiles before replacing an installation.
+
+            - **Desktop** — Choose the `champions-desktop` Windows ZIP, Linux Debian package or universal macOS DMG.
+            - **Android** — Install `champions-offline-android-debug.apk`. Debug signing keys can change between builds and prevent in-place updates. Uninstalling clears app data.
+            - **Browser/PWA** — Serve the contents of `champions-web.zip` at the root of a dedicated HTTPS origin or localhost. Each browser stores its own games.
 
             ## iPhone and iPad
             Download `champions-offline-ios-unsigned.ipa` for iOS or iPadOS 17 or later. Sign it using your sideloading tool and your own Apple account when installing. Download the separate assets-v1 ZIP to Files and select it under **Offline → Install or repair card art**. Keep the same signing identity and bundle ID when updating to preserve local data.
