@@ -675,9 +675,33 @@ async Task CampaignContracts()
         Assert(bought.Market!.Seats.Single() is {Units:1} after&&after.Returnable.Single()=="16166"&&bought.Market.Cards.Single(c=>c.Code=="16166").OwnedBySeat==1,"Bought Ardent Resolve for 5 units; returnable");
         var healed=Decode<MarvelChampions.Web.Shared.Contracts.CampaignInterludeDto>(await Call("POST","/api/campaigns/runs/8/market",new{seat=1,action="heal",code=(string?)null}));
         Assert(healed.Market!.Seats.Single() is {Units:0,HealPaid:true}&&healed.Run.Seats.Single().Overlay.DeckLocked,"Healed for 1 unit; the deck is locked");
+
+        // Offline Edition client pages: Cards library, Records, Achievements, Nameplates.
+        var libIndex=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryIndexDto>(await Call("GET","/api/library"));
+        Assert(libIndex.Heroes.Count==37&&libIndex.Villains.Count==33&&libIndex.Sets.Count>=60,$"Library index counts: {libIndex.Heroes.Count}/{libIndex.Villains.Count}/{libIndex.Sets.Count}");
+        var heroDetail=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryDetailDto>((await adapter.HandleAsync(new("GET","/api/library/hero",null,"profile:contract"){Query=new Dictionary<string,string>{["name"]="Spider-Man"}},default)).Payload);
+        Assert(heroDetail.Kind=="heroes"&&heroDetail.Sections.Count>=3,"Hero library detail");
+        var villainDetail=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryDetailDto>(await Call("GET","/api/library/villain/rhino"));
+        Assert(villainDetail.Kind=="villains"&&villainDetail.Sections.Count>=3&&villainDetail.Related.Count>=1,"Villain library detail");
+        var modDetail=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryDetailDto>(await Call("GET","/api/library/set/bomb_scare"));
+        Assert(modDetail.Kind=="sets"&&modDetail.Sections[0].Cards.Count>0,"Modular set library detail");
+        var aspectDetail=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryDetailDto>(await Call("GET","/api/library/set/aspect:justice"));
+        Assert(aspectDetail.Kind=="sets"&&aspectDetail.Sections[0].Cards.Count>10,"Aspect set library detail");
+        var heroRecords=Decode<List<MarvelChampions.Web.Shared.Contracts.HeroRecordDto>>(await Call("GET","/api/records/heroes"));
+        Assert(heroRecords.Any(r=>r.HeroName=="Spider-Man"&&r.Losses>=1),"Hero records from local history");
+        var personalBests=Decode<List<MarvelChampions.Web.Shared.Contracts.PersonalBestDto>>(await Call("GET","/api/records/personal-bests"));
+        Assert(personalBests is not null,"Personal bests list");
+        await Call("POST","/api/achievements/progress",new{achievementId="first_win",amount=1,increment=true});
+        await Call("POST","/api/achievements/unlock",new{achievementId="first_win"});
+        var achProgress=await Call("GET","/api/achievements/progress");
+        Assert(achProgress.GetProperty("first_win").GetProperty("isUnlocked").GetBoolean(),"Achievement unlock persisted");
+        var nameplates=Decode<MarvelChampions.Web.Shared.Contracts.MyNameplatesDto>(await Call("GET","/api/nameplates/me"));
+        Assert(nameplates.Heroes.Count==37&&nameplates.Villains.Count==33&&nameplates.Available==(37+33)*3,"Nameplates subjects");
+        var updatedNp=Decode<MarvelChampions.Web.Shared.Contracts.MyNameplatesDto>(await Call("PUT","/api/nameplates/me",new{wornTitleId="hero:spider-man:t1",hidden=true,dynamic=1}));
+        Assert(updatedNp.WornTitleId=="hero:spider-man:t1"&&updatedNp.Hidden&&updatedNp.Dynamic==MarvelChampions.Web.Shared.Contracts.NameplateDynamic.Hero,"Nameplate preferences updated");
     }
     finally{temp.Delete(true);}
-    Console.WriteLine("G2 frozen DTO checks passed: campaign list, detail, run, launch, post-game and interlude replies; C8.8 market.");
+    Console.WriteLine("G2 + Cards/Records/Achievements/Nameplates frozen DTO checks passed.");
 }
 
 // Optional full reviewed replay check: npm run test:compare creates these computed checkpoints.

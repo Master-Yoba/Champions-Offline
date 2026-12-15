@@ -22,6 +22,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
     private readonly MarvelCdbDecks marvelCdb;
     private readonly LocalCampaignStore? campaignStore;
     private readonly IReadOnlyList<CampaignDefinition> campaignDefinitions;
+    private readonly string? profileDataRoot;
     // decksDirectory null: no imported decks (tests); marvelCdb null: no network access at all; campaignsDirectory
     // null: no campaigns (G2).
     public EngineAdapter(string root, IGameStatePublisher publisher, uint? fixedSeed = null, LocalSaveStore? store = null, string? decksDirectory = null, MarvelCdbDecks? marvelCdb = null, string? campaignsDirectory = null)
@@ -29,6 +30,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         this.root=root;engine = new(new Catalog(root)); projection = new(engine); this.publisher = publisher; this.fixedSeed = fixedSeed;this.store=store;
         decks=decksDirectory is null?null:new LocalDeckStore(decksDirectory,engine.Catalog);this.marvelCdb=marvelCdb??new MarvelCdbDecks(null);
         campaignStore=campaignsDirectory is null?null:new LocalCampaignStore(campaignsDirectory);campaignDefinitions=CampaignPlay.Load(root).Where(c=>CampaignPlay.Supported(c.Id)).ToList();
+        profileDataRoot=decksDirectory is not null?Path.GetDirectoryName(Path.GetFullPath(decksDirectory)):campaignsDirectory is not null?Path.GetDirectoryName(Path.GetFullPath(campaignsDirectory)):null;
         foreach(var saved in store?.Load(saved=>{var restored=engine.Restore(saved.Session.Current);if(restored.GameId!=saved.GameId)throw new InvalidDataException("Save game identity mismatch");_ = new SessionCoordinator(engine,restored,saved:saved.Session);})??[]){
             var state=engine.Restore(saved.Session.Current);
             if(state.GameId!=saved.GameId)throw new InvalidDataException("Save game identity mismatch");
@@ -257,7 +259,6 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
                 case "/api/user-preferences/settings": return Reply(200, new {}); // Preferences stay in browser storage.
                 case "/api/library/encounter": return new(200, JsonSerializer.SerializeToElement<object?>(null)); // No local encounter preview.
                 case "/api/live-games/public":return Reply(200,Array.Empty<object>());
-                case "/api/nameplates/me":return new(200,JsonSerializer.SerializeToElement<object?>(null));
                 case "/api/cards/private-scenarios":return Reply(200,new{hidden=Array.Empty<string>(),visible=Array.Empty<string>()});
                 // G1: requests a signed-in client makes for online-only features (Endeavor, the alt-art
                 // wall, challenge ladders and daily/weekly challenges).
@@ -265,6 +266,10 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
                 case "/api/challenge-progress":case "/api/challenge-assignments/daily":case "/api/challenge-assignments/weekly":case "/api/reminders/preferences":return Reply(200,new{});
             }
         }
+        if(HandleLibrary(request) is {} libraryReply)return libraryReply;
+        if(await HandleRecordsAsync(request,cancellationToken) is {} recordsReply)return recordsReply;
+        if(HandleAchievements(request) is {} achievementsReply)return achievementsReply;
+        if(await HandleNameplatesAsync(request,cancellationToken) is {} nameplatesReply)return nameplatesReply;
         if(await HandleCampaignAsync(method,path,body,owner,request.OwnerName,cancellationToken) is {} campaignReply)return campaignReply;
         if(await HandleDeckBuilderAsync(method,path,body,owner,cancellationToken) is {} deckReply)return deckReply;
         if(await HandleHistoryAsync(request,cancellationToken) is {} historyReply)return historyReply;
