@@ -372,9 +372,6 @@ public sealed partial class GameEngine
             foreach(var m in ModifierSources(s).ToList())
                 if(w.Amount>0&&Script(s,m).PreventEnemyAttackDamage(this,s,m,a.EnemyId,w.Amount) is var stopped and >0)
                 {w.Amount-=Math.Min(stopped,w.Amount);Emit(s,"Prevent",$"{Definition(s,m).Name} prevents {stopped} damage to {TargetName(s,w.TargetId)}.",m,w.TargetId,stopped);}
-        if(w.Amount>0)
-            foreach(var u in AreaPlayers(s).SelectMany(p=>s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades]).ToArray())
-                if(s.Cards[u].AttachedTo==w.TargetId && Script(s,u).ReplacesAttackDamage(this,s,u,w.TargetId,w.Amount)){w.Amount=0;break;}
         var tough=w.TargetId==s.Player.IdentityId?s.Player.Status.Tough:s.Cards[w.TargetId].Status.Tough;
         // "Reduce the damage [this character] takes from each attack" (Wide Stance): a constant, so before a tough status card,
         // which is kept when no damage is left (RR v1.8 FAQ, General Questions; replaces FFG ruling 83, Q3.3 P21).
@@ -383,6 +380,10 @@ public sealed partial class GameEngine
         // "When [this enemy]'s attack would deal any amount of damage to a character, increase that amount" (Controller).
         if(a is not null&&tough==0&&w.Amount>0&&Script(s,a.EnemyId).AttackDamageIncrease(this,s,a.EnemyId,w.TargetId) is var more and >0)
         {w.Amount+=more;Emit(s,"Increase",$"{TargetName(s,a.EnemyId)}'s attack deals {more} more damage to {TargetName(s,w.TargetId)}.",a.EnemyId,w.TargetId,more);}
+        // A forced interrupt on taking attack damage only sees damage left after constants and Tough.
+        if(tough==0&&w.Amount>0)
+            foreach(var u in AreaPlayers(s).SelectMany(p=>s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades]).ToArray())
+                if(s.Cards[u].AttachedTo==w.TargetId && Script(s,u).ReplacesAttackDamage(this,s,u,w.TargetId,w.Amount)){w.Amount=0;break;}
         var health=w.TargetId==s.Player.IdentityId?s.Player.Health:HitPoints(s,w.TargetId)-s.Cards[w.TargetId].Damage;
         var overflow=a is {Overkill:true}&&w.TargetId!=s.Player.IdentityId&&tough==0?Math.Max(0,w.Amount-health):0;
         DamageCharacter(s,w.TargetId,w.Amount,resolved:true);

@@ -641,7 +641,7 @@ public sealed partial class GameEngine
         // instead" (Pinpoint): the current player's own cards.
         var reshuffled=destination==Zone.PlayerDiscard&&card.OwnerId==s.Player.Id&&ModifierSources(s).FirstOrDefault(m=>m!=id&&Script(s,m).ReplacesDiscardFromPlay(this,s,m,id)) is not null;
         if(reshuffled)destination=Zone.PlayerDeck;
-        if(card.Zone==Zone.Attachments && card.AttachedTo is {} host)Script(s,id).OnDetached(this,s,id,host);
+        if(card.Zone is Zone.Attachments or Zone.Upgrades && card.AttachedTo is {} host)Script(s,id).OnDetached(this,s,id,host);
         Move(s,id,destination);
         if(reshuffled){Shuffle(s,Zone.PlayerDeck,random);Emit(s,"Shuffle",Definition(s,id).Name+" is shuffled into its owner's deck instead of discarded.",id);}
         s.Cards[id].AttachedTo=null;s.Cards[id].Counters.Clear();s.Cards[id].Damage=0;s.Cards[id].Status=new();

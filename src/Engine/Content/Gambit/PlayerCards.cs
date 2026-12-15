@@ -7,7 +7,7 @@ internal sealed class Bishop : CardScript
 {
     public override IEnumerable<Trigger> Triggers(GameEngine e,GameState s,string id,GameEvent ev)
     {
-        if(ev.Kind==EventKind.EnemyAttacked && Controls(s,id))
+        if(ev.Kind==EventKind.EnemyAttacked && ConcernsYou(s) && Controls(s,id))
             yield return new(id,AbilityType.Response,Effects:[new(EffectKind.Chosen,id)],Offer:("Place an energy counter on Bishop?","use","Place counter"));
     }
     public override void HandleEffect(GameEngine e,GameState s,Effect x)

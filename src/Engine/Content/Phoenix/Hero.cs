@@ -136,6 +136,14 @@ internal sealed class Mind : Cyclops.EnemyUpgrade
     {
         Type="ally",Thwart=card.Scheme,AttackConsequence=1,ThwartConsequence=1,Text="",Printed=null,Traits=[..card.Traits,"Controlled"]
     };
+    public override void OnDetached(GameEngine e,GameState s,string id,string host)
+    {
+        var ally = s.Cards[host];
+        // When the ally itself is leaving, its pending departure owns the destination.
+        if (ally.Zone != Zone.Allies || ally.AllySourceId != id || ally.Counters.ContainsKey("internal:leaving-play")) return;
+        AsPlayer(s, PlayerIndex(s, ally.ControllerId ?? s.Cards[id].OwnerId) ?? s.CurrentPlayer,
+            () => Move(s, host, Zone.Minions));
+    }
     public override void OnUpgradeAttached(GameEngine e,GameState s,string id,string target)
     {
         if(s.Cards[id].DefinitionId!="34009")return;

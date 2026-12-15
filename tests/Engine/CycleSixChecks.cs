@@ -258,6 +258,31 @@ static class CycleSixChecks
             s=k.Settle(k.Apply(s,new(CommandKind.AllyAttack,s.Player.Id,m,s.Villain.CardId)));
             Kit.Check(s.Cards[m].Damage==1 || s.Cards[m].Zone==Zone.EncounterDiscard,"one damage");
         });
+        Phoenix("Caught Off Guard releases the Mind Control host", () =>
+        {
+            var s = Jean();
+            var minion = k.Put(s, "01103", Zone.Minions);
+            s = Play(s, "34009", minion, "34025", "34026");
+            var upgrade = s.Cards[minion].AllySourceId!;
+            var caught = k.Put(s, "01188", Zone.EncounterDeck);
+            s = k.Settle(e.RevealEncounter(Resume(s), caught), choose: st =>
+                st.Decision!.Options.Any(o => o.Value == upgrade) ? upgrade : null);
+            Kit.Check(s.Cards[upgrade].Zone == Zone.PlayerDiscard, "upgrade discarded");
+            Kit.Check(s.Zones[Zone.Minions].Contains(minion) && s.Cards[minion].AllySourceId == null &&
+                e.Definition(s, minion).Type == "minion" && GameEngine.EngagedPlayer(s, minion) == s.Player,
+                "minion restored and engaged");
+        });
+        Phoenix("Tough absorbs an enemy attack before Telekinetic Shield", () =>
+        {
+            var s = Jean();
+            s = Play(s, "34007", s.Player.IdentityId, "34025");
+            var shield = k.Find(s, "34007");
+            s.Player.Status.Tough = 1;
+            var hp = s.Player.Health;
+            s = k.Settle(e.BeginAttack(s, s.Villain.CardId, 5));
+            Kit.Check(s.Player.Status.Tough == 0 && s.Player.Health == hp &&
+                s.Cards[shield].Zone == Zone.Upgrades && s.Cards[shield].Damage == 0, "Tough used first");
+        });
         Phoenix("Mental Paralysis falls off on changing form",()=>{
             var s=Jean();var m=k.Put(s,"01103",Zone.Minions);s=Play(s,"34008",m,"34025");
             var u=s.Zones[Zone.Upgrades].Single(x=>s.Cards[x].DefinitionId=="34008");
@@ -544,6 +569,23 @@ static class CycleSixChecks
         Gambit("Creole Charmer clears and confuses",()=>{
             var s=Remy(false);s.MainScheme.Threat=3;s=Play(s,"37009",s.MainScheme.CardId,"37022");
             Kit.Check(s.MainScheme.Threat==0 && s.Villain.Status.Confused==1,"confused");
+        });
+        Gambit("Bishop responds only to attacks against his controller", () =>
+        {
+            var setup = c.FirstSetup((h, _) => h == "gambit", "rhino")! with
+                { Seats = [new("spider-man", "spider-man-justice-core")] };
+            var s = e.Create("bishop-team", 7, setup: setup);
+            while (s.Phase == Phase.Mulligan) s = k.Apply(s, new(CommandKind.Mulligan, s.Player.Id, CardIds: []));
+            s = k.Settle(s);
+            var bishop = k.Put(s, "37011", Zone.Allies);
+            foreach (var seat in new[] { 1, 0 })
+            {
+                s.CurrentPlayer = seat;
+                var minion = k.Put(s, "01101", Zone.Minions);
+                s = k.Settle(e.ActivateEnemy(s, minion, true), choose: st =>
+                    st.Decision!.Options.Any(o => o.Value == "use") ? "use" : null);
+                Kit.Check(s.Cards[bishop].Counters.GetValueOrDefault("energy") == 1 - seat, $"attack on seat {seat}");
+            }
         });
         Gambit("Herald of Avalon finds Exodus and Shield replaces defeat without re-entry",()=>{
             var s=Remy();var side=k.Put(s,"37033",Zone.SideSchemes);s.Cards[side].Counters["threat"]=1;
