@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "crossbones-machine-gun",
+  "name": "Crossbones Machine Gun",
+  "group": "Crossbones",
+  "description": "Crossbones with his Machine Gun (two ammo counters) and a Combat Knife: an attack spends ammo for indirect damage and gains piercing against a tough hero; the weapons' Hero Actions discard them.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "crossbones",
+    "modules": ["hydra_assault", "weap_master", "legions_of_hydra"]
+  },
+  "seed": 4,
+  "form": "hero",
+  "villainAttachments": ["04064", "04148"],
+  "hand": ["01090", "01089"],
+  "encounterTop": ["04067", "04068"]
+}

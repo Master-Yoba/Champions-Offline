@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "iron-man-whiplash",
+  "name": "Whiplash and Electric Whip Attack",
+  "group": "Iron Man",
+  "description": "Whiplash (retaliate 1) is engaged; Iron Man wears Mark V Armor and Rocket Boots with 4 damage (12 of 16 left). Attack Whiplash with the Powered Gauntlets to take retaliate damage. End your turn and take Rhino's hit undefended: Electric Whip Attack's boost makes you discard an upgrade first, and losing Mark V Armor costs 6 hit points while the damage stays.",
+  "setup": {
+    "identity": "iron-man",
+    "scenario": "rhino"
+  },
+  "upgrades": [
+    "01036",
+    "01039",
+    "01038"
+  ],
+  "minions": [
+    "01172"
+  ],
+  "heroDamage": 4,
+  "encounterTop": [
+    "01173",
+    "01186"
+  ]
+}

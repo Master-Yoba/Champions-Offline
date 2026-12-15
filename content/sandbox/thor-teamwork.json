@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "thor-teamwork",
+  "name": "Thor Teamwork and Under Surveillance",
+  "group": "Thor",
+  "description": "Thwart with Teamwork (choose Lady Sif or Hercules to add their THW), attach Under Surveillance to the main scheme (+4 target threat), and use Enhanced Physique's physical counters.",
+  "setup": {
+    "identity": "thor",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "06032",
+    "06031",
+    "06033",
+    "01088",
+    "01090"
+  ],
+  "allies": [
+    "06002",
+    "06011"
+  ],
+  "upgrades": [
+    "06034"
+  ],
+  "mainSchemeThreat": 5,
+  "heroDamage": 5
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "nova-helmet",
+  "name": "Nova: Supernova Helmet and Pot Shot",
+  "group": "Nova",
+  "description": "Nova against Rhino, Supernova Helmet in play, Pot Shot in hand. Play Pot Shot paying with the Helmet's wild resource alone: Pot Shot counts each wild twice, so it is paid (4 damage). Then thwart: after the basic power, Nova's response readies the Helmet.",
+  "setup": {
+    "identity": "nova",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "mainSchemeThreat": 5,
+  "upgrades": [
+    "28009"
+  ],
+  "hand": [
+    "28005"
+  ]
+}

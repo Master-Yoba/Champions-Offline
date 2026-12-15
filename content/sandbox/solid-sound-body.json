@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "solid-sound-body",
+  "name": "Solid-Sound Body: retaliate and its discard cost",
+  "group": "Klaw",
+  "description": "Klaw has Solid-Sound Body (retaliate 1). Attack him to take 1 damage back, or use its Hero Action: spend Energy, Genius and Strength to discard it.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "klaw"
+  },
+  "villainAttachments": [
+    "01119"
+  ],
+  "hand": [
+    "01088",
+    "01089",
+    "01090",
+    "01005",
+    "01003"
+  ],
+  "minions": []
+}

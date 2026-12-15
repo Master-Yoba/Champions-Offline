@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "iron-man-resources",
+  "name": "Tony Stark: Futurist and Pepper Potts",
+  "group": "Iron Man",
+  "description": "Tony Stark with Pepper Potts ready and Genius on top of your discard pile. Use Futurist to look at your top 3 cards and keep one. Then pay for Mark V Armor (cost 3) with Pepper Potts, who generates Genius's 2 mental, plus one more resource: Iron Man gets +6 hit points.",
+  "setup": { "identity": "iron-man", "scenario": "rhino" },
+  "form": "alter-ego",
+  "supports": ["01033"],
+  "discardPile": ["01089"],
+  "hand": ["01036", "01090", "01032"]
+}

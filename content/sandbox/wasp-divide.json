@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "wasp-divide",
+  "name": "Giant Wasp divides her attack",
+  "group": "Wasp",
+  "description": "Tiny Wasp with Shocker engaged. Change form to Wasp (Giant), then attack: the allocation panel divides her 2 damage between Rhino and Shocker, each of them attacked.",
+  "setup": {
+    "identity": "wasp",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 5,
+  "form": "hero",
+  "minions": [
+    "01103"
+  ],
+  "hand": [
+    "13005",
+    "13021",
+    "13022"
+  ]
+}

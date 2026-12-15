@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "captain-america-toss",
+  "name": "Captain America Shield Toss",
+  "group": "Captain America",
+  "description": "Captain America controlled mechanic check.",
+  "setup": {
+    "identity": "captain-america",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 13,
+  "form": "hero",
+  "hand": [
+    "03006",
+    "01088",
+    "01089"
+  ],
+  "upgrades": [
+    "03009"
+  ],
+  "minions": [
+    "01121"
+  ]
+}

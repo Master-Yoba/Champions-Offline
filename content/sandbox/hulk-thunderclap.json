@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "hulk-thunderclap",
+  "name": "Hulk Thunderclap",
+  "group": "Hulk",
+  "description": "Hulk Thunderclap. A controlled position for the Hulk pack mechanics.",
+  "setup": {
+    "identity": "hulk",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "10005",
+    "10007"
+  ],
+  "minions": [
+    "01101",
+    "01103"
+  ]
+}

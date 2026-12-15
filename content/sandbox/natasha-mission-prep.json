@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "natasha-mission-prep",
+  "name": "Natasha Romanoff Mission Prep",
+  "group": "Black Widow",
+  "description": "Play Widow's Bite or Target Acquired: Mission Prep draws 1 (once per phase). Safe House #29 returns Counterattack from the discard pile; Winter Soldier costs 1 less per Preparation card you control.",
+  "setup": {
+    "identity": "black-widow",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "alter-ego",
+  "hand": [
+    "08010",
+    "08024",
+    "08002",
+    "01088",
+    "01089",
+    "01090"
+  ],
+  "supports": [
+    "08005"
+  ],
+  "discardPile": [
+    "08030"
+  ]
+}

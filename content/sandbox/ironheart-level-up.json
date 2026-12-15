@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "ironheart-level-up",
+  "name": "Ironheart: Level Up! and Sector Scan",
+  "group": "Ironheart",
+  "description": "Ironheart (Version 1) against Rhino with 6 progress counters, 2 damage, Photon Blasters in play, Sector Scan and a Genius in hand. Use Level Up!: the counters are spent, Version 2 replaces Version 1 with its damage and Photon Blasters, and her hand size becomes 5. Then play Sector Scan (cost 3 less the version, 1): the top card of the encounter deck shows on the deck until the end of the round.",
+  "setup": {
+    "identity": "ironheart",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "heroDamage": 2,
+  "mainSchemeThreat": 5,
+  "identityCounters": {
+    "progress": 6
+  },
+  "upgrades": [
+    "29012"
+  ],
+  "hand": [
+    "29008",
+    "01089"
+  ]
+}

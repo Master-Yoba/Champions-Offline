@@ -1,0 +1,1246 @@
+{
+  "schemaVersion": 1,
+  "manifestId": "core-spider-man-justice-rhino-standard-v1",
+  "recipeStatus": "frozen",
+  "liveSetupVerification": "One bounded M3 opening: hand+deck 40 and encounter deck 31 match quantities; set-aside 6 = Rhino II + five nemesis cards. See docs/m3.md for capture limitations.",
+  "rulesVersion": "Core Set 2019 recipe; current rules/errata and live deviations require a separate decision",
+  "player": {
+    "count": 1,
+    "heroCatalogId": "spider-man",
+    "identityFaces": [
+      "01001a",
+      "01001b"
+    ],
+    "startingFace": "01001b",
+    "aspect": "justice",
+    "deckSize": 40,
+    "initialDeck": [
+      {
+        "definitionId": "01002",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01003",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01004",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01005",
+        "quantity": 3
+      },
+      {
+        "definitionId": "01006",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01007",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01008",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01009",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01058",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01059",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01060",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01061",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01062",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01063",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01064",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01065",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01083",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01084",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01085",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01086",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01087",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01088",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01089",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01090",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01091",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01092",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01093",
+        "quantity": 1
+      }
+    ]
+  },
+  "scenario": {
+    "catalogId": "rhino",
+    "difficulty": "standard",
+    "villainStages": [
+      "01094",
+      "01095"
+    ],
+    "mainSchemeFaces": [
+      "01097a",
+      "01097b"
+    ],
+    "encounterSets": [
+      "rhino",
+      "standard-I",
+      "bomb-scare"
+    ],
+    "moduleCatalogIds": [
+      "bomb-scare"
+    ],
+    "initialEncounterDeck": [
+      {
+        "definitionId": "01098",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01099",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01100",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01101",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01102",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01103",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01104",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01105",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01106",
+        "quantity": 3
+      },
+      {
+        "definitionId": "01107",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01108",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01109",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01110",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01111",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01112",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01165",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01186",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01187",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01188",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01189",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01190",
+        "quantity": 1
+      }
+    ],
+    "initialEncounterDeckSize": 31,
+    "setAside": [
+      {
+        "definitionId": "01166",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01167",
+        "quantity": 1
+      },
+      {
+        "definitionId": "01168",
+        "quantity": 2
+      },
+      {
+        "definitionId": "01169",
+        "quantity": 1
+      }
+    ],
+    "setAsideSize": 5,
+    "reachability": [
+      {
+        "from": "01190",
+        "to": [
+          "01166",
+          "01167",
+          "01168",
+          "01169"
+        ],
+        "reason": "Nemesis reveal and shuffle; resolve exact live sequencing later"
+      },
+      {
+        "from": "01095",
+        "to": [
+          "01107"
+        ],
+        "reason": "Stage II searches existing encounter/discard, not an extra copy"
+      }
+    ],
+    "generatedCardDefinitions": [],
+    "excludedDefinitions": [
+      "01096",
+      "01191",
+      "01192",
+      "01193"
+    ]
+  },
+  "definitions": [
+    {
+      "definitionId": "01001a",
+      "name": "Spider-Man",
+      "version": "core-printing-2019",
+      "type": "hero",
+      "set": "spider_man",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01001a",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01001A.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01001b",
+      "name": "Peter Parker",
+      "version": "core-printing-2019",
+      "type": "alter_ego",
+      "set": "spider_man",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01001b",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01001B.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01002",
+      "name": "Black Cat",
+      "version": "core-printing-2019",
+      "type": "ally",
+      "set": "spider_man",
+      "catalogId": "01002",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01002",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01002.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01003",
+      "name": "Backflip",
+      "version": "core-printing-2019",
+      "type": "event",
+      "set": "spider_man",
+      "catalogId": "01003",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01003",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01003.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01004",
+      "name": "Enhanced Spider-Sense",
+      "version": "core-printing-2019",
+      "type": "event",
+      "set": "spider_man",
+      "catalogId": "01004",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01004",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01004.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01005",
+      "name": "Swinging Web Kick",
+      "version": "core-printing-2019",
+      "type": "event",
+      "set": "spider_man",
+      "catalogId": "01005",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01005",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01005.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01006",
+      "name": "Aunt May",
+      "version": "core-printing-2019",
+      "type": "support",
+      "set": "spider_man",
+      "catalogId": "01006",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01006",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01006.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01007",
+      "name": "Spider-Tracer",
+      "version": "core-printing-2019",
+      "type": "upgrade",
+      "set": "spider_man",
+      "catalogId": "01007",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01007",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01007.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01008",
+      "name": "Web-Shooter",
+      "version": "core-printing-2019",
+      "type": "upgrade",
+      "set": "spider_man",
+      "catalogId": "01008",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01008",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01008.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01009",
+      "name": "Webbed Up",
+      "version": "core-printing-2019",
+      "type": "upgrade",
+      "set": "spider_man",
+      "catalogId": "01009",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01009",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01009.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01059",
+      "name": "Jessica Jones",
+      "version": "core-printing-2019",
+      "type": "ally",
+      "set": "justice",
+      "catalogId": "01059",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01059",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01059.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01058",
+      "name": "Daredevil",
+      "version": "core-printing-2019",
+      "type": "ally",
+      "set": "justice",
+      "catalogId": "01058",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01058",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01058.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01060",
+      "name": "For Justice!",
+      "version": "core-printing-2019",
+      "type": "event",
+      "set": "justice",
+      "catalogId": "01060",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01060",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01060.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01061",
+      "name": "Great Responsibility",
+      "version": "core-printing-2019",
+      "type": "event",
+      "set": "justice",
+      "catalogId": "01061",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01061",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01061.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01062",
+      "name": "The Power of Justice",
+      "version": "core-printing-2019",
+      "type": "resource",
+      "set": "justice",
+      "catalogId": "01062",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01062",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01062.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01063",
+      "name": "Interrogation Room",
+      "version": "core-printing-2019",
+      "type": "support",
+      "set": "justice",
+      "catalogId": "01063",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01063",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01063.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01064",
+      "name": "Surveillance Team",
+      "version": "core-printing-2019",
+      "type": "support",
+      "set": "justice",
+      "catalogId": "01064",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01064",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01064.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01065",
+      "name": "Heroic Intuition",
+      "version": "core-printing-2019",
+      "type": "upgrade",
+      "set": "justice",
+      "catalogId": "01065",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01065",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01065.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01083",
+      "name": "Mockingbird",
+      "version": "core-printing-2019",
+      "type": "ally",
+      "set": "basic",
+      "catalogId": "01083",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01083",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01083.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01084",
+      "name": "Nick Fury",
+      "version": "core-printing-2019",
+      "type": "ally",
+      "set": "basic",
+      "catalogId": "01084",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01084",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01084.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01085",
+      "name": "Emergency",
+      "version": "core-printing-2019",
+      "type": "event",
+      "set": "basic",
+      "catalogId": "01085",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01085",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01085.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01086",
+      "name": "First Aid",
+      "version": "core-printing-2019",
+      "type": "event",
+      "set": "basic",
+      "catalogId": "01086",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01086",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01086.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01087",
+      "name": "Haymaker",
+      "version": "core-printing-2019",
+      "type": "event",
+      "set": "basic",
+      "catalogId": "01087",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01087",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01087.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01088",
+      "name": "Energy",
+      "version": "core-printing-2019",
+      "type": "resource",
+      "set": "basic",
+      "catalogId": "01088",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01088",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01088.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01089",
+      "name": "Genius",
+      "version": "core-printing-2019",
+      "type": "resource",
+      "set": "basic",
+      "catalogId": "01089",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01089",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01089.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01090",
+      "name": "Strength",
+      "version": "core-printing-2019",
+      "type": "resource",
+      "set": "basic",
+      "catalogId": "01090",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01090",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01090.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01091",
+      "name": "Avengers Mansion",
+      "version": "core-printing-2019",
+      "type": "support",
+      "set": "basic",
+      "catalogId": "01091",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01091",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01091.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01092",
+      "name": "Helicarrier",
+      "version": "core-printing-2019",
+      "type": "support",
+      "set": "basic",
+      "catalogId": "01092",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01092",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01092.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01093",
+      "name": "Tenacity",
+      "version": "core-printing-2019",
+      "type": "upgrade",
+      "set": "basic",
+      "catalogId": "01093",
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "client-derived",
+      "sourceRef": "research/evidence/core-player-cards.json#01093",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01093.jpg",
+      "imageSourceStatus": "client-derived"
+    },
+    {
+      "definitionId": "01098",
+      "name": "Armored Rhino Suit",
+      "version": "core-printing-2019",
+      "type": "attachment",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01098",
+      "boostIcons": 0,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01098.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01099",
+      "name": "Charge",
+      "version": "core-printing-2019",
+      "type": "attachment",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01099",
+      "boostIcons": 2,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01099.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01100",
+      "name": "Enhanced Ivory Horn",
+      "version": "core-printing-2019",
+      "type": "attachment",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01100",
+      "boostIcons": 2,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01100.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01101",
+      "name": "Hydra Mercenary",
+      "version": "core-printing-2019",
+      "type": "minion",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01101",
+      "boostIcons": 1,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01101.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01102",
+      "name": "Sandman",
+      "version": "core-printing-2019",
+      "type": "minion",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01102",
+      "boostIcons": 2,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01102.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01103",
+      "name": "Shocker",
+      "version": "core-printing-2019",
+      "type": "minion",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01103",
+      "boostIcons": 2,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01103.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01104",
+      "name": "Hard to Keep Down",
+      "version": "core-printing-2019",
+      "type": "treachery",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01104",
+      "boostIcons": 0,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01104.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01105",
+      "name": "\"I'm Tough\"",
+      "version": "core-printing-2019",
+      "type": "treachery",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01105",
+      "boostIcons": 0,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01105.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01106",
+      "name": "Stampede",
+      "version": "core-printing-2019",
+      "type": "treachery",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01106",
+      "boostIcons": 1,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01106.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01107",
+      "name": "Breakin' & Takin'",
+      "version": "core-printing-2019",
+      "type": "side_scheme",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01107",
+      "boostIcons": 2,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01107.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01108",
+      "name": "Crowd Control",
+      "version": "core-printing-2019",
+      "type": "side_scheme",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01108",
+      "boostIcons": 2,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01108.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01109",
+      "name": "Bomb Scare",
+      "version": "core-printing-2019",
+      "type": "side_scheme",
+      "set": "bomb_scare",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01109",
+      "boostIcons": 2,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01109.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01110",
+      "name": "Hydra Bomber",
+      "version": "core-printing-2019",
+      "type": "minion",
+      "set": "bomb_scare",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01110",
+      "boostIcons": 1,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01110.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01111",
+      "name": "Explosion",
+      "version": "core-printing-2019",
+      "type": "treachery",
+      "set": "bomb_scare",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01111",
+      "boostIcons": 2,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01111.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01112",
+      "name": "False Alarm",
+      "version": "core-printing-2019",
+      "type": "treachery",
+      "set": "bomb_scare",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01112",
+      "boostIcons": 1,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01112.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01165",
+      "name": "Eviction Notice",
+      "version": "core-printing-2019",
+      "type": "obligation",
+      "set": "spider_man",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01165",
+      "boostIcons": 2,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01165.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01186",
+      "name": "Advance",
+      "version": "core-printing-2019",
+      "type": "treachery",
+      "set": "standard",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01186",
+      "boostIcons": 0,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01186.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01187",
+      "name": "Assault",
+      "version": "core-printing-2019",
+      "type": "treachery",
+      "set": "standard",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01187",
+      "boostIcons": 0,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01187.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01188",
+      "name": "Caught Off Guard",
+      "version": "core-printing-2019",
+      "type": "treachery",
+      "set": "standard",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01188",
+      "boostIcons": 1,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01188.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01189",
+      "name": "Gang-Up",
+      "version": "core-printing-2019",
+      "type": "treachery",
+      "set": "standard",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01189",
+      "boostIcons": 1,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01189.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01190",
+      "name": "Shadow of the Past",
+      "version": "core-printing-2019",
+      "type": "treachery",
+      "set": "standard",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01190",
+      "boostIcons": 2,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01190.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01166",
+      "name": "Highway Robbery",
+      "version": "core-printing-2019",
+      "type": "side_scheme",
+      "set": "spider_man_nemesis",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01166",
+      "boostIcons": 3,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01166.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01167",
+      "name": "Vulture",
+      "version": "core-printing-2019",
+      "type": "minion",
+      "set": "spider_man_nemesis",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01167",
+      "boostIcons": 2,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01167.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01168",
+      "name": "Sweeping Swoop",
+      "version": "core-printing-2019",
+      "type": "treachery",
+      "set": "spider_man_nemesis",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01168",
+      "boostIcons": 0,
+      "boostStar": true,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01168.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01169",
+      "name": "The Vulture's Plans",
+      "version": "core-printing-2019",
+      "type": "treachery",
+      "set": "spider_man_nemesis",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01169",
+      "boostIcons": 2,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01169.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01094",
+      "name": "Rhino",
+      "version": "core-printing-2019",
+      "type": "villain",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01094",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01094.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01095",
+      "name": "Rhino",
+      "version": "core-printing-2019",
+      "type": "villain",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01095",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01095.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01097a",
+      "name": "The Break-In!",
+      "version": "core-printing-2019",
+      "type": "main_scheme",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01097a",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01097A.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    },
+    {
+      "definitionId": "01097b",
+      "name": "The Break-In!",
+      "version": "core-printing-2019",
+      "type": "main_scheme",
+      "set": "rhino",
+      "catalogId": null,
+      "wireDefinitionId": null,
+      "wireVerification": "pending-live-observer",
+      "evidenceClass": "rules-derived",
+      "sourceRef": "research/evidence/core-encounter-cards.json#01097b",
+      "boostIcons": null,
+      "boostStar": false,
+      "imageSourceUrl": "https://cerebrodatastorage.blob.core.windows.net/cerebro-cards/official/01097B.jpg",
+      "imageSourceStatus": "candidate-until-fetched"
+    }
+  ],
+  "acceptance": {
+    "os": "macOS",
+    "browser": "Chromium 153.0.8010.12",
+    "playwright": "1.63.0",
+    "browserRevision": "1243",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "deviceScaleFactor": 1,
+    "ui": "v2",
+    "locale": "en-US",
+    "theme": "dark",
+    "motion": "on",
+    "mat": "felt",
+    "cardSize": "standard"
+  },
+  "automation": {
+    "villainAndEncounters": "automatic-with-observed-prompts",
+    "playerAISuggestions": false,
+    "exactLiveOptionNames": null
+  },
+  "sources": [
+    {
+      "path": "research/evidence/core-player-cards.json",
+      "sha256": "79b2150306883c8e4554afad817e14ff6957225e736cb8e19792fcc7880c9628"
+    },
+    {
+      "path": "research/evidence/core-encounter-cards.json",
+      "sha256": "ba4eb43c9d6c7f98c97a770c96e6f1eb9f32d735af44d7b8ff46c65670e793ab"
+    },
+    {
+      "path": "research/evidence/api_deck-builder_catalog.json",
+      "sha256": "efc95042b25ede295957672893fd12de07d37de67c2e4aa8d8010146f2769c63"
+    }
+  ]
+}

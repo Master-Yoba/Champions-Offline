@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "master-mold-sentinels",
+  "name": "Master Mold: a Sentinel minion for each scheme",
+  "group": "Mutant Genesis",
+  "description": "Spider-Man in alter-ego form against Master Mold, with the Magneto ally in play and Sentinel Mark V engaged (guard from The Sentinel Factory). Sentinel Mark VIII is on top of the encounter deck. End the turn: Master Mold schemes against you, discards Sentinel Mark VIII into play engaged with you and gets no boost card; then both Sentinels activate in the minion step.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "master-mold",
+    "modules": [
+      "zero_tolerance"
+    ]
+  },
+  "seed": 3,
+  "form": "alter-ego",
+  "minions": [
+    "32105"
+  ],
+  "hand": [],
+  "encounterTop": [
+    "32114",
+    "32108"
+  ]
+}

@@ -1,0 +1,661 @@
+{
+  "schemaVersion": 1,
+  "campaigns": [
+    {
+      "id": "rise-of-red-skull",
+      "title": "The Rise of Red Skull",
+      "pack": "trors",
+      "blurb": "Hydra's rise to power in five scenarios, from Crossbones' raid on Mount Athena to Red Skull and the Reality Gem.",
+      "creator": "Fantasy Flight Games",
+      "origin": "Official campaign — The Rise of Red Skull",
+      "boxName": "The Rise of Red Skull",
+      "introduction": "Campaign mode combines all five scenarios in The Rise of Red Skull expansion into one epic experience where the outcome of each game impacts the next scenario. To complete the campaign, the players must win all five scenarios in numerical order, starting with scenario #1 – Crossbones and ending with scenario #5 – Red Skull.",
+      "campaignRules": [
+        "Each player uses their chosen identity for the entire campaign; between scenarios they may change aspects and alter their deck following the deck customization rules.",
+        "If the players lose a scenario, they may reset it and try again with no penalty.",
+        "Cards added to a player's deck by the campaign stay in that deck for the rest of the campaign and do not count toward its minimum or maximum size.",
+        "Hydra Campaign cards (155–162) can only be in a deck when the campaign instructions add them; two players cannot take the same card.",
+        "A card removed from the campaign log is no longer part of the campaign and cannot be included in any deck for the rest of it.",
+        "Expert campaign: remaining hit points carry over between scenarios; before a scenario a player may add a random obligation from their Expert Campaign set to start at full health.",
+        "Expert campaign: an obligation drawn from a player deck is put into play immediately and not replaced; only its owner can use its Alter-Ego Action.",
+        "Expert campaign: if the players lose the Red Skull scenario, Red Skull conquers the world and the campaign is lost."
+      ],
+      "chapters": [
+        {
+          "id": "crossbones",
+          "title": "Crossbones",
+          "scenario": "crossbones",
+          "prologue": "Crossbones is attacking the Project P.E.G.A.S.U.S. facility in the Adirondack mountains with a small army of Hydra troops. The S.H.I.E.L.D. soldiers stationed there fight desperately to protect the facility, but they are being overwhelmed by Hydra's blitzkrieg assault. They need your help to stop Crossbones from capturing the experimental weapons being developed in the P.E.G.A.S.U.S. labs.",
+          "setupInstructions": [
+            "Each player records their identity in the campaign log. Players cannot switch identities during a campaign."
+          ],
+          "victoryInstructions": [
+            "Each player chooses one of the TECH upgrades from the Hydra Campaign set and adds it to their deck.",
+            "Record the name of each Experimental attachment that entered the game in the campaign log.",
+            "Expert campaign: record each identity's remaining hit points and any cards added to their deck."
+          ]
+        },
+        {
+          "id": "absorbing-man",
+          "title": "Absorbing Man",
+          "scenario": "absorbing-man",
+          "prologue": "The tide of battle turned against Hydra after you arrived to aid the beleaguered S.H.I.E.L.D. soldiers at Project P.E.G.A.S.U.S. Crossbones has been captured, and his army has been defeated, but Madame Hydra escaped the facility with an Infinity Gem. You chase her outside, but you are stopped short by the imposing form of Absorbing Man. The formidable villain has been hired by Red Skull to delay your pursuit. You will have to defeat him before you can recover the Infinity Gem.",
+          "setupInstructions": [
+            "Each player searches their deck for all cards with the setup keyword and puts them into play.",
+            "Shuffle each Experimental attachment recorded in the campaign log into the encounter deck.",
+            "Expert campaign: set each player's hit points to their remaining hit points recorded in the campaign log.",
+            "Expert campaign: each player may add 1 random obligation from their expert campaign set to their deck to heal their identity to full."
+          ],
+          "victoryInstructions": [
+            "Record the number of delay counters on the main scheme in the campaign log.",
+            "Each player may choose one of the \"Basic\" Condition upgrades in the Hydra Campaign set, attach it to their identity, and add it to their deck.",
+            "Expert campaign: record each identity's remaining hit points and any cards added to their deck."
+          ]
+        },
+        {
+          "id": "taskmaster",
+          "title": "Taskmaster",
+          "scenario": "taskmaster",
+          "prologue": "With Absorbing Man in S.H.I.E.L.D. custody and Madame Hydra in the wind, you are flying back to Avengers Tower to plan your next move when all reality is changed in a flash of yellow light. When you reach New York City, you are shocked to find Avengers Tower emblazoned with the Hydra banner. But before you can process what has happened, an explosion rocks your Quinjet, and you crash-land in the city.\n\nOn the ground, you find that all of New York is under Hydra rule. Anti-hero propaganda is plastered on every corner, and squads of Hydra soldiers patrol the streets. They are led by the notorious Taskmaster, Hydra's new chief of police. He is going door-to-door hunting down heroes and locking them up. He fired the surface-to-air missile that brought you down, and now he is searching for you.",
+          "setupInstructions": [
+            "Each player searches their deck for all cards with the setup keyword and puts them into play.",
+            "Shuffle each Experimental attachment recorded in the campaign log into the encounter deck.",
+            "Expert campaign: set each player's hit points to their remaining hit points recorded in the campaign log.",
+            "Expert campaign: each player may add 1 random obligation from their expert campaign set to their deck to heal their identity to full."
+          ],
+          "victoryInstructions": [
+            "Each player who rescued one or more allies from the Taskmaster encounter set adds those allies to their deck and records their names in the campaign log.",
+            "Expert campaign: record each identity's remaining hit points and any cards added to their deck."
+          ]
+        },
+        {
+          "id": "zola",
+          "title": "Zola",
+          "scenario": "zola",
+          "prologue": "Having defeated Taskmaster, you learn that Hydra has not only captured New York City but all of the United States. It was the mad scientist, Arnim Zola, who built a machine to harness the power of the Reality Gem and tipped the balance of power in Hydra's favor. He has created a research station for himself on Ellis Island, and turned the historic port into a nightmarish prison for his unfortunate test subjects. Taskmaster was ordered to bring the heroes he captured there for experimentation. In this upside-down America, you are the only hope the captives have to escape a horrible fate.",
+          "setupInstructions": [
+            "Each player searches their deck for all cards with the setup keyword and puts them into play.",
+            "Shuffle each Experimental attachment recorded in the campaign log into the encounter deck.",
+            "Expert campaign: set each player's hit points to their remaining hit points recorded in the campaign log.",
+            "Expert campaign: each player may add 1 random obligation from their expert campaign set to their deck to heal their identity to full."
+          ],
+          "victoryInstructions": [
+            "Each player engaged with an enemy records that they are engaged with an enemy in the campaign log.",
+            "If the Hydra Prison side scheme is still in play, record the name of each ally underneath it. Those allies cannot be included in any deck for the rest of the campaign.",
+            "If the Hydra Prison side scheme is not in play, each player in hero form may replace their \"Basic\" Condition upgrade with its \"Improved\" side.",
+            "Expert campaign: record each identity's remaining hit points and any cards added to their deck."
+          ]
+        },
+        {
+          "id": "red-skull",
+          "title": "Red Skull",
+          "scenario": "red-skull",
+          "prologue": "You have liberated Zola's island and disarmed the mad doctor, but the Reality Gem still eludes you. You learn from Zola that the Gem resides with the true mastermind behind Hydra's ascendancy: the brilliant and nefarious Red Skull. The villain has taken up residence in Washington, D.C. and transformed the White House into his personal fortress.\n\nBut Red Skull's ambition for conquest does not end with the U.S.A. — he plans to bind every nation under Hydra rule with the power of the Reality Gem. His scientists work around the clock to make the necessary modifications to Zola's machine. Once completed, Red Skull will use the Reality Gem to conquer the whole world. If that happens, nobody will be safe from the types of atrocities you witnessed in Zola's labs. You cannot allow this to happen. You must defeat Red Skull and use the Reality Gem to set things right again.",
+          "setupInstructions": [
+            "Each player searches their deck for all cards with the setup keyword and puts them into play.",
+            "Shuffle each Experimental attachment recorded in the campaign log into the encounter deck.",
+            "Expert campaign: set each player's hit points to their remaining hit points recorded in the campaign log.",
+            "Expert campaign: each player may add 1 random obligation from their expert campaign set to their deck to heal their identity to full.",
+            "Place X threat on the main scheme, where X is the number of delay counters recorded in the campaign log (X per player on an expert campaign).",
+            "Expert campaign: each player recorded as engaged with an enemy deals themselves an encounter card."
+          ],
+          "victoryInstructions": [
+            "Hydra is defeated and the players win the campaign.",
+            "Expert campaign: if the players lose this game, Red Skull conquers the world and the players lose the campaign."
+          ],
+          "epilogue": "Hydra is defeated and the players win the campaign!"
+        }
+      ],
+      "logLabels": {
+        "identity": "Identity",
+        "experimental": "Experimental attachments that entered the game",
+        "delay": "Delay counters on None Shall Pass",
+        "rescued": "Allies rescued from Taskmaster",
+        "engaged": "Engaged with an enemy",
+        "prison": "Allies held by Hydra Prison",
+        "hp": "Remaining hit points",
+        "tech": "TECH upgrade chosen",
+        "condition": "Condition upgrade chosen",
+        "obligation": "Expert Campaign obligation added",
+        "removed": "Removed from the campaign log"
+      }
+    },
+    {
+      "id": "galaxys-most-wanted",
+      "title": "The Galaxy's Most Wanted",
+      "pack": "gmw",
+      "blurb": "The struggle for the Power Stone in five scenarios, from Drang's invasion of Earth through the Collector's museum to Nebula and Ronan the Accuser.",
+      "creator": "Fantasy Flight Games",
+      "origin": "Official campaign — The Galaxy's Most Wanted",
+      "boxName": "The Galaxy's Most Wanted",
+      "introduction": "Campaign mode combines all five scenarios in The Galaxy's Most Wanted expansion into an epic experience where the outcome of each game impacts the next scenario. To complete the campaign, the players must win all five scenarios in numerical order, starting with scenario #1 (Brotherhood of Badoon) and ending with scenario #5 (Ronan the Accuser).",
+      "campaignRules": [
+        "Each player uses their chosen identity for the entire campaign; between scenarios they may change aspects and alter their deck following the deck customization rules.",
+        "If the players lose a scenario, they may reset it and try again with no penalty.",
+        "Winning a scenario earns units. Between scenarios, each player may spend their unspent units to add cards from The Market to their deck; each market card can be used once by the group, stays in that deck for the rest of the campaign and does not count toward its minimum or maximum size.",
+        "A market card bought since the last scenario was won can be returned for its units until the next scenario is won.",
+        "Campaign challenge side schemes and the Badoon Headhunter set join the scenarios as their setup instructions say; each Badoon Headhunter defeated is marked in the campaign log.",
+        "Expert campaign: remaining hit points carry over between scenarios (at most the identity's printed hit points). Before scenarios 2 to 5 a player may spend 1 unit to heal their identity to its printed hit points.",
+        "Expert campaign: a player defeated in a scenario their teammates win takes no part in its victory steps, and rejoins the next scenario at printed hit points.",
+        "Expert campaign: a player cannot add, remove or change the aspect and basic cards in their deck for the rest of the campaign; campaign cards are still added.",
+        "Expert campaign: if the players lose the Ronan the Accuser scenario, Ronan claims the Power Stone and the campaign is lost."
+      ],
+      "logLabels": {
+        "identity": "Identity",
+        "units": "Unspent units",
+        "market": "Market cards in player's deck",
+        "collection": "Cards in The Collection",
+        "artifacts": "Galactic Artifacts side schemes in the victory display",
+        "headhunter": "Headhunter defeated",
+        "stone": "Power Stone control",
+        "evasion": "Evasion counters",
+        "hp": "Remaining hit points",
+        "healed": "Healed for 1 unit",
+        "supremacy": "Kree Supremacy revealed"
+      },
+      "chapters": [
+        {
+          "id": "brotherhood-of-badoon",
+          "title": "Brotherhood of Badoon",
+          "scenario": "drang",
+          "prologue": "The Brotherhood of Badoon has mounted a surprise attack against Earth! You and the other Guardians of the Galaxy rush to Earth's aid, teaming up with the mighty Avengers in the process to beat back the Badoon. However, the Brotherhood of Badoon's leader, Drang, is a skilled tactician with a fleet of powerful ships and an overwhelming number of soldiers at his side. This won't be an easy fight.",
+          "setupInstructions": [
+            "Each player records their identity in the campaign log. Players cannot switch identities during a campaign.",
+            "Reveal the Badoon Blitz side scheme (its expert side in an expert campaign).",
+            "Shuffle the Badoon Headhunter minion into the encounter deck.",
+            "Expert campaign: in player order, each player discards cards from the top of the encounter deck until they discard a minion, then puts that minion into play engaged with them."
+          ],
+          "victoryInstructions": [
+            "Each player records 1 unit, plus the victory values in the victory display (at most 3), plus 1 if there are no minions in play, plus 1 if the main scheme is on stage 1B.",
+            "If Badoon Headhunter is in the victory display, mark Scenario #1 in the Headhunter Defeated section.",
+            "Expert campaign: record each identity's remaining hit points."
+          ]
+        },
+        {
+          "id": "infiltrate-the-museum",
+          "title": "Infiltrate the Museum",
+          "scenario": "collector-infiltrate",
+          "prologue": "Though the Badoon were formidable, the teamwork and coordination between the Avengers and Guardians was enough to quell Drang's onslaught. After the battle, Gamora is able to extract critical information from Drang about why they attacked Earth by using a few… persuasive… interrogation techniques. As it turns out, Taneleer Tivan—better known as the Collector—heard about the Reality Stone on Earth. Already having the Power Stone in his possession, and always looking to expand his collection, he hired the Badoon to steal Earth's Stone. Deciding it best if the Collector has no Stones at all, you set out toward his museum.",
+          "setupInstructions": [
+            "Reveal the Gallery of Splendor side scheme (its expert side in an expert campaign).",
+            "Shuffle the Badoon Headhunter minion into the encounter deck; with at least 1 Headhunter mark, also On the Hunt.",
+            "Expert campaign: each player starts at their recorded hit points, or at printed hit points if they paid 1 unit to heal.",
+            "Expert campaign: in player order, each player chooses 1 card from their hand and puts it faceup into The Collection."
+          ],
+          "victoryInstructions": [
+            "Each player records 1 unit, plus the victory values in the victory display (at most 3), plus 1 if there are 1 or fewer cards in The Collection, plus 1 if there is no threat on the main scheme.",
+            "Record the title of each player card in The Collection.",
+            "If Badoon Headhunter is in the victory display, mark Scenario #2 in the Headhunter Defeated section.",
+            "Expert campaign: record each identity's remaining hit points."
+          ]
+        },
+        {
+          "id": "escape-the-museum",
+          "title": "Escape the Museum",
+          "scenario": "collector-escape",
+          "prologue": "So... things didn't go as planned. The good: you broke into the Collector's museum; you beat the Collector; you know the Power Stone was here. The bad: an alarm went off as soon as you arrived, alerting the Collector to your presence; after you beat the Collector, he used his Elder God magic to trap you in his collection; also, someone else seems to have stolen the Power Stone. Kind of a mixed bag here. On the bright side, whoever took the Power Stone cut the museum's power as a distraction, giving you enough time to get out of captivity. Maybe, just maybe, you can leverage this luck and escape the museum before the Collector realizes what's going on.",
+          "setupInstructions": [
+            "Reveal the \"There Is No Escape\" side scheme (its expert side in an expert campaign).",
+            "Each player removes their cards recorded in The Collection from the game.",
+            "Shuffle the Badoon Headhunter minion into the encounter deck; with at least 1 Headhunter mark, also On the Hunt; with 2, also Dead to Rights.",
+            "Expert campaign: each player starts at their recorded hit points, or at printed hit points if they paid 1 unit to heal.",
+            "Expert campaign: in player order, each player discards cards from the top of the encounter deck until they discard an attachment, then reveals it."
+          ],
+          "victoryInstructions": [
+            "Each player records 1 unit, plus the victory values in the victory display (at most 3), plus 1 for every 2 Galactic Artifacts side schemes in the victory display.",
+            "Record the title of each Galactic Artifacts side scheme in the victory display.",
+            "If Badoon Headhunter is in the victory display, mark Scenario #3 in the Headhunter Defeated section.",
+            "Expert campaign: record each identity's remaining hit points."
+          ]
+        },
+        {
+          "id": "nebula",
+          "title": "Nebula",
+          "scenario": "nebula",
+          "prologue": "As you get out of range of the museum, the Milano's sensors pick up another speeding ship within your vicinity. Assuming it must be the thief who stole the Stone, you crank up the hyper thrusters and ride the ship's tail. When you get close, you realize you're chasing Nebula, daughter of Thanos, and Gamora's dear sister. It would be best if she didn't have the Power Stone, either.",
+          "setupInstructions": [
+            "Reveal the Guerrilla Tactics side scheme (its expert side in an expert campaign).",
+            "Shuffle each recorded Galactic Artifacts side scheme into the encounter deck: Hujahdarian Monarch Egg places 1 evasion counter on Nebula's Ship, Magical Teapot deals the first player 1 facedown encounter card, Philosopher's Stone gives Nebula 1 facedown boost card, Crystal Ball gives Nebula a tough status card.",
+            "Shuffle the Badoon Headhunter minion into the encounter deck; with at least 1 Headhunter mark, also On the Hunt; with 2, also Dead to Rights; with 3, also Headhunter's Henchman.",
+            "Expert campaign: each player starts at their recorded hit points, or at printed hit points if they paid 1 unit to heal.",
+            "Expert campaign: discard cards from the top of the encounter deck until a Technique attachment is discarded, then attach it to Nebula."
+          ],
+          "victoryInstructions": [
+            "Each player records 1 unit, plus the victory values in the victory display (at most 3), plus 1 if there are 1 or fewer evasion counters on Nebula's Ship, plus 1 if the main scheme is on stage 1B.",
+            "If Badoon Headhunter is in the victory display, mark Scenario #4 in the Headhunter Defeated section.",
+            "If the Power Stone is attached to an identity, record that identity in Power Stone Control.",
+            "Record the number of evasion counters on Nebula's Ship.",
+            "Expert campaign: record each identity's remaining hit points."
+          ]
+        },
+        {
+          "id": "ronan-the-accuser",
+          "title": "Ronan the Accuser",
+          "scenario": "ronan",
+          "prologue": "With a sigh of relief, you kick back in your pilot seat and set course for Knowhere. You have the Power Stone and you've captured Nebula. After a discussion with the other Guardians, you decide it best to hand both over to the authorities... because it's the right thing to do. The reward money may also be an incentive. As Knowhere comes into sight, a massive Kree warship suddenly drops out of hyperspace in front of you, intercepting your course. Ronan the Accuser. He sends a brief transmission through your comms relay—something about standing accused? Yeah, that seems appropriate. Then, he attacks.",
+          "setupInstructions": [
+            "Optional: reveal the Kree Supremacy side scheme (its expert side in an expert campaign).",
+            "If an identity is recorded in Power Stone Control, deal that player \"You Stand Accused!\" as a facedown encounter card.",
+            "Reveal Pincer Maneuver with 3 minus the recorded evasion counters as additional threat.",
+            "Shuffle the Badoon Headhunter minion into the encounter deck; with at least 1 Headhunter mark, also On the Hunt; with 2, also Dead to Rights; with 3, also Headhunter's Henchman; with 4, also Fugitive Recovery.",
+            "Expert campaign: each player starts at their recorded hit points, or at printed hit points if they paid 1 unit to heal.",
+            "Expert campaign: place 1 additional threat on the main scheme.",
+            "Expert campaign: if the players lose this game, Ronan the Accuser claims the Power Stone and the players lose the campaign."
+          ],
+          "victoryInstructions": [
+            "Ronan the Accuser is defeated and the players win the campaign."
+          ]
+        }
+      ],
+      "encounterSets": [
+        "challenge",
+        "badoon_headhunter"
+      ]
+    },
+    {
+      "id": "mad-titans-shadow",
+      "title": "The Mad Titan's Shadow",
+      "pack": "mts",
+      "blurb": "Thanos's hunt for the last Infinity Stones in five scenarios, from Ebony Maw's assault on Knowhere and the Black Order at Avengers Tower to Thanos, Hela and Loki on the throne of Asgard.",
+      "creator": "Fantasy Flight Games",
+      "origin": "Official campaign — The Mad Titan's Shadow",
+      "boxName": "The Mad Titan's Shadow",
+      "introduction": "Campaign mode combines all five scenarios in The Mad Titan's Shadow expansion into one epic experience where the outcome of each game impacts the next scenario. To complete the campaign, the players must win all five scenarios in numerical order, starting with scenario #1 (Ebony Maw) and ending with scenario #5 (Loki).",
+      "campaignRules": [
+        "Each player uses their chosen identity for the entire campaign; between scenarios they may change aspects and alter their deck following the deck customization rules.",
+        "If the players lose a scenario, they may reset it and try again with no penalty.",
+        "Winning a scenario can add cards to the campaign pool; later scenarios' setups put them into play, shuffle them into the encounter deck or into each player's deck.",
+        "Cards 180–193 are campaign-only: they cannot be included in a deck unless the campaign instructions add them.",
+        "Expert campaign: remaining hit points carry over between scenarios (at most the identity's base hit points). At each later scenario's setup a player may place an acceleration token on the main scheme to heal their identity to full.",
+        "Expert campaign: a player defeated in a scenario their teammates win takes no part in its victory steps, and rejoins the next scenario by placing an acceleration token on the main scheme to restore their identity to full hit points.",
+        "Expert campaign: if the players lose the Loki scenario, Loki exerts his rule over all the universe and the campaign is lost."
+      ],
+      "logLabels": {
+        "identity": "Identity",
+        "hp": "Remaining hit points",
+        "cosmo": "Cosmo added to the campaign pool",
+        "breach": "Security Breach added to the campaign pool",
+        "shawarma": "Shawarma added to the campaign pool",
+        "swan": "Black Swan added to the campaign pool",
+        "damaged": "Avengers Tower has the Damaged trait",
+        "shock": "System Shock added to the campaign pool",
+        "stones": "The Infinity Stones 1B completed",
+        "norn": "Norn Stone added to the campaign pool",
+        "odin": "Odin added to the campaign pool"
+      },
+      "chapters": [
+        {
+          "id": "ebony-maw",
+          "title": "Ebony Maw",
+          "scenario": "ebony-maw",
+          "prologue": "The Mad Titan, Thanos, is on a quest to collect all six Infinity Stones and join them together in the Infinity Gauntlet. If he succeeds, Thanos will have the power to control the universe — or destroy it. His fanatical followers, the Black Order, have pledged their lives to the Titan's cause, and they scour the universe for the only two stones that their master still needs to complete the Gauntlet: the Power Stone and the Reality Stone. One of those followers, Ebony Maw, has discovered that the Power Stone is being kept in a secure vault on Knowhere. Now, the Black Order's sorcerer is leading an army of Thanos in a direct assault on the space station. Cosmo and the rest of the Knowhere Corps are doing what they can to defend the station, but they won't last long against Maw without your help!",
+          "setupInstructions": [
+            "Each player records their identity in the campaign log. Players cannot switch identities during a campaign.",
+            "Put the \"Secure the Landing Pad\" side scheme into play.",
+            "Shuffle the \"Security Breach\" side scheme into the encounter deck."
+          ],
+          "victoryInstructions": [
+            "If Secure the Landing Pad was defeated, add Cosmo to the campaign pool.",
+            "If Attack on Knowhere 1B was completed, add Security Breach to the campaign pool.",
+            "Expert campaign: record each identity's remaining hit points."
+          ]
+        },
+        {
+          "id": "tower-defense",
+          "title": "Tower Defense",
+          "scenario": "tower-defense",
+          "prologue": "Ebony Maw failed to capture the Power Stone, but in an unexpected twist, it was delivered to Thanos by Loki, the God of Mischief. The outcast prince of Asgard also revealed to Thanos that the Reality Stone could be found in Avengers Tower on Earth. The Mad Titan immediately ordered Corvus Glaive and Proxima Midnight, his two most trusted generals, to attack the Avengers and seize the last Infinity Stone. Now it's up to Earth's mightiest heroes to protect the Stone, and their home, from the Black Order.",
+          "setupInstructions": [
+            "Put the \"Save the Shawarma Place\" side scheme into play.",
+            "If Security Breach is in the campaign pool, shuffle it into the encounter deck.",
+            "Expert campaign: each player starts at their recorded hit points.",
+            "Expert campaign: each player may place one acceleration token on one of the main schemes to heal their identity to its full hit point value (a player defeated in the last scenario rejoins this way)."
+          ],
+          "victoryInstructions": [
+            "If Save the Shawarma Place was defeated, add Shawarma to the campaign pool.",
+            "If Black Swan is NOT in the victory display, add her to the campaign pool.",
+            "If Avengers Tower has the Damaged trait, record that in the campaign log.",
+            "Expert campaign: record each identity's remaining hit points."
+          ]
+        },
+        {
+          "id": "thanos",
+          "title": "Thanos",
+          "scenario": "thanos",
+          "prologue": "The Black Order's assault on Avengers Tower was brutal, but the Avengers stood firm in the defense. The tide of battle turned when the Guardians of the Galaxy arrived to lift the siege. The combined forces of the Guardians and the Avengers was enough to drive back the armies of Thanos. Yet in the midst of that chaos, the Mad Titan used the Space Stone to teleport directly into Avengers Tower. Once inside, he seized the Reality Stone and teleported back to his enormous space ship, Sanctuary. With all six Infinity Stones in his possession, it is only a matter of time before Thanos masters the power of the Infinity Gauntlet and wreaks havoc on the universe. You only have one shot at stopping him before it's too late!",
+          "setupInstructions": [
+            "Put the \"Hack Sanctuary's Computer\" side scheme into play.",
+            "If Cosmo is in the campaign pool, put him into play under the first player's control.",
+            "If Security Breach is in the campaign pool, shuffle it into the encounter deck.",
+            "If Shawarma is in the campaign pool, each player shuffles one copy of Shawarma into their deck.",
+            "If Black Swan is in the campaign pool, put her into play engaged with the first player.",
+            "Expert campaign: each player starts at their recorded hit points.",
+            "Expert campaign: each player may place one acceleration token on the main scheme to heal their identity to its full hit point value (a player defeated in the last scenario rejoins this way).",
+            "If Avengers Tower had the Damaged trait, deal three damage to each identity."
+          ],
+          "victoryInstructions": [
+            "If Defensive Protocols is NOT in the victory display, add System Shock to the campaign pool.",
+            "If The Infinity Stones 1B was completed, record that in the campaign log.",
+            "Expert campaign: record each identity's remaining hit points."
+          ]
+        },
+        {
+          "id": "hela",
+          "title": "Hela",
+          "scenario": "hela",
+          "prologue": "Against all odds, Thanos has been defeated and the Infinity Gauntlet wrested from his hand! The combined power of the Guardians of the Galaxy and the Avengers was just enough to save the universe from the Mad Titan. The heroes all breathe a huge sigh of relief, but they have to decide what to do with the Infinity Gauntlet. Tensions rise among the super-powered friends as an impassioned debate breaks out. Before the argument can spiral further out of control, the enigmatic Adam Warlock steps forward to offer his stewardship. His unique connection to the Soul Stone makes him the ideal candidate to safeguard the Gauntlet. The gathered Avengers and Guardians agree to this, and the Gauntlet is entrusted to Warlock's care. Relieved to have the matter settled, the exhausted heroes move to the lounge to eat and celebrate their victory. After they leave, the stoic figure of Adam Warlock is replaced by the grinning God of Mischief. Loki used his magic arts to impersonate Warlock and fool the heroes into giving him the Infinity Gauntlet! The trickster uses the power of the Gauntlet to enact the final part of his plan: to usurp the Throne of Asgard from Odin. He casts the All-Father down to Hel, consigning him to the cruel ministrations of Hela, goddess of death. Only the stalwart watchman of Asgard, Heimdall, escapes to bring news of Loki's treachery to Avengers Tower. He warns that only Odin has the power to defeat Loki and insists that the heroes journey into Hel to rescue the All-Father from Hela's grasp.",
+          "setupInstructions": [
+            "Put the \"Find the Norn Stones\" side scheme into play.",
+            "Shuffle the \"Summoned Back\" treachery into the encounter deck.",
+            "If Shawarma is in the campaign pool, each player shuffles one copy of Shawarma into their deck.",
+            "If System Shock is in the campaign pool, each player shuffles one copy of System Shock into their deck.",
+            "If The Infinity Stones 1B was completed, each player discards the top half of their deck.",
+            "Expert campaign: each player starts at their recorded hit points.",
+            "Expert campaign: each player may place one acceleration token on the main scheme to heal their identity to its full hit point value (a player defeated in the last scenario rejoins this way)."
+          ],
+          "victoryInstructions": [
+            "If Find the Norn Stones was defeated, add Norn Stone to the campaign pool.",
+            "If Retrieve Odin's Armor is in the victory display, add Odin to the campaign pool.",
+            "Expert campaign: record each identity's remaining hit points."
+          ]
+        },
+        {
+          "id": "loki",
+          "title": "Loki",
+          "scenario": "loki",
+          "prologue": "The heroes have defeated Hela and rescued Odin from the dungeons of Hel, but Loki still sits on the throne of Asgard with the Infinity Gauntlet. Heimdall can take you to the Golden Realm, and the All-Father can offer you some protection from Loki's magic, but it is up to you to defeat the trickster god and secure the Infinity Stones.",
+          "setupInstructions": [
+            "Put the \"Open the Dungeons\" side scheme into play.",
+            "Shuffle the \"Summoned Back\" treachery into the encounter deck.",
+            "If Shawarma is in the campaign pool, each player shuffles one copy of Shawarma into their deck.",
+            "If System Shock is in the campaign pool, each player shuffles one copy of System Shock into their deck.",
+            "If The Infinity Stones 1B was completed, each player discards the top half of their deck.",
+            "If Norn Stone is in the campaign pool, each player puts one copy of the Norn Stone upgrade into play on its Setup side.",
+            "If Odin is in the campaign pool, put Odin into play on his King side.",
+            "Expert campaign: each player starts at their recorded hit points.",
+            "Expert campaign: each player may place one acceleration token on the main scheme to heal their identity to its full hit point value (a player defeated in the last scenario rejoins this way).",
+            "Expert campaign: if the players lose this game, Loki exerts his rule over all the universe and the players lose the campaign."
+          ],
+          "victoryInstructions": [
+            "Loki is defeated and the players win the campaign."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sinister-motives",
+      "title": "Sinister Motives",
+      "pack": "sm",
+      "blurb": "Sinister forces try to take control of New York City in five scenarios, from Sandman's surging sands and Venom's rage to Mysterio's illusions, the Sinister Six and Venom Goblin. The heroes' reputation grows on a track that rewards and punishes them.",
+      "creator": "Fantasy Flight Games",
+      "origin": "Official campaign — Sinister Motives",
+      "boxName": "Sinister Motives",
+      "introduction": "Campaign mode combines all five scenarios in the Sinister Motives expansion into an epic experience where the outcome of each game impacts the next scenario. To complete the campaign, the players must win all five scenarios in numerical order, starting with scenario #1 (Sandman) and ending with scenario #5 (Venom Goblin).",
+      "campaignRules": [
+        "Each player uses their chosen identity for the entire campaign; between scenarios they may change aspects and alter their deck following the deck customization rules.",
+        "If the players lose a scenario, they may reset it and try again with no penalty.",
+        "Prohibited cards: Venom (Eddie Brock) and Symbiote Suit cannot be in a player deck, and the Osborn Tech and Sinister Assault sets are not used, unless a campaign rule says otherwise.",
+        "Reputation track: after each victory the group marks nodes for each condition met (victory points in the victory display; no minions; no side schemes; no threat on the main scheme; fewer than 1 per player acceleration tokens; no defeated identities). White boxes resolve once as their node is marked; pink boxes add a setup step to each later scenario.",
+        "Expert campaign: remaining hit points carry over between scenarios (at most the identity's printed hit points); at each later setup a player may deal themself facedown encounter cards to heal to full.",
+        "Expert campaign: a player defeated in a scenario their teammates win takes no part in its victory steps, and rejoins the next one the same way."
+      ],
+      "chapters": [
+        {
+          "id": "sandman",
+          "title": "Sandman",
+          "scenario": "sandman",
+          "prologue": "Almost as if he were prepared for a fight, Sandman unleashes a deluge of dust upon you, sand blasting the surrounding buildings and filling large portions of the streets with tidal sands. Though people in the area try their hardest to escape, the surging sands become too much as the battle rages on. There are civilians in desperate need of rescue!",
+          "setupInstructions": [
+            "Put the Public Outcry environment into play (its Standard Mode Only or Expert Mode Only side).",
+            "Shuffle the Smear Campaign treachery into the encounter deck.",
+            "Choose 1 \"Campaign - Community Service\" side scheme at random and shuffle it into the encounter deck.",
+            "Expert campaign: place 2 additional sand counters on the City Streets environment, then resolve its Surging Sands ability."
+          ],
+          "victoryInstructions": [
+            "Reputation track: calculate the group's reputation value from its Conditions and mark that many nodes, from the topmost unmarked one, resolving each box reached.",
+            "If a \"Campaign - Community Service\" side scheme is in the victory display, record its title in the campaign log.",
+            "Expert campaign: record each identity's remaining hit points."
+          ]
+        },
+        {
+          "id": "venom",
+          "title": "Venom",
+          "scenario": "venom",
+          "prologue": "Phew, that was close! Blinded by rage, Venom charges at you, shouting something-or-other about how you won't capture him again. Every attempt you make to repel the onslaught is ultimately in vain, enraging him further with each hit, and the brutality of his blitz starts to overwhelm you. However, from high atop Oscorp, you see an old bell tower not too far away. If you can lure Venom in that direction—which shouldn't be hard given his frenzied fervor—you may be able to use the bell's sonic vibrations to your advantage.",
+          "setupInstructions": [
+            "Put the Public Outcry environment into play (its Standard Mode Only or Expert Mode Only side).",
+            "Shuffle the Smear Campaign treachery into the encounter deck.",
+            "Choose 1 \"Campaign - Community Service\" side scheme at random that does not have its title recorded in the campaign log, and shuffle it into the encounter deck.",
+            "Follow the Setup instructions on the left side of the reputation track for any marked nodes, from top to bottom; then those on the right side.",
+            "Expert campaign: set each player's hit points to the value recorded in the campaign log.",
+            "Expert campaign: each player may deal themself 1 facedown encounter card to set their hit points to their identity's printed value (a player defeated in the last scenario rejoins this way).",
+            "Expert campaign: place 1 facedown boost card on each identity."
+          ],
+          "victoryInstructions": [
+            "Reputation track: calculate the group's reputation value from its Conditions and mark that many nodes, from the topmost unmarked one, resolving each box reached.",
+            "If a \"Campaign - Community Service\" side scheme is in the victory display, record its title in the campaign log.",
+            "Expert campaign: record each identity's remaining hit points."
+          ]
+        },
+        {
+          "id": "mysterio",
+          "title": "Mysterio",
+          "scenario": "mysterio",
+          "prologue": "Delving deeper into Oscorp, a maze of mirrors and phantom phobias obscure your path, confusing your perspective and forcing you to fight through a neverending horde of hallucinations. The illusions begin to distort your sense of reality, eroding the shoreline between your rational, conscious self and a subliminal torrent of your basest fears.",
+          "setupInstructions": [
+            "Put the Venom (Eddie Brock) ally into play under the first player's control.",
+            "Put the Public Outcry environment into play (its Standard Mode Only or Expert Mode Only side).",
+            "Shuffle the Smear Campaign treachery and the Snitches Get Stitches attachment into the encounter deck.",
+            "Choose 1 \"Campaign - Community Service\" side scheme at random that does not have its title recorded in the campaign log, and shuffle it into the encounter deck.",
+            "Follow the Setup instructions on the left side of the reputation track for any marked nodes, from top to bottom; then those on the right side.",
+            "Expert campaign: set each player's hit points to the value recorded in the campaign log.",
+            "Expert campaign: each player may deal themself 2 facedown encounter cards to set their hit points to their identity's printed value (a player defeated in the last scenario rejoins this way).",
+            "Expert campaign: in player order, each player shuffles the top 2 cards of the encounter deck into their deck."
+          ],
+          "victoryInstructions": [
+            "Reputation track: calculate the group's reputation value from its Conditions and mark that many nodes, from the topmost unmarked one, resolving each box reached.",
+            "If a \"Campaign - Community Service\" side scheme is in the victory display, record its title in the campaign log.",
+            "Count the Illusion cards in all player decks and record that number in the \"Waking Nightmare\" section.",
+            "Expert campaign: record each identity's remaining hit points."
+          ]
+        },
+        {
+          "id": "sinister-six",
+          "title": "The Sinister Six",
+          "scenario": "sinister-six",
+          "prologue": "Mysterio disappears in a puff of smoke, revealing that you've been led into an underground silo. The stillness in the room quickly erupts into a chaotic melee as each member of the Sinister Six bursts from the darkness.",
+          "setupInstructions": [
+            "Put the Venom (Eddie Brock) ally into play under the first player's control.",
+            "Put the Public Outcry environment into play (its Standard Mode Only or Expert Mode Only side).",
+            "Shuffle the Smear Campaign treachery and the Snitches Get Stitches attachment into the encounter deck.",
+            "Choose 1 \"Campaign - Community Service\" side scheme at random that does not have its title recorded in the campaign log, and shuffle it into the encounter deck.",
+            "Place threat on the Light at the End side scheme equal to the number recorded in the \"Waking Nightmare\" section.",
+            "Follow the Setup instructions on the left side of the reputation track for any marked nodes, from top to bottom; then those on the right side.",
+            "Expert campaign: set each player's hit points to the value recorded in the campaign log.",
+            "Expert campaign: each player may deal themself 2 facedown encounter cards to set their hit points to their identity's printed value (a player defeated in the last scenario rejoins this way)."
+          ],
+          "victoryInstructions": [
+            "Reputation track: calculate the group's reputation value from its Conditions and mark that many nodes, from the topmost unmarked one, resolving each box reached.",
+            "If a \"Campaign - Community Service\" side scheme is in the victory display, record its title in the campaign log.",
+            "In the \"Last Ones Standing\" section, record the name of each villain in play.",
+            "Expert campaign: record each identity's remaining hit points."
+          ]
+        },
+        {
+          "id": "venom-goblin",
+          "title": "Venom Goblin",
+          "scenario": "venom-goblin",
+          "prologue": "Using a device he completed during your slog through Oscorp, Norman Osborn finally twists the Venom symbiote to his will, binding with it. This triumvirate of terror takes to the skies of New York City, dropping symbiotic goo on unsuspecting citizens, attempting to create the army he was previously denied.",
+          "setupInstructions": [
+            "Put the Public Outcry environment into play (its Standard Mode Only or Expert Mode Only side).",
+            "Shuffle the Smear Campaign treachery into the encounter deck.",
+            "Shuffle each Sinister Assault minion with the name of a villain recorded in the \"Last Ones Standing\" section into the encounter deck.",
+            "Follow the Setup instructions on the left side of the reputation track for any marked nodes, from top to bottom; then those on the right side.",
+            "Expert campaign: set each player's hit points to the value recorded in the campaign log.",
+            "Expert campaign: each player may deal themself 3 facedown encounter cards to set their hit points to their identity's printed value (a player defeated in the last scenario rejoins this way).",
+            "Expert campaign: place 1 additional threat on each main scheme.",
+            "Expert campaign: if the players lose this game, Venom Goblin takes control of New York City and the players lose the campaign."
+          ],
+          "victoryInstructions": [
+            "You win the campaign!",
+            "Reputation track: mark the nodes for this last victory too; the Final Reputation Score is the number of nodes marked."
+          ],
+          "epilogue": "New York City is safe once more, and the heroes' reputation precedes them."
+        }
+      ],
+      "logLabels": {
+        "identity": "Identity",
+        "hp": "Remaining hit points",
+        "reputation": "Reputation nodes marked",
+        "osborn": "Osborn Tech",
+        "waking": "Waking Nightmare",
+        "planning": "Planning Ahead",
+        "aspect": "Aspect Advantage",
+        "shield": "S.H.I.E.L.D. Tech",
+        "community": "Community Service",
+        "last": "Last Ones Standing",
+        "final": "Final Reputation Score"
+      }
+    },
+    {
+      "id": "mutant-genesis",
+      "title": "Mutant Genesis",
+      "pack": "mut_gen",
+      "blurb": "The X-Men face Senator Kelly's abduction by Sabretooth, Sentinel ambushes at the mall, Master Mold's factory, a Brotherhood siege on the Xavier Institute, and Magneto atop Asteroid M, while Future Past Sentinels arrive from another timeline.",
+      "creator": "Fantasy Flight Games",
+      "origin": "Official campaign — Mutant Genesis",
+      "boxName": "Mutant Genesis",
+      "introduction": "Campaign mode combines all five scenarios in the Mutant Genesis expansion into a single story where the outcome of each scenario impacts the next. To complete the campaign, the players must win all five scenarios in numerical order, starting with scenario #1 (Sabretooth) and ending with scenario #5 (Magneto).",
+      "campaignRules": [
+        "Each player uses their chosen identity for the entire campaign; between scenarios they may change aspects and alter their deck following the deck customization rules.",
+        "If the players lose a scenario, they may reset it and try again with no penalty.",
+        "Campaign-specific cards (171-195) cannot be included in any deck unless playing the Mutant Genesis campaign and directed by the Campaign Instructions.",
+        "Campaign roles: at scenario #1 setup each player chooses a different role (Brawler, Commander, Defender, or Peacekeeper). When earned by defeating the previous scenario's campaign side scheme, each player puts a random upgrade from their role's set into play; used or not, those upgrades leave the campaign after the game.",
+        "Role-building: when setting up a scenario, each player may add up to 1 copy of an event and/or 1 copy of an upgrade from their role's two aspects not already in their deck (outside deck size) for that game.",
+        "Future Past deck: set aside shuffled at scenario #1; each campaign side scheme's When Defeated shuffles its top card into the encounter deck. Future Past cards in the victory display leave the campaign; all others stay recorded for the next encounter deck.",
+        "Expert campaign: remaining hit points carry over between scenarios (at most the identity's base hit points); at each later setup a player may place 1 acceleration token on the main scheme to heal to full (defeated players rejoin this way)."
+      ],
+      "chapters": [
+        {
+          "id": "sabretooth",
+          "title": "Sabretooth",
+          "scenario": "sabretooth",
+          "prologue": "Senator Robert Kelly has been abducted by the Brotherhood's most ferocious mutant, Sabretooth. With Mystique's infiltration and Sabretooth's relentless pursuit closing in, the X-Men must protect the injured senator and stop Frightened Police from giving Sentinels of a darker future an opening.",
+          "setupInstructions": [
+            "Each player records their identity in the campaign log.",
+            "Each player chooses one of the campaign roles and records it. Each player takes one random upgrade from their role's set of cards and puts it into play under their control. Each player may role-build to modify their deck.",
+            "Shuffle the cards from the Future Past modular set and set them aside. This is the Future Past deck.",
+            "Reveal the Frightened Police (171A) side scheme."
+          ],
+          "victoryInstructions": [
+            "If the Frightened Police (171A) side scheme was defeated, record it in the campaign log.",
+            "Remove each Future Past card in the victory display from the campaign. Add each Future Past card found in the encounter deck, discard pile, and in play to the campaign log.",
+            "Remove each role upgrade that began the game in play from the campaign.",
+            "Expert campaign: record each identity's remaining hit points in the campaign log."
+          ]
+        },
+        {
+          "id": "project-wideawake",
+          "title": "Project Wideawake",
+          "scenario": "project-wideawake",
+          "prologue": "While Senator Kelly recovers, Sentinel patrols strike at the heart of the city. Operation Zero Tolerance threatens to sweep up every mutant ally in reach, and Magneto's shadows loom behind the chaos.",
+          "setupInstructions": [
+            "Shuffle each Future Past card recorded in the campaign log into the encounter deck. Shuffle the remaining cards from the Future Past deck and set them aside.",
+            "If Frightened Police Defeated is checked in the campaign log, each player takes 1 random upgrade from their role's set of cards and puts it into play under their control. Each player may role-build to modify their deck.",
+            "Reveal the Enemy of My Enemy (172A) side scheme.",
+            "Expert campaign: set each player's hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+            "Expert campaign: each player may place 1 acceleration token on the main scheme to heal their identity to its full hit point value (a player defeated in the last scenario rejoins this way)."
+          ],
+          "victoryInstructions": [
+            "If the Enemy of My Enemy (172A) side scheme was defeated, record it in the campaign log.",
+            "Remove each Future Past card in the victory display from the campaign. Add each Future Past card found in the encounter deck, discard pile, and in play to the campaign log.",
+            "Remove each role upgrade that began the game in play from the campaign.",
+            "If Jubilee (88B) is in play, record that in the campaign log.",
+            "Record the name of each CAPTIVE ally that entered play in the campaign log.",
+            "Expert campaign: record each identity's remaining hit points in the campaign log."
+          ]
+        },
+        {
+          "id": "master-mold",
+          "title": "Master Mold",
+          "scenario": "master-mold",
+          "prologue": "Tracking the Sentinels back to their massive underground factory, the X-Men confront Master Mold itself while trying to rescue captive allies held under heavy guard.",
+          "setupInstructions": [
+            "Shuffle each Future Past card recorded in the campaign log into the encounter deck. Shuffle the remaining cards from the Future Past deck and set them aside.",
+            "If Jubilee (88B) is in the campaign log, put her into play.",
+            "Each CAPTIVE ally recorded in the campaign log may be shuffled into any player's deck.",
+            "If Enemy of My Enemy Defeated is checked in the campaign log, each player takes 1 random upgrade from their role's set of cards and puts it into play under their control. Each player may role-build to modify their deck.",
+            "Reveal the Find the Prisoners (173A) side scheme.",
+            "Expert campaign: set each player's hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+            "Expert campaign: each player may place 1 acceleration token on the main scheme to heal their identity to its full hit point value (a player defeated in the last scenario rejoins this way)."
+          ],
+          "victoryInstructions": [
+            "If the Find the Prisoners (173A) side scheme was defeated, record it in the campaign log.",
+            "Remove each Future Past card in the victory display from the campaign. Add each Future Past card found in the encounter deck, discard pile, and in play to the campaign log.",
+            "Remove each role upgrade that began the game in play from the campaign.",
+            "If Jubilee (88B) is in play, record that in the campaign log. Otherwise, remove her from the campaign log.",
+            "Record the name of each ally that ended the game under Find the Prisoners or Rescue Captives. These allies cannot be used for the rest of the campaign.",
+            "Expert campaign: record each identity's remaining hit points in the campaign log."
+          ]
+        },
+        {
+          "id": "mansion-attack",
+          "title": "Mansion Attack",
+          "scenario": "mansion-attack",
+          "prologue": "While the X-Men were fighting Master Mold, the Brotherhood launched an assault directly on the Xavier Institute. The team races back to defend the school against Avalanche, Blob, Pyro, and Toad.",
+          "setupInstructions": [
+            "Shuffle each Future Past card recorded in the campaign log into the encounter deck. Shuffle the remaining cards from the Future Past deck and set them aside.",
+            "If Jubilee (88B) is in the campaign log, put her into play.",
+            "Each CAPTIVE ally recorded in the campaign log may be shuffled into any player's deck.",
+            "If Find the Prisoners Defeated is checked in the campaign log, each player takes 1 random upgrade from their role's set of cards and puts it into play under their control. Each player may role-build to modify their deck.",
+            "Reveal the Surprise Attack (174A) side scheme.",
+            "Expert campaign: set each player's hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+            "Expert campaign: each player may place 1 acceleration token on the main scheme to heal their identity to its full hit point value (a player defeated in the last scenario rejoins this way)."
+          ],
+          "victoryInstructions": [
+            "If the Surprise Attack (174A) side scheme was defeated, record it in the campaign log.",
+            "Remove each Future Past card in the victory display from the campaign. Add each Future Past card found in the encounter deck, discard pile, and in play to the campaign log.",
+            "Remove each role upgrade that began the game in play from the campaign.",
+            "If Jubilee (88B) is in play, record that in the campaign log. Otherwise, remove her from the campaign log.",
+            "Expert campaign: record each identity's remaining hit points in the campaign log."
+          ]
+        },
+        {
+          "id": "magneto",
+          "title": "Magneto",
+          "scenario": "magneto",
+          "prologue": "The Brotherhood's attack was only a prelude to Magneto's master plan aboard Asteroid M. Ascending into orbit, the X-Men must dismantle Magneto's fortress and stop the Master of Magnetism once and for all.",
+          "setupInstructions": [
+            "Shuffle each Future Past card recorded in the campaign log into the encounter deck. Shuffle the remaining cards from the Future Past deck and set them aside.",
+            "If Jubilee (88B) is in the campaign log, put her into play.",
+            "Each CAPTIVE ally recorded in the campaign log may be shuffled into any player's deck.",
+            "If Surprise Attack Defeated is checked in the campaign log, each player takes 1 random upgrade from their role's set of cards and puts it into play under their control. Each player may role-build to modify their deck.",
+            "Reveal the Magneto's Fortress (175A) side scheme.",
+            "Expert campaign: set each player's hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+            "Expert campaign: each player may place 1 acceleration token on the main scheme to heal their identity to its full hit point value (a player defeated in the last scenario rejoins this way).",
+            "Expert campaign: if the players lose this game, Magneto rules the world with an iron fist and the players lose the campaign."
+          ],
+          "victoryInstructions": [
+            "Magneto is defeated and the players win the campaign."
+          ],
+          "epilogue": "Asteroid M falls silent and Magneto's plan is shattered. Mutantkind's future remains unbroken thanks to the X-Men."
+        }
+      ],
+      "logLabels": {
+        "identity": "Identity",
+        "role": "Role",
+        "hp": "Remaining hit points",
+        "fp_encounter": "Future Past in encounter deck",
+        "fp_removed": "Future Past removed",
+        "roles_used": "Role upgrades removed",
+        "frightened": "Frightened Police defeated",
+        "enemy": "Enemy of My Enemy defeated",
+        "prisoners": "Find the Prisoners defeated",
+        "surprise": "Surprise Attack defeated",
+        "jubilee": "Jubilee",
+        "captives": "Captive allies rescued",
+        "lost_allies": "Lost allies (banished)"
+      }
+    }
+  ]
+}

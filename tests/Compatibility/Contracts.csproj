@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Compatibility/Compatibility.csproj" />
+    <Reference Include="MarvelChampions.Web.Shared"><HintPath>../../vendor/client/client-ab4d4c34a009b9b3/_framework/MarvelChampions.Web.Shared.wal9x781dg.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

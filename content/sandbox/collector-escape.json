@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "collector-escape",
+  "name": "Escape the Museum: Collector and Library Labyrinth",
+  "group": "Escape the Museum",
+  "description": "Collector A1 with 1 hit point left and 6 threat on The Missing Milano: attacking him flips him to A2 with infinite hit points and removes 3 threat; Library Labyrinth's Hero Action deals you an encounter card to remove 5 threat, and clearing the scheme advances to Lost in the Museum with the Milano.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "collector-escape",
+    "modules": ["menagerie_medley"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "villainDamage": 7,
+  "mainSchemeThreat": 6,
+  "hand": ["01090", "01089"],
+  "encounterTop": ["01104", "01104", "01104"]
+}

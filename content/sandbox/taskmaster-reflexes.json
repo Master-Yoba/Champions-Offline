@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "taskmaster-reflexes",
+  "name": "Taskmaster Reflexes",
+  "group": "Taskmaster",
+  "description": "Photographic Reflexes and Taskmaster's Sword are attached to Taskmaster. Attack him: the damage is dealt to Spider-Man instead and Reflexes is discarded. End the turn for Hunting Down Heroes' choice after the villain's threat.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "taskmaster",
+    "modules": [
+      "weap_master"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "01089",
+    "01090"
+  ],
+  "encounterTop": [
+    "04152",
+    "01104"
+  ],
+  "villainAttachments": [
+    "04104",
+    "04102"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "mysterio-deck-encounter",
+  "name": "Mysterio: an encounter card in your deck",
+  "group": "Mysterio",
+  "description": "Spider-Man against Mysterio with Personal Nightmare and Whispers of Paranoia, an encounter card (Advance) on top of your deck: its back shows as the top of your deck. End the turn: as you draw back up, Maze of Mirrors deals it to you facedown and you draw a player card in its place; it is revealed in the villain phase.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "mysterio",
+    "modules": [
+      "whispers_of_paranoia"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "01089"
+  ],
+  "playerDeckTop": [
+    "01186"
+  ]
+}

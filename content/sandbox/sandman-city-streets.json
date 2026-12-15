@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "sandman-city-streets",
+  "name": "Sandman: City Streets' Hero Action",
+  "group": "Sandman",
+  "description": "Spider-Man against Sandman with City in Chaos and Down to Earth: City Streets in play with its 4 sand counters and Maria Hill ready. Use City Streets' Hero Action and exhaust Maria Hill (1 ATK) or Spider-Man (2 ATK) to remove that many sand counters; it can be used once per round.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "sandman",
+    "modules": [
+      "down_to_earth"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "allies": [
+    "01067"
+  ],
+  "hand": [
+    "01089",
+    "01090"
+  ]
+}

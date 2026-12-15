@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "spectrum-energy-forms",
+  "name": "Spectrum: energy forms and In-Betweener",
+  "group": "Spectrum",
+  "description": "Spectrum in hero form against Rhino, her three energy forms facedown. Play Speed of Light to change energy forms (choose one: it flips faceup); end the turn: In-Betweener, a player card shuffled into the encounter deck, is the card dealt to you and deals 2 damage to Rhino as it is revealed.",
+  "setup": {
+    "identity": "spectrum",
+    "scenario": "rhino",
+    "modules": ["bomb_scare"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": ["21010", "01088", "01090"],
+  "encounterTop": ["01104", "21042", "01104", "01104"]
+}

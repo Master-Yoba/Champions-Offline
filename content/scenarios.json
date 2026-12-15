@@ -1,0 +1,1413 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "rhino",
+      "villainStages": {
+        "standard": [
+          "01094",
+          "01095"
+        ],
+        "expert": [
+          "01095",
+          "01096"
+        ]
+      },
+      "mainSchemeStages": [
+        "01097b"
+      ],
+      "encounterSets": [
+        "rhino"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "bomb_scare"
+      ]
+    },
+    {
+      "id": "klaw",
+      "villainStages": {
+        "standard": [
+          "01113",
+          "01114"
+        ],
+        "expert": [
+          "01114",
+          "01115"
+        ]
+      },
+      "mainSchemeStages": [
+        "01116b",
+        "01117b"
+      ],
+      "encounterSets": [
+        "klaw"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "masters_of_evil"
+      ]
+    },
+    {
+      "id": "ultron",
+      "villainStages": {
+        "standard": [
+          "01134",
+          "01135"
+        ],
+        "expert": [
+          "01135",
+          "01136"
+        ]
+      },
+      "mainSchemeStages": [
+        "01137b",
+        "01138b",
+        "01139b"
+      ],
+      "encounterSets": [
+        "ultron"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "under_attack"
+      ],
+      "encounterCardQuantities": {
+        "01144": 0
+      }
+    },
+    {
+      "id": "risky-business",
+      "villainStages": {
+        "standard": [
+          "02001a",
+          "02002a"
+        ],
+        "expert": [
+          "02002a",
+          "02003a"
+        ]
+      },
+      "mainSchemeStages": [
+        "02004b",
+        "02005b"
+      ],
+      "encounterSets": [
+        "risky_business"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "goblin_gimmicks"
+      ],
+      "encounterCardQuantities": {
+        "02006b": 0
+      },
+      "name": "Risky Business"
+    },
+    {
+      "id": "mutagen-formula",
+      "villainStages": {
+        "standard": [
+          "02014",
+          "02015"
+        ],
+        "expert": [
+          "02015",
+          "02016"
+        ]
+      },
+      "mainSchemeStages": [
+        "02017b",
+        "02018b"
+      ],
+      "encounterSets": [
+        "mutagen_formula"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "goblin_gimmicks"
+      ],
+      "name": "Mutagen Formula"
+    },
+    {
+      "id": "wrecking-crew",
+      "name": "The Wrecking Crew",
+      "mainSchemeStages": [
+        "07001b"
+      ],
+      "encounterSets": [],
+      "difficultySets": {
+        "standard": [],
+        "expert": []
+      },
+      "defaultModules": [],
+      "playerEncounterCards": false,
+      "villains": [
+        {
+          "key": "wrecker",
+          "stages": {
+            "standard": [
+              "07002"
+            ],
+            "expert": [
+              "07003"
+            ]
+          },
+          "order": 1,
+          "encounterSets": [
+            "wrecker"
+          ]
+        },
+        {
+          "key": "thunderball",
+          "stages": {
+            "standard": [
+              "07017"
+            ],
+            "expert": [
+              "07018"
+            ]
+          },
+          "order": 2,
+          "encounterSets": [
+            "thunderball"
+          ]
+        },
+        {
+          "key": "piledriver",
+          "stages": {
+            "standard": [
+              "07032"
+            ],
+            "expert": [
+              "07033"
+            ]
+          },
+          "order": 3,
+          "encounterSets": [
+            "piledriver"
+          ]
+        },
+        {
+          "key": "bulldozer",
+          "stages": {
+            "standard": [
+              "07046"
+            ],
+            "expert": [
+              "07047"
+            ]
+          },
+          "order": 4,
+          "encounterSets": [
+            "bulldozer"
+          ]
+        }
+      ],
+      "clientName": "Wrecking Crew"
+    },
+    {
+      "id": "crossbones",
+      "villainStages": {
+        "standard": [
+          "04058",
+          "04059"
+        ],
+        "expert": [
+          "04059",
+          "04060"
+        ]
+      },
+      "mainSchemeStages": [
+        "04061b",
+        "04062b",
+        "04063b"
+      ],
+      "encounterSets": [
+        "crossbones",
+        "exper_weapon"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "hydra_assault",
+        "weap_master",
+        "legions_of_hydra"
+      ],
+      "separateDecks": {
+        "experimental": [
+          "exper_weapon"
+        ]
+      }
+    },
+    {
+      "id": "absorbing-man",
+      "villainStages": {
+        "standard": [
+          "04076",
+          "04077"
+        ],
+        "expert": [
+          "04077",
+          "04078"
+        ]
+      },
+      "mainSchemeStages": [
+        "04079b"
+      ],
+      "encounterSets": [
+        "absorbing_man"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "hydra_patrol"
+      ]
+    },
+    {
+      "id": "taskmaster",
+      "villainStages": {
+        "standard": [
+          "04093",
+          "04094"
+        ],
+        "expert": [
+          "04094",
+          "04095"
+        ]
+      },
+      "mainSchemeStages": [
+        "04096b"
+      ],
+      "encounterSets": [
+        "taskmaster",
+        "hydra_patrol"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "weap_master"
+      ],
+      "setAside": [
+        "04097",
+        "04098",
+        "04099",
+        "04100"
+      ],
+      "clientFixedModules": [
+        "hydra_patrol"
+      ]
+    },
+    {
+      "id": "zola",
+      "villainStages": {
+        "standard": [
+          "04109",
+          "04110"
+        ],
+        "expert": [
+          "04110",
+          "04111"
+        ]
+      },
+      "mainSchemeStages": [
+        "04112b",
+        "04113b"
+      ],
+      "encounterSets": [
+        "zola"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "under_attack"
+      ]
+    },
+    {
+      "id": "red-skull",
+      "villainStages": {
+        "standard": [
+          "04125",
+          "04126"
+        ],
+        "expert": [
+          "04126",
+          "04127"
+        ]
+      },
+      "mainSchemeStages": [
+        "04128b",
+        "04129b"
+      ],
+      "encounterSets": [
+        "red_skull"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "hydra_assault",
+        "hydra_patrol"
+      ],
+      "separateDecks": {
+        "sidescheme": []
+      }
+    },
+    {
+      "id": "kang",
+      "clientName": "Kang",
+      "villainStages": {
+        "standard": [
+          "11001",
+          "11002",
+          "11006"
+        ],
+        "expert": [
+          "11034",
+          "11035",
+          "11039"
+        ]
+      },
+      "mainSchemeStages": [
+        "11007b",
+        "11008b",
+        "11013b"
+      ],
+      "encounterSets": [
+        "kang"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "temporal"
+      ],
+      "encounterCardQuantities": {
+        "11023": 0
+      },
+      "setAside": [
+        "11003",
+        "11004",
+        "11005",
+        "11036",
+        "11037",
+        "11038",
+        "11009b",
+        "11010b",
+        "11011b",
+        "11012b",
+        "11023",
+        "11023",
+        "11023",
+        "11023"
+      ]
+    },
+    {
+      "id": "drang",
+      "clientName": "Brotherhood of Badoon",
+      "villainStages": {
+        "standard": [
+          "16058",
+          "16059"
+        ],
+        "expert": [
+          "16059",
+          "16060"
+        ]
+      },
+      "mainSchemeStages": [
+        "16061b",
+        "16062b"
+      ],
+      "encounterSets": [
+        "brotherhood_of_badoon",
+        "ship_command"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "band_of_badoon"
+      ],
+      "clientFixedModules": [
+        "ship_command"
+      ]
+    },
+    {
+      "id": "collector-infiltrate",
+      "clientName": "Infiltrate the Museum",
+      "villainStages": {
+        "standard": [
+          "16070",
+          "16071"
+        ],
+        "expert": [
+          "16071",
+          "16072"
+        ]
+      },
+      "mainSchemeStages": [
+        "16073b"
+      ],
+      "encounterSets": [
+        "infiltrate_the_museum",
+        "galactic_artifacts"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "menagerie_medley"
+      ],
+      "clientFixedModules": [
+        "galactic_artifacts"
+      ]
+    },
+    {
+      "id": "collector-escape",
+      "clientName": "Escape the Museum",
+      "villainStages": {
+        "standard": [
+          "16080a"
+        ],
+        "expert": [
+          "16081a"
+        ]
+      },
+      "mainSchemeStages": [
+        "16082b",
+        "16083b",
+        "16084b"
+      ],
+      "encounterSets": [
+        "escape_the_museum",
+        "galactic_artifacts"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "menagerie_medley"
+      ],
+      "clientFixedModules": [
+        "galactic_artifacts"
+      ],
+      "setAsideSets": [
+        "ship_command"
+      ]
+    },
+    {
+      "id": "nebula",
+      "clientName": "Nebula",
+      "villainStages": {
+        "standard": [
+          "16088",
+          "16089"
+        ],
+        "expert": [
+          "16089",
+          "16090"
+        ]
+      },
+      "mainSchemeStages": [
+        "16091b",
+        "16092b"
+      ],
+      "encounterSets": [
+        "nebula",
+        "power_stone",
+        "ship_command"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "space_pirates"
+      ],
+      "clientFixedModules": [
+        "ship_command"
+      ]
+    },
+    {
+      "id": "ronan",
+      "clientName": "Ronan the Accuser",
+      "villainStages": {
+        "standard": [
+          "16103",
+          "16104"
+        ],
+        "expert": [
+          "16104",
+          "16105"
+        ]
+      },
+      "mainSchemeStages": [
+        "16106b",
+        "16107b"
+      ],
+      "encounterSets": [
+        "ronan",
+        "power_stone",
+        "ship_command"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "kree_militant"
+      ],
+      "clientFixedModules": [
+        "power_stone",
+        "ship_command"
+      ]
+    },
+    {
+      "id": "ebony-maw",
+      "villainStages": {
+        "standard": [
+          "21071",
+          "21072"
+        ],
+        "expert": [
+          "21072",
+          "21073"
+        ]
+      },
+      "mainSchemeStages": [
+        "21074b",
+        "21075b"
+      ],
+      "encounterSets": [
+        "ebony_maw"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "armies_of_titan",
+        "black_order"
+      ]
+    },
+    {
+      "id": "tower-defense",
+      "clientName": "Tower Defense",
+      "mainSchemeStages": [
+        "21098b",
+        "21099b"
+      ],
+      "encounterSets": [
+        "tower_defense"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "armies_of_titan"
+      ],
+      "encounterCardQuantities": {
+        "21100": 0,
+        "21100a": 0,
+        "21100b": 0,
+        "21101": 0
+      },
+      "setAside": [
+        "21100a",
+        "21101"
+      ],
+      "villains": [
+        {
+          "key": "proxima",
+          "stages": {
+            "standard": [
+              "21092",
+              "21093"
+            ],
+            "expert": [
+              "21093",
+              "21094"
+            ]
+          },
+          "order": 1
+        },
+        {
+          "key": "corvus",
+          "stages": {
+            "standard": [
+              "21095",
+              "21096"
+            ],
+            "expert": [
+              "21096",
+              "21097"
+            ]
+          },
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "thanos",
+      "villainStages": {
+        "standard": [
+          "21111",
+          "21112"
+        ],
+        "expert": [
+          "21112",
+          "21113"
+        ]
+      },
+      "mainSchemeStages": [
+        "21114b",
+        "21115b"
+      ],
+      "encounterSets": [
+        "thanos",
+        "infinity_gauntlet"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "black_order",
+        "children_of_thanos"
+      ],
+      "clientFixedModules": [
+        "infinity_gauntlet"
+      ]
+    },
+    {
+      "id": "hela",
+      "villainStages": {
+        "standard": [
+          "21136a"
+        ],
+        "expert": [
+          "21137a"
+        ]
+      },
+      "mainSchemeStages": [
+        "21138b"
+      ],
+      "encounterSets": [
+        "hela"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "legions_of_hel",
+        "frost_giants"
+      ],
+      "encounterCardQuantities": {
+        "21141": 0,
+        "21142": 0,
+        "21144": 0,
+        "21145": 0
+      },
+      "setAside": [
+        "21139a",
+        "21142",
+        "21144",
+        "21141",
+        "21145"
+      ]
+    },
+    {
+      "id": "loki",
+      "villainStages": {
+        "standard": [
+          "21160"
+        ],
+        "expert": [
+          "21160"
+        ]
+      },
+      "mainSchemeStages": [
+        "21165b"
+      ],
+      "encounterSets": [
+        "loki",
+        "infinity_gauntlet"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "enchantress",
+        "frost_giants"
+      ],
+      "clientFixedModules": [
+        "infinity_gauntlet"
+      ],
+      "setAside": [
+        "21161",
+        "21162",
+        "21163",
+        "21164"
+      ]
+    },
+    {
+      "id": "hood",
+      "villainStages": {
+        "standard": [
+          "24001",
+          "24002"
+        ],
+        "expert": [
+          "24002",
+          "24003"
+        ]
+      },
+      "mainSchemeStages": [
+        "24004b",
+        "24005b",
+        "24006b"
+      ],
+      "encounterSets": [
+        "the_hood"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "streets_of_mayhem",
+        "brothers_grimm",
+        "ransacked_armory",
+        "state_of_emergency",
+        "beasty_boys",
+        "mister_hyde",
+        "sinister_syndicate"
+      ],
+      "modulesSetAside": true
+    },
+    {
+      "id": "sandman",
+      "villainStages": {
+        "standard": [
+          "27061",
+          "27062"
+        ],
+        "expert": [
+          "27062",
+          "27063"
+        ]
+      },
+      "mainSchemeStages": [
+        "27064b"
+      ],
+      "encounterSets": [
+        "sandman",
+        "city_in_chaos"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "down_to_earth"
+      ],
+      "clientFixedModules": [
+        "city_in_chaos"
+      ]
+    },
+    {
+      "id": "venom",
+      "villainStages": {
+        "standard": [
+          "27073",
+          "27074"
+        ],
+        "expert": [
+          "27074",
+          "27075"
+        ]
+      },
+      "mainSchemeStages": [
+        "27076b"
+      ],
+      "encounterSets": [
+        "venom",
+        "symbiotic_strength"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "down_to_earth"
+      ],
+      "clientFixedModules": [
+        "symbiotic_strength"
+      ],
+      "encounterCardQuantities": {
+        "27077b": 0
+      }
+    },
+    {
+      "id": "mysterio",
+      "villainStages": {
+        "standard": [
+          "27084",
+          "27085"
+        ],
+        "expert": [
+          "27085",
+          "27086"
+        ]
+      },
+      "mainSchemeStages": [
+        "27087b",
+        "27088b"
+      ],
+      "encounterSets": [
+        "mysterio",
+        "personal_nightmare"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "whispers_of_paranoia"
+      ],
+      "clientFixedModules": [
+        "personal_nightmare"
+      ]
+    },
+    {
+      "id": "sinister-six",
+      "name": "The Sinister Six",
+      "mainSchemeStages": [
+        "27100b",
+        "27101b"
+      ],
+      "encounterSets": [
+        "sinister_six",
+        "guerrilla_tactics"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [],
+      "clientFixedModules": [
+        "guerrilla_tactics"
+      ],
+      "encounterCardQuantities": {
+        "27102b": 0
+      },
+      "villainsReturn": true,
+      "villains": [
+        {
+          "key": "doctor-octopus",
+          "stages": {
+            "standard": [
+              "27094"
+            ],
+            "expert": [
+              "27094"
+            ]
+          },
+          "order": 1
+        },
+        {
+          "key": "electro",
+          "stages": {
+            "standard": [
+              "27095"
+            ],
+            "expert": [
+              "27095"
+            ]
+          },
+          "order": 2
+        },
+        {
+          "key": "hobgoblin",
+          "stages": {
+            "standard": [
+              "27096"
+            ],
+            "expert": [
+              "27096"
+            ]
+          },
+          "order": 3
+        },
+        {
+          "key": "kraven",
+          "stages": {
+            "standard": [
+              "27097"
+            ],
+            "expert": [
+              "27097"
+            ]
+          },
+          "order": 4
+        },
+        {
+          "key": "scorpion",
+          "stages": {
+            "standard": [
+              "27098"
+            ],
+            "expert": [
+              "27098"
+            ]
+          },
+          "order": 5
+        },
+        {
+          "key": "vulture",
+          "stages": {
+            "standard": [
+              "27099"
+            ],
+            "expert": [
+              "27099"
+            ]
+          },
+          "order": 6
+        }
+      ]
+    },
+    {
+      "id": "venom-goblin",
+      "name": "Venom Goblin",
+      "villainStages": {
+        "standard": [
+          "27113",
+          "27114"
+        ],
+        "expert": [
+          "27114",
+          "27115"
+        ]
+      },
+      "mainSchemeStages": [
+        "27118a",
+        "27117a",
+        "27119a"
+      ],
+      "encounterSets": [
+        "venom_goblin",
+        "symbiotic_strength"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "goblin_gear"
+      ],
+      "clientFixedModules": [
+        "symbiotic_strength"
+      ],
+      "encounterCardQuantities": {
+        "27116b": 0,
+        "27117b": 0,
+        "27118b": 0,
+        "27119b": 0
+      },
+      "setAside": [
+        "27116b"
+      ]
+    },
+    {
+      "id": "sabretooth",
+      "villainStages": {
+        "standard": [
+          "32060",
+          "32061"
+        ],
+        "expert": [
+          "32061",
+          "32062"
+        ]
+      },
+      "mainSchemeStages": [
+        "32063b",
+        "32064b"
+      ],
+      "encounterSets": [
+        "sabretooth"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "brotherhood",
+        "mystique"
+      ],
+      "encounterCardQuantities": {
+        "32065a": 0,
+        "32065b": 0
+      },
+      "setAside": [
+        "32065a",
+        "32066"
+      ]
+    },
+    {
+      "id": "project-wideawake",
+      "name": "Project Wideawake",
+      "villainStages": {
+        "standard": [
+          "32084",
+          "32085"
+        ],
+        "expert": [
+          "32085",
+          "32086"
+        ]
+      },
+      "mainSchemeStages": [
+        "32087b"
+      ],
+      "encounterSets": [
+        "project_wideawake",
+        "zero_tolerance"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "sentinels"
+      ],
+      "encounterCardQuantities": {
+        "32088a": 0
+      },
+      "setAside": [
+        "32088a",
+        "32089",
+        "32090",
+        "32091",
+        "32092"
+      ],
+      "clientFixedModules": [
+        "zero_tolerance"
+      ]
+    },
+    {
+      "id": "master-mold",
+      "name": "Master Mold",
+      "villainStages": {
+        "standard": [
+          "32109",
+          "32110"
+        ],
+        "expert": [
+          "32110",
+          "32111"
+        ]
+      },
+      "mainSchemeStages": [
+        "32112b",
+        "32113b"
+      ],
+      "encounterSets": [
+        "master_mold",
+        "sentinels"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "zero_tolerance"
+      ],
+      "setAside": [
+        "32172b"
+      ],
+      "clientFixedModules": [
+        "sentinels"
+      ]
+    },
+    {
+      "id": "mansion-attack",
+      "name": "Mansion Attack",
+      "villainStages": {
+        "standard": [
+          "32121a",
+          "32122a",
+          "32123a",
+          "32124a"
+        ],
+        "expert": [
+          "32121b",
+          "32122b",
+          "32123b",
+          "32124b"
+        ]
+      },
+      "mainSchemeStages": [
+        "32125b",
+        "32126b",
+        "32127b",
+        "32128b",
+        "32129b"
+      ],
+      "encounterSets": [
+        "mansion_attack",
+        "brotherhood"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "mystique"
+      ],
+      "encounterCardQuantities": {
+        "32130": 0
+      },
+      "setAside": [
+        "32130"
+      ],
+      "clientFixedModules": [
+        "brotherhood"
+      ],
+      "villainDeck": true,
+      "shuffledMainSchemes": true
+    },
+    {
+      "id": "magneto",
+      "name": "Magneto",
+      "villainStages": {
+        "standard": [
+          "32138",
+          "32139"
+        ],
+        "expert": [
+          "32139",
+          "32140"
+        ]
+      },
+      "mainSchemeStages": [
+        "32141b",
+        "32142b",
+        "32143b"
+      ],
+      "encounterSets": [
+        "magneto_villain"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "acolytes"
+      ],
+      "encounterCardQuantities": {
+        "32144a": 0,
+        "32144b": 0,
+        "32145a": 0,
+        "32145b": 0
+      },
+      "setAside": [
+        "32144a",
+        "32145a"
+      ]
+    }
+  ]
+}

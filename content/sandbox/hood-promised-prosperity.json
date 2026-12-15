@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "hood-promised-prosperity",
+  "name": "The Hood: Making Connections falls",
+  "group": "The Hood",
+  "description": "Spider-Man against The Hood with Standard II: seven modular sets set aside (one already shuffled in), Formidable Foe making The Hood steady, and Making Connections one threat short of its limit. End the turn: the villain phase completes the stage, and Promised Prosperity's 2A shuffles in another set-aside set and adds an acceleration token.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "hood",
+    "alternativeSets": [
+      "standard_ii"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "mainSchemeThreat": 4,
+  "hand": [
+    "01089",
+    "01090"
+  ]
+}

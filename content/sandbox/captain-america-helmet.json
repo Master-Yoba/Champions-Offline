@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "captain-america-helmet",
+  "name": "Captain America Helmet",
+  "group": "Captain America",
+  "description": "Captain America controlled mechanic check.",
+  "setup": {
+    "identity": "captain-america",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 13,
+  "form": "hero",
+  "hand": [],
+  "upgrades": [
+    "03008"
+  ],
+  "heroDamage": 10,
+  "encounterTop": [
+    "01193"
+  ]
+}

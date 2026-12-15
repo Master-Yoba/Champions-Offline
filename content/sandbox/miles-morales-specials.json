@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "miles-morales-specials",
+  "name": "Spider-Man (Miles Morales): Venom Blast and Spider Camouflage",
+  "group": "Spider-Man (Miles Morales)",
+  "description": "Spider-Man (Miles Morales) against Rhino, Defense Mechanism in play, Web-Shot and an Energy in hand. Play Web-Shot paying with the Energy: 4 damage, then Venom Blast (2 damage, Rhino stunned). Then thwart: after the basic power, discard Defense Mechanism for Spider Camouflage (tough, and Rhino confused).",
+  "setup": {
+    "identity": "spider-man-miles-morales",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "mainSchemeThreat": 5,
+  "upgrades": [
+    "27038"
+  ],
+  "hand": [
+    "27034",
+    "01088"
+  ]
+}

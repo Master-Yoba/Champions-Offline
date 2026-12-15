@@ -1,0 +1,1962 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "client-ab4d4c34a009b9b3",
+  "origin": "",
+  "capturedAtUtc": "2026-12-14T11:12:57.407400+00:00",
+  "bootSha256": "e0bf85754f6eaead7658cce3fc84549968b2fb0298c2b2c051a0e109327c5940",
+  "resources": [
+    {
+      "path": "index.html",
+      "bytes": 47709,
+      "sha256": "5d2e87f1a4063d57aab4d911ba48ebe02c48cb20463b4d3e004273f4dc205a6a",
+      "integrity": null,
+      "contentType": "text/html"
+    },
+    {
+      "path": "_framework/blazor.boot.json",
+      "bytes": 41230,
+      "sha256": "e0bf85754f6eaead7658cce3fc84549968b2fb0298c2b2c051a0e109327c5940",
+      "integrity": null,
+      "contentType": "application/json"
+    },
+    {
+      "path": "_framework/blazor.webassembly.js",
+      "bytes": 57392,
+      "sha256": "faf21f5916eb9dad6b17eb3cc649dbae5b89c603f1e2f7ca074589ef81dd202a",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "_framework/dotnet.js",
+      "bytes": 40677,
+      "sha256": "88b0e2d8f80bb0318bfec2668d0628aec7ce291d2a64ed92c380b13ced792514",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "bytes": 704,
+      "sha256": "9c6ae23f7be8ff050e8a8ab3a63c156fe500675fc58de358ab938707f5ab7791",
+      "integrity": null,
+      "contentType": "application/manifest+json"
+    },
+    {
+      "path": "service-worker.js",
+      "bytes": 7064,
+      "sha256": "49d27b82ee95f003db8dbf666a86ceca4c47700fe4b49eb1b1e90df397e0d4e6",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "offline.html",
+      "bytes": 2167,
+      "sha256": "1eb302e9ec8da62076b6ed95bcdc1a8d5e49d81ab494984896ca7b694ba40b18",
+      "integrity": null,
+      "contentType": "text/html"
+    },
+    {
+      "path": "data/vt-challenges.json",
+      "bytes": 466633,
+      "sha256": "1f97c0d757877fe03a391565823dc6d0be67e7c423f5e67fe036b79ec574e11d",
+      "integrity": null,
+      "contentType": "application/json"
+    },
+    {
+      "path": "_framework/dotnet.native.1t8lwibe0f.js",
+      "bytes": 145424,
+      "sha256": "d5f78beeddf45a3013bf1edc719deb79e01672a7c2b2cfb38f3233ec9f9356e2",
+      "integrity": "sha256-1feL7t30WjATvx7ccZ3reeAWcqfCss+zjzIz7J+TVuI=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/dotnet.runtime.33y5wagaqd.js",
+      "bytes": 194767,
+      "sha256": "31bc6f8d088b7746eb6526f80c779dda142d005e696ef66dfca2628338d9ef4c",
+      "integrity": "sha256-MbxvjQiLd0brZSb4DHed2hQtAF5pbvZt/KJigzjZ70w=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/dotnet.native.ngy2llg0wq.wasm",
+      "bytes": 2979071,
+      "sha256": "f7c3244e2d6fde3910562b7081a00a6b5ecf89654e72fbc749eaa4f4689c01a8",
+      "integrity": "sha256-98MkTi1v3jkQVitwgaAKa17PiWVOcvvHSeqk9GicAag=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/icudt_CJK.tjcz0u77k5.dat",
+      "bytes": 956416,
+      "sha256": "4992ed42745cd09930a8769bd155153fb4f7b813d2798cf1cc39e9c4fa549c79",
+      "integrity": "sha256-SZLtQnRc0JkwqHab0VUVP7T3uBPSeYzxzDnpxPpUnHk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/icudt_EFIGS.tptq2av103.dat",
+      "bytes": 550832,
+      "sha256": "f1f22d7ad618f24434c30ea8c704cb893de85e50701caba66de3f6a51178c937",
+      "integrity": "sha256-8fItetYY8kQ0ww6oxwTLiT3oXlBwHKumbeP2pRF4yTc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/icudt_no_CJK.lfu7j35m59.dat",
+      "bytes": 1107168,
+      "sha256": "2fbb15ecd1183f7eff42bd853c278fa39709a918135d1c061eec05e50fb435fb",
+      "integrity": "sha256-L7sV7NEYP37/Qr2FPCePo5cJqRgTXRwGHuwF5Q+0Nfs=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.InteropServices.JavaScript.f9lksaktbi.dll",
+      "bytes": 85288,
+      "sha256": "a32c04454a1527ae3958b2a91ed5d5dc9b086bd85fa57c4d9318e15c05359cfd",
+      "integrity": "sha256-oywERUoVJ645WLKpHtXV3JsIa9hfpXxNkxjhXAU1nP0=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Private.CoreLib.lvab92oa5w.dll",
+      "bytes": 4652328,
+      "sha256": "d1fcf02cfdbee63f7f95143783333eb91a485833e4ebf87939385c5f826741ea",
+      "integrity": "sha256-0fzwLP2+5j9/lRQ3gzM+uRpIWDPk6/h5OThcX4JnQeo=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Authorization.5s8r58gu79.dll",
+      "bytes": 51488,
+      "sha256": "cbd55fa42e1b96a3964444017a0444816308e8ded4883287f898fc2faeac7b76",
+      "integrity": "sha256-y9VfpC4blqOWREQBegREgWMI6N7UiDKH+Jj8L66se3Y=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Components.okuvqxgxhy.dll",
+      "bytes": 342296,
+      "sha256": "7895bfa3cde9c392813a2fc188c11c0c91deb4033b9ac9d0a973d49e60f02d7c",
+      "integrity": "sha256-eJW/o83pw5KBOi/BiMEcDJHetAM7msnQqXPUnmDwLXw=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Components.Authorization.25goasolya.dll",
+      "bytes": 33080,
+      "sha256": "b6614ac751823e9d224ed48383258d5c7a574ebca411cd02b0deda70b29304f1",
+      "integrity": "sha256-tmFKx1GCPp0iTtSDgyWNXHpXTrykEc0CsN7acLKTBPE=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Components.Forms.lolbhpa2xw.dll",
+      "bytes": 45856,
+      "sha256": "7be8f5aaa8af51b38f39feadb7d3fe99b1108003a841975a2b880b7a234acbbb",
+      "integrity": "sha256-e+j1qqivUbOPOf6tt9P+mbEQgAOoQZdaK4gLeiNKy7s=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Components.Web.c1c67usp1f.dll",
+      "bytes": 188176,
+      "sha256": "90de91abc725bedae5b252f1c5745073c357e9b1a9142a5dcdcd4784f5e24bc7",
+      "integrity": "sha256-kN6Rq8clvtrlslLxxXRQc8NX6bGpFCpdzc1HhPXiS8c=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Components.WebAssembly.ylefy2gt8j.dll",
+      "bytes": 175408,
+      "sha256": "4a1e863db0f4f836e92c2a10fd647daa5899b09160b17fca4f58e57c4583dfc2",
+      "integrity": "sha256-Sh6GPbD0+DbpLCoQ/WR9qliZsJFgsX/KT1jlfEWD38I=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Connections.Abstractions.y673ghrizx.dll",
+      "bytes": 41760,
+      "sha256": "2a6bef96f00683c82cd33fe45c94d45808e3cb52f2db9bcf24aefabe770563e8",
+      "integrity": "sha256-KmvvlvAGg8gs0z/kXJTUWAjjy1Ly25vPJK76vncFY+g=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Http.Connections.Client.m62mrfh75o.dll",
+      "bytes": 117040,
+      "sha256": "8e1bdcabc4674a771153c58835ac4d6585044058cf51070d535186e452411765",
+      "integrity": "sha256-jhvcq8RnSncRU8WINaxNZYUEQFjPUQcNU1GG5FJBF2U=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Http.Connections.Common.b048kd2wu2.dll",
+      "bytes": 29448,
+      "sha256": "4bce4c2335693f3f04458a0cb5db9a9d90fdf099a9a735606873eef42afbee6f",
+      "integrity": "sha256-S85MIzVpPz8ERYoMtduanZD98JmppzVgaHPu9Cr77m8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.Metadata.3ltfgl1cbw.dll",
+      "bytes": 16144,
+      "sha256": "87d709e9b7d6966b20404674c30ac15d103febc7822e85c4201fcd05108f9379",
+      "integrity": "sha256-h9cJ6bfWlmsgQEZ0wwrBXRA/68eCLoXEIB/NBRCPk3k=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.SignalR.Client.c8e7e3ic16.dll",
+      "bytes": 20784,
+      "sha256": "34e2a08143b547ea8185c0f8d033a1ece53424edce2b3a34a4c2fdb29dafc79f",
+      "integrity": "sha256-NOKggUO1R+qBhcD40DOh7OU0JO3OKzo0pML9sp2vx58=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.SignalR.Client.Core.w4hpsoosdp.dll",
+      "bytes": 209168,
+      "sha256": "006107643e512ff4f0e359bf275ee7955af24d6c321a6720de50fcc50361bd90",
+      "integrity": "sha256-AGEHZD5RL/Tw41m/J17nlVryTWwyGmcg3lD8xQNhvZA=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.SignalR.Common.gpzmov4zzh.dll",
+      "bytes": 42784,
+      "sha256": "bcad286e413a01b89c1f159041eacd442dcab9e36afd3bef99c95829d5d56829",
+      "integrity": "sha256-vK0obkE6AbicHxWQQerNRC3KueNq/TvvmclYKdXVaCk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.AspNetCore.SignalR.Protocols.Json.xkq3hmew12.dll",
+      "bytes": 38704,
+      "sha256": "afad7b2b8c7a061cb2292ede141662bf13b1c1e4f4cd1f038b1df852b27cc3a9",
+      "integrity": "sha256-r617K4x6BhyyKS7eFBZivxOxweT0zR8Dix34UrJ8w6k=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Configuration.vy3rrmhtml.dll",
+      "bytes": 45368,
+      "sha256": "2950d7ccca5aeedd86140332e80fbbaf3793a0abb153cd078264dc5db59e5b9e",
+      "integrity": "sha256-KVDXzMpa7t2GFAMy6A+7rzeToKuxU80HgmTcXbWeW54=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Configuration.Abstractions.382kxol1s5.dll",
+      "bytes": 29480,
+      "sha256": "43f985474d7502ac7e5625789c646a329c7aa8fcde7ca69961503f6755667168",
+      "integrity": "sha256-Q/mFR011Aqx+ViV4nGRqMpx6qPzefKaZYVA/Z1VmcWg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Configuration.Binder.uxxnf2shkm.dll",
+      "bytes": 44832,
+      "sha256": "92c24a2e803547df6704b58a778546ed4638614fb6e585d0f75d26ae577fd370",
+      "integrity": "sha256-ksJKLoA1R99nBLWKd4VG7UY4YU+25YXQ910mrld/03A=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Configuration.FileExtensions.jh4mfukh3i.dll",
+      "bytes": 29488,
+      "sha256": "c918f69bdd611b65b0e9913f1b29d6bb7a19d2b61328fecc126b615bb270adce",
+      "integrity": "sha256-yRj2m91hG2Ww6ZE/GynWu3oZ0rYTKP7MEmthW7Jwrc4=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Configuration.Json.xcmrv4fs18.dll",
+      "bytes": 28472,
+      "sha256": "0f57958cd9bf4a4faef4ea6b8d806d8925263d01976106109f02170c98975317",
+      "integrity": "sha256-D1eVjNm/Sk+u9OprjYBtiSUmPQGXYQYQnwIXDJiXUxc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.DependencyInjection.xd3whgj4fy.dll",
+      "bytes": 93480,
+      "sha256": "db058dbc63bc3c13cf9720655f0ba7c02919833d64fc259a9550b00ba5566519",
+      "integrity": "sha256-2wWNvGO8PBPPlyBlXwunwCkZgz1k/CWalVCwC6VWZRk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.DependencyInjection.Abstractions.dw1jn16rbw.dll",
+      "bytes": 65848,
+      "sha256": "a334744648d9a8cbac5cf158ffbb3060cbdff0846d96b95f36c346610afa8f28",
+      "integrity": "sha256-ozR0RkjZqMusXPFY/7swYMvf8IRtlrlfNsNGYQr6jyg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Features.eqba36bb5y.dll",
+      "bytes": 26392,
+      "sha256": "1a7b1c725cd1b8d3a713d663d5d77cccf8815dcd7584731f1a7fb4a9d66b89e5",
+      "integrity": "sha256-GnscclzRuNOnE9Zj1dd8zPiBXc11hHMfGn+0qdZrieU=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.FileProviders.Abstractions.e5na8nl784.dll",
+      "bytes": 23856,
+      "sha256": "4e98fe245bc96d6af41ef184b23d4bf375d2fb2ec573446ce5a7111934f4e7f1",
+      "integrity": "sha256-Tpj+JFvJbWr0HvGEsj1L83XS+y7Fc0Rs5acRGTT05/E=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.FileProviders.Physical.13jd3489lc.dll",
+      "bytes": 46376,
+      "sha256": "ddd47ee4a17f2fe029afe5f9d0ea7b2cc51e12195ce0074d2e2571e9115336b2",
+      "integrity": "sha256-3dR+5KF/L+Apr+X50Op7LMUeEhlc4AdNLiVx6RFTNrI=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.FileSystemGlobbing.xrmqjd8aor.dll",
+      "bytes": 46888,
+      "sha256": "33c39092f8eba5c3837cedc9fb890276439f6b7ac5ede62016bf85154c7dd874",
+      "integrity": "sha256-M8OQkvjrpcODfO3J+4kCdkOfa3rF7eYgFr+FFUx92HQ=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Logging.zdvdudd5l6.dll",
+      "bytes": 52496,
+      "sha256": "2722edc3bfcb005d4b0ad8f2e792eae8ddada3c22d4478a8165ded767b2f3ae1",
+      "integrity": "sha256-JyLtw7/LAF1LCtjy55Lq6N2to8ItRHioFl3tdnsvOuE=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Logging.Abstractions.mbir5i6au8.dll",
+      "bytes": 67376,
+      "sha256": "7edd050cd7f5fb33fea070ef017ba8e1bf29665f1746735efd51068ad19f8df9",
+      "integrity": "sha256-ft0FDNf1+zP+oHDvAXuo4b8pZl8XRnNe/VEGitGfjfk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Options.9qtpaevl6k.dll",
+      "bytes": 66360,
+      "sha256": "c1d4db7523d3160c1d0ae9c07a0dae04cd220557bbae932a1a3968aa2e8fe049",
+      "integrity": "sha256-wdTbdSPTFgwdCunAeg2uBM0iBVe7rpMqGjloqi6P4Ek=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Extensions.Primitives.io7tzscefj.dll",
+      "bytes": 45368,
+      "sha256": "de0089641154caf0fd4dd1048787c639a0e63c897bdeec0d8832e291c7ff658e",
+      "integrity": "sha256-3gCJZBFUyvD9TdEEh4fGOaDmPIl73uwNiDLikcf/ZY4=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.JSInterop.k49ryxd100.dll",
+      "bytes": 65312,
+      "sha256": "f4fc3b70c88a02b259453b63960b864fde6323ef10ee4ec8233502bfdd624790",
+      "integrity": "sha256-9Pw7cMiKArJZRTtjlguGT95jI+8Q7k7IIzUCv91iR5A=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.JSInterop.WebAssembly.zj59vg8yea.dll",
+      "bytes": 22800,
+      "sha256": "a1bcd1b47fe724e2cca2b103c213e469a10d1264c8cb8d38f40254d459ea9533",
+      "integrity": "sha256-obzRtH/nJOLMorEDwhPkaaENEmTIy4049AJU1FnqlTM=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Polly.g4x8rhrr36.dll",
+      "bytes": 294816,
+      "sha256": "b0a841004a9993795aef1f8b435757732733303d0d42906ad21cb364aa90d957",
+      "integrity": "sha256-sKhBAEqZk3la7x+LQ1dXcyczMD0NQpBq0hyzZKqQ2Vc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Polly.Core.9zkiadn9js.dll",
+      "bytes": 230816,
+      "sha256": "4b774a210632e9c79ab848f3bea78c71b4fcb0ba0f745a5e2fcde39ddc5de9d7",
+      "integrity": "sha256-S3dKIQYy6ceauEjzvqeMcbT8sLoPdFpeL83jndxd6dc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.ServerSentEvents.w0i72ijoi3.dll",
+      "bytes": 35120,
+      "sha256": "00af45d4c527664ab2ad395010ece88c3876e3c43a1ea7084c221e93fdf63d3e",
+      "integrity": "sha256-AK9F1MUnZkqyrTlQEOzojDh248Q6HqcITCIek/32PT4=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.CSharp.6s0iqe8sdk.dll",
+      "bytes": 307496,
+      "sha256": "8a59ff710030bfc69defc38e169ea890bd5335011248b97cfeadd73c91d39e13",
+      "integrity": "sha256-iln/cQAwv8ad78OOFp6okL1TNQESSLl8/q3XPJHTnhM=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.VisualBasic.Core.oxng65wrec.dll",
+      "bytes": 429864,
+      "sha256": "d46844ce1c57eae590c01f202772b17473b0ac11811bc65f704a6be48d13037a",
+      "integrity": "sha256-1GhEzhxX6uWQwB8gJ3KxdHOwrBGBG8ZfcEpr5I0TA3o=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.VisualBasic.28udx2ugn3.dll",
+      "bytes": 17192,
+      "sha256": "be3c58b5f622dadfa9c067989fc0739f6565836a5e8712a81a068a2f7d94f6fe",
+      "integrity": "sha256-vjxYtfYi2t+pwGeYn8Bzn2Vlg2pehxKoGgaKL32U9v4=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Win32.Primitives.d33k2wg0nm.dll",
+      "bytes": 15144,
+      "sha256": "57f1e9a6b5fa25baaddd4cad892adedc9ffcf868f455f0e57c5dfa9fcc7ec75b",
+      "integrity": "sha256-V/HpprX6Jbqt3UytiSre3J/8+Gj0VfDlfF36n8x+x1s=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/Microsoft.Win32.Registry.khmmz2trl6.dll",
+      "bytes": 33064,
+      "sha256": "a80977c44b75bc44cd1a7cd945939f3014fecfe1c05d47c77ebbc4548dc538c7",
+      "integrity": "sha256-qAl3xEt1vETNGnzZRZOfMBT+z+HAXUfHfrvEVI3FOMc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.AppContext.0jl36k2yu6.dll",
+      "bytes": 15184,
+      "sha256": "bcc5b98adfb2e9f02ca6b9c2e0d1173b626b90518b27d4384f45f63e14c7ccc2",
+      "integrity": "sha256-vMW5it+y6fAsprnC4NEXO2JrkFGLJ9Q4T0X2PhTHzMI=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Buffers.w67zg20r93.dll",
+      "bytes": 15184,
+      "sha256": "2827fe77c059867001fac4460c5e9eb4d1376d90a89405fa50d55f59b01deb61",
+      "integrity": "sha256-KCf+d8BZhnAB+sRGDF6etNE3bZColAX6UNVfWbAd62E=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Collections.Concurrent.jbz82a9oau.dll",
+      "bytes": 89424,
+      "sha256": "cf9e1370df38f28b30eeb1f79252a338ea2eb5be871ba1bca3a864c6d816a2bf",
+      "integrity": "sha256-z54TcN848osw7rH3klKjOOoutb6HG6G8o6hkxtgWor8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Collections.Immutable.h92t0rvy6x.dll",
+      "bytes": 255272,
+      "sha256": "4b93fac91dc08feeef8d2a6d562d2463b5021674ee1fbd5a0e27fab79180deaa",
+      "integrity": "sha256-S5P6yR3Aj+7vjSptVi0kY7UCFnTuH71aDif6t5GA3qo=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Collections.NonGeneric.bh16l6csg7.dll",
+      "bytes": 47912,
+      "sha256": "ff19aeabeca5b3171fdb5eebcd6f3269f7f064fee472712f1e8e7c8b25616d88",
+      "integrity": "sha256-/xmuq+ylsxcf217rzW8yaffwZP7kcnEvHo58iyVhbYg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Collections.Specialized.ep1ibjc7g8.dll",
+      "bytes": 47952,
+      "sha256": "de8f367584b65c0ea82150283d1297f11789707e4864b7c6b3b8468dd342085f",
+      "integrity": "sha256-3o82dYS2XA6oIVAoPRKX8ReJcH5IZLfGs7hGjdNCCF8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Collections.u5kivhsp7y.dll",
+      "bytes": 126248,
+      "sha256": "9299d5b2d48a177f79a21e922aac787c1648119166e69987225e0e9e4150a31c",
+      "integrity": "sha256-kpnVstSKF395oh6SKqx4fBZIEZFm5pmHIl4OnkFQoxw=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.ComponentModel.Annotations.8k27u46ofp.dll",
+      "bytes": 102184,
+      "sha256": "4829bcfca482ddc788d2fff95427a390d6c05d9fad06a4248493e02e8c0a9097",
+      "integrity": "sha256-SCm8/KSC3ceI0v/5VCejkNbAXZ+tBqQkhJPgLowKkJc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.ComponentModel.DataAnnotations.09m94md1ez.dll",
+      "bytes": 16680,
+      "sha256": "e4842334cfa3fc2e40da321576a081a43dedd90e61b3a625136d4420435003ab",
+      "integrity": "sha256-5IQjNM+j/C5A2jIVdqCBpD3t2Q5hs6YlE21EIENQA6s=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.ComponentModel.EventBasedAsync.d0ralehvqo.dll",
+      "bytes": 26408,
+      "sha256": "3da4aa5558ad968737908d79a9a419b3df7b2e0131a42fe1a7757b2fbd177073",
+      "integrity": "sha256-PaSqVVitloc3kI15qaQZs997LgExpC/hp3V7L70XcHM=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.ComponentModel.Primitives.wxsqy8nxuv.dll",
+      "bytes": 41768,
+      "sha256": "fcb8455c140e394a83077183287a473ee50dead8d2d7900d63b5cd291dfca430",
+      "integrity": "sha256-/LhFXBQOOUqDB3GDKHpHPuUN6tjS15ANY7XNKR38pDA=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.ComponentModel.TypeConverter.48xk0x19al.dll",
+      "bytes": 315176,
+      "sha256": "34590ba96d285b274075e573ae93799fa90202b6ab2e21b3ab10e23c3a308f63",
+      "integrity": "sha256-NFkLqW0oWydAdeVzrpN5n6kCArarLiGzqxDiPDowj2M=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.ComponentModel.jqgxgjxxld.dll",
+      "bytes": 16168,
+      "sha256": "05a113383d218a378a153a8aa74a48c0c9ebcf5273fea364a153508d0379a494",
+      "integrity": "sha256-BaETOD0hijeKFTqKp0pIwMnrz1Jz/qNkoVNQjQN5pJQ=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Configuration.38l7m9978l.dll",
+      "bytes": 19240,
+      "sha256": "cdae0f6eb07f9408e29f04b62818904d30cd955dfdc52eaadebead42e15718ac",
+      "integrity": "sha256-za4PbrB/lAjinwS2KBiQTTDNlV39xS6q3r6tQuFXGKw=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Console.122m48l3vv.dll",
+      "bytes": 53544,
+      "sha256": "e9676d5c407f4cb56629593b3ce9d3f5e61ce8c5b394dad77ddc26e5821c1ee0",
+      "integrity": "sha256-6WdtXEB/TLVmKVk7POnT9eYc6MWzlNrXfdwm5YIcHuA=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Core.me88yiajju.dll",
+      "bytes": 23336,
+      "sha256": "72d96274ee683886993333d80a67a8080e55a97b74056fcb537554a65afa160a",
+      "integrity": "sha256-ctlidO5oOIaZMzPYCmeoCA5VqXt0BW/LU3VUplr6Fgo=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Data.Common.z0ym92vm0i.dll",
+      "bytes": 1016104,
+      "sha256": "c3b670b24ee0cd120a4397c667717ba13f60c32185c145b2989333ad65d8509a",
+      "integrity": "sha256-w7Zwsk7gzRIKQ5fGZ3F7oT9gwyGFwUWymJMzrWXYUJo=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Data.DataSetExtensions.6w4jzs4be8.dll",
+      "bytes": 15656,
+      "sha256": "7a6d30c6176e127caa75dd3c6c3d51e74261a7236890a6a5d1a459fcb7cfa29d",
+      "integrity": "sha256-em0wxhduEnyqdd08bD1R50JhpyNokKal0aRZ/LfPop0=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Data.8wxtgqf80a.dll",
+      "bytes": 24912,
+      "sha256": "2807305c22ff337efca0480d210314b9a3678fa2b59a519c84cf24eb74cba196",
+      "integrity": "sha256-KAcwXCL/M378oEgNIQMUuaNnj6K1mlGchM8k63TLoZY=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Diagnostics.Contracts.g7n5eb2kmz.dll",
+      "bytes": 16168,
+      "sha256": "bcfefc8f36f62f737377660905dc8f82767a4ee5718a7fdf052ec3bee01580d9",
+      "integrity": "sha256-vP78jzb2L3Nzd2YJBdyPgnZ6TuVxin/fBS7DvuAVgNk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Diagnostics.Debug.0uljp4f2nx.dll",
+      "bytes": 15656,
+      "sha256": "b851cd7902a17bf6d5c09530af9618ec87cac83faeac0adf1d9b8ad33d556014",
+      "integrity": "sha256-uFHNeQKhe/bVwJUwr5YY7IfKyD+urArfHZuK0z1VYBQ=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Diagnostics.DiagnosticSource.wt74lcyjts.dll",
+      "bytes": 184104,
+      "sha256": "a4c548704721725b2dc3b268be629424d2b8379e9345677c61dbb5504e28cde8",
+      "integrity": "sha256-pMVIcEchclstw7JovmKUJNK4N56TRWd8Ydu1UE4ozeg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Diagnostics.FileVersionInfo.try9juih27.dll",
+      "bytes": 22312,
+      "sha256": "49a3fcc0e666dbb54818eb2aa667c9e1fd6b0f10e7d626b1ba2d4cfdd2386af1",
+      "integrity": "sha256-SaP8wOZm27VIGOsqpmfJ4f1rDxDn1iaxui1M/dI4avE=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Diagnostics.Process.e98wk6qrwu.dll",
+      "bytes": 56656,
+      "sha256": "2e42883744bfaa7dea852d273e069f0ef8d6675006a89ae5d27b52de6f2ec929",
+      "integrity": "sha256-LkKIN0S/qn3qhS0nPgafDvjWZ1AGqJrl0ntS3m8uySk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Diagnostics.StackTrace.s3ac0jpsy5.dll",
+      "bytes": 25896,
+      "sha256": "d8856f1ea38d7baae638fbbf9861ce20b14bf0176545630d9cd9adcd9b26ca24",
+      "integrity": "sha256-2IVvHqONe6rmOPu/mGHOILFL8BdlRWMNnNmtzZsmyiQ=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Diagnostics.TextWriterTraceListener.knoz1dw3ru.dll",
+      "bytes": 31568,
+      "sha256": "70e3e20471dcf1feb7130b7ea15058d95a305352ddb85db2055d587e2c8168cf",
+      "integrity": "sha256-cOPiBHHc8f63Ewt+oVBY2VowU1LduF2yBV1YfiyBaM8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Diagnostics.Tools.fx1e3rr7nj.dll",
+      "bytes": 15184,
+      "sha256": "bd5fcc3779f9d327bcc859af331e787674abb9571771cb4088a142f02c490def",
+      "integrity": "sha256-vV/MN3n50ye8yFmvMx54dnSruVcXcctAiKFC8CxJDe8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Diagnostics.TraceSource.v36ar0u5pd.dll",
+      "bytes": 58704,
+      "sha256": "95a7ecc0c1dec7f9d94c77e2372c2772acfb8586b4846f76ee41a610c81da48f",
+      "integrity": "sha256-lafswMHex/nZTHfiNywncqz7hYa0hG927kGmEMgdpI8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Diagnostics.Tracing.6xqvf0p1mg.dll",
+      "bytes": 16208,
+      "sha256": "f6265c5301af8f44d023ab6fa809c7e2bd4f75a33c02229ec37c57b160b82698",
+      "integrity": "sha256-9iZcUwGvj0TQI6tvqAnH4r1PdaM8AiKew3xXsWC4Jpg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Drawing.Primitives.1ukmxp9mi7.dll",
+      "bytes": 64296,
+      "sha256": "f9e7862099bc3e2b1ce1a3214099cec83ebe50749cce9cda8ecbd8520dec1141",
+      "integrity": "sha256-+eeGIJm8Pisc4aMhQJnOyD6+UHSczpzajsvYUg3sEUE=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Drawing.a78ktgc9er.dll",
+      "bytes": 20264,
+      "sha256": "7a1ce16b34030fcfd81fb0b424544027bcb438d7cfb29a600906222e91b8221f",
+      "integrity": "sha256-ehzhazQDD8/YH7C0JFRAJ7y0ONfPsppgCQYiLpG4Ih8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Dynamic.Runtime.iefnx6832a.dll",
+      "bytes": 16168,
+      "sha256": "46799420746e067dadfe5569ae0fbb4c4016577aa1c8d6a4f22cfbae72cbb20e",
+      "integrity": "sha256-RnmUIHRuBn2t/lVprg+7TEAWV3qhyNak8iz7rnLLsg4=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Formats.Asn1.aymtkhac7c.dll",
+      "bytes": 96080,
+      "sha256": "8ecefca9fac20a48ebe2229f7b5a9cebdf66d27d2c73370a60d75860ed0783ec",
+      "integrity": "sha256-js78qfrCCkjr4iKfe1qc699m0n0sczcKYNdYYO0Hg+w=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Formats.Tar.c1dssnqvn4.dll",
+      "bytes": 39208,
+      "sha256": "00e91e2cc301f47f6575b6906cfca32170a953b88b47fabc3e064e3239c744cf",
+      "integrity": "sha256-AOkeLMMB9H9ldbaQbPyjIXCpU7iLR/q8PgZOMjnHRM8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Globalization.Calendars.1uy8mpvl9n.dll",
+      "bytes": 15656,
+      "sha256": "a793183bbe941daec70165ba560ae633b0ced4d8f93ab25149041a60db55c688",
+      "integrity": "sha256-p5MYO76UHa7HAWW6VgrmM7DO1Nj5OrJRSQQaYNtVxog=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Globalization.Extensions.iobrznjzaa.dll",
+      "bytes": 15144,
+      "sha256": "e222cc08af68c17c2de48a3dd8341e09cd708a7df3562198b8a4d21b307f0e6a",
+      "integrity": "sha256-4iLMCK9owXwt5Io92DQeCc1win3zViGYuKTSGzB/Dmo=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Globalization.pjslxjcpcn.dll",
+      "bytes": 15656,
+      "sha256": "c570a8dba193d70f72bf945bd530487e0db7954ab70f4c827c2ec53061e3ca9f",
+      "integrity": "sha256-xXCo26GT1w9yv5Rb1TBIfg23lUq3D0yCfC7FMGHjyp8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.Compression.Brotli.za6ne4z3ms.dll",
+      "bytes": 27984,
+      "sha256": "55324e109fc82873dbf57c5428e36550de5c65e012d30e5a0eb6e799907a725f",
+      "integrity": "sha256-VTJOEJ/IKHPb9XxUKONlUN5cZeAS0w5aDrbnmZB6cl8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.Compression.FileSystem.s02r7qbh4c.dll",
+      "bytes": 15144,
+      "sha256": "04be48b4767ceab0cf8077842be26a3f2b8466d7a799e9f4a9e5c15b45124d9d",
+      "integrity": "sha256-BL5ItHZ86rDPgHeEK+JqPyuEZtenmen0qeXBW0USTZ0=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.Compression.ZipFile.u6n466hhnd.dll",
+      "bytes": 37672,
+      "sha256": "9ac34505d0d3e33996ce62a925eb0dfb4fd62e879711c6ef1ecfbb77e8fbbc6a",
+      "integrity": "sha256-msNFBdDT4zmWzmKpJesN+0/WLoeXEcbvHs+7d+j7vGo=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.Compression.7nzkfoemnj.dll",
+      "bytes": 109864,
+      "sha256": "73206eca72334a624e38d385dfb47edd3561893656fa562a53960f122d20a808",
+      "integrity": "sha256-cyBuynIzSmJOONOF37R+3TVhiTZW+lYqU5YPEi0gqAg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.FileSystem.AccessControl.iej0i2ja01.dll",
+      "bytes": 32080,
+      "sha256": "3aac73e702fdff570c1d817965a9c941ec8addcd65a1a882e11913f8e531e89e",
+      "integrity": "sha256-Oqxz5wL9/1cMHYF5ZanJQeyK3c1loaiC4RkT+OUx6J4=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.FileSystem.DriveInfo.tgdwtl5mce.dll",
+      "bytes": 23848,
+      "sha256": "2d8d461232b61bfb25b11029f7bcff7557583a076ec1d59928a9e812c5d13e94",
+      "integrity": "sha256-LY1GEjK2G/slsRAp97z/dVdYOgduwdWZKKnoEsXRPpQ=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.FileSystem.Primitives.tu4m0u895z.dll",
+      "bytes": 15144,
+      "sha256": "15ba78d82093463a4987d14c6a895be7a09f65c5ad4f3f368cfe3e119d7dc4c8",
+      "integrity": "sha256-Fbp42CCTRjpJh9FMaolb56CfZcWtTz82jP4+EZ19xMg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.FileSystem.Watcher.ezetau34zd.dll",
+      "bytes": 33104,
+      "sha256": "e65c3ea3e5eab1e8e093828b505422f99bdd7c1b68aa8707fe6f354f3077b186",
+      "integrity": "sha256-5lw+o+Xqsejgk4KLUFQi+ZvdfBtoqocH/m81TzB3sYY=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.FileSystem.6l06ys3s9y.dll",
+      "bytes": 15656,
+      "sha256": "7acae26c06b1a6173846e46d14efa3b1898f2db05fbac4f7dac4694530d577e9",
+      "integrity": "sha256-esribAaxphc4RuRtFO+jsYmPLbBfusT32sRpRTDVd+k=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.IsolatedStorage.my7g8rurqi.dll",
+      "bytes": 35112,
+      "sha256": "4e800ec80fee29fd2495606ea0501325e0e4d95288b7dd37c55467159a8fdee8",
+      "integrity": "sha256-ToAOyA/uKf0klWBuoFATJeDk2VKIt903xVRnFZqP3ug=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.MemoryMappedFiles.ojmumlc1id.dll",
+      "bytes": 48424,
+      "sha256": "5ce88d665ab0b3358892e5f7d86f2aa4ef80609905e82e8cda8d6273b87ce017",
+      "integrity": "sha256-XOiNZlqwszWIkuX32G8qpO+AYJkF6C6M2o1ic7h84Bc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.Pipelines.92v2d4u5xd.dll",
+      "bytes": 78160,
+      "sha256": "3f1976b36529f585bc259a0fc5c00926a6454161a3c5e1fd58d93f5e05eecb29",
+      "integrity": "sha256-Pxl2s2Up9YW8JZoPxcAJJqZFQWGjxeH9WNk/XgXuyyk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.Pipes.AccessControl.zhyyr1qidf.dll",
+      "bytes": 23336,
+      "sha256": "d95db78a9b8c72b7e434bc6a36364c4660266089811daa4888893b4e0a29c243",
+      "integrity": "sha256-2V23ipuMcrfkNLxqNjZMRmAmYImBHapIiIk7TgopwkM=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.Pipes.08qvu5gt8y.dll",
+      "bytes": 42320,
+      "sha256": "80e8aa276f8bd74c093f859aa43002031b6e1774c5f64c4215a1b681f91fe53e",
+      "integrity": "sha256-gOiqJ2+L10wJP4WapDACAxtuF3TF9kxCFaG2gfkf5T4=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.UnmanagedMemoryStream.s1f02dimbw.dll",
+      "bytes": 15184,
+      "sha256": "30822156861d6e8848b8ea73e714f71159311f69c344ae7bb451157a3301ad04",
+      "integrity": "sha256-MIIhVoYdbohIuOpz5xT3EVkxH2nDRK57tFEVejMBrQQ=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.IO.bgoeuhf3ac.dll",
+      "bytes": 15656,
+      "sha256": "b51ad96df8c2401189ab460c7d4f7241f4dd6bb3ff8b4c980f47dbb52bf6bfed",
+      "integrity": "sha256-tRrZbfjCQBGJq0YMfU9yQfTda7P/i0yYD0fbtSv2v+0=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Linq.Expressions.3z7zjbip85.dll",
+      "bytes": 575312,
+      "sha256": "e18d5b77863cc50d8686608c16c0c7d8de4dad80d6e8aceaaa3195cbd2cfd192",
+      "integrity": "sha256-4Y1bd4Y8xQ2GhmCMFsDH2N5NrYDW6KzqqjGVy9LP0ZI=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Linq.Parallel.n9e970rh5s.dll",
+      "bytes": 223016,
+      "sha256": "85f8d719d7e4e4d68f6c1445876f7e8f0590ea353e7026dd6a08960c709c9209",
+      "integrity": "sha256-hfjXGdfk5NaPbBRFh29+jwWQ6jU+cCbdagiWDHCckgk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Linq.Queryable.70w10nkfms.dll",
+      "bytes": 76112,
+      "sha256": "47148f4a1a6393d410112c66366eccda2398c30a6223c957ddc5ef92ba7add10",
+      "integrity": "sha256-RxSPShpjk9QQESxmNm7M2iOYwwpiI8lX3cXvkrp63RA=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Linq.ygmyzjf021.dll",
+      "bytes": 148816,
+      "sha256": "be3ac4f7b4048020fc09b139ec0d09c5751e599d0e00c8d53fcb61b6231c89f7",
+      "integrity": "sha256-vjrE97QEgCD8CbE57A0JxXUeWZ0OAMjVP8thtiMcifc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Memory.leh6bqvqgq.dll",
+      "bytes": 55632,
+      "sha256": "9da020022570afa1793060120d665741e17c47d3b3d1f9ebe284bc017940cd68",
+      "integrity": "sha256-naAgAiVwr6F5MGASDWZXQeF8R9Oz0fnr4oS8AXlAzWg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.Http.Json.j2kja3qxmu.dll",
+      "bytes": 56104,
+      "sha256": "5b024a7255e5a63b27981abfd928c465b09cb28bec8fb71ae178e2afa5cf553f",
+      "integrity": "sha256-WwJKclXlpjsnmBq/2SjEZbCcsovsj7ca4Xjir6XPVT8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.Http.fdv79tmmp6.dll",
+      "bytes": 286504,
+      "sha256": "6d48c9a929f861a7b8dfa29d2fd8fe2d154c8ab90932aa749cb0d6def43ec535",
+      "integrity": "sha256-bUjJqSn4Yae436KdL9j+LRVMirkJMqp0nLDW3vQ+xTU=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.HttpListener.chu9e1i32v.dll",
+      "bytes": 56104,
+      "sha256": "70ab6f44983b8879949656b3c5707fc75d7522500b2e792c5a88d761a14ff032",
+      "integrity": "sha256-cKtvRJg7iHmUllazxXB/x111IlALLnksWojXYaFP8DI=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.Mail.sshbr5x7k1.dll",
+      "bytes": 103720,
+      "sha256": "dc2d6e5c41e44b9003d21bcb1d6409f2c35e582d5724454ece75bf608a75eef0",
+      "integrity": "sha256-3C1uXEHkS5AD0hvLHWQJ8sNeWC1XJEVOznW/YIp17vA=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.NameResolution.bqot01tept.dll",
+      "bytes": 24360,
+      "sha256": "8de97635b7eb3afc97ddaec8cf6b85c332be70ec771acdb3da8b3594f0070ef5",
+      "integrity": "sha256-jel2NbfrOvyX3a7Iz2uFwzK+cOx3Gs2z2os1lPAHDvU=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.NetworkInformation.hbmzf4n36d.dll",
+      "bytes": 42320,
+      "sha256": "4375bc6878d000598110328a21d87a3748b7c334bd11c23e1020ce078d88489c",
+      "integrity": "sha256-Q3W8aHjQAFmBEDKKIdh6N0i3wzS9EcI+ECDOB42ISJw=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.Ping.frkhvhmzm4.dll",
+      "bytes": 27984,
+      "sha256": "a5f92fe64155872dc973fb734f78948c0f7c79d55f011bd625c4b3ee766383a4",
+      "integrity": "sha256-pfkv5kFVhy3Jc/tzT3iUjA98edVfARvWJcSz7nZjg6Q=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.Primitives.w8jjwlcqyg.dll",
+      "bytes": 105256,
+      "sha256": "30bc9a403a885a9e3f8233427dd259e15c6929ba8a4388108828ef0a2eccd029",
+      "integrity": "sha256-MLyaQDqIWp4/gjNCfdJZ4VxpKbqKQ4gQiCjvCi7M0Ck=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.Quic.wsrui03hn9.dll",
+      "bytes": 38736,
+      "sha256": "40aaed29657d948c23ffc2707be055b53db7dae149a319d090079c83dea892e3",
+      "integrity": "sha256-QKrtKWV9lIwj/8Jwe+BVtT232uFJoxnQkAecg96okuM=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.Requests.1wyya82hse.dll",
+      "bytes": 65872,
+      "sha256": "df508d242afd93a68efcb7730d2596759d63de89dc2195b60e2ceec0078d655b",
+      "integrity": "sha256-31CNJCr9k6aO/LdzDSWWdZ1j3oncIZW2DizuwAeNZVs=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.Security.vo6gvj26py.dll",
+      "bytes": 110888,
+      "sha256": "dfd0443dd078d9e5173bc9ad9e20e0b67576a2738abf5003973785fcf95399a8",
+      "integrity": "sha256-39BEPdB42eUXO8mtniDgtnV2onOKv1ADlzeF/PlTmag=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.ServicePoint.faf88kls8c.dll",
+      "bytes": 15144,
+      "sha256": "6727ebee5bd565a01a073af72c0491bcb16f49b40ab8a608271f03d005912255",
+      "integrity": "sha256-Zyfr7lvVZaAaBzr3LASRvLFvSbQKuKYIJx8D0AWRIlU=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.Sockets.3smobeboh8.dll",
+      "bytes": 74536,
+      "sha256": "531c3dfbc12e23d60aae3d87f57904145415dc5237fbf87fbd4fb438c3ac642f",
+      "integrity": "sha256-Uxw9+8EuI9YKrj2H9XkEFFQV3FI3+/h/vU+0OMOsZC8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.WebClient.23nf0cx28t.dll",
+      "bytes": 54568,
+      "sha256": "9e62e4c20268a7053cc41ecae8e7efb2a4211cb305f82a1df857ec7a7848eb71",
+      "integrity": "sha256-nmLkwgJopwU8xB7K6OfvsqQhHLMF+Cod+FfsenhI63E=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.WebHeaderCollection.no9ed9ti4t.dll",
+      "bytes": 33064,
+      "sha256": "8769a4d35b889b6b5f179a8b15a9e8a76ea1895b206e165ceb7c7117a399f1d0",
+      "integrity": "sha256-h2mk01uIm2tfF5qLFanop26hiVsgbhZc63xxF6OZ8dA=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.WebProxy.8k7rs3ugg2.dll",
+      "bytes": 21840,
+      "sha256": "08c740f22bc45ea013037ea6d94455fa98e858d6834d1304dda2879ec4fdf775",
+      "integrity": "sha256-CMdA8ivEXqATA36m2URV+pjoWNaDTRME3aKHnsT993U=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.WebSockets.Client.u98ww3qo08.dll",
+      "bytes": 49448,
+      "sha256": "e29d38eab4ee00ce627d961ddc3f84ddba36a0d42393c5b146b6473aef41bcd4",
+      "integrity": "sha256-4p046rTuAM5ifZYd3D+E3bo2oNQjk8WxRrZHOu9BvNQ=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.WebSockets.yy6lwwzbun.dll",
+      "bytes": 103208,
+      "sha256": "7659928b4e3e3a5bef6ad580e0c7f21796b0eee160e32058650099e88223a66c",
+      "integrity": "sha256-dlmSi04+OlvvatWA4MfyF5aw7uFg4yBYZQCZ6IIjpmw=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Net.go65sb88u1.dll",
+      "bytes": 17232,
+      "sha256": "f0262d11e037e87a89552ee65d8f5e79b4207ffbdcba8cf32d866a0287b43685",
+      "integrity": "sha256-8CYtEeA36HqJVS7mXY9eebQgf/vcuozzLYZqAoe0NoU=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Numerics.Vectors.64mpldgfdb.dll",
+      "bytes": 15696,
+      "sha256": "ca7a395836e247a6e005f71b03a5afa8575d7bd4a4c35b072ed1a01b4fec16c7",
+      "integrity": "sha256-yno5WDbiR6bgBfcbA6WvqFdde9Skw1sHLtGgG0/sFsc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Numerics.n7n811ow7a.dll",
+      "bytes": 15144,
+      "sha256": "83ec7a0c7317da6756312673206ab0396445685d4b225f25b951505ee2d69929",
+      "integrity": "sha256-g+x6DHMX2mdWMSZzIGqwOWRFaF1LIl8luVFQXuLWmSk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.ObjectModel.k0vx3w15rg.dll",
+      "bytes": 41296,
+      "sha256": "bc31f5f1c0aa51d0e60fe14503ac84deba41ab1b34a89a86173bb57118cf0461",
+      "integrity": "sha256-vDH18cCqUdDmD+FFA6yE3rpBqxs0qJqGFzu1cRjPBGE=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Private.DataContractSerialization.y2japlp9v3.dll",
+      "bytes": 851792,
+      "sha256": "e68394bc98bd24d0d1af9032d7f3d91233a6e26033e7e06425f5bc9ac9fa9ab4",
+      "integrity": "sha256-5oOUvJi9JNDRr5Ay1/PZEjOm4mAz5+BkJfW8msn6mrQ=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Private.Uri.om0un987v6.dll",
+      "bytes": 102696,
+      "sha256": "b0d955794897fde40879ed3a4de5668990bc3a6c79a0dc74691eaef56f2e4394",
+      "integrity": "sha256-sNlVeUiX/eQIee06TeVmiZC8Omx5oNx0aR6u9W8uQ5Q=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Private.Xml.Linq.r1ios6vxqf.dll",
+      "bytes": 153384,
+      "sha256": "a1eaf1016ce9714cb80e596b1b2d207bcd0241c9e1694d14d2fa6958e76cba2a",
+      "integrity": "sha256-oerxAWzpcUy4DllrGy0ge80CQcnhaU0U0vppWOdsuio=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Private.Xml.xrb438fhb8.dll",
+      "bytes": 3100456,
+      "sha256": "63b82b77e14a3f81f720f2ebb4e83a6136d4879c759c2b042dd6c0ee84f3aa12",
+      "integrity": "sha256-Y7grd+FKP4H3IPLrtOg6YTbUh5x1nCsELdbA7oTzqhI=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Reflection.DispatchProxy.pl42kvn309.dll",
+      "bytes": 38224,
+      "sha256": "cd23f5e1f4e863b63aed44d0099e60ee3fd8d5b84487885a7131ac66c842e3a6",
+      "integrity": "sha256-zSP14fToY7Y67UTQCZ5g7j/Y1bhEh4hacTGsZshC46Y=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Reflection.Emit.ILGeneration.hdcl76pv1p.dll",
+      "bytes": 15656,
+      "sha256": "e5c0c99dec3d97c275ef5905921416f46bbac907c4dec1d5af0e700953ab820b",
+      "integrity": "sha256-5cDJnew9l8J171kFkhQW9Gu6yQfE3sHVrw5wCVOrggs=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Reflection.Emit.Lightweight.9wkzjsb1zq.dll",
+      "bytes": 15696,
+      "sha256": "77d886e6ffaa6ac691cb0933c8750da080326694b23a704b756d716aedac74d6",
+      "integrity": "sha256-d9iG5v+qasaRywkzyHUNoIAyZpSyOnBLdW1xau2sdNY=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Reflection.Emit.1qezv6wdqc.dll",
+      "bytes": 129872,
+      "sha256": "b733a7466b6f22a6ef3cf52a93c0414bb86a6a9873b4700e870be0012b0850e9",
+      "integrity": "sha256-tzOnRmtvIqbvPPUqk8BBS7hqaphztHAOhwvgASsIUOk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Reflection.Extensions.c0id5byotr.dll",
+      "bytes": 15144,
+      "sha256": "9412c26732fd5f1297046949ce3e070e7188dd8b3eeffd25422846543497794b",
+      "integrity": "sha256-lBLCZzL9XxKXBGlJzj4HDnGI3Ys+7/0lQihGVDSXeUs=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Reflection.Metadata.qjh1rmz20i.dll",
+      "bytes": 501032,
+      "sha256": "ea2d3d151ac29dabdafff115c057a2a82462de7621f6b234500b2a2a4c19a3f0",
+      "integrity": "sha256-6i09FRrCnava//EVwFeiqCRi3nYh9rI0UAsqKkwZo/A=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Reflection.Primitives.6xf3u9mbpz.dll",
+      "bytes": 15656,
+      "sha256": "5a35f0e71cb0eaaa20f2d611a3271c13111940c4a10155b15753e1caa602dd0c",
+      "integrity": "sha256-WjXw5xyw6qog8tYRoyccExEZQMShAVWxV1PhyqYC3Qw=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Reflection.TypeExtensions.qt0sp8yup7.dll",
+      "bytes": 23848,
+      "sha256": "2e6c7a6208136c4a5b1192d7e12d04a7e72a0ab8b1ce9f6efc7444e7f6c6cba0",
+      "integrity": "sha256-Lmx6YggTbEpbEZLX4S0Ep+cqCrixzp9u/HRE5/bGy6A=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Reflection.q3xf3we9kx.dll",
+      "bytes": 16168,
+      "sha256": "aa2778dd4d708b58a19bd0056d14e8ea9b6ff39a0da78cc5c2e4075a4ee7b054",
+      "integrity": "sha256-qid43U1wi1ihm9AFbRTo6ptv85oNp4zFwuQHWk7nsFQ=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Resources.Reader.affto88wxz.dll",
+      "bytes": 15144,
+      "sha256": "56ab6ea3808305a652b3087860d0eb4110eb064ef95d1d94f2ff3d703d3f4510",
+      "integrity": "sha256-Vqtuo4CDBaZSswh4YNDrQRDrBk75XR2U8v89cD0/RRA=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Resources.ResourceManager.0ctk8gsuqf.dll",
+      "bytes": 15656,
+      "sha256": "8059bdc2ce12ef866c4d0364510bb8659f81e9112ff06c7ad92258328bf1e2f5",
+      "integrity": "sha256-gFm9ws4S74ZsTQNkUQu4ZZ+B6REv8Gx62SJYMovx4vU=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Resources.Writer.5nzelfybva.dll",
+      "bytes": 26408,
+      "sha256": "0fa3f781ff140a459c2c6076118326adddc42e632a80936a8f32fd020cb77042",
+      "integrity": "sha256-D6P3gf8UCkWcLGB2EYMmrd3ELmMqgJNqjzL9Agy3cEI=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.CompilerServices.Unsafe.6qaqmfk03c.dll",
+      "bytes": 15144,
+      "sha256": "ce6a167faca0af3d751452dc8341d349bf0f7933099b007f2c250746fa76aad9",
+      "integrity": "sha256-zmoWf6ygrz11FFLcg0HTSb8PeTMJmwB/LCUHRvp2qtk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.CompilerServices.VisualC.ycvlf2gqhk.dll",
+      "bytes": 17192,
+      "sha256": "02c9b98a915b89d37f9307139c32bbc95b6c4b174507999c9633925092964d88",
+      "integrity": "sha256-Asm5ipFbidN/kwcTnDK7yVtsSxdFB5mcljOSUJKWTYg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.Extensions.mbsoe5eilz.dll",
+      "bytes": 17704,
+      "sha256": "620702c0453f72b102b4a609942dcbd28fa45a58b094b51d47651e23d88797ba",
+      "integrity": "sha256-YgcCwEU/crECtKYJlC3L0o+kWliwlLUdR2UeI9iHl7o=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.Handles.h8b2g9dpdj.dll",
+      "bytes": 15184,
+      "sha256": "61894cb84fb2a22c4a443383d6229b5a646dd7307950ced0e55c4753e42305ea",
+      "integrity": "sha256-YYlMuE+yoixKRDOD1iKbWmRt1zB5UM7Q5VxHU+QjBeo=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.InteropServices.RuntimeInformation.efziq48zfq.dll",
+      "bytes": 15144,
+      "sha256": "2652eb0a5708b70ae40d133c39c743e98be62d18d03a574ed6c97987337eef29",
+      "integrity": "sha256-JlLrClcItwrkDRM8OcdD6YvmLRjQOldO1sl5hzN+7yk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.InteropServices.ekc2qsef95.dll",
+      "bytes": 64296,
+      "sha256": "e2697497f64651ef9aeae2344fe0228ff4975055336aca085a4e2fb3f5da1e79",
+      "integrity": "sha256-4ml0l/ZGUe+a6uI0T+Aij/SXUFUzasoIWk4vs/XaHnk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.Intrinsics.svipqfq71i.dll",
+      "bytes": 17232,
+      "sha256": "d881d0de0cd20bec7772f0d1bc40421bbcbb4d51917be9b6e4ac9151e8fe60a1",
+      "integrity": "sha256-2IHQ3gzSC+x3cvDRvEBCG7y7TVGRe+m25KyRUej+YKE=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.Loader.06iy16hldf.dll",
+      "bytes": 15656,
+      "sha256": "7859164587bab4632a6c7ab78fbfd718916be4e9b1736e02c2cd14a6ef2b134b",
+      "integrity": "sha256-eFkWRYe6tGMqbHq3j7/XGJFr5Omxc24Cws0Upu8rE0s=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.Numerics.7yahi7xd9x.dll",
+      "bytes": 143144,
+      "sha256": "5190d4bb66f7f310ca985fc07dc1b3535d3b1e1ac0b917c8fb984457fd094206",
+      "integrity": "sha256-UZDUu2b38xDKmF/AfcGzU107HhrAuRfI+5hEV/0JQgY=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.Serialization.Formatters.i6481jorlo.dll",
+      "bytes": 65832,
+      "sha256": "d62bc7ef66d6cc2dfa7529a89d6abeea5456de1cd168b6bf45eff6ec16637482",
+      "integrity": "sha256-1ivH72bWzC36dSmonWq+6lRW3hzRaLa/Re/27BZjdII=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.Serialization.Json.y4rj8slr85.dll",
+      "bytes": 15656,
+      "sha256": "dee75105c1c84ca59c96f88f7107cff05aa0152c7045c24d2199050cda3f63d5",
+      "integrity": "sha256-3udRBcHITKWclviPcQfP8FqgFSxwRcJNIZkFDNo/Y9U=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.Serialization.Primitives.1s5g90j0e0.dll",
+      "bytes": 23336,
+      "sha256": "bfa5e153b42c5d8ff7bb669999a442242ce399db11dc81aed269606517c5e856",
+      "integrity": "sha256-v6XhU7QsXY/3u2aZmaRCJCzjmdsR3IGu0mlgZRfF6FY=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.Serialization.Xml.9dxc9yl433.dll",
+      "bytes": 16680,
+      "sha256": "130bd2a543cf761fd978cba48ade563461772482ca44c6427850b68c7f80494d",
+      "integrity": "sha256-EwvSpUPPdh/ZeMukit5WNGF3JILKRMZCeFC2jH+ASU0=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.Serialization.lsfr460xn4.dll",
+      "bytes": 16680,
+      "sha256": "4bdb586c8bc00b4d8bf652de57f537a87962c64b9d663eb934402b4694233648",
+      "integrity": "sha256-S9tYbIvAC02L9lLeV/U3qHlixkudZj65NEArRpQjNkg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Runtime.rhxarpbdbs.dll",
+      "bytes": 44328,
+      "sha256": "f1489094259279a5b88ca53373828efa52b11e8d630668543061067f9a3b319b",
+      "integrity": "sha256-8UiQlCWSeaW4jKUzc4KO+lKxHo1jBmhUMGEGf5o7MZs=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.AccessControl.z5wak9d8sh.dll",
+      "bytes": 58152,
+      "sha256": "57e9bd05da64adb50a8f8b54c9b7cfc7bf4950db39a80f8f3b887b936c250ba5",
+      "integrity": "sha256-V+m9BdpkrbUKj4tUybfPx79JUNs5qA+PO4h7k2wlC6U=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.Claims.six3i35qpu.dll",
+      "bytes": 53544,
+      "sha256": "8c25013f46a164b1ee93f8ada89461b956d1a303c651e9285847e34bf9cd0303",
+      "integrity": "sha256-jCUBP0ahZLHuk/itqJRhuVbRowPGUekoWEfjS/nNAwM=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.Cryptography.Algorithms.29l8ncsj1y.dll",
+      "bytes": 17232,
+      "sha256": "6a3b2f86ab6b77bbdd0a244ff63e8ef00804d5213ea91b280dd88d20844cfcb9",
+      "integrity": "sha256-ajsvhqtrd7vdCiRP9j6O8AgE1SE+qRsoDdiNIIRM/Lk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.Cryptography.Cng.qqpex22r1y.dll",
+      "bytes": 16168,
+      "sha256": "d26295f966fe2b436c6c2df3008f2a7d20815141279e63470fc4e4143277a867",
+      "integrity": "sha256-0mKV+Wb+K0NsbC3zAI8qfSCBUUEnnmNHD8TkFDJ3qGc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.Cryptography.Csp.frabzguus3.dll",
+      "bytes": 15656,
+      "sha256": "3baebab4a061dc6f7f2caedd2972c574dd7fc1d755b58370cd6e4d9bd8206fc5",
+      "integrity": "sha256-O666tKBh3G9/LK7dKXLFdN1/wddVtYNwzW5Nm9ggb8U=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.Cryptography.Encoding.xtx2w15wp3.dll",
+      "bytes": 15656,
+      "sha256": "c52b89f651420236472ac524e6fc50b905e33eb470409669c05bb4841bf91c26",
+      "integrity": "sha256-xSuJ9lFCAjZHKsUk5vxQuQXjPrRwQJZpwFu0hBv5HCY=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.Cryptography.OpenSsl.3nhzdvojih.dll",
+      "bytes": 15144,
+      "sha256": "f172f1e7d1fe1d6aa91fd0c6486ff2d3fadd95a18ad03360c1268c82a3b21bb9",
+      "integrity": "sha256-8XLx59H+HWqpH9DGSG/y0/rdlaGK0DNgwSaMgqOyG7k=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.Cryptography.Primitives.hgb2f2qyb1.dll",
+      "bytes": 15656,
+      "sha256": "7f822d8eb32287e192d718b06345963d0af49f3cf22fd4bb5714f08f919ef6d7",
+      "integrity": "sha256-f4ItjrMih+GS1xiwY0WWPQr0nzzyL9S7VxTwj5Ge9tc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.Cryptography.X509Certificates.zyrcdr4gak.dll",
+      "bytes": 16720,
+      "sha256": "652e405a049136efbdd6c03f5e3f666dc8f3a12b705ab8fea21bc9ab0a54a128",
+      "integrity": "sha256-ZS5AWgSRNu+91sA/Xj9mbcjzoStwWrj+ohvJqwpUoSg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.Cryptography.s4yre2587y.dll",
+      "bytes": 516392,
+      "sha256": "74b4a32f8fb02d9d83c458c171732a9ba19561ccebcc94afb2548bb6c0ac2b41",
+      "integrity": "sha256-dLSjL4+wLZ2DxFjBcXMqm6GVYczrzJSvslSLtsCsK0E=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.Principal.Windows.o8j4pr1xst.dll",
+      "bytes": 37672,
+      "sha256": "688fc8cecf1acd2713ca5c0139de556ee8300a0863cd8e03066f3e8ac67614fe",
+      "integrity": "sha256-aI/Izs8azScTylwBOd5VbugwCghjzY4DBm8+isZ2FP4=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.Principal.oymn146yc2.dll",
+      "bytes": 15184,
+      "sha256": "001bf800e88e5eb8bec66dba6cf9a9f1ab5dfda895cd5a07005a157ca291b44f",
+      "integrity": "sha256-ABv4AOiOXri+xm26bPmp8atd/aiVzVoHAFoVfKKRtE8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.SecureString.utqouo3rz7.dll",
+      "bytes": 15144,
+      "sha256": "d2cb6ec660b9391e1bbb5fbb529f5001634bee4eb2e96a9896bcd7eb9409581d",
+      "integrity": "sha256-0stuxmC5OR4bu1+7Up9QAWNL7k6y6WqYlrzX65QJWB0=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Security.932c824p6x.dll",
+      "bytes": 18216,
+      "sha256": "9565c59024e0eff8540ff719eb88db6a38b5c99f407da2bb05c8f80ecc273170",
+      "integrity": "sha256-lWXFkCTg7/hUD/cZ64jbaji1yZ9AfaK7Bcj4DswnMXA=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.ServiceModel.Web.7gmhxur5ni.dll",
+      "bytes": 16680,
+      "sha256": "e77446d28e9ed6010b7eef35ac135ca83e71849042821ec85ea2aea556c839cc",
+      "integrity": "sha256-53RG0o6e1gELfu81rBNcqD5xhJBCgh7IXqKupVbIOcw=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.ServiceProcess.lxpf88wgdq.dll",
+      "bytes": 15656,
+      "sha256": "095918674095a1244f9372f5562aec19f75586adfc46c839bf5a96a0c8fa87a3",
+      "integrity": "sha256-CVkYZ0CVoSRPk3L1VirsGfdVhq38Rsg5v1qWoMj6h6M=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Text.Encoding.CodePages.4u8e85oxeo.dll",
+      "bytes": 740648,
+      "sha256": "3c20fa85169acd10568d67dc636a60c10ba3fdd58896bec9c6280d5cb6a117f8",
+      "integrity": "sha256-PCD6hRaazRBWjWfcY2pgwQuj/dWIlr7JxigNXLahF/g=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Text.Encoding.Extensions.b78ynughrt.dll",
+      "bytes": 15656,
+      "sha256": "074d17775f6a92992ce4e98ff97db7f0cded417faf672ca3da9b09eed0cf1b1f",
+      "integrity": "sha256-B00Xd19qkpks5OmP+X238M3tQX+vZyyj2psJ7tDPGx8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Text.Encoding.0rwefw3y94.dll",
+      "bytes": 15696,
+      "sha256": "b4c3659a92533bb1822a44de608029b7bc4de679b1776c58a328912a6bdcb308",
+      "integrity": "sha256-tMNlmpJTO7GCKkTeYIApt7xN5nmxd2xYoyiRKmvcswg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Text.Encodings.Web.u3xmhfyphb.dll",
+      "bytes": 70440,
+      "sha256": "e6017bf14061881dd6e33b7d576b9461763849c682d582521272136bc61a052a",
+      "integrity": "sha256-5gF78UBhiB3W4zt9V2uUYXY4ScaC1YJSEnITa8YaBSo=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Text.Json.prkni4yflp.dll",
+      "bytes": 617296,
+      "sha256": "e58ac764ded70f874a0c74e15482e194c133e4bea9ffb917932590aacd2b4680",
+      "integrity": "sha256-5YrHZN7XD4dKDHThVILhlMEz5L6p/7kXkyWQqs0rRoA=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Text.RegularExpressions.6c63bjawbp.dll",
+      "bytes": 368976,
+      "sha256": "d6f9137e63c6d0be4dd95ae4d71eb1ce2f42392e47aba5bf038ec255df0d67b3",
+      "integrity": "sha256-1vkTfmPG0L5N2Vrk1x6xzi9COS5Hq6W/A47CVd8NZ7M=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Threading.Channels.4pjkjnzpze.dll",
+      "bytes": 56616,
+      "sha256": "48407782980d43009d3ece8447fdc0c4457ba78812cafc7e768e13b8a94a0b47",
+      "integrity": "sha256-SEB3gpgNQwCdPs6ER/3AxEV7p4gSyvx+do4TuKlKC0c=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Threading.Overlapped.3ahg1yqix4.dll",
+      "bytes": 15696,
+      "sha256": "85bb5726f178b5a6f9de744838967c3262ec13fe03ffaa00c4b3eed49e210c4e",
+      "integrity": "sha256-hbtXJvF4tab53nRIOJZ8MmLsE/4D/6oAxLPu1J4hDE4=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Threading.Tasks.Dataflow.z1ruwk84ou.dll",
+      "bytes": 185640,
+      "sha256": "89ab0fd35ff335a5978ab23a20f23f6960aa79da645d13c2123772a5446e33b2",
+      "integrity": "sha256-iasP01/zNaWXirI6IPI/aWCqedpkXRPCEjdypURuM7I=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Threading.Tasks.Extensions.ue1ns3h1me.dll",
+      "bytes": 15656,
+      "sha256": "1ac105ae81751b7991c758a10fbfe0eeddc8fd9a0fadfc473e7c7098d914a5cf",
+      "integrity": "sha256-GsEFroF1G3mRx1ihD7/g7t3I/ZoPrfxHPnxwmNkUpc8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Threading.Tasks.Parallel.1lwksng08h.dll",
+      "bytes": 61224,
+      "sha256": "f5397eaa1445f0833e51d91eeafbeaffe428f630f493a046c480d7d21be21ea9",
+      "integrity": "sha256-9Tl+qhRF8IM+Udke6vvq/+Qo9jD0k6BGxIDX0hviHqk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Threading.Tasks.rj4gfbkq6w.dll",
+      "bytes": 16720,
+      "sha256": "07b6866ff3758e0c72d03cef3bedc02124d883654212e330e153db2e2ad4248a",
+      "integrity": "sha256-B7aGb/N1jgxy0DzvO+3AISTYg2VCEuMw4VPbLirUJIo=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Threading.Thread.70tl7mf77d.dll",
+      "bytes": 15656,
+      "sha256": "e94ad2ea2817927ab85a8947d194780db9ceeb85f91e00b2be7968cecabb7cfa",
+      "integrity": "sha256-6UrS6igXknq4WolH0ZR4DbnO64X5HgCyvnlozsq7fPo=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Threading.ThreadPool.dvqm8382qq.dll",
+      "bytes": 15656,
+      "sha256": "89254477d9f764e57d6e6389895166496e2b1591323714e219facdc9c595722a",
+      "integrity": "sha256-iSVEd9n3ZOV9bmOJiVFmSW4rFZEyNxTiGfrNycWVcio=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Threading.Timer.izomceb8ql.dll",
+      "bytes": 15144,
+      "sha256": "fe5bee402e979eb52cbcdea663a6137eb26cedb04fbbf4f9fe7f7f2b4bfedfdc",
+      "integrity": "sha256-/lvuQC6XnrUsvN6mY6YTfrJs7bBPu/T5/n9/K0v+39w=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Threading.9hy0lcsqtm.dll",
+      "bytes": 44840,
+      "sha256": "732c8846d0145a75e0f3cfec78e55b27cb81b89e6960fe820685527323c77abf",
+      "integrity": "sha256-cyyIRtAUWnXg88/seOVbJ8uBuJ5pYP6CBoVScyPHer8=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Transactions.Local.49cs2rh91e.dll",
+      "bytes": 175440,
+      "sha256": "f8f41f54bc51ee7d960f9c52fd4ec86bbe42f4d8089a1c13da9b802a64d9209d",
+      "integrity": "sha256-+PQfVLxR7n2WD5xS/U7Ia75C9NgImhwT2puAKmTZIJ0=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Transactions.ouhrftjhul.dll",
+      "bytes": 16168,
+      "sha256": "2006ab0bcb0b307e5e5a8b70b9a70da3b65cf4585680c39669756459b6e7e408",
+      "integrity": "sha256-IAarC8sLMH5eWotwuacNo7Zc9FhWgMOWaXVkWbbn5Ag=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.ValueTuple.xxz4siubhw.dll",
+      "bytes": 15144,
+      "sha256": "0bad9d88c0295da187ca9fabccd03f2ab7efd0c2fc2281a911c98c9732cf298d",
+      "integrity": "sha256-C62diMApXaGHyp+rzNA/Krfv0ML8IoGpEcmMlzLPKY0=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Web.HttpUtility.ozgcnb9san.dll",
+      "bytes": 30504,
+      "sha256": "04f4477c67adfbdc01182e9fcf5c305e8951e6b792b888bc2aae60e612e5203e",
+      "integrity": "sha256-BPRHfGet+9wBGC6fz1wwXolR5reSuIi8Kq5g5hLlID4=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Web.6chaatpbk0.dll",
+      "bytes": 15144,
+      "sha256": "46a4552815e49c5f11035acd31e184c6f962fce334370338582a6bdca8d8e328",
+      "integrity": "sha256-RqRVKBXknF8RA1rNMeGExvli/OM0NwM4WCpr3KjY4yg=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Windows.k7w41a6agj.dll",
+      "bytes": 15656,
+      "sha256": "f09ab31f39c6be92f49435cb49eb0b3e9493eed0b5150a6377341b61b582f75d",
+      "integrity": "sha256-8JqzHznGvpL0lDXLSesLPpST7tC1FQpjdzQbYbWC910=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Xml.Linq.h8sep631mn.dll",
+      "bytes": 15656,
+      "sha256": "8f7817a1ced6baebc17d9fba708af20159e5b924c35f5ff4f4bf4bcf6bff2d8e",
+      "integrity": "sha256-j3gXoc7WuuvBfZ+6cIryAVnluSTDX1/09L9Lz2v/LY4=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Xml.ReaderWriter.f1exf7yryj.dll",
+      "bytes": 21800,
+      "sha256": "5390e1bedfcaffe02c187495056f2fb86135f9aed25c5dee04c39cb602f7a36e",
+      "integrity": "sha256-U5Dhvt/K/+AsGHSVBW8vuGE1+a7SXF3uBMOctgL3o24=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Xml.Serialization.ym1fq5bd8k.dll",
+      "bytes": 16208,
+      "sha256": "f6cb3e0405e51316a7bed8c97bd2a4ce9c74b54c0d31b011dd8a6ed680e9dd59",
+      "integrity": "sha256-9ss+BAXlExanvtjJe9Kkzpx0tUwNMbAR3Ypu1oDp3Vk=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Xml.XDocument.b6b2xdv8gh.dll",
+      "bytes": 15656,
+      "sha256": "13aa1249ae7b47f431a4b5c862f34e09bad06971b7c132e87101d0f9ccd3fe9b",
+      "integrity": "sha256-E6oSSa57R/QxpLXIYvNOCbrQaXG3wTLocQHQ+czT/ps=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Xml.XPath.XDocument.volawjooy2.dll",
+      "bytes": 15656,
+      "sha256": "b1a7e051327dfe6b81b8de497a51050eec47fba915d202856f5436038e097077",
+      "integrity": "sha256-safgUTJ9/muBuN5JelEFDuxH+6kV0gKFb1Q2A44JcHc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Xml.XPath.m7lc7ia26b.dll",
+      "bytes": 15656,
+      "sha256": "6205a1c9fdd25bcc6bcb08ee76a788d80ee71986eb31f8e95016ca53826acce3",
+      "integrity": "sha256-YgWhyf3SW8xrywjudqeI2A7nGYbrMfjpUBbKU4JqzOM=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Xml.XmlDocument.3ou3qhpghy.dll",
+      "bytes": 15696,
+      "sha256": "fd73286906d8de5ce3e7405df40a74cb6b75effa67e44a8b37f82bd7b3debb35",
+      "integrity": "sha256-/XMoaQbY3lzj50Bd9Ap0y2t17/pn5EqLN/gr17PeuzU=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Xml.XmlSerializer.9vskwnh49a.dll",
+      "bytes": 17704,
+      "sha256": "db449e55b26fbb9cde04c219b1dd3f4b41af459f92c01c49b7103b0dfdddca67",
+      "integrity": "sha256-20SeVbJvu5zeBMIZsd0/S0GvRZ+SwBxJtxA7Df3dymc=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.Xml.riannxqmx7.dll",
+      "bytes": 23336,
+      "sha256": "fdaf94a04b3e7697d19246b7c43180933c5b04d5aa3140287fe009a7c583e1b5",
+      "integrity": "sha256-/a+UoEs+dpfRkka3xDGAkzxbBNWqMUAof+AJp8WD4bU=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/System.jxq4blznaj.dll",
+      "bytes": 49960,
+      "sha256": "a94f666e916c5866b410280b0f7886e0ceaea071654123d015ce080c5b83318c",
+      "integrity": "sha256-qU9mbpFsWGa0ECgLD3iG4M6uoHFlQSPQFc4IDFuDMYw=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/WindowsBase.h3905f5023.dll",
+      "bytes": 16168,
+      "sha256": "0d3f8984f26cb7a653daa5883d0ffb22a52aeec984aa93289c350a662fbeea64",
+      "integrity": "sha256-DT+JhPJst6ZT2qWIPQ/7IqUq7smEqpMonDUKZi++6mQ=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/mscorlib.ww2aqthr4z.dll",
+      "bytes": 59688,
+      "sha256": "40ebf661b30cc3f27f93ce78d522dcfb505f3255e31cc1872ec892a28a79a9ed",
+      "integrity": "sha256-QOv2YbMMw/J/k8541SLc+1BfMlXjHMGHLsiSoop5qe0=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/netstandard.555iuks925.dll",
+      "bytes": 100688,
+      "sha256": "7767610eabd06710e0e307bcadb67adcc71cb4a7178b3f5aeea2f70fe8a0ab2d",
+      "integrity": "sha256-d2dhDqvQZxDg4we8rbZ63McctKcXiz9a7qL3D+igqy0=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/MarvelChampions.Web.Shared.wal9x781dg.dll",
+      "bytes": 551424,
+      "sha256": "18d1f2403fc732e50b4e1fdccc04209cd7497c1ed149d11d03f2aa7590d8ec26",
+      "integrity": "sha256-GNHyQD/HMuULTh/czAQgnNdJfB7RSdEdA/KqdZDY7CY=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/MarvelChampions.Web.Client.odqcwlcm9h.dll",
+      "bytes": 7144960,
+      "sha256": "741ba8eecc45ee02a3281fa3fa75d2267c858a7635b400aef8dea9ae234b5911",
+      "integrity": "sha256-dBuo7sxF7gKjKB+j+nXSJnyFinY1tACu+N6priNLWRE=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/MarvelChampions.Web.Shared.5yqfifor2i.pdb",
+      "bytes": 180564,
+      "sha256": "2d640c4fcbf74f532d26665f4610a08eff2439d9258b7495fd6a127530ae2fab",
+      "integrity": "sha256-LWQMT8v3T1MtJmZfRhCgjv8kOdkli3SV/WoSdTCuL6s=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "_framework/MarvelChampions.Web.Client.rtq695vztd.pdb",
+      "bytes": 3057688,
+      "sha256": "b1a56850ecc502b4992da055391b5244b013387f6328ee3cfcd8c088d2768770",
+      "integrity": "sha256-saVoUOzFArSZLaBVORtSRLATOH9jKO48/NjAiNJ2h3A=",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "path": "js/account-settings.js",
+      "bytes": 5517,
+      "sha256": "2f4ff388e6a22ff4e9449eb38ce9faa55f1daf27c9f54a37fead8e7acb16f93c",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "css/v2/00-reset.css",
+      "bytes": 3525,
+      "sha256": "eb4ee1d9d27bc84e4770ca104dba2ca1e0e99f6ca6fdf7065dfd8a5f71690db8",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/v2/01-tokens.css",
+      "bytes": 18142,
+      "sha256": "50f158676f9744ab579e665a741af6c4bc7b76f4fa66262fd25fb9cf77e4999d",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/v2/02-type.css",
+      "bytes": 7397,
+      "sha256": "f1d975c071bb73d6e615303ba90a42651bc3372b9c2e04826e8fa6c29c9dbf70",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/v2/03-primitives.css",
+      "bytes": 29509,
+      "sha256": "a67b703b017e5e0c987053ff76476f784737b3da0f30275b1128abe758bdf206",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/v2/04-table.css",
+      "bytes": 16501,
+      "sha256": "855eb95228e827c553b9851480d5abad66d40c676c2fd4b81ae0c0ff41001f4b",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/v2/05-print.css",
+      "bytes": 14426,
+      "sha256": "ed93bd5ff380949c3124b6a4a80a2720e0c2ca8b934e4f5157ebc992e9030083",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/v2/06-board.css",
+      "bytes": 228038,
+      "sha256": "e82578250966811e6b75883940688f793ba8589f60f85f196a135dbaf9d005e3",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/v2/07-surfaces.css",
+      "bytes": 275335,
+      "sha256": "2bfe6a63d718e535a271a4296b78a3919d19d6dfdeb77a851d62916a37d2734f",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/v2/08-admin.css",
+      "bytes": 21848,
+      "sha256": "2006c42c9009b7ab52cb521e9cbca535cb2e0c4ccb29a988425f13253d3f1b46",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/v2/09-motion.css",
+      "bytes": 9390,
+      "sha256": "d3b5f7818285c3d6384b9b187a563cf1f708aef7a980a3e7547c371206620b9a",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/v2/10-arena.css",
+      "bytes": 76444,
+      "sha256": "2cd90ea6eafded22e587dc46cdfd7bcc9d8a79005f6995ad390667ad96db867a",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/v2/11-admin-pages.css",
+      "bytes": 13748,
+      "sha256": "b9f9d1b5fe82b36a222b511177150eaaffb11d632a4a03fddc6a9bc170341255",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/v2/12-spotlight.css",
+      "bytes": 78844,
+      "sha256": "e096e64c1b5f7c2716fcd211a1e30f7a6b9a4ba40a9a451c2d193ed611593d96",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "lib/bootstrap/dist/css/bootstrap.min.css",
+      "bytes": 232803,
+      "sha256": "3c8f27e6009ccfd710a905e6dcf12d0ee3c6f2ac7da05b0572d3e0d12e736fc8",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/app.css",
+      "bytes": 35113,
+      "sha256": "65fc32d388e3f93d0be8018ee8f2a2561ff836f7ff51d7881b70df3cbe5bc43b",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/animations.css",
+      "bytes": 10147,
+      "sha256": "5028e4d718d1c8b131ebc037531c6e253512399cffb059b6bbac3cc83151b889",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/mobile.css",
+      "bytes": 31664,
+      "sha256": "b161a7f2e1a6792aaf3686f7771675002c62d821413877d8ac966a5917469c10",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "css/card-hover.css",
+      "bytes": 6463,
+      "sha256": "99cc802e1d3df5eb449f2ecc498a33d9dc279ccf343052f66ecaf1df00abb82e",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "fonts/big-shoulders-display-var.woff2",
+      "bytes": 35520,
+      "sha256": "203dd8ba4ae61b19cd2e00c66708f0d0f6d8484cdfdb1d7e8be37260d36a99b1",
+      "integrity": null,
+      "contentType": "font/woff2"
+    },
+    {
+      "path": "favicon.png",
+      "bytes": 1148,
+      "sha256": "e265ac0f2dda1e5dfa65b1adf330722bb3ef7789115283604d8cd19f098f1f08",
+      "integrity": null,
+      "contentType": "image/png"
+    },
+    {
+      "path": "icon-192.png",
+      "bytes": 2626,
+      "sha256": "0dba506aaebc6526f92283e8b0112b33541605fb1b4f1a49aa15344448bac0fe",
+      "integrity": null,
+      "contentType": "image/png"
+    },
+    {
+      "path": "MarvelChampions.Web.Client.styles.css",
+      "bytes": 3212,
+      "sha256": "cc99722ac8d66e3d4506714a11d64604bf129631ec6640cbee784e65e919d109",
+      "integrity": null,
+      "contentType": "text/css"
+    },
+    {
+      "path": "js/keyboard.js",
+      "bytes": 2601,
+      "sha256": "f6150ceacbdb86971356896742b6dce3bfb2422d8b2d6f92dbe52ca3d18acebd",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/animations.js",
+      "bytes": 10323,
+      "sha256": "5ccd0be99c38ab609edc473940199ecfd1f5bd476c468f77876e545de5db0de4",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/sound-manager.js",
+      "bytes": 13899,
+      "sha256": "d87c7387b018f8b8b1eb92a36f4de06c51b9291caff6008071b9a0e47eafdc3d",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/touch-handler.js",
+      "bytes": 14467,
+      "sha256": "80a87bf838375242cf49e544d244d52987830540a8daa053a3bce06c1b7cc107",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/board-fit.js",
+      "bytes": 3734,
+      "sha256": "eb5a7e5a768673935e1db2057c0fe77350997a7acf9a20ace8b3cfd24727597a",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/card-inspector.js",
+      "bytes": 7776,
+      "sha256": "cfc3f040b0b350b9ecf5da71fedd08b09731513c114d61ae5d9b1812b8e32b89",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/zone-drag.js",
+      "bytes": 1359,
+      "sha256": "fe67e279b24bf3ad419649fa94c58457725ea065ae20ceadaea63a04812aeabd",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/hand-drag.js",
+      "bytes": 4019,
+      "sha256": "6086606b534022d9fdb19814081d5e8b1d25e1f988cb6cfeb5c9432d51dd32d4",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/intent-bar.js",
+      "bytes": 5105,
+      "sha256": "594bf99590691fa1632c2cfb482c833ae7de42d3425cb90ce18e4c0a534f8ef9",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/matchup-image.js",
+      "bytes": 15055,
+      "sha256": "093bd4862e9e73e00698c8c8c7167c697d58ef279b1320c75f126dc12329d56c",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/log-chip.js",
+      "bytes": 5394,
+      "sha256": "95ec03cac0ea70e2b990fbfdf46cdf459c764093effb821e38ef1cac798e0655",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/pwa.js",
+      "bytes": 6505,
+      "sha256": "9ff66c9ffa81f385c0b8d93f163ed3432f236fed3cc572c5e10b079bc146a748",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/performance-helpers.js",
+      "bytes": 10501,
+      "sha256": "546863b2fb31b54858a0a6ebb00cc73640ee5115428342c301a856115e834ec3",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/replay-helpers.js",
+      "bytes": 3630,
+      "sha256": "78e44724491df49a827f7144a916505275cf6b0658567f34a1742a95a4f89ba9",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/replay-debug.js",
+      "bytes": 2266,
+      "sha256": "d5bf00cd7c4e249d7604876ce96f6489077e21a668f741507428df6e5a5247bf",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/achievement-helpers.js",
+      "bytes": 6205,
+      "sha256": "52033d4141aa87da5a3756c28839712af42b1dffa413f2fc87057e496dff82a9",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/autoplay-helpers.js",
+      "bytes": 12249,
+      "sha256": "a0e2aeefcb8ef1ab7298e34b1959be4a7263010eded5b814b7bf5f726054ed8a",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/card-preview.js",
+      "bytes": 10950,
+      "sha256": "1c4b5b08c40afd1e5e54f8c2860eea4d8b799b9cc0de8ec7351b6a86f113e6c0",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/card-upright.js",
+      "bytes": 972,
+      "sha256": "70bce72107f13af5707f47147eb4fb7395fa96a45f3a48ef8d14c95a230a457c",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/card-language.js",
+      "bytes": 4437,
+      "sha256": "4de4bac52d715c2b306b8a9aae8df81316e46ea253bc71c70929fafe2665a838",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/mobile-hover-gate.js",
+      "bytes": 6010,
+      "sha256": "beada1b864244ca8567a7d167040ddff6690b941f4e54c1e9dad037956aa060c",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/network-monitor.js",
+      "bytes": 8372,
+      "sha256": "494e33b4d5f2d52a5256690c84b64da4a5e88c6167827641722020f55244a201",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/game-log.js",
+      "bytes": 1699,
+      "sha256": "7310d14addbc29187297eca9815639938707ce4247f2d33dab6b0f8e6ec3ff59",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/board-resize.js",
+      "bytes": 3541,
+      "sha256": "715aea18730b23ee7796ff19e884512a32e9a3401c54eff8088b54adcd9dc3aa",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/coach.js",
+      "bytes": 5116,
+      "sha256": "1dc8e20ac2824cdd38e7275ad9cc30ad10059a9dc9dad8492cf4c618524369f9",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/target-arrow.js",
+      "bytes": 13016,
+      "sha256": "2c0dea51dbc1bb9bdfaeb834461cac7de1522c7e0fba32917869881b5f2bc02b",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "js/spotlight-keys.js",
+      "bytes": 4360,
+      "sha256": "fca0481e59c5fa8c1a325bbea785597ac976be7611a4615f1fa8184129a13617",
+      "integrity": null,
+      "contentType": "text/javascript"
+    },
+    {
+      "path": "fonts/marvel-lcg-glyphs.ttf",
+      "bytes": 26712,
+      "sha256": "64a2a3e6dc97844e72c64c8f4db1ab2eeb56b7d2a961dff1ab604eaee4683646",
+      "integrity": null,
+      "contentType": "application/x-font-ttf"
+    },
+    {
+      "path": "fonts/ibm-plex-sans-var.woff2",
+      "bytes": 40240,
+      "sha256": "056e4e2459f57a0033c8c9c844ff19d6e42ac8602027803d4345823bcc939818",
+      "integrity": null,
+      "contentType": "font/woff2"
+    },
+    {
+      "path": "fonts/ibm-plex-sans-var-italic.woff2",
+      "bytes": 44916,
+      "sha256": "add25efa61ce6904468e321727e4de5d875d8007f4eb00a777182a60a89142ef",
+      "integrity": null,
+      "contentType": "font/woff2"
+    },
+    {
+      "path": "images/card-back-player.webp",
+      "bytes": 22338,
+      "sha256": "168ca6b8eac7b0bcb9cb5175c9fb53f54f514b5338473eab9d4a59e1ed60773b",
+      "integrity": null,
+      "contentType": "image/webp"
+    },
+    {
+      "path": "images/card-back-encounter.webp",
+      "bytes": 54070,
+      "sha256": "790a36f3831dcfaabcba99f27063896ba594464426ab648cf4b88118e31afc47",
+      "integrity": null,
+      "contentType": "image/webp"
+    },
+    {
+      "path": "images/mcdc/skyline.webp",
+      "bytes": 46146,
+      "sha256": "ac0305ada323ebf923c8d74cb7fcdd7c413f49083dc73fbc39d0e5369c129c75",
+      "integrity": null,
+      "contentType": "image/webp"
+    }
+  ],
+  "externalReferences": [
+    "https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"
+  ],
+  "unresolvedReferences": [
+    {
+      "reason": "404 from statically extracted reference; verify browser demand"
+    },
+    {
+      "reason": "404 from statically extracted reference; verify browser demand"
+    },
+    {
+      "reason": "404 from statically extracted reference; verify browser demand"
+    }
+  ]
+}

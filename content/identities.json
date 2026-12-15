@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "identities": [
+    {
+      "id": "spider-man",
+      "heroFace": "01001a",
+      "alterEgoFace": "01001b",
+      "obligation": "01165",
+      "nemesisSet": "spider_man_nemesis"
+    },
+    {
+      "id": "she-hulk",
+      "heroFace": "01019a",
+      "alterEgoFace": "01019b",
+      "obligation": "01160",
+      "nemesisSet": "she_hulk_nemesis"
+    },
+    {
+      "id": "captain-marvel",
+      "heroFace": "01010a",
+      "alterEgoFace": "01010b",
+      "obligation": "01175",
+      "nemesisSet": "captain_marvel_nemesis"
+    },
+    {
+      "id": "iron-man",
+      "heroFace": "01029a",
+      "alterEgoFace": "01029b",
+      "obligation": "01170",
+      "nemesisSet": "iron_man_nemesis"
+    },
+    {
+      "id": "black-panther",
+      "heroFace": "01040a",
+      "alterEgoFace": "01040b",
+      "obligation": "01155",
+      "nemesisSet": "black_panther_nemesis"
+    },
+    {
+      "id": "captain-america",
+      "heroFace": "03001a",
+      "alterEgoFace": "03001b",
+      "obligation": "03026",
+      "nemesisSet": "captain_america_nemesis"
+    },
+    {
+      "id": "ms-marvel",
+      "heroFace": "05001a",
+      "alterEgoFace": "05001b",
+      "obligation": "05025",
+      "nemesisSet": "ms_marvel_nemesis"
+    },
+    {
+      "id": "thor",
+      "heroFace": "06001a",
+      "alterEgoFace": "06001b",
+      "obligation": "06026",
+      "nemesisSet": "thor_nemesis"
+    },
+    {
+      "id": "black-widow",
+      "heroFace": "08001a",
+      "alterEgoFace": "08001b",
+      "obligation": "08025",
+      "nemesisSet": "black_widow_nemesis"
+    },
+    {
+      "id": "doctor-strange",
+      "heroFace": "09001a",
+      "alterEgoFace": "09001b",
+      "obligation": "09027",
+      "nemesisSet": "doctor_strange_nemesis",
+      "invocationSet": "doctor_strange_invocation_deck"
+    },
+    {
+      "id": "hulk",
+      "heroFace": "10001a",
+      "alterEgoFace": "10001b",
+      "obligation": "10025",
+      "nemesisSet": "hulk_nemesis"
+    },
+    {
+      "id": "hawkeye",
+      "heroFace": "04001a",
+      "alterEgoFace": "04001b",
+      "obligation": "04026",
+      "nemesisSet": "hawkeye_nemesis"
+    },
+    {
+      "id": "spider-woman",
+      "heroFace": "04031a",
+      "alterEgoFace": "04031b",
+      "obligation": "04053",
+      "nemesisSet": "spider_woman_nemesis",
+      "aspectCount": 2
+    },
+    {
+      "id": "ant-man",
+      "heroFace": "12001a",
+      "secondHeroFace": "12001c",
+      "alterEgoFace": "12001b",
+      "obligation": "12025",
+      "nemesisSet": "ant_nemesis"
+    },
+    {
+      "id": "wasp",
+      "heroFace": "13001a",
+      "secondHeroFace": "13001c",
+      "alterEgoFace": "13001b",
+      "obligation": "13026",
+      "nemesisSet": "wsp_nemesis"
+    },
+    {
+      "id": "quicksilver",
+      "heroFace": "14001a",
+      "alterEgoFace": "14001b",
+      "obligation": "14024",
+      "nemesisSet": "qsv_nemesis"
+    },
+    {
+      "id": "scarlet-witch",
+      "heroFace": "15001a",
+      "alterEgoFace": "15001b",
+      "obligation": "15023",
+      "nemesisSet": "scw_nemesis"
+    },
+    {
+      "id": "groot",
+      "heroFace": "16001a",
+      "alterEgoFace": "16001b",
+      "obligation": "16025",
+      "nemesisSet": "groot_nemesis",
+      "counter": "growth"
+    },
+    {
+      "id": "rocket",
+      "heroFace": "16029a",
+      "alterEgoFace": "16029b",
+      "obligation": "16053",
+      "nemesisSet": "rocket_nemesis"
+    },
+    {
+      "id": "star-lord",
+      "heroFace": "17001a",
+      "alterEgoFace": "17001b",
+      "obligation": "17024",
+      "nemesisSet": "stld_nemesis"
+    },
+    {
+      "id": "gamora",
+      "heroFace": "18001a",
+      "alterEgoFace": "18001b",
+      "obligation": "18024",
+      "nemesisSet": "gam_nemesis",
+      "offAspectEvents": { "count": 6, "traits": ["Attack", "Thwart"] }
+    },
+    {
+      "id": "drax",
+      "heroFace": "19001a",
+      "alterEgoFace": "19001b",
+      "obligation": "19025",
+      "nemesisSet": "drax_nemesis",
+      "counter": "vengeance"
+    },
+    {
+      "id": "venom",
+      "heroFace": "20001a",
+      "alterEgoFace": "20001b",
+      "obligation": "20023",
+      "nemesisSet": "vnm_nemesis"
+    },
+    {
+      "id": "spectrum",
+      "heroFace": "21001a",
+      "alterEgoFace": "21001b",
+      "obligation": "21026",
+      "nemesisSet": "spectrum_nemesis"
+    },
+    {
+      "id": "adam-warlock",
+      "heroFace": "21031a",
+      "alterEgoFace": "21031b",
+      "obligation": "21066",
+      "nemesisSet": "warlock_nemesis",
+      "aspectCount": 4
+    },
+    {
+      "id": "nebula",
+      "heroFace": "22001a",
+      "alterEgoFace": "22001b",
+      "obligation": "22027",
+      "nemesisSet": "nebu_nemesis"
+    },
+    {
+      "id": "war-machine",
+      "heroFace": "23001a",
+      "alterEgoFace": "23001b",
+      "obligation": "23028",
+      "nemesisSet": "warm_nemesis",
+      "counter": "ammo"
+    },
+    {
+      "id": "valkyrie",
+      "heroFace": "25001a",
+      "alterEgoFace": "25001b",
+      "obligation": "25028",
+      "nemesisSet": "valk_nemesis"
+    },
+    {
+      "id": "vision",
+      "heroFace": "26001a",
+      "alterEgoFace": "26001b",
+      "obligation": "26028",
+      "nemesisSet": "vision_nemesis"
+    },
+    {
+      "id": "ghost-spider",
+      "heroFace": "27001a",
+      "alterEgoFace": "27001b",
+      "obligation": "27025",
+      "nemesisSet": "ghost_spider_nemesis"
+    },
+    {
+      "id": "spider-man-miles-morales",
+      "heroFace": "27030a",
+      "alterEgoFace": "27030b",
+      "obligation": "27056",
+      "nemesisSet": "spider_man_morales_nemesis"
+    },
+    {
+      "id": "nova",
+      "heroFace": "28001a",
+      "alterEgoFace": "28001b",
+      "obligation": "28021",
+      "nemesisSet": "nova_nemesis"
+    },
+    {
+      "id": "ironheart",
+      "heroFace": "29001a",
+      "alterEgoFace": "29001b",
+      "obligation": "29028",
+      "nemesisSet": "ironheart_nemesis",
+      "counter": "progress",
+      "versions": [["29002a", "29002b"], ["29003a", "29003b"]]
+    },
+    {
+      "id": "spider-ham",
+      "heroFace": "30001a",
+      "alterEgoFace": "30001b",
+      "obligation": "30024",
+      "nemesisSet": "spiderham_nemesis",
+      "counter": "toon"
+    },
+    {
+      "id": "spdr",
+      "heroFace": "31001a",
+      "alterEgoFace": "31002a",
+      "obligation": "31025",
+      "nemesisSet": "spdr_nemesis",
+      "companion": ["31001b", "31002b"]
+    },
+    {
+      "id": "colossus",
+      "heroFace": "32001a",
+      "alterEgoFace": "32001b",
+      "obligation": "32025",
+      "nemesisSet": "colossus_nemesis"
+    },
+    {
+      "id": "shadowcat",
+      "heroFace": "32030a",
+      "alterEgoFace": "32030b",
+      "obligation": "32055",
+      "nemesisSet": "shadowcat_nemesis",
+      "companion": ["32031b"]
+    }
+  ]
+}

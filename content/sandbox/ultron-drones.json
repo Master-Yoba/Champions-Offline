@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "ultron",
+    "modules": [
+      "under_attack"
+    ]
+  },
+  "seed": 71,
+  "form": "hero",
+  "hand": [
+    "01088",
+    "01089",
+    "01090",
+    "01006",
+    "01003"
+  ],
+  "minions": [],
+  "id": "ultron-drones",
+  "name": "Ultron Drones and upgrades",
+  "group": "Ultron",
+  "description": "Attack facedown player-card Drones; remove an environment attachment and inspect restored cards.",
+  "facedownMinions": [
+    "01084",
+    "01085"
+  ],
+  "environmentAttachments": [
+    "01142"
+  ],
+  "villainAttachments": [
+    "01152"
+  ],
+  "encounterTop": [
+    "01144a",
+    "01154"
+  ]
+}

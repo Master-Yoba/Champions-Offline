@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "sinister-six-ambush",
+  "name": "The Sinister Six: a villain set aside, an ambush",
+  "group": "The Sinister Six",
+  "description": "Spider-Man against The Sinister Six: the active villain at 1 hit point and Light at the End at 1 threat. Attack the active villain: it is set aside, not defeated for good, and its When Defeated removes threat from Light at the End. Its last threat gone, Ambush! brings a set-aside villain into play and Light at the End flips to its Chase! side.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "sinister-six"
+  },
+  "seed": 3,
+  "form": "hero",
+  "villainDamage": 30,
+  "sideSchemes": [
+    { "code": "27102a", "threat": 1 }
+  ],
+  "hand": [
+    "01089"
+  ]
+}

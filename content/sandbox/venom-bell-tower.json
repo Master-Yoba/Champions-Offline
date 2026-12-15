@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "venom-bell-tower",
+  "name": "Venom: the Bell Tower rings",
+  "group": "Venom",
+  "description": "Spider-Man against Venom with Symbiotic Strength and Down to Earth, Maria Hill ready. Attack Venom with Spider-Man and with Maria Hill, placing chime counters on the Quiet Bell Tower instead of the damage: at 3 it flips to its Ringing side.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "venom",
+    "modules": [
+      "down_to_earth"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "allies": [
+    "01067"
+  ],
+  "hand": [
+    "01089",
+    "01090"
+  ]
+}

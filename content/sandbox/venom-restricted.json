@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "venom-restricted",
+  "name": "Venom: three restricted upgrades",
+  "group": "Venom",
+  "description": "Venom in hero form against Rhino with Plasma Pistol and Sonic Rifle (both restricted) in play, and Venom's Pistol and Genius in hand. Venom controls 1 more restricted upgrade than other heroes: playing the pistol asks for no discard.",
+  "setup": {
+    "identity": "venom",
+    "scenario": "rhino",
+    "modules": ["bomb_scare"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "upgrades": ["20022", "20015"],
+  "hand": ["20010", "01089"],
+  "encounterTop": ["01104", "01104", "01104"]
+}

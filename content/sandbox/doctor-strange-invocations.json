@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "doctor-strange-invocations",
+  "name": "Doctor Strange Invocation deck",
+  "group": "Doctor Strange",
+  "description": "Crimson Bands of Cyttorak is on top of the Invocation deck: use Spell Mastery and pay 2 (the Eye of Agamotto gives a wild) to stun Rhino and deal 7 damage; Winds of Watoomb is revealed next. Cloak of Levitation readies Doctor Strange, and Master of the Mystic Arts resolves Winds for 1 and puts it back on top.",
+  "setup": {
+    "identity": "doctor-strange",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "09005",
+    "01090",
+    "01088"
+  ],
+  "upgrades": [
+    "09011",
+    "09009"
+  ],
+  "invocationTop": [
+    "09032",
+    "09036"
+  ]
+}

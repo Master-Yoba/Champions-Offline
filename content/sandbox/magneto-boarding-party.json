@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "magneto-boarding-party",
+  "name": "Magneto: Boarding Party and magnet counters",
+  "group": "Mutant Genesis",
+  "description": "Spider-Man and Black Cat against Magneto with 5 damage on him, Boarding Party in play (no more than 6 sustained damage per player) and 2 magnet counters on Asteroid M. Attack with Black Cat (Magneto's tough card is discarded), then with Spider-Man: only 1 of the 2 damage is taken. End the turn: Magneto's attack places the third magnet counter; Asteroid M discards until a Magnetic card, removes 3 counters and reveals Magnetically Sealed.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "magneto",
+    "modules": [
+      "acolytes"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "allies": [
+    "01002"
+  ],
+  "minions": [],
+  "hand": [],
+  "villainDamage": 5,
+  "mainSchemeCounters": {
+    "magnet": 2
+  },
+  "encounterTop": [
+    "32151",
+    "32157",
+    "32156"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "ms-marvel-lockjaw",
+  "name": "Ms. Marvel Lockjaw",
+  "group": "Ms. Marvel",
+  "description": "Ms. Marvel controlled mechanic check.",
+  "setup": {
+    "identity": "ms-marvel",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 13,
+  "form": "hero",
+  "hand": [
+    "05019",
+    "05020"
+  ],
+  "discardPile": [
+    "05018"
+  ]
+}

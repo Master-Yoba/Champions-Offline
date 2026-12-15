@@ -1,0 +1,355 @@
+/* ==========================================================================
+   04 — THE TABLE
+   The material layer. A mat with a weave, lit from one direction, with cards
+   that have thickness and cast a shadow, and tokens that have weight.
+
+   This is the half of the concept that says the play surface is matter. It is
+   quiet and very high contrast, because it is where the game is read. Nothing
+   in here shouts; the shouting happens in 05-print.css.
+   ========================================================================== */
+
+/* ----------------------------------------------------------------- mat --
+   Five layers, in paint order:
+     1. the raking key light, from the upper left
+     2. the villain's accent bloom, from the same corner
+     3. the warp threads (vertical)
+     4. the weft threads (horizontal)
+     5. the felt itself, a warm graphite gradient
+   The two thread passes are what make it read as cloth rather than as a
+   gradient — at --felt-pitch 3px they are invisible individually and present
+   as texture. This is material, not a decorative overlay. */
+.mat {
+  background:
+    radial-gradient(120% 90% at var(--key-origin), var(--key-light), transparent 58%),
+    radial-gradient(80% 70% at 8% 4%, var(--accent-soft), transparent 60%),
+    repeating-linear-gradient(90deg, var(--felt-warp) 0 1px, transparent 1px var(--felt-pitch)),
+    repeating-linear-gradient(0deg,  var(--felt-weft) 0 1px, transparent 1px var(--felt-pitch)),
+    linear-gradient(160deg, var(--g-2) 0%, var(--g-1) 42%, var(--g-0) 100%);
+  background-attachment: local;
+}
+
+/* The 24px module, drawn faintly on the mat so everything visibly aligns to
+   something. C's contribution: the grid is the ground, not decoration. */
+.mat--grid {
+  background:
+    repeating-linear-gradient(90deg, var(--line-grid) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(0deg,  var(--line-grid) 0 1px, transparent 1px 24px),
+    radial-gradient(120% 90% at var(--key-origin), var(--key-light), transparent 58%),
+    radial-gradient(80% 70% at 8% 4%, var(--accent-soft), transparent 60%),
+    repeating-linear-gradient(90deg, var(--felt-warp) 0 1px, transparent 1px var(--felt-pitch)),
+    repeating-linear-gradient(0deg,  var(--felt-weft) 0 1px, transparent 1px var(--felt-pitch)),
+    linear-gradient(160deg, var(--g-2) 0%, var(--g-1) 42%, var(--g-0) 100%);
+}
+
+/* Seven materials, selected by the villain theme's `material` key. Each is a
+   different thread pass over the same felt recipe, so a new villain changes a
+   value, never a stylesheet. */
+.mat[data-material="cloth"]    { --felt-pitch: 3px;  --felt-warp: rgba(255,255,255,.020); --felt-weft: rgba(0,0,0,.30); }
+.mat[data-material="concrete"] { --felt-pitch: 5px;  --felt-warp: rgba(255,255,255,.014); --felt-weft: rgba(0,0,0,.22); }
+.mat[data-material="steel"]    { --felt-pitch: 2px;  --felt-warp: rgba(255,255,255,.030); --felt-weft: rgba(0,0,0,.34); }
+.mat[data-material="sonic"]    { --felt-pitch: 7px;  --felt-warp: rgba(255,255,255,.026); --felt-weft: rgba(0,0,0,.20); }
+.mat[data-material="stone"]    { --felt-pitch: 9px;  --felt-warp: rgba(255,255,255,.012); --felt-weft: rgba(0,0,0,.26); }
+.mat[data-material="circuit"]  { --felt-pitch: 12px; --felt-warp: rgba(255,255,255,.034); --felt-weft: rgba(0,0,0,.30); }
+.mat[data-material="ash"]      { --felt-pitch: 4px;  --felt-warp: rgba(255,255,255,.008); --felt-weft: rgba(0,0,0,.40); }
+
+/* On paper the weave is a laid grain, not a thread pass: the warp thread is a pale
+   highlight that simply is not there on a light ground, and the weft at .40 black
+   would rule the whole table in corduroy. Each material keeps its own PITCH, which is
+   what actually distinguishes them, and takes the paper grain for its two values. */
+:root[data-theme="light"] .mat[data-material] {
+  --felt-warp: rgba(28, 25, 21, .012);
+  --felt-weft: rgba(28, 25, 21, .028);
+}
+
+/* The villain mat, on paper.
+
+   VillainTheme.Style() writes --g-1 and --g-2 INLINE on the board root, so every villain
+   hands the table its own dark felt colours — and an inline style beats any stylesheet.
+   In light mode that left a dark mat under light-mode dark ink and dark rules: the board
+   was unreadable while the rail beside it, which only uses :root tokens, was fine.
+
+   !important is the only way to answer an inline style, and this is what it is for.
+
+   The villain is not simply dropped: --accent is still inline, so the paper is tinted with
+   it and each scenario keeps its own air. A theme is atmosphere, never rules.
+
+   --accent-ink is inline too and is picked to be LIGHT against felt, which makes it small
+   pale text on paper. Pulled back toward ink until it is a colour you can read. */
+:root[data-theme="light"] .mat {
+  --g-1: color-mix(in srgb, var(--accent) 7%, var(--mat-paper)) !important;
+  --g-2: color-mix(in srgb, var(--accent) 4%, var(--mat-paper-tint)) !important;
+  --accent-ink: color-mix(in srgb, var(--accent) 55%, var(--ink-1)) !important;
+}
+
+
+/* ---------------------------------------------------------------- cards --
+   A card is a physical object: a light catch on the top-left edge where the
+   key light hits the card's thickness, and a cast shadow down-right.
+   Every card on the table uses .card-obj; sizes come from the Card primitive. */
+.card-obj {
+  position: relative;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--g-3);
+  box-shadow: var(--e-card);
+  transition: transform var(--d-quick) var(--ease-out),
+              box-shadow var(--d-quick) var(--ease-out);
+}
+/* Holding a card is the zoom: iOS answers a long press on an image with its own
+   save/share callout, which contextmenu's preventDefault does not stop. */
+.card-obj, .card-obj img, [data-peek], [data-peek] img {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Zoom mode (the magnifier in the board bar): every card is a tap to read it. */
+:root.mc-zoom .card-obj, :root.mc-zoom [data-peek] { cursor: zoom-in; }
+
+/* The card's OWN art. Deliberately not `.card-obj > img`: that matched every
+   image a caller nested inside the card and, at one specificity step higher
+   than a caller's class, silently stretched it to fill the card. Attachments
+   on a minion were covering the minion. */
+.card-obj > .card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* the thickness: a 1px catch along the lit edges only */
+.card-obj::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-top: 1px solid var(--edge-lit);
+  border-left: 1px solid var(--edge-lit-soft);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* picked up */
+.card-obj--grabbable:hover,
+.card-obj--grabbable:focus-visible {
+  transform: translate3d(0, -6px, 0);
+  box-shadow: var(--e-lift);
+}
+
+/* exhausted: turned, and its shadow shortens because it is closer to the mat */
+.card-obj--exhausted {
+  transform: rotate(6.5deg);
+  box-shadow: var(--e-exhausted);
+}
+.card-obj--exhausted > .card__img { filter: grayscale(.55) brightness(.62); }
+
+/* not playable: still legible, obviously out of reach */
+.card-obj--dim > .card__img { filter: grayscale(.9) brightness(.42); }
+
+/* the current target of a prompt — the accent's third permitted use */
+.card-obj--target {
+  box-shadow: 0 0 0 2px var(--accent), var(--e-lift);
+  transform: translate3d(0, -8px, 0);
+}
+/* A legal but unchosen target: quiet here, and not colour alone. The board raises it
+   to a heavy accent ring while a question is actually on the table (06-board.css,
+   .is-picking) - this is the resting mark, for the grids and pickers that light cards
+   up without the whole table being in a state. */
+.card-obj--targetable {
+  outline: 1px dashed var(--line-3);
+  outline-offset: 2px;
+}
+.card-obj--targetable:not(.card-obj--target):hover { outline-color: var(--accent-ink); }
+
+/* There is something you can do with this card right now.
+
+   The hero colour, not the accent: the accent is the table asking you a question and
+   this is your own side offering you a move, which is the same distinction the armed
+   powers button already draws. A ring rather than an outline so it reads as belonging
+   to the card and cannot be confused with the dashed target outline beside it, and
+   solid rather than pulsing - four allies breathing at once is a light show, and the
+   report was that the board said nothing, not that it said too little too quietly. */
+.card-obj--actionable {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--hero) 62%, transparent), var(--e-card);
+}
+.card-obj--actionable:hover {
+  box-shadow: 0 0 0 2px var(--hero), var(--e-lift);
+}
+/* An exhausted ally keeps whatever it can still do (an ability), but the ring stops
+   shouting: the card is turned over and mostly spent. */
+.card-obj--actionable.card-obj--exhausted {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--hero) 40%, transparent), var(--e-exhausted);
+}
+
+/* status treatments read on the object itself, not on a label beside it */
+.card-obj--confused > .card__img { filter: saturate(.55) contrast(.94); }
+.card-obj--confused::after {
+  content: "";
+  position: absolute; inset: 0; z-index: 1;
+  background: repeating-linear-gradient(120deg,
+    color-mix(in srgb, var(--status-confused) 26%, transparent) 0 3px,
+    transparent 3px 10px);
+}
+.card-obj--stunned::after {
+  content: "";
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(0deg,
+    color-mix(in srgb, var(--status-stunned) 40%, transparent),
+    transparent 42%);
+}
+
+/* ...AND a ring in the status colour.
+
+   The washes above are subtle by design, which is right for a status you are
+   already looking at and wrong for one you are not: on a busy piece of art a
+   20% tint reads as art. The ring is the same colour as the status marker
+   disc, so the two say one thing, and it is on the card's edge where nothing
+   else lives. Never colour alone - the disc carries the icon and the count.
+
+   Rings, not a border: a border would move the card's box and reflow the row.
+   They stack, so a character that is both tough and stunned shows both, and
+   --target still wins because it is declared later. */
+.card-obj--stunned  { box-shadow: 0 0 0 3px var(--status-stunned),  0 0 14px 1px color-mix(in srgb, var(--status-stunned) 55%, transparent), var(--e-card); }
+.card-obj--confused { box-shadow: 0 0 0 3px var(--status-confused), 0 0 14px 1px color-mix(in srgb, var(--status-confused) 55%, transparent), var(--e-card); }
+.card-obj--tough    { box-shadow: 0 0 0 3px var(--status-tough),    0 0 14px 1px color-mix(in srgb, var(--status-tough) 55%, transparent), var(--e-card); }
+.card-obj--tough.card-obj--stunned    { box-shadow: 0 0 0 3px var(--status-tough), 0 0 0 6px var(--status-stunned),  var(--e-card); }
+.card-obj--tough.card-obj--confused   { box-shadow: 0 0 0 3px var(--status-tough), 0 0 0 6px var(--status-confused), var(--e-card); }
+.card-obj--stunned.card-obj--confused { box-shadow: 0 0 0 3px var(--status-stunned), 0 0 0 6px var(--status-confused), var(--e-card); }
+
+/* The chosen target of a prompt outranks any status: it is the thing you are
+   deciding about right now. Re-stated after the rings so it wins on order. */
+.card-obj--target,
+.card-obj--target.card-obj--stunned,
+.card-obj--target.card-obj--confused,
+.card-obj--target.card-obj--tough {
+  box-shadow: 0 0 0 2px var(--accent), var(--e-lift);
+}
+/* ...and it stays picked under the cursor. In a multi-pick grid every card is both
+   targetable and grabbable, and the grabbable lift replaced the accent ring while the
+   dashed targetable outline came back, so a picked card hovered looked exactly like an
+   unpicked one hovered (reported on a "Confirm 3" choice). A picked card drops the
+   dashed "still on offer" mark entirely, and hovering it lifts a little further and
+   thickens the ring rather than trading it away. */
+.card-obj--target.card-obj--targetable { outline: none; }
+.card-obj--target.card-obj--grabbable:hover,
+.card-obj--target.card-obj--grabbable:focus-visible {
+  transform: translate3d(0, -10px, 0);
+  box-shadow: 0 0 0 3px var(--accent), var(--e-lift);
+}
+
+/* A scheme is the same card on its side: the radius swaps with the axes so the
+   corner stays circular. */
+.card--wide > .card-obj { border-radius: 3.1% / 4.5%; }
+
+/* a card lying face down */
+.card-back {
+  border-radius: var(--r-card);
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 6px),
+    linear-gradient(150deg, var(--g-3), var(--g-1));
+  box-shadow: var(--e-card);
+  position: relative;
+}
+
+/* The encounter deck's back, warmer than the player deck's. The box ships two
+   different backs and the table reads them at a glance; drawn identically, a
+   facedown encounter card waiting on you looked like a card in hand. Warm and
+   low-saturation — this is the card's material, not an interface accent. */
+.card-back--encounter {
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 6px),
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--crisis) 24%, var(--g-3)),
+      color-mix(in srgb, var(--crisis) 10%, var(--g-1)));
+}
+
+/* an enemy with no art of its own is a card turned over (Ultron's Drones are player
+   cards facedown): it wears the back, not an empty frame that reads as missing art */
+.card.is-facedown > .card-obj {
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 6px),
+    linear-gradient(150deg, var(--g-3), var(--g-1));
+}
+
+/* a stack of face-down cards: two hard edges under the top card */
+.card-stack {
+  position: relative;
+  box-shadow:
+    0 2px 0 var(--g-0),
+    0 4px 0 color-mix(in srgb, var(--g-0) 70%, transparent),
+    var(--e-card);
+}
+
+
+/* --------------------------------------------------------------- tokens --
+   A token has weight: a highlight where the light hits its dome, an occlusion
+   shadow under its near edge, and a cast shadow on the mat. */
+.token-obj {
+  border-radius: var(--r-token);
+  background: radial-gradient(circle at 34% 28%,
+    color-mix(in srgb, var(--token-hue, var(--accent)) 55%, #fff),
+    var(--token-hue, var(--accent)) 58%,
+    color-mix(in srgb, var(--token-hue, var(--accent)) 55%, #000));
+  box-shadow:
+    inset 0 -3px 6px rgba(0, 0, 0, .48),
+    0 3px 5px rgba(0, 0, 0, .55);
+}
+.token-obj--empty {
+  background: var(--g-3);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+
+/* ------------------------------------------------------------- the zone --
+   An empty zone on the table is an empty slot, not a bordered box with the
+   words "No allies" in it. It takes almost no space and says nothing. */
+.zone-slot {
+  border-radius: var(--r-card);
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line-1);
+}
+
+/* A plain board: one flat colour and no felt, for anyone who finds the texture
+   noise against the cards. An in-app setting (mc-mat), applied at first paint. */
+:root[data-mat="plain"] .mat,
+:root[data-mat="plain"] .mat--grid { background: var(--g-0); }
+
+/* On a phone the thread passes and the 24px grid do not read as cloth: at
+   2.5-3x pixel density they come out as a field of little squares behind the
+   cards. The key light, the accent bloom and the felt gradient stay. */
+@media (max-width: 899px) {
+  .mat,
+  .mat--grid {
+    background:
+      radial-gradient(120% 90% at var(--key-origin), var(--key-light), transparent 58%),
+      radial-gradient(80% 70% at 8% 4%, var(--accent-soft), transparent 60%),
+      linear-gradient(160deg, var(--g-2) 0%, var(--g-1) 42%, var(--g-0) 100%);
+  }
+}
+
+/* The real backs: blue for a player card, orange for an encounter card, as the box prints
+   them. The gradient underneath shows while the image loads. */
+.card-back--player,
+.card.is-facedown > .card-obj {
+  background:
+    url("/images/card-back-player.webp") center / cover no-repeat,
+    linear-gradient(150deg, #1d3f86, #0f2252);
+}
+.card-back--encounter {
+  background:
+    url("/images/card-back-encounter.webp") center / cover no-repeat,
+    linear-gradient(150deg, #c4541c, #7a2a0b);
+}
+/* A count over a printed back needs its own ground to read against the art, and sits
+   below the logo rather than on it. */
+.card-back .cardback__n {
+  inset: auto;
+  left: 50%; bottom: 7%;
+  transform: translateX(-50%);
+  min-width: 2.2em;
+  padding: .1em .45em;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .72);
+  color: #fff;
+  text-align: center;
+}
+.card--mini .card-back .cardback__n { font-size: 13px; bottom: 4%; padding: 0 .4em; }

@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "about": "Corrections to the pinned MarvelCDB card data (content/cards), checked against the printed cards. Each entry sets MarvelCDB fields of one card before the catalog reads it; scripts/verify-project.py fails when an entry no longer changes anything.",
+  "cards": {
+    "01153": {
+      "fields": {
+        "attack": 1
+      },
+      "reason": "Concussion Blasters prints a +1 ATK modifier that MarvelCDB does not carry."
+    },
+    "02002b": {
+      "fields": {
+        "text": "<b>When Revealed</b>: Deal 4 indirect damage to each player.\n[star] <b>Forced Interrupt</b>: When Green Goblin would scheme, remove 1 madness counter from State of Madness instead."
+      },
+      "reason": "Green Goblin (II), Risky Business, prints \"Deal 4 indirect damage to each player\"; MarvelCDB has 3 (found through the live changelog, Q2)."
+    },
+    "04062a": {
+      "fields": {
+        "name": "The Infinity Stone"
+      },
+      "reason": "MarvelCDB's name has a stray trailing period; the card prints \"The Infinity Stone\"."
+    },
+    "16056": {
+      "fields": {
+        "attack": 2
+      },
+      "reason": "Blackjack's Bazooka prints a +2 ATK modifier that MarvelCDB does not carry."
+    },
+    "16064": {
+      "fields": {
+        "attack": 1
+      },
+      "reason": "Drang's Spear prints a +1 ATK modifier that MarvelCDB does not carry."
+    },
+    "16080b": {
+      "fields": {
+        "scheme": 0,
+        "attack": 0,
+        "health_per_hero": false
+      },
+      "reason": "Collector A2 prints SCH 0, ATK 0 and ∞ hit points with no per-player icon; MarvelCDB leaves SCH and ATK empty and gives 0 per player. The ∞ itself is read by C8.3, which brings infinite hit points."
+    },
+    "16081b": {
+      "fields": {
+        "health_per_hero": false
+      },
+      "reason": "Collector B2 prints ∞ hit points with no per-player icon; MarvelCDB gives 0 per player. The ∞ itself is read by C8.3, which brings infinite hit points."
+    },
+    "16091b": {
+      "fields": {
+        "escalation_threat": 0
+      },
+      "reason": "The Art of Evasion 1B prints an acceleration of +X per player, X being the evasion counters on Nebula's Ship; MarvelCDB marks the X as -1. The scheme's script supplies X (C8.4)."
+    },
+    "16092b": {
+      "fields": {
+        "escalation_threat": 0
+      },
+      "reason": "Warp Drive Initiated 2B prints an acceleration of +X per player, X being the evasion counters on Nebula's Ship; MarvelCDB marks the X as -1. The scheme's script supplies X (C8.4)."
+    },
+    "16109": {
+      "fields": {
+        "scheme": 1,
+        "attack": 1
+      },
+      "reason": "Universal Weapon prints +1 SCH and +1 ATK modifiers that MarvelCDB does not carry."
+    },
+    "16122": {
+      "fields": {
+        "attack": 3
+      },
+      "reason": "Cloak of Hercules prints a +3 ATK modifier that MarvelCDB does not carry."
+    },
+    "16126": {
+      "fields": {
+        "name": "Vandarian Power Wand"
+      },
+      "reason": "The card prints \"Vandarian Power Wand\"; MarvelCDB names it \"Vandarian Power Stone\"."
+    },
+    "16149": {
+      "fields": {
+        "scheme": 1,
+        "thwart": 1,
+        "attack": 1
+      },
+      "reason": "Power Stone prints +1 SCH/THW and +1 ATK modifiers that MarvelCDB does not carry; they apply to whichever character it is attached to."
+    },
+    "19025": {
+      "fields": {
+        "boost": 2
+      },
+      "reason": "Memories of Another Life prints 2 boost icons; MarvelCDB carries none."
+    },
+    "19026": {
+      "fields": {
+        "boost": 2
+      },
+      "reason": "Cull the Weak prints 2 boost icons; MarvelCDB carries none."
+    },
+    "19027": {
+      "fields": {
+        "boost": 3
+      },
+      "reason": "Yotat the Destroyer prints 3 boost icons; MarvelCDB carries none."
+    },
+    "19028": {
+      "fields": {
+        "boost": 1,
+        "attack": 2
+      },
+      "reason": "Challenge Accepted prints 1 boost icon and a +2 ATK modifier that MarvelCDB does not carry."
+    },
+    "19029": {
+      "fields": {
+        "boost": 2
+      },
+      "reason": "\"I Will Destroy You!\" prints 2 boost icons; MarvelCDB carries none."
+    },
+    "21104": {
+      "fields": {
+        "attack": 1
+      },
+      "reason": "Corvus's Glaive (Tower Defense) prints a +1 ATK modifier that MarvelCDB does not carry."
+    },
+    "22030": {
+      "fields": {
+        "attack": 1
+      },
+      "reason": "Lethal Weapon (Nebula's nemesis set) prints a +1 ATK modifier that MarvelCDB does not carry."
+    },
+    "27089": {
+      "fields": {
+        "attack": 3
+      },
+      "reason": "Humongous Hallucination prints a +3 ATK modifier that MarvelCDB does not carry."
+    },
+    "27090": {
+      "fields": {
+        "scheme": 1
+      },
+      "reason": "Masterful Mirage prints a +1 SCH modifier that MarvelCDB does not carry."
+    },
+    "27103": {
+      "fields": {
+        "attack": 0
+      },
+      "reason": "Heightened Morale prints +X ATK; MarvelCDB's -1 for X would lower the villain's ATK (its script adds X)."
+    },
+    "27104": {
+      "fields": {
+        "text": "Attach to the villain with the most remaining hit points. If you cannot, resolve the Ambush! Ability on the main scheme, then attach this card to the active villain.\nThreat cannot be removed from Light at the End."
+      },
+      "reason": "Taunting Presence prints \"Threat cannot be removed from Light at the End.\", which MarvelCDB lacks (FFG ruling 158 quotes it)."
+    },
+    "28022": {
+      "fields": {
+        "text": "<b>When Revealed</b>: Each player discards 1 card they control with a printed [wild] resource. For each card discarded this way, place 1 threat here."
+      },
+      "reason": "\"Bring the War!\" prints a When Revealed ability; MarvelCDB has no text for it."
+    },
+    "29031": {
+      "fields": {
+        "attack": 1
+      },
+      "reason": "Cyborg Tech prints a +1 ATK modifier that MarvelCDB does not carry."
+    },
+    "31015": {
+      "fields": {
+        "attack": 0,
+        "thwart": 0
+      },
+      "reason": "Spider-Man Noir prints X THW and X ATK (the facedown cards attached to him: his script adds them); MarvelCDB has -1."
+    },
+    "31027": {
+      "fields": {
+        "text": "<b>Forced Response</b>: After the engaged player generates any number of resources, deal an equal amount of damage to that player's hero. <i>(SP//dr's nemesis minion.)</i>"
+      },
+      "reason": "M.O.R.B.I.U.S.'s Rules Reference v1.8 errata (\"the engaged player … that player's hero\"); MarvelCDB has the printed \"engaged hero\"."
+    },
+    "32008": {
+      "fields": {
+        "text": "<b>Hero Action</b> <i>(attack)</i>: Deal 5 damage to an enemy. You may discard a tough status card from your hero to stun and confuse that enemy."
+      },
+      "reason": "Steel Fist has the attack label on the printed card and in Rules Reference v1.8 errata."
+    },
+    "32153": {
+      "fields": {
+        "text": "<b>When Revealed</b>: Exhaust each upgrade and support you control. Place 1 magnet counter on the main scheme.\n<hr />\n[star] <b>Boost</b>: Exhaust your identity."
+      },
+      "reason": "Electromagnetic Blast prints \"Place 1 magnet counter on the main scheme\"; MarvelCDB drops \"magnet\"."
+    },
+    "32174b": {
+      "fields": {
+        "name": "Reactivate Defenses"
+      },
+      "reason": "Surprise Attack's back (Mutant Genesis campaign 4/5) prints the title \"Reactivate Defenses\", as the rulebook names it; MarvelCDB has \"Reactive Defense\"."
+    },
+    "32126a": {
+      "fields": {
+        "name": "Attack on Xavier's"
+      },
+      "reason": "Main scheme 2A of Mansion Attack prints \"Attack on Xavier's\" on all four identical sides (126A–129A), so the order cannot be deduced; MarvelCDB names it after its back, The Atrium."
+    },
+    "32127a": {
+      "fields": {
+        "name": "Attack on Xavier's"
+      },
+      "reason": "Main scheme 2A of Mansion Attack prints \"Attack on Xavier's\" on all four identical sides (126A–129A), so the order cannot be deduced; MarvelCDB names it after its back, The Cafeteria."
+    },
+    "32128a": {
+      "fields": {
+        "name": "Attack on Xavier's"
+      },
+      "reason": "Main scheme 2A of Mansion Attack prints \"Attack on Xavier's\" on all four identical sides (126A–129A), so the order cannot be deduced; MarvelCDB names it after its back, The Basketball Court."
+    },
+    "32129a": {
+      "fields": {
+        "name": "Attack on Xavier's"
+      },
+      "reason": "Main scheme 2A of Mansion Attack prints \"Attack on Xavier's\" on all four identical sides (126A–129A), so the order cannot be deduced; MarvelCDB names it after its back, The Courtyard."
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "thor-hammer",
+  "name": "Thor Mjolnir and hammer events",
+  "group": "Thor",
+  "description": "Attack with Mean Swing (basic-attack interrupt), then Hammer Throw (Mjolnir returns to hand) or Lightning Strike (spend extra energy; Aerial ignores Sandman's tough). Jarnbjorn responds after attacks.",
+  "setup": {
+    "identity": "thor",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "06015",
+    "06005",
+    "06006",
+    "01088",
+    "01088",
+    "01090"
+  ],
+  "upgrades": [
+    "06009",
+    "06019"
+  ],
+  "minions": [
+    "01121",
+    "01102"
+  ]
+}

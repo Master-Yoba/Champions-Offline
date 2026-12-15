@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "ms-marvel-robot",
+  "name": "Ms. Marvel Robot",
+  "group": "Ms. Marvel",
+  "description": "Ms. Marvel controlled mechanic check.",
+  "setup": {
+    "identity": "ms-marvel",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 13,
+  "form": "hero",
+  "hand": [
+    "05020",
+    "05003",
+    "05021"
+  ],
+  "minions": [
+    "05028"
+  ]
+}

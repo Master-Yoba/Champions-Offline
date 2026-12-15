@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "path": "research/evidence/core-player-cards.json",
+      "url": "https://raw.githubusercontent.com/zzorba/marvelsdb-json-data/master/pack/core.json",
+      "sha256": "79b2150306883c8e4554afad817e14ff6957225e736cb8e19792fcc7880c9628",
+      "bytes": 53899,
+      "capturedOn": "2026-09-24",
+      "evidenceClass": "rules-derived",
+      "note": "Community transcription; not live server behavior"
+    },
+    {
+      "path": "research/evidence/core-encounter-cards.json",
+      "url": "https://raw.githubusercontent.com/zzorba/marvelsdb-json-data/master/pack/core_encounter.json",
+      "sha256": "ba4eb43c9d6c7f98c97a770c96e6f1eb9f32d735af44d7b8ff46c65670e793ab",
+      "bytes": 59865,
+      "capturedOn": "2026-09-24",
+      "evidenceClass": "rules-derived",
+      "note": "Community transcription; not live server behavior"
+    },
+    {
+      "path": ".cache/learn-to-play.pdf",
+      "url": "https://images-cdn.fantasyflightgames.com/filer_public/ab/be/abbef836-d5ef-4241-b2bd-1062df73f367/mvc01_learn_to_play_eng-compressed.pdf",
+      "sha256": "357c9be2010723dd3e8831e81eb140567d0d93f83b803a9040dcad2b8f2730b9",
+      "bytes": 30797772,
+      "capturedOn": "2026-09-24",
+      "evidenceClass": "rules-derived",
+      "note": "Printed starter recipe: page 21"
+    }
+  ]
+}

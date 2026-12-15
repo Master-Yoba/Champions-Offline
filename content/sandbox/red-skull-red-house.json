@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "red-skull-red-house",
+  "name": "Red Skull Red House",
+  "group": "Red Skull",
+  "description": "The Red House is in play. Thwart it and use The Red House's interrupt to thwart with Spider-Man's ATK (2) instead of his THW (1). End the turn: after the villain's threat, the top of the side-scheme deck enters play.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "red-skull",
+    "modules": [
+      "hydra_assault",
+      "hydra_patrol"
+    ]
+  },
+  "seed": 5,
+  "form": "hero",
+  "hand": [
+    "01088",
+    "01090"
+  ],
+  "encounterTop": [
+    "01104"
+  ]
+}

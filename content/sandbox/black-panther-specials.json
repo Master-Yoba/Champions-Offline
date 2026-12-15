@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "setup": {
+    "identity": "black-panther",
+    "scenario": "rhino"
+  },
+  "id": "black-panther-specials",
+  "name": "Black Panther Special sequence",
+  "group": "Black Panther",
+  "description": "Play Wakanda Forever, choose an upgrade, finish its target, then choose the next. Only the last Special gets its bonus. Vibranium Suit moves damage and Tactical Genius removes threat.",
+  "hand": [
+    "01043a",
+    "01043b",
+    "01044",
+    "01044",
+    "01044"
+  ],
+  "upgrades": [
+    "01046",
+    "01047",
+    "01048",
+    "01049"
+  ],
+  "heroDamage": 4,
+  "mainSchemeThreat": 5,
+  "minions": [],
+  "sideSchemes": [
+    {
+      "code": "01107",
+      "threat": 3
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "black-widow-spycraft",
+  "name": "Black Widow Spycraft, Grappling Hook and Espionage",
+  "group": "Black Widow",
+  "description": "End the turn. Counterintelligence can prevent 3 of the phase's threat. The encounter card is Weapons Runner (surge): Spycraft discards it and reveals the next card, or let it enter and Espionage draws 2 as its surge resolves; the surge card is Hard to Keep Down, which Grappling Hook cancels.",
+  "setup": {
+    "identity": "black-widow",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [],
+  "upgrades": [
+    "08018",
+    "08008",
+    "08017",
+    "08033"
+  ],
+  "encounterTop": [
+    "01186",
+    "01121",
+    "01104"
+  ],
+  "mainSchemeThreat": 4
+}

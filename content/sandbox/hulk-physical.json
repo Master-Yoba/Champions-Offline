@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "hulk-physical",
+  "name": "Hulk physical payments",
+  "group": "Hulk",
+  "description": "Hulk physical payments. A controlled position for the Hulk pack mechanics.",
+  "setup": {
+    "identity": "hulk",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "10002",
+    "10007",
+    "01088"
+  ],
+  "upgrades": [
+    "10018",
+    "10010"
+  ],
+  "minions": []
+}

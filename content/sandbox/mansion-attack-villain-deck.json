@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "mansion-attack-villain-deck",
+  "name": "Mansion Attack: the next villain and the next main scheme",
+  "group": "Mutant Genesis",
+  "description": "Spider-Man against Mansion Attack, with Black Cat in play, the villain at 1 hit point (still tough), and the main scheme 2 one threat from completion. Attack the villain with Spider-Man (its tough card is discarded) and then with Black Cat: it is defeated and goes to the victory display, you are dealt an encounter card and the next villain of the shuffled villain deck is revealed. End the turn: the main scheme is completed in step 1, goes to the victory display, and the next main scheme 2 is revealed.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "mansion-attack",
+    "modules": [
+      "mystique"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "allies": [
+    "01002"
+  ],
+  "minions": [],
+  "hand": [],
+  "villainDamage": 99,
+  "mainSchemeThreat": 6,
+  "encounterTop": [
+    "32136",
+    "32136",
+    "32137"
+  ]
+}

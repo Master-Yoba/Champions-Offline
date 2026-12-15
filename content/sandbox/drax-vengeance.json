@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "drax-vengeance",
+  "name": "Drax: vengeance counters",
+  "group": "Drax",
+  "description": "Drax in hero form against Rhino. End the turn: Rhino attacks Drax, and his response places a vengeance counter (+1 ATK each, up to 3).",
+  "setup": {
+    "identity": "drax",
+    "scenario": "rhino",
+    "modules": ["bomb_scare"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": ["01090"],
+  "encounterTop": ["01104", "01104", "01104"]
+}

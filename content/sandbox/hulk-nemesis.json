@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "hulk-nemesis",
+  "name": "Hulk Abomination and Clash",
+  "group": "Hulk",
+  "description": "Hulk Abomination and Clash. A controlled position for the Hulk pack mechanics.",
+  "setup": {
+    "identity": "hulk",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "10016",
+    "10007"
+  ],
+  "minions": [
+    "10026"
+  ],
+  "sideSchemes": [
+    {
+      "code": "10027"
+    }
+  ],
+  "encounterTop": [
+    "10028",
+    "01101"
+  ]
+}

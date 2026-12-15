@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "wrecking-crew-defeat",
+  "name": "Wrecking Crew defeat and tied counter",
+  "group": "The Wrecking Crew",
+  "description": "Defeat Wrecker: Day of Reckoning leaves, and the active counter goes to Thunderball or Bulldozer (tied at 7 threat).",
+  "setup": {"identity": "spider-man", "scenario": "wrecking-crew"},
+  "seed": 7,
+  "form": "hero",
+  "hand": [],
+  "villainDamage": 13,
+  "sideSchemes": [{"code": "07019", "threat": 7}, {"code": "07048", "threat": 7}]
+}

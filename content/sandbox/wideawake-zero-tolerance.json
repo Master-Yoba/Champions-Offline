@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "wideawake-zero-tolerance",
+  "name": "Project Wideawake: Abduction Protocols and Operation Zero Tolerance",
+  "group": "Mutant Genesis",
+  "description": "Spider-Man against Project Wideawake with 1 threat left on Abduction Protocols and Black Cat in play. Thwart Abduction Protocols: it goes to the victory display and a random Captive ally enters play under your control. End the turn and defend Sentinel's attack with Black Cat: defeated by the attack, she goes facedown under Operation Zero Tolerance.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "project-wideawake",
+    "modules": [
+      "sentinels"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "sideSchemes": [
+    {
+      "code": "32100",
+      "threat": 1
+    }
+  ],
+  "allies": [
+    "01002"
+  ],
+  "hand": [],
+  "encounterTop": [
+    "32108",
+    "32108"
+  ]
+}

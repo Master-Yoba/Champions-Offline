@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "stephen-strange-alter-ego",
+  "name": "Stephen Strange in alter-ego form",
+  "group": "Doctor Strange",
+  "description": "Natural Talent discards the top Invocation card (once per phase). Wong heals 1 or discards the next one. Sanctum Sanctorum shuffles Magic Blast back and draws; Mystical Studies finds a Doctor Strange card in the deck or discard pile.",
+  "setup": {
+    "identity": "doctor-strange",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "alter-ego",
+  "hand": [
+    "09006",
+    "01089"
+  ],
+  "allies": [
+    "09002"
+  ],
+  "supports": [
+    "09008"
+  ],
+  "discardPile": [
+    "09004",
+    "09009"
+  ],
+  "heroDamage": 2
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "goblin-flip",
+  "name": "Goblin flip and indirect damage",
+  "group": "The Green Goblin",
+  "description": "Attack Norman to flip both cards, allocate indirect damage, then reload or undo.",
+  "setup": {"identity": "spider-man", "scenario": "risky-business", "modules": ["goblin_gimmicks"]},
+  "seed": 71,
+  "form": "hero",
+  "hand": [],
+  "allies": ["01083"],
+  "encounterTop": ["01186", "02012"]
+}

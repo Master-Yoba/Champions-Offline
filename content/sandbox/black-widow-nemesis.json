@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "black-widow-nemesis",
+  "name": "Black Widow Taskmaster and Deadly Shot",
+  "group": "Black Widow",
+  "description": "Taskmaster gets +1 ATK and SCH per upgrade you control. End the turn: when he attacks, Defensive Stance prevents 3, and Counterattack returns the damage you take. Deadly Shot is the encounter card. Rapid Response returns Quake if she is defeated defending.",
+  "setup": {
+    "identity": "black-widow",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [],
+  "allies": [
+    "08012"
+  ],
+  "upgrades": [
+    "08032",
+    "08030",
+    "08031"
+  ],
+  "minions": [
+    "08026"
+  ],
+  "encounterTop": [
+    "01186",
+    "08029"
+  ]
+}

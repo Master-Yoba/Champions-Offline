@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "spider-woman-agility",
+  "name": "Spider-Woman Agility",
+  "group": "Spider-Woman",
+  "description": "Play Venom Blast (an aggression card) at Rhino: Superhuman Agility gives Spider-Woman +1 THW, +1 ATK and +1 DEF until the end of the round.",
+  "setup": {
+    "identity": "spider-woman",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "04035",
+    "01088",
+    "01090"
+  ]
+}

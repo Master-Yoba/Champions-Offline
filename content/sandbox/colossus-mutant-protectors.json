@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "colossus-mutant-protectors",
+  "name": "Colossus: Mutant Protectors",
+  "group": "Mutant Genesis",
+  "description": "End the turn and play Mutant Protectors when Rhino attacks. Pay with Energy and choose Polaris. She enters play exhausted as the defender and can give herself tough.",
+  "setup": {
+    "identity": "colossus",
+    "scenario": "rhino",
+    "modules": ["bomb_scare"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "supports": ["32020"],
+  "hand": ["32017", "32012", "32022", "32004"]
+}

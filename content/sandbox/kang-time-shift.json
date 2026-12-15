@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "kang-time-shift",
+  "name": "Kang Time Shift",
+  "group": "Kang",
+  "description": "Kang (I) with 1 health left and his tough status card. Attack, then play Haymaker: Kang (I) is defeated but stays until the end of the phase. End the turn: a random stage 3A brings its Kang (II), you are dealt Weakened, which stays in your Obligations.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "kang",
+    "modules": [
+      "temporal"
+    ]
+  },
+  "seed": 5,
+  "form": "hero",
+  "villainDamage": 11,
+  "hand": [
+    "01087",
+    "01088"
+  ],
+  "encounterTop": [
+    "11018",
+    "01104",
+    "01104"
+  ]
+}

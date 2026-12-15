@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "captain-marvel-leadership",
+  "name": "Captain Marvel Leadership abilities",
+  "group": "Captain Marvel",
+  "description": "Make the Call can recruit Maria Hill using The Power of Leadership. Use Vision to choose a power; Inspired attaches to an ally. Hawkeye has four arrows and Weapons Runner is the next boost card.",
+  "hand": [
+    "01071",
+    "01072",
+    "01088",
+    "01014",
+    "01074",
+    "01069",
+    "01070"
+  ],
+  "allies": [
+    "01066",
+    "01068"
+  ],
+  "supports": [
+    "01073"
+  ],
+  "discardPile": [
+    "01067"
+  ],
+  "encounterTop": [
+    "01121"
+  ],
+  "minions": [],
+  "setup": {
+    "identity": "captain-marvel",
+    "scenario": "rhino"
+  }
+}

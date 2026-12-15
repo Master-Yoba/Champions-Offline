@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "spider-ham-toons",
+  "name": "Spider-Ham: toon counters",
+  "group": "Spider-Ham",
+  "description": "Spider-Ham against Rhino with 2 toon counters, Cartoon Physics and Ham It Up in hand. Play Cartoon Physics paying with one toon counter alone (each is a wild resource of its own), then Ham It Up removes 1 threat for the toon counter left.",
+  "setup": {
+    "identity": "spider-ham",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "mainSchemeThreat": 5,
+  "identityCounters": {
+    "toon": 2
+  },
+  "hand": [
+    "30009",
+    "30003"
+  ]
+}

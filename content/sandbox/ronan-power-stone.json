@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "ronan-power-stone",
+  "name": "Ronan, the Power Stone and the Kree Command Ship",
+  "group": "Ronan the Accuser",
+  "description": "Ronan the Accuser (I) with the Universal Weapon; the Power Stone on Spider-Man (+1 THW, +1 ATK). When You Stand Accused! is revealed, the Kree Command Ship offers to exhaust the Milano and spend 1 resource to cancel its When Revealed effects.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "ronan",
+    "modules": ["kree_militant"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": ["01090", "01089"],
+  "encounterTop": ["01104", "16116", "01104"]
+}

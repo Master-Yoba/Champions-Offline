@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "sonic-converter",
+  "name": "Sonic Converter stuns",
+  "group": "Klaw",
+  "description": "Klaw has Sonic Converter (+1 ATK). End your turn in hero form and take the hit: Klaw deals 1 damage and you are stunned. Two neutral boost cards are on top of the encounter deck.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "klaw"
+  },
+  "villainAttachments": [
+    "01118"
+  ],
+  "encounterTop": [
+    "01186",
+    "01187"
+  ],
+  "minions": []
+}

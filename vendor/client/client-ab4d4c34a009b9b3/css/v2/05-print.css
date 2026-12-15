@@ -1,0 +1,441 @@
+/* ==========================================================================
+   05 — THE PRINT LAYER
+   The interface over the table: caption boxes, buttons, panels, rails, sheets,
+   the log. Bone ink on graphite, separated by rules and space rather than by
+   fill, with square corners because print has corners.
+
+   This layer is allowed to be loud. It is loud RARELY: the caption box and the
+   phase beat are the only two things here that raise their voice, and neither
+   ever covers the table.
+   ========================================================================== */
+
+/* ============================================================== caption ==
+   The one place the interface speaks. It says what the game is asking, and
+   it is the single place on screen the eye learns to check.
+   The accent edge is the accent's first permitted use. */
+.caption {
+  position: relative;
+  padding: var(--s-5) var(--s-5) var(--s-5) calc(var(--s-5) + 2px);
+  background: var(--surface-raised);
+  border-radius: var(--r-print);
+}
+.caption::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--accent);
+}
+.caption__from {
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  font-weight: var(--wt-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin-bottom: var(--s-2);
+}
+.caption__text {
+  font-family: var(--font-display);
+  font-weight: var(--wt-strong);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-caption);
+  text-transform: uppercase;
+  color: var(--ink-1);
+  text-wrap: balance;
+}
+.caption__hint {
+  margin-top: var(--s-3);
+  font-size: var(--fs-small);
+  line-height: var(--lh-log);
+  color: var(--ink-2);
+}
+.caption__acts {
+  display: flex;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+  flex-wrap: wrap;
+}
+/* The card doing the asking, as a thumbnail: hover to read, click or tap to pin.
+   A cue that there is a card to read, not a picture to look at - so small. */
+.caption__media { float: left; margin: 0 var(--s-3) var(--s-2) 0; }
+.caption__art {
+  display: block;
+  width: 40px;
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  border: 1px solid var(--line-3);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--g-3);
+  cursor: zoom-in;
+}
+.caption__art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.caption__art:hover,
+.caption__art:focus-visible { border-color: var(--accent-ink); }
+
+/* the phase beat: a caption that cuts in over the table, holds, cuts out.
+   Never blocks input — pointer-events are off and any key dismisses it. */
+.beat {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  z-index: var(--z-beat);
+  pointer-events: none;
+  padding: var(--s-3) var(--s-6);
+  background: var(--g-0);
+  box-shadow: 0 0 0 1px var(--line-3), 0 20px 50px rgba(0, 0, 0, .7);
+}
+.beat__label {
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  font-weight: var(--wt-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  text-align: center;
+}
+.beat__text {
+  font-family: var(--font-display);
+  font-weight: var(--wt-max);
+  font-size: var(--fs-h1);
+  line-height: var(--lh-display);
+  text-transform: uppercase;
+  color: var(--ink-1);
+  text-align: center;
+  margin-top: var(--s-1);
+  white-space: nowrap;
+}
+
+
+/* =============================================================== buttons ==
+   Three weights and no more. Square, ruled, and they say exactly what happens. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 34px;
+  padding: 0 var(--s-4);
+  font-family: var(--font-body);
+  font-size: var(--fs-micro);
+  font-weight: var(--wt-strong);
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: var(--ink-1);
+  background: transparent;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-print);
+  white-space: nowrap;
+  transition: background-color var(--d-instant) linear,
+              border-color var(--d-instant) linear,
+              color var(--d-instant) linear;
+}
+.btn:hover:not(:disabled) { background: var(--g-3); border-color: var(--line-3); }
+.btn:active:not(:disabled) { background: var(--g-4); }
+.btn:disabled { color: var(--ink-4); border-color: var(--line-1); }
+
+/* primary — a hero action, and only ever one per surface.
+
+   The hero colour, never the villain accent: under Klaw the confirm button was
+   magenta and under Ultron it was cyan, so the one control a player presses
+   hundreds of times a game had no fixed colour to learn. The accent is the
+   villain's; this is yours. */
+.btn--primary {
+  background: var(--hero);
+  border-color: var(--hero);
+  color: var(--on-hero);
+}
+.btn--primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--hero) 84%, #fff);
+  border-color: color-mix(in srgb, var(--hero) 84%, #fff);
+}
+.btn--primary:active:not(:disabled) { background: color-mix(in srgb, var(--hero) 88%, #000); }
+/* not yet: the fill stays and dims. Greyed out it became a ruled box the same
+   shape as Cancel, and the eye lost where the confirm was between one pick and
+   the next. */
+.btn--primary:disabled {
+  background: var(--hero);
+  border-color: var(--hero);
+  color: var(--on-hero);
+  opacity: .4;
+}
+
+/* quiet — a text action with no box until you touch it */
+.btn--quiet {
+  border-color: transparent;
+  color: var(--ink-2);
+  padding: 0 var(--s-2);
+}
+.btn--quiet:hover:not(:disabled) { color: var(--ink-1); background: var(--g-3); }
+
+.btn--danger { color: var(--danger-ink); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.btn--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+
+.btn--lg { min-height: 44px; padding: 0 var(--s-5); font-size: var(--fs-tiny); }
+.btn--sm { min-height: 28px; padding: 0 var(--s-3); }
+.btn--block { width: 100%; }
+.btn--icon { padding: 0; width: 34px; min-width: 34px; }
+.btn--icon.btn--lg { width: 44px; min-width: 44px; }
+
+/* touch: every control clears 44px on a coarse pointer */
+@media (hover: none) and (pointer: coarse) {
+  .btn { min-height: var(--tap-min); padding: 0 var(--s-4); }
+  .btn--icon { width: var(--tap-min); min-width: var(--tap-min); }
+  .btn--sm { min-height: 38px; }
+}
+
+
+/* ================================================================ panels ==
+   A bounded region. Separated by a rule, not a fill — the fill variant exists
+   only for surfaces that sit off the table entirely. */
+.panel { display: flow-root; }
+.panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--line-2);
+  margin-bottom: var(--s-3);
+}
+.panel--filled {
+  background: var(--surface-raised);
+  padding: var(--s-4);
+  border-radius: var(--r-print);
+}
+.panel--inset {
+  background: var(--surface-inset);
+  padding: var(--s-4);
+  border-radius: var(--r-print);
+}
+
+
+/* ================================================================== rail ==
+   The always-on column at tablet and up: caption at the top, log in the
+   middle, turn actions pinned at the bottom. */
+.rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: var(--rail-w);
+  background: var(--surface-void);
+  border-left: 1px solid var(--line-2);
+  z-index: var(--z-rail);
+}
+.rail__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5) var(--s-2);
+}
+.rail__body { flex: 1; min-height: 0; }
+.rail__foot {
+  display: flex;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-5);
+  border-top: 1px solid var(--line-2);
+}
+.rail__foot > .btn { flex: 1; }
+
+
+/* =================================================================== log ==
+   Ruled rows, a 2px kind-stripe, no icons and no timestamps. The stripe is
+   redundant with the wording, so colour is never the only carrier. */
+.log { list-style: none; }
+.log__row {
+  display: flex;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-5);
+  font-size: var(--fs-small);
+  line-height: var(--lh-log);
+  color: var(--ink-2);
+  border-top: 1px solid var(--line-1);
+}
+.log__row:first-child { border-top: 0; }
+/* A later line of the same card's effect: joined to the line above it, text indented, so
+   one effect reads as one block (BoardRail.EffectSource). */
+.log__row--cont { border-top: 0; padding-top: 0; }
+.log__row--cont > span { padding-left: var(--s-3); }
+.log__kind {
+  flex: none;
+  width: 2px;
+  align-self: stretch;
+  background: var(--g-4);
+}
+.log__row--villain .log__kind { background: var(--accent); }
+.log__row--enemy   .log__kind { background: var(--hp-villain); }
+.log__row--defend  .log__kind { background: var(--status-stunned); }
+.log__row--scheme  .log__kind { background: var(--status-confused); }
+.log__row--status  .log__kind { background: var(--crisis); }
+.log__row--player  .log__kind { background: var(--hp-hero); }
+/* A card the line names. Hover (hold, on touch) shows the card, the same peek a card on
+   the table gets. Dotted rather than a link's solid rule: it opens a picture here, it does
+   not go anywhere. */
+.log__card {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--ink-3);
+  text-underline-offset: 2px;
+  cursor: help;
+  /* [data-peek] is unselectable for the sake of card art; these are words in a log
+     line, and copying the log lost every card name. */
+  -webkit-user-select: text;
+  user-select: text;
+}
+.log__card:hover {
+  color: var(--ink-1);
+  text-decoration-color: currentColor;
+}
+/* A phase starting: a labelled rule across the log, so a round reads as a block. */
+.log__row--phase {
+  padding-top: var(--s-3);
+  padding-bottom: var(--s-1);
+  border-top: 0;
+}
+.log__phase {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-tiny);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.log__phase::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line-2);
+}
+
+
+/* ================================================================= sheet ==
+   The mobile-first surface, used at every width. Slides from an edge, leaves
+   the table visible behind it, and never covers the action bar. */
+.sheet {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: var(--z-sheet);
+  background: var(--surface-raised);
+  box-shadow: var(--e-sheet);
+  border-top: 1px solid var(--line-2);
+  padding-bottom: env(safe-area-inset-bottom);
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+}
+.sheet__grip {
+  width: 36px; height: 3px;
+  background: var(--g-5);
+  border-radius: 999px;
+  margin: var(--s-2) auto var(--s-1);
+  flex: none;
+}
+.sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-4) var(--s-3);
+  border-bottom: 1px solid var(--line-1);
+  flex: none;
+}
+.sheet__body { padding: var(--s-4); overflow-y: auto; min-height: 0; }
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-sheet) - 1);
+  background: rgba(0, 0, 0, .55);
+}
+
+
+/* =============================================================== tooltip ==
+   Never the only carrier of information. */
+.tip {
+  position: absolute;
+  z-index: var(--z-zoom);
+  padding: var(--s-1) var(--s-2);
+  background: var(--g-0);
+  box-shadow: 0 0 0 1px var(--line-2), 0 8px 20px rgba(0, 0, 0, .6);
+  font-size: var(--fs-tiny);
+  color: var(--ink-1);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+
+/* ================================================================ fields ==
+   Forms are print too: a rule under the field, not a rounded box. */
+.field { display: flex; flex-direction: column; gap: var(--s-2); }
+.field__input {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--s-2) var(--s-3);
+  background: var(--surface-inset);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-print);
+  color: var(--ink-1);
+  font-size: var(--fs-body);
+  transition: border-color var(--d-instant) linear;
+}
+.field__input::placeholder { color: var(--ink-4); }
+.field__input:hover { border-color: var(--line-3); }
+.field__input:focus { border-color: var(--accent); outline: none; }
+.field__input:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
+.field__error { font-size: var(--fs-tiny); color: var(--danger-ink); }
+.field__hint  { font-size: var(--fs-tiny); color: var(--ink-3); }
+
+@media (hover: none) and (pointer: coarse) {
+  .field__input { min-height: var(--tap-min); font-size: 16px; } /* 16px stops iOS zooming on focus */
+}
+
+
+/* =============================================================== toggles ==
+   Native checkbox and radio, tinted to the accent. On a coarse pointer the
+   wrapping label becomes the real 44px target — a 13px native checkbox is a
+   conventional size with a mouse and an unusable one with a thumb. */
+input[type="checkbox"],
+input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1px solid var(--line-3);
+  background: var(--surface-inset);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  transition: border-color var(--d-instant) linear, background-color var(--d-instant) linear;
+}
+input[type="radio"] { border-radius: var(--r-token); }
+input[type="checkbox"]::before,
+input[type="radio"]::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  transform: scale(0);
+  transition: transform var(--d-instant) var(--ease-out);
+  background: var(--on-accent);
+  clip-path: polygon(14% 46%, 0 60%, 40% 100%, 100% 22%, 86% 8%, 38% 72%);
+}
+input[type="radio"]::before { clip-path: none; border-radius: var(--r-token); width: 8px; height: 8px; }
+input[type="checkbox"]:checked,
+input[type="radio"]:checked { background: var(--accent); border-color: var(--accent); }
+input[type="checkbox"]:checked::before,
+input[type="radio"]:checked::before { transform: scale(1); }
+input[type="checkbox"]:hover,
+input[type="radio"]:hover { border-color: var(--accent-ink); }
+
+@media (hover: none) and (pointer: coarse) {
+  input[type="checkbox"],
+  input[type="radio"] { width: 24px; height: 24px; }
+  input[type="checkbox"]::before, input[type="radio"]::before { width: 13px; height: 13px; }
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]) { min-height: var(--tap-min); align-items: center; }
+}

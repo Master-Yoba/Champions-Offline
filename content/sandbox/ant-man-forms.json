@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "ant-man-forms",
+  "name": "Ant-Man changes size",
+  "group": "Ant-Man",
+  "description": "Ant-Man in Tiny form with Giant Stomp and Resize. Change form: the client offers Ant-Man (Giant) or Scott Lang; in Giant form Giant Nuisance deals 1 damage, and Giant Stomp becomes playable. Resize switches size without using the turn's form change.",
+  "setup": {
+    "identity": "ant-man",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 5,
+  "form": "hero",
+  "hand": [
+    "12003",
+    "12005",
+    "12021",
+    "12022",
+    "12023"
+  ]
+}

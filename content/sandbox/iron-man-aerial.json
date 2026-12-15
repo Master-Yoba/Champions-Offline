@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "iron-man-aerial",
+  "name": "Iron Man takes flight",
+  "group": "Iron Man",
+  "description": "Rocket Boots, Mark V Helmet and Powered Gauntlets are ready, and Breakin' & Takin' has 2 threat. Use Rocket Boots (spend Genius) to gain Aerial until the end of the phase: the Helmet then removes 1 threat from each scheme, the Gauntlets deal 2 damage and Supersonic Punch deals 8.",
+  "setup": { "identity": "iron-man", "scenario": "rhino" },
+  "upgrades": ["01039", "01037", "01038"],
+  "hand": ["01089", "01032", "01090"],
+  "sideSchemes": [{ "code": "01107", "threat": 2 }],
+  "mainSchemeThreat": 3
+}

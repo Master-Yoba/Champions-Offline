@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "hulk-beat-cop",
+  "name": "Hulk Beat Cop",
+  "group": "Hulk",
+  "description": "Hulk Beat Cop. A controlled position for the Hulk pack mechanics.",
+  "setup": {
+    "identity": "hulk",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "supports": [
+    "10029"
+  ],
+  "minions": [
+    "01101"
+  ],
+  "mainSchemeThreat": 5,
+  "encounterTop": [
+    "10026",
+    "01101"
+  ]
+}

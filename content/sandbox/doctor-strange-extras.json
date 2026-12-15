@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "doctor-strange-extras",
+  "name": "Skilled Strike, Foiled! and Iron Man",
+  "group": "Doctor Strange",
+  "description": "Skilled Strike adds 2 to a basic attack. Inspired costs nothing on the Iron Man ally (choose where to play it first). End the turn in alter-ego form: Foiled! cancels the boost icons of Rhino's scheme.",
+  "setup": {
+    "identity": "doctor-strange",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "09037",
+    "01074",
+    "09038",
+    "01088"
+  ],
+  "allies": [
+    "09039"
+  ]
+}

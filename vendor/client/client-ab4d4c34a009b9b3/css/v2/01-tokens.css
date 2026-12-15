@@ -1,0 +1,425 @@
+/* ==========================================================================
+   01 — TOKENS
+   The only file in the v2 stylesheet that contains a literal colour, a literal
+   duration, or a literal shadow. Everything else references these.
+
+   Direction: "The Grid, on A's table."
+     The table is matter  — warm graphite felt under one raking key light from
+                            the upper left, cards with real thickness and a
+                            cast shadow.
+     The interface is print — bone ink on graphite, separation by rule and
+                            space rather than fill, near-monochrome, with a
+                            single per-villain accent used in four places.
+
+   Contrast: every pairing in tools/ui/contrast.py clears WCAG AA.
+   Run `python3 tools/ui/contrast.py` after touching any colour here.
+   ========================================================================== */
+
+:root {
+
+  /* ---------------------------------------------------------------- ramp --
+     One warm value scale. Components never reference these directly; they
+     reference the surface tokens below, which are aliases onto the ramp. */
+  --g-0: #0B0A0A;   /* the void behind the table */
+  --g-1: #171614;   /* the table */
+  --g-2: #201E1B;   /* a raised surface: rail, sheet, panel */
+  --g-3: #2A2724;   /* an inset: a slot, a well, an empty zone */
+  --g-4: #3A3630;   /* an edge that must be seen */
+  --g-5: #565047;   /* a strong edge, a disabled fill */
+
+  /* ------------------------------------------------------------ surfaces -- */
+  --surface-table:  var(--g-1);
+  --surface-raised: var(--g-2);
+  --surface-inset:  var(--g-3);
+  --surface-void:   var(--g-0);
+
+  /* ----------------------------------------------------------------- ink --
+     Four steps. ink-3 is the micro-label colour and is the tightest pairing
+     in the whole system — it is set at the value that clears 4.5:1 on the
+     table, not the value that looked nice. */
+  --ink-1: #F0EDE6;
+  --ink-2: #B4AEA4;
+  --ink-3: #948D82;
+  --ink-4: #5D574E;   /* disabled only. never carries information. */
+
+  /* --------------------------------------------------------------- lines --
+     Separation is done with rules and space, never with fill. */
+  --line-1: rgba(255, 255, 255, .075);   /* within a group */
+  --line-2: rgba(255, 255, 255, .15);    /* between groups */
+  --line-3: rgba(255, 255, 255, .28);    /* a boundary that must be seen */
+  --line-grid: rgba(255, 255, 255, .022);/* the 24px module, on the table only */
+
+  /* ------------------------------------------------------------- semantic --
+     Meaning that comes from the rules. Stable across every villain, every
+     surface, every theme. A villain accent never overrides one of these. */
+  --hp-hero:      #5FB37E;
+  --hp-villain:   #E05A4C;
+  --hp-ally:      #5FB37E;
+  --crisis:       #D9A441;
+  --acceleration: #D9A441;
+
+  /* The four resource symbols, in the colours they are printed in: physical
+     red, mental blue, energy yellow, wild green. Not a free choice — a player
+     reads these off the card in their hand before they read anything we drew,
+     so any other assignment makes the interface argue with the cards. Energy
+     was purple and wild was gold, which put both on the wrong symbol. */
+  --res-physical: #E05A4C;
+  --res-mental:   #6E9FD4;
+  --res-energy:   #D9A441;
+  --res-wild:     #5FB37E;
+
+  /* The stats, in the colours the cards print them in: THW/SCH blue, ATK red,
+     DEF green, REC yellow, HP orange. One set for every character - hero, ally,
+     villain and minion - so an ATK reads the same wherever it is printed. */
+  --stat-thw: var(--res-mental);
+  --stat-sch: var(--res-mental);
+  --stat-atk: var(--res-physical);
+  --stat-def: var(--res-wild);
+  --stat-rec: var(--res-energy);
+  --stat-hp:  #E8873A;
+
+  --aspect-aggression: #E05A4C;
+  --aspect-justice:    #D9A441;
+  --aspect-leadership: #6E9FD4;
+  --aspect-protection: #5FB37E;
+  --aspect-basic:      #A8A29A;
+  /* 'Pool cards print pink */
+  --aspect-pool:       #E07AB0;
+  /* DesignHacker's Determination prints purple. Lighter and pinker than confused (#9B78DB). */
+  --aspect-determination: #C08BF0;
+  /* ekAugust's Venomized prints black with a pale rose text box; black cannot be read here, so
+     the rose is the hue. */
+  --aspect-venomized: #E6A3B0;
+
+  --status-stunned:   #6E9FD4;
+  --status-confused:  #9B78DB;
+  --status-tough:     #5FB37E;
+  --status-weakened:  #E05A4C;
+  --status-empowered: #D9A441;
+  --status-cloaked:   #4FB3B0;
+  --status-dazed:     #B9B74A;
+  --status-exhausted: var(--ink-4);
+
+  --danger:     #E05A4C;
+  --danger-ink: #EE8375;
+  --ok:         #5FB37E;
+  --ok-ink:     #7FC79A;
+
+  /* Nameplate tiers: the metal a title or hero ring was earned in (bronze,
+     silver, gold, mythic). Text-weight colours, so each clears AA as small
+     text on the table and on a raised surface. */
+  --tier-bronze: #D69062;
+  --tier-silver: #B9C3CE;
+  --tier-gold:   #E6C35C;
+  --tier-mythic: #C996F2;
+  --tier-team:   #5CC8C0;   /* table titles: shared by everyone seated */
+
+  /* -------------------------------------------------------------- accent --
+     ONE accent, supplied per villain by Services/VillainTheme.cs and written
+     onto the board root as a custom property. These are the neutral defaults
+     used everywhere outside a game, and the fallback for an unthemed villain.
+
+     The accent appears in exactly four places: the phase marker, the threat
+     fill, the current target, and the villain nameplate. Nowhere else — and
+     in particular not on a button, because a button is something YOU do. */
+  --accent:      #9B78DB;
+  --accent-ink:  #B79AE8;   /* the accent as small text — lighter, AA on g-1/g-2 */
+  --accent-soft: rgba(155, 120, 219, .16);
+  --on-accent:   #120E1A;   /* text on an accent fill */
+
+  /* ---------------------------------------------------------------- hero --
+     What YOU do. Every primary action a player takes is this one colour, on
+     every surface and under every villain: the button you came to press does
+     not change hue because the scenario did. Warm, off the player card back,
+     and held clear of every villain accent so the two never trade places.
+
+     Deliberately not --crisis, which it sits beside on the ramp: crisis is
+     something the table is telling you, hero is something you are about to do. */
+  --hero:      #E2A233;
+  --hero-ink:  #F0BE60;   /* the hero colour as small text — AA on g-1/g-2 */
+  --hero-soft: rgba(226, 162, 51, .16);
+  --on-hero:   #171003;   /* text on a hero-filled button */
+
+  /* ---------------------------------------------------------------- type --
+     Two faces. Both variable, both self-hosted, both SIL OFL.
+     See wwwroot/fonts/README.md. */
+  --font-display: "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font-body:    "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-num:     "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font-mono:    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  /* interface scale — 1.25 */
+  --fs-micro: 9px;
+  --fs-tiny:  10.5px;
+  --fs-small: 11.5px;
+  --fs-body:  13px;
+  --fs-lead:  15px;
+  --fs-h3:    19px;
+  --fs-h2:    27px;
+  --fs-h1:    33px;
+  --fs-hero:  56px;
+
+  /* numeral scale — a number on the table is an object, not a word */
+  --num-sm:  13px;
+  --num-md:  19px;
+  --num-lg:  30px;
+  --num-xl:  46px;
+  --num-2xl: 56px;
+
+  --lh-display: .82;
+  --lh-caption: .94;
+  --lh-body:    1.35;
+  --lh-prose:   1.55;
+  --lh-log:     1.45;
+
+  --track-label: .19em;   /* uppercase micro-labels, and nothing else */
+  --track-caps:  .08em;   /* uppercase display at large sizes */
+
+  --wt-body:    400;
+  --wt-medium:  500;
+  --wt-label:   600;
+  --wt-strong:  700;
+  --wt-display: 800;
+  --wt-max:     900;
+
+  /* --------------------------------------------------------------- space --
+     4px base, 8px module. The table aligns to the module; interface padding
+     may use the base. */
+  --s-1:  4px;
+  --s-2:  8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --module: 8px;
+
+  /* -------------------------------------------------------------- radius --
+     Not one value for everything. Radius carries meaning here. */
+  /* A playing card. The scans have the real card's rounded corners with white
+     outside them, so the clip has to match that corner: about 3mm on a 63.5x88
+     card, i.e. 4.5% of the width and 3.1% of the height. Proportional so every
+     size class clips the same corner; landscape swaps the two (04-table). */
+  --r-card:  4.5% / 3.1%;
+  --r-inset: 2px;    /* a thumbnail, a small art crop */
+  --r-print: 0px;    /* caption boxes, buttons, panels — print has corners */
+  --r-token: 999px;  /* a token is round because tokens are round */
+  --r-chip:  999px;  /* a status marker is a punched disc */
+
+  /* ----------------------------------------------------------- elevation --
+     One light source, upper-left. Never a coloured glow.
+     The interface layer gets NO elevation: print sits on the table with a
+     rule, it does not float. */
+  /* The recurring bits of material that used to be written out by hand in
+     04-table and 07-surfaces. They live here because they have to change with the
+     theme: on paper a white lit edge is invisible and a .55 black shadow is a bruise. */
+  --g-3b:          #232120;                    /* second stop under a raised row */
+  --g-3b-hover:    #312D29;
+  --edge-lit:      rgba(255, 255, 255, .07);   /* 1px catch along a lit edge */
+  --edge-lit-soft: rgba(255, 255, 255, .045);  /* the same catch, on the side */
+  --well:          rgba(0, 0, 0, .28);         /* a recessed strip or list */
+  --gloss:         rgba(255, 255, 255, .05);   /* inset highlight on a raised row */
+  --e-exhausted:   0 0 0 1px var(--line-1), 0 4px 10px rgba(0, 0, 0, .5);
+
+  --e-flat:  0 0 0 1px var(--line-1);
+  --e-card:  0 0 0 1px var(--line-1), 0 8px 18px rgba(0, 0, 0, .55);
+  /* A large status chip on card art: a dark ring and a short drop, so it lifts off art
+     of any brightness. */
+  --e-status: 0 0 0 2px rgba(0, 0, 0, .55), 0 6px 14px rgba(0, 0, 0, .45);
+  --e-lift:  0 0 0 1px var(--line-2), 0 18px 32px rgba(0, 0, 0, .70);
+  --e-sheet:  0 -12px 40px rgba(0, 0, 0, .60);
+  --e-stage-panel: 0 0 0 1px var(--line-3), 0 32px 80px rgba(0, 0, 0, .72);
+
+  /* the pool of light on the villain stage. exactly one per board. */
+  --e-stage: 0 0 70px -10px var(--accent-soft);
+
+  /* ---------------------------------------------------------------- scrim --
+     A wash of the void, for putting type over card art. Three weights, so no
+     layer has to reinvent one with a literal. */
+  --scrim-strong: rgba(11, 10, 10, .96);
+  --scrim:        rgba(11, 10, 10, .88);
+  --scrim-soft:   rgba(11, 10, 10, .72);
+
+  /* --------------------------------------------------------------- table --
+     A's contribution: the mat is material, lit from one direction.
+     04-table.css composes these; nothing else should. */
+  --felt-warp: rgba(255, 255, 255, .020);
+  --felt-weft: rgba(0, 0, 0, .30);
+  --felt-pitch: 3px;
+  --key-light: rgba(255, 240, 224, .085);
+  --key-origin: 12% -8%;
+
+  /* -------------------------------------------------------------- motion --
+     Named durations, a hard ceiling of 250ms, and a kill switch in
+     09-motion.css. State applies first; motion decorates. */
+  --d-instant:  90ms;
+  --d-quick:   140ms;
+  --d-move:    190ms;
+  --d-beat:    240ms;
+
+  --ease-out:  cubic-bezier(.22, 1, .36, 1);
+  --ease-in:   cubic-bezier(.55, 0, 1, .45);
+  --ease-land: cubic-bezier(.20, .90, .25, 1.06);
+
+  /* ---------------------------------------------------------------- misc -- */
+  --focus-ring: 2px solid var(--accent-ink);
+  --focus-offset: 2px;
+  --tap-min: 44px;
+  --rail-w: 288px;
+  --z-board: 1;
+  --z-lift: 20;
+  --z-rail: 40;
+  /* the target arrow: over the table and the rail, under the prompt it starts from */
+  --z-arrow: 60;
+  --z-prompt: 70;
+  /* above the prompt: a bug report is filed from the moment it is seen, which
+     is usually while a prompt is up */
+  --z-sheet: 75;
+  --z-beat: 80;
+  --z-zoom: 90;
+  /* the result screen is terminal — nothing, including a pinned card, belongs
+     on top of it */
+  --z-over: 100;
+}
+
+/* --------------------------------------------------------------------------
+   Two visual worlds, one layout. The dark table under a warm light is the
+   default and the one the design was drawn for; the light theme is the same
+   table made of paper instead of felt, added because reading a dark interface
+   is genuinely hard for some people and "we have a house style" is not a good
+   enough reason to lock them out.
+
+   Painted explicitly either way, so the page holds on any host background, and
+   `color-scheme` stops the browser painting its own form controls over it.
+   -------------------------------------------------------------------------- */
+:root { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+
+/* --------------------------------------------------------------------------
+   LIGHT — the same room, in paper.
+
+   Not an inversion. The dark theme separates a card from the table by a cast
+   shadow; on paper almost nothing casts, so separation moves to a fine rule and
+   a tighter, shallower shadow (see 04-table.css and 07-surfaces.css). Every
+   semantic colour is re-picked rather than reused: the dark set is tuned to
+   glow on graphite, and the same values on paper are washed out and fail AA.
+
+   The ramp keeps its meaning — g-1 is the table, g-2 is raised, g-3 is inset,
+   g-4/g-5 are edges — so nothing downstream has to know which theme it is in.
+   Raised goes LIGHTER than the table and inset goes darker, which is the way
+   round the eye expects under a light source.
+
+   NOTE ON CARD ART: the printed cards are dark and busy, and they were the
+   stated reason this theme did not exist. They now sit on paper, so the card's
+   own edge does the separating — hence the explicit card border in light mode
+   rather than relying on the shadow that carried it before.
+   -------------------------------------------------------------------------- */
+:root[data-theme="light"] {
+  /* The paper the table is made of, written out rather than referencing --g-1/--g-2:
+     the villain-mat override below has to SET those, so it cannot read them. */
+  --mat-paper:      #EDE8DE;
+  --mat-paper-tint: #F8F5EE;
+
+  --g-0: #C7BFB0;   /* the surface the table sits on */
+  --g-1: #EDE8DE;   /* the table */
+  --g-2: #F8F5EE;   /* a raised surface: rail, sheet, panel */
+  --g-3: #E1DACC;   /* an inset: a slot, a well, an empty zone */
+  --g-4: #C2B9A6;   /* an edge that must be seen */
+  --g-5: #9C927E;   /* a strong edge, a disabled fill */
+
+  --ink-1: #1C1915;
+  --ink-2: #4A443A;
+  --ink-3: #635C4F;   /* the micro-label colour: set to clear 4.5:1 on the table */
+  --ink-4: #948C7E;   /* disabled only. never carries information. */
+
+  --line-1: rgba(28, 25, 21, .10);
+  --line-2: rgba(28, 25, 21, .20);
+  --line-3: rgba(28, 25, 21, .38);
+  --line-grid: rgba(28, 25, 21, .030);
+
+  --hp-hero:      #2E7D52;
+  --hp-villain:   #B23125;
+  --hp-ally:      #2E7D52;
+  --crisis:       #856012;
+  --acceleration: #856012;
+
+  --res-physical: #B23125;
+  --res-mental:   #2B5E9E;
+  --res-energy:   #856012;
+  --res-wild:     #2E7D52;
+  --stat-hp:  #9A4A0A;
+
+  --aspect-aggression: #B23125;
+  --aspect-justice:    #856012;
+  --aspect-leadership: #2B5E9E;
+  --aspect-protection: #2E7D52;
+  --aspect-basic:      #5F594E;
+  --aspect-pool:       #A3337A;
+  --aspect-determination: #7A3FB0;
+  --aspect-venomized: #8A3F55;
+
+  --status-stunned:   #2B5E9E;
+  --status-confused:  #6A45A8;
+  --status-tough:     #2E7D52;
+  --status-weakened:  #B23125;
+  --status-empowered: #856012;
+  --status-cloaked:   #1F6E6B;
+  --status-dazed:     #66660F;
+  --status-exhausted: var(--ink-4);
+
+  --danger:     #B23125;
+  --danger-ink: #97271C;
+  --ok:         #2E7D52;
+  --ok-ink:     #1F6741;
+
+  --tier-bronze: #8A4519;
+  --tier-silver: #4C5866;
+  --tier-gold:   #765600;
+  --tier-mythic: #7330A8;
+  --tier-team:   #136B66;
+
+  --accent:      #6A45A8;
+  --accent-ink:  #573688;
+  --accent-soft: rgba(106, 69, 168, .14);
+  --on-accent:   #F8F5EE;
+
+  --hero:      #9A6408;
+  --hero-ink:  #7C5006;
+  --hero-soft: rgba(154, 100, 8, .14);
+  --on-hero:   #FFF9EE;
+
+  /* Scrims dim the page behind a sheet. On paper they must not go black, or a
+     modal reads as a hole cut in the table; a heavy warm-white veil reads as
+     the page behind falling out of focus. */
+  --scrim-strong: rgba(247, 244, 236, .97);
+  --scrim:        rgba(247, 244, 236, .90);
+  --scrim-soft:   rgba(247, 244, 236, .75);
+
+  /* The felt weave becomes a faint laid-paper grain, and the key light is a
+     warm sheen rather than a glow. */
+  --felt-warp: rgba(28, 25, 21, .016);
+  --felt-weft: rgba(28, 25, 21, .040);
+  --key-light: rgba(255, 252, 244, .55);
+
+  /* Elevation on paper. The dark theme lifts a card off the felt with a deep cast;
+     paper does not cast like that, and a shadow heavy enough to read as one just looks
+     like dirt. The shadows go shallow and tight, and the 1px rule inside each of these
+     does more of the work of saying where the card ends. */
+  --g-3b:          #D8D0C0;
+  --g-3b-hover:    #EFEAE0;
+  --edge-lit:      rgba(28, 25, 21, .11);
+  --edge-lit-soft: rgba(28, 25, 21, .07);
+  --well:          rgba(28, 25, 21, .055);
+  --gloss:         rgba(255, 255, 255, .70);
+  --e-exhausted:   0 0 0 1px var(--line-2), 0 2px 4px rgba(28, 25, 21, .14);
+
+  --e-flat:  0 0 0 1px var(--line-2);
+  --e-card:  0 0 0 1px var(--line-2), 0 2px 6px rgba(28, 25, 21, .16);
+  --e-status: 0 0 0 2px rgba(28, 25, 21, .35), 0 3px 8px rgba(28, 25, 21, .22);
+  --e-lift:  0 0 0 1px var(--line-3), 0 8px 18px rgba(28, 25, 21, .22);
+  --e-sheet: 0 -6px 22px rgba(28, 25, 21, .16);
+  --e-stage-panel: 0 0 0 1px var(--line-3), 0 18px 44px rgba(28, 25, 21, .26);
+  /* the pool of light on the villain stage reads as a tint, not a glow */
+  --e-stage: 0 0 60px -14px var(--accent-soft);
+}

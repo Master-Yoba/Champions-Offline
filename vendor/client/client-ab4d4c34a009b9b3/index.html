@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>Marvel Champions: Offline Edition</title>
+    <meta name="description" content="Marvel Champions: Offline Edition — local offline play in your browser." />
+    
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Marvel Champions: Offline Edition" />
+    <meta property="og:title" content="Marvel Champions: Offline Edition" />
+    <meta property="og:description" content="Marvel Champions: Offline Edition — local offline play in your browser." />
+    
+    <!-- v2 is a straight screenshot of a board mid-game, no overlaid copy: the preview
+         card already renders og:title and og:description beside the image, so repeating
+         them on it only made it look like a stock marketing banner. Social scrapers cache
+         og:image by URL, so the new filename is what forces Discord/Facebook/X to
+         re-fetch; og-banner.png stays put so previews shared before this still resolve.
+         v3 (Nov 16 2026): the v2 shot was the old v1 board; this is the Arena board on turn 1
+         (Iron Fist vs Klaw), taken headless at 1600x840 and scaled to 1200x630. -->
+    
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A Marvel Champions game in progress: Iron Fist against Klaw, with Whirlwind engaged, Feel the Flow in play and a hand of Iron Fist cards." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <base href="/" />
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GMHBDCNKHN"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-GMHBDCNKHN');
+    </script>
+    <!-- Settings that follow a signed-in account. Ahead of the page script so it sees every write. -->
+    <script src="js/account-settings.js"></script>
+    <!-- ===================================================================
+         Stylesheets.
+
+         The rebuild is the app: v2 is what everyone gets unless they have
+         explicitly chosen otherwise. The old design stays reachable from
+         Settings for anyone the new one is failing, because a player who hits
+         something worse should have somewhere to go that is not "stop
+         playing" — but it is an opt-out, never a default.
+
+         The two sets share no cascade at all: v1 is Bootstrap plus app.css,
+         v2 brings its own reset and tokens. Only one is ever in the document.
+
+         Resolution order:  ?ui=v1 / ?ui=v2  ->  localStorage["mc-ui"]  ->  v2.
+
+         Built here rather than written as markup because this runs
+         synchronously before the body parses, so the sheets are in the
+         document ahead of the first frame and no one sees the wrong design
+         flash past.
+         =================================================================== -->
+    <script>
+      (function () {
+        var V2 = [
+          "css/v2/00-reset.css",
+          "css/v2/01-tokens.css",
+          "css/v2/02-type.css",
+          "css/v2/03-primitives.css",
+          "css/v2/04-table.css",
+          "css/v2/05-print.css",
+          "css/v2/06-board.css",
+          "css/v2/07-surfaces.css",
+          "css/v2/08-admin.css",
+          "css/v2/09-motion.css",
+          "css/v2/10-arena.css",
+          "css/v2/11-admin-pages.css",
+          "css/v2/12-spotlight.css"
+        ];
+        // No beta-invite.css: the invite card it styled is gone.
+        var V1 = [
+          "lib/bootstrap/dist/css/bootstrap.min.css",
+          "css/app.css",
+          "css/animations.css",
+          "css/mobile.css",
+          "css/card-hover.css"
+        ];
+
+        function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+        var q = null;
+        try { q = new URLSearchParams(location.search).get("ui"); } catch (e) {}
+        if (q === "v1" || q === "v2") store("mc-ui", q);
+
+        // Labs: features open to whoever asks. ?labs=campaigns switches this browser in,
+        // ?labs=off switches it out; otherwise the stored choice. Read back by
+        // Services/LabsService.cs, toggled from Play and Settings.
+        var labsQ = null;
+        try { labsQ = new URLSearchParams(location.search).get("labs"); } catch (e) {}
+        if (labsQ === "campaigns") store("mc-labs", "campaigns");
+        else if (labsQ === "off") store("mc-labs", "");
+        window.mcLabs = {
+          get: function () { return read("mc-labs") === "campaigns"; },
+          set: function (on) { store("mc-labs", on ? "campaigns" : ""); }
+        };
+
+        // First visit, judged per browser: the first load stamps a time, and a visitor
+        // counts as new for a week after it. A browser that already carries any of the
+        // site's older keys was here before this stamp existed and is not new.
+        // Read by the admin notices whose audience is "first-time visitors".
+        var brandNew = false;
+        if (!read("mc-first-seen")) {
+          var wasHere = read("mc-ui") || read("mc.lastGameSetup.sessionId") || read("announcement-dismissed-id")
+                     || read("achievementProgress") || read("mc-motion") || read("mc-mat");
+          brandNew = !wasHere;
+          store("mc-first-seen", wasHere ? "0" : String(Date.now()));
+        }
+
+        // The table: a browser on its first load gets Arena; one that was here before
+        // keeps the classic board it has been playing on. Settings > Table changes either.
+        if (read("mc-arena") === null) store("mc-arena", brandNew ? "on" : "off");
+        window.mcVisit = {
+          isNew: function () {
+            var t = Number(read("mc-first-seen") || 0);
+            return t > 0 && (Date.now() - t) < 7 * 24 * 60 * 60 * 1000;
+          }
+        };
+
+        // Anything other than an explicit, still-valid "v1" resolves to v2.
+        var resolved = (q === "v1" || q === "v2") ? q : read("mc-ui");
+        if (resolved !== "v1") resolved = "v2";
+
+        // Stylesheets key off this attribute.
+        document.documentElement.dataset.ui = resolved;
+
+        (resolved === "v2" ? V2 : V1).forEach(function (href) {
+          var l = document.createElement("link");
+          l.rel = "stylesheet";
+          l.href = href;
+          document.head.appendChild(l);
+        });
+
+        // Motion preference, applied here for the same reason as the
+        // stylesheet set: a reduce-motion setting that flashes on at first
+        // paint has already failed the person who set it. The OS preference is
+        // handled natively in css/v2/09-motion.css; this is the in-app toggle.
+        try {
+          if (localStorage.getItem("mc-motion") === "off") {
+            document.documentElement.dataset.motion = "off";
+          }
+        } catch (e) {}
+
+        // How fast the villain phase plays back, beat by beat (BeatTheatre). Instant when
+        // motion is off here or at the system level.
+        window.mcBeats = {
+          pace: function () {
+            if (document.documentElement.dataset.motion === "off") return "instant";
+            try { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "instant"; } catch (e) {}
+            try { return localStorage.getItem("mc-beat-pace") || "normal"; } catch (e) { return "normal"; }
+          },
+          set: function (v) { store("mc-beat-pace", v); },
+          // Light the chip a beat lands on and the card it belongs to (the nearest
+          // ancestor holding the card's art).
+          mark: function (id, ms) {
+            document.querySelectorAll('[data-beat-id="' + id + '"]').forEach(function (a) {
+              var chip = a.closest(".float-host") || a.parentElement;
+              var card = chip;
+              for (var i = 0; i < 6 && card && !card.querySelector("img"); i++) card = card.parentElement;
+              [chip, card].forEach(function (el) {
+                if (!el) return;
+                el.classList.remove("is-beat-hit");
+                void el.offsetWidth;
+                el.classList.add("is-beat-hit");
+                clearTimeout(el._beatT);
+                el._beatT = setTimeout(function () { el.classList.remove("is-beat-hit"); }, ms || 900);
+              });
+            });
+          }
+        };
+        window.mcMotion = {
+          get: function () { return document.documentElement.dataset.motion === "off" ? "off" : "on"; },
+          set: function (v) {
+            var off = v === "off";
+            if (off) { document.documentElement.dataset.motion = "off"; }
+            else { delete document.documentElement.dataset.motion; }
+            store("mc-motion", off ? "off" : "on");
+          },
+          // An encounter card coming off the deck: a face-down back leaves the encounter
+          // pile, travels to where the card is laid out, and the card turns face up as it
+          // lands. Skipped when motion is off or the deck is not on screen to leave from.
+          drawFromDeck: function (key) {
+            try {
+              if (this.get() === "off" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+              var slot = Array.prototype.find.call(document.querySelectorAll(".reveal__slot[data-draw]"),
+                function (el) { return el.getAttribute("data-draw") === key; });
+              var card = slot && slot.querySelector(".reveal__card");
+              var deck = Array.prototype.find.call(document.querySelectorAll("[data-encounter-deck]"), function (el) {
+                var r = el.getBoundingClientRect();
+                return r.width > 0 && r.bottom > 0 && r.top < innerHeight;
+              });
+              if (!card || !deck) return;
+              var from = deck.getBoundingClientRect(), to = card.getBoundingClientRect();
+              if (to.width === 0) return;
+              var ghost = document.createElement("div");
+              ghost.className = "card-back card-back--encounter draw-ghost";
+              ghost.style.cssText = "position:fixed;pointer-events:none;z-index:95;left:" + to.left + "px;top:" + to.top +
+                "px;width:" + to.width + "px;height:" + to.height + "px;";
+              document.body.appendChild(ghost);
+              var k = Math.max(0.12, Math.min(1, from.height / to.height));
+              var dx = (from.left + from.width / 2) - (to.left + to.width / 2);
+              var dy = (from.top + from.height / 2) - (to.top + to.height / 2);
+              var fly = 420;
+              ghost.animate([
+                { transform: "translate(" + dx + "px," + dy + "px) scale(" + k + ") rotate(-8deg)", opacity: 0.9 },
+                { transform: "translate(" + dx * 0.35 + "px," + dy * 0.35 + "px) scale(" + Math.min(1, k * 2.5) + ") rotate(3deg)", opacity: 1, offset: 0.6 },
+                { transform: "none", opacity: 1 }
+              ], { duration: fly, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" })
+                .finished.then(function () { ghost.remove(); }, function () { ghost.remove(); });
+              // The card itself waits face away until the back has landed, then turns over.
+              card.animate([
+                { opacity: 0, transform: "perspective(900px) rotateY(90deg)" },
+                { opacity: 1, transform: "none" }
+              ], { duration: 220, delay: fly, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+            } catch (e) {}
+          }
+        };
+
+        // Light or dark. Applied before first paint like the rest: a player who chose
+        // light and then got a flash of the full dark board on every load has been given
+        // the thing they turned off. 01-tokens.css reads data-theme on the root.
+        try {
+          if (localStorage.getItem("mc-theme") === "light") {
+            document.documentElement.dataset.theme = "light";
+          }
+        } catch (e) {}
+        window.mcTheme = {
+          get: function () { return document.documentElement.dataset.theme === "light" ? "light" : "dark"; },
+          set: function (v) {
+            var light = v === "light";
+            if (light) { document.documentElement.dataset.theme = "light"; }
+            else { delete document.documentElement.dataset.theme; }
+            store("mc-theme", light ? "light" : "dark");
+          }
+        };
+
+        // The board's surface: the felt, or one flat colour for anyone who finds
+        // the texture noise against the cards. Applied here, before first paint,
+        // for the same reason as motion.
+        try {
+          if (localStorage.getItem("mc-mat") === "plain") {
+            document.documentElement.dataset.mat = "plain";
+          }
+        } catch (e) {}
+        window.mcMat = {
+          get: function () { return document.documentElement.dataset.mat === "plain" ? "plain" : "felt"; },
+          set: function (v) {
+            var plain = v === "plain";
+            if (plain) { document.documentElement.dataset.mat = "plain"; }
+            else { delete document.documentElement.dataset.mat; }
+            store("mc-mat", plain ? "plain" : "felt");
+          }
+        };
+
+        // Card size on the board: "large" for anyone who cannot read side schemes and
+        // attachments at the default, "compact" for a 1080p screen that wants the whole
+        // table without zooming out. Applied before first paint; 06-board.css reads it.
+        try {
+          var cardsPref = localStorage.getItem("mc-cards");
+          if (cardsPref === "large" || cardsPref === "compact") document.documentElement.dataset.cards = cardsPref;
+        } catch (e) {}
+        // Bring an element fully into view only when it is partly off screen (an expanded panel).
+        window.mcScrollNearest = function (el) {
+          try {
+            if (!el || !el.getBoundingClientRect) return;
+            var r = el.getBoundingClientRect();
+            if (r.top >= 0 && r.bottom <= window.innerHeight) return;
+            var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            el.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+          } catch (e) {}
+        };
+        window.mcCards = {
+          get: function () { return document.documentElement.dataset.cards || "standard"; },
+          set: function (v) {
+            if (v === "large" || v === "compact") { document.documentElement.dataset.cards = v; }
+            else { delete document.documentElement.dataset.cards; v = "standard"; }
+            store("mc-cards", v);
+          }
+        };
+
+        // "Your turn", out of the tab. The title flashes until the tab is looked at;
+        // a system notification only if the player allowed it (asked from a click in
+        // the table room) and the tab is hidden. Nothing here is ever a modal.
+        window.mcTurn = (function () {
+          var base = null, timer = null, flip = false;
+          function stop() {
+            if (timer) { clearInterval(timer); timer = null; }
+            if (base !== null) { document.title = base; base = null; }
+          }
+          document.addEventListener("visibilitychange", function () { if (!document.hidden) stop(); });
+          window.addEventListener("focus", stop);
+          return {
+            ask: function () {
+              try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
+            },
+            notify: function (text) {
+              try {
+                if (!document.hidden) return;
+                stop();
+                base = document.title;
+                timer = setInterval(function () { flip = !flip; document.title = flip ? text : base; }, 1200);
+                setTimeout(stop, 60000);
+                if ("Notification" in window && Notification.permission === "granted") {
+                  new Notification("Marvel Champions", { body: text, tag: "mc-turn" });
+                }
+              } catch (e) {}
+            }
+          };
+        })();
+
+        // "Let me see the board." Everything that floats over the table — the
+        // prompt stage, the hover preview, the log drawer, toasts, the phase
+        // beat — goes away for as long as you ask for it, and comes straight
+        // back. Deliberately NOT a dismiss: nothing is answered, nothing is
+        // closed, and the table stays inert underneath, so a prompt cannot be
+        // skipped by looking past it. See css/v2/06-board.css.
+        //
+        // Three independent sources, one class: hold Alt, press and hold the
+        // button inside a prompt, or latch it from the board bar.
+        window.mcPeek = (function () {
+          var keyHeld = false, btnHeld = false, latched = false, on = false;
+
+          function apply() {
+            var next = keyHeld || btnHeld || latched;
+            if (next === on) return;
+            on = next;
+            document.documentElement.classList.toggle("mc-peek", on);
+            guard(on);
+          }
+
+          // "See board" gets out of the way the instant it is pressed, so the click that
+          // finishes that same tap lands on whatever the board had underneath it. That was
+          // harmless while every click on the table was swallowed; now that some are let
+          // through, the tap that starts a peek would also press what it uncovered. One
+          // click after a press on the control is not a click the player made.
+          var afterPeekPress = false;
+          document.addEventListener("pointerdown", function (e) {
+            var t = e.target;
+            afterPeekPress = !!(t && t.closest && t.closest(".peek-hold"));
+          }, true);
+
+          // While peeking, the table under a prompt takes the pointer again
+          // (css: :root.mc-peek .board__table.is-busy) so it can be hovered
+          // for card previews and, on a short screen, scrolled to the hand.
+          // Hovered and scrolled, never answered: a click that lands on the
+          // busy table is stopped here, in the capture phase on the document,
+          // which is ahead of Blazor's own delegated listener. Only clicks -
+          // pointerup must still reach the document for the hold to release,
+          // and a long-press pin on touch is a read, not an action.
+          function swallow(e) {
+            var t = e.target;
+            if (!t || !t.closest) return;
+            if (afterPeekPress) {
+              afterPeekPress = false;
+              e.stopImmediatePropagation();
+              e.preventDefault();
+              return;
+            }
+            // Changing WHICH board is on screen is a look, not an answer: at a table the
+            // thing you most need to check mid-prompt is a team-mate's board, and the seat
+            // strip was being swallowed along with everything else. Opted in per control,
+            // so nothing that touches game state gets through by sitting nearby.
+            if (t.closest("[data-peek-through]")) return;
+            if (t.closest(".board__table.is-busy")) {
+              e.stopImmediatePropagation();
+              e.preventDefault();
+            }
+          }
+          var guarded = ["click", "dblclick", "auxclick"];
+          function guard(v) {
+            guarded.forEach(function (n) {
+              if (v) document.addEventListener(n, swallow, true);
+              else document.removeEventListener(n, swallow, true);
+            });
+          }
+
+          function typing(t) {
+            if (!t) return false;
+            var n = (t.tagName || "").toLowerCase();
+            return n === "input" || n === "textarea" || n === "select" || t.isContentEditable;
+          }
+
+          // Alt rather than the space bar: space is how a keyboard user presses
+          // the focused button, and the board keeps focus on a button most of
+          // the time. Taking it globally would have cost more than it gave.
+          document.addEventListener("keydown", function (e) {
+            if (e.key !== "Alt" || e.repeat || keyHeld || typing(e.target)) return;
+            // Windows browsers move focus to the menu bar on a bare Alt press.
+            e.preventDefault();
+            keyHeld = true; apply();
+          });
+          document.addEventListener("keyup", function (e) {
+            if (e.key !== "Alt") return;
+            keyHeld = false; apply();
+          });
+          // Alt-Tab never delivers the keyup, which would leave the board
+          // peeking for good. The latch survives — it was asked for, and the
+          // control to undo it stays on screen.
+          window.addEventListener("blur", function () {
+            keyHeld = false; apply();
+            release();
+          });
+
+          // The button that starts a hold is INSIDE the panel the hold hides,
+          // so the moment it goes it stops being hit-testable: its own
+          // pointerup lands on whatever is underneath, and pointerleave can
+          // fire the instant it hides and end the hold before it began. So the
+          // release is owned here, on the document, where it always arrives.
+          function release() {
+            document.removeEventListener("pointerup", release);
+            document.removeEventListener("pointercancel", release);
+            btnHeld = false; apply();
+          }
+
+          return {
+            hold: function (v) {
+              if (!v) { release(); return; }
+              if (btnHeld) return;
+              btnHeld = true; apply();
+              document.addEventListener("pointerup", release);
+              document.addEventListener("pointercancel", release);
+            },
+            latch: function (v) { latched = !!v; apply(); },
+            clear: function () { keyHeld = latched = false; release(); },
+            // Separate from the peek itself: the hover preview is the one
+            // overlay that arrives uninvited, so it also has an off switch in
+            // Settings. Read at board mount by Game/V2/GameSettings.razor.
+            hoverPreview: function (v) {
+              if (v) { delete document.documentElement.dataset.hoverPeek; }
+              else { document.documentElement.dataset.hoverPeek = "off"; }
+            }
+          };
+        })();
+
+        // Zoom mode: a tap on any card opens it big instead of acting on it. Long press
+        // does the same, but on a phone it also raises the browser's own image menu, and
+        // nobody guesses a long press anyway. Captured on the document, ahead of Blazor's
+        // delegated listener, so no zone needs wiring; a tap on anything without card art
+        // (End turn, the bar) goes through untouched.
+        window.mcZoom = (function () {
+          var ref = null, on = false;
+          function tap(e) {
+            var t = e.target;
+            if (!ref || !t || !t.closest || t.closest(".peek")) return;
+            var el = t.closest(".card-obj, [data-peek]");
+            if (!el) return;
+            var img = el.querySelector("img");
+            var src = img && img.getAttribute("src");
+            if (!src) return;
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            var wide = !!el.closest(".card--wide") || (img.naturalWidth > img.naturalHeight);
+            ref.invokeMethodAsync("PinFromTap", src, el.getAttribute("aria-label") || "", wide);
+          }
+          return {
+            set: function (v, dotnet) {
+              v = !!v;
+              if (dotnet) ref = dotnet;
+              if (v === on) return;
+              on = v;
+              if (on) document.addEventListener("click", tap, true);
+              else document.removeEventListener("click", tap, true);
+              document.documentElement.classList.toggle("mc-zoom", on);
+            }
+          };
+        })();
+
+        // A long press on a card is the in-game zoom, so the browser's image menu must
+        // not answer it too. Card.razor already cancelled the event, but the strips and
+        // rows that draw their own art did not.
+        document.addEventListener("contextmenu", function (e) {
+          var t = e.target;
+          if (t && t.closest && t.closest(".card-obj, [data-peek]")) e.preventDefault();
+        });
+
+        // One object. current/set belong here rather than in their own
+        // assignment further up: a second `window.mcUi = {...}` would replace
+        // this one wholesale and take the hover-preview helpers with it.
+        window.mcUi = {
+          // Which presentation layer resolved, read back by
+          // Services/UiVersionService.cs.
+          current: function () { return resolved; },
+
+          // Switching reloads, because the stylesheet set is chosen before
+          // Blazor boots and there is no swapping it underneath a running app
+          // without a flash. The ?ui= param is dropped on the way out so the
+          // stored preference is the only thing steering the next visit, and
+          // the rest of the URL survives — a switch mid-game comes back to
+          // the same game.
+          set: function (v) {
+            if (v !== "v1" && v !== "v2") return;
+            store("mc-ui", v);
+            var u = new URL(location.href);
+            u.searchParams.delete("ui");
+            // Signed in, the account must have the new value before the reload, or the next
+            // load pulls the old one back. Never wait more than 3 seconds on it.
+            var gone = false;
+            var go = function () { if (gone) return; gone = true; location.href = u.toString(); };
+            var s = window.mcAccountSettings;
+            if (s && s.flushNow) { s.flushNow().then(go, go); setTimeout(go, 3000); } else go();
+          },
+
+          viewportWidth: function () { return window.innerWidth || 0; },
+          // Where a card actually is, so a preview can sit beside the card
+          // instead of chasing the cursor around inside it.
+          // Same idea for elements rendered in a loop, where a single Blazor
+          // @ref cannot address each one: find the nearest [data-peek] under
+          // the pointer and measure that.
+          rectAround: function (x, y) {
+            var el = document.elementFromPoint(x, y);
+            var box = el && el.closest ? el.closest('[data-peek]') : null;
+            if (!box) return null;
+            var r = box.getBoundingClientRect();
+            return { x: r.x, y: r.y, w: r.width, h: r.height };
+          },
+          rectOf: function (el) {
+            if (!el) return null;
+            var r = el.getBoundingClientRect();
+            return { x: r.x, y: r.y, w: r.width, h: r.height };
+          },
+          // The card menu opens at the pointer. Once it has a size, keep it on
+          // screen - up or left of the pointer when there is no room below or
+          // right - and put focus on its first item; arrows move between items.
+          placeMenu: function (el) {
+            if (!el) return false;
+            var pad = 8, vw = window.innerWidth, vh = window.innerHeight;
+            var r = el.getBoundingClientRect();
+            var x = r.left, y = r.top;
+            if (x + r.width > vw - pad) x = Math.max(pad, x - r.width);
+            if (y + r.height > vh - pad) y = Math.max(pad, vh - pad - r.height);
+            el.style.left = x + "px";
+            el.style.top = y + "px";
+            var items = function () { return Array.prototype.slice.call(el.querySelectorAll('[role="menuitem"]')); };
+            if (!el.dataset.keys) {
+              el.dataset.keys = "1";
+              el.addEventListener("keydown", function (e) {
+                var list = items(); if (!list.length) return;
+                var i = list.indexOf(document.activeElement);
+                var next = e.key === "ArrowDown" ? (i + 1) % list.length
+                         : e.key === "ArrowUp" ? (i <= 0 ? list.length - 1 : i - 1)
+                         : e.key === "Home" ? 0
+                         : e.key === "End" ? list.length - 1 : -1;
+                if (next < 0) return;
+                e.preventDefault();
+                list[next].focus();
+              });
+            }
+            var first = items()[0];
+            try { (first || el).focus({ preventScroll: true }); } catch (e) { }
+            return true;
+          },
+          // A read-only field holding a link to hand to someone: touching it
+          // should offer the whole link, not put a caret in the middle of it.
+          // The fallback for a browser that refuses the clipboard.
+          // A conversation reads from the bottom. Called after a message lands,
+          // so the newest line is the one you are looking at.
+          scrollToEnd: function (el) {
+            if (!el) return false;
+            el.scrollTop = el.scrollHeight;
+            return true;
+          },
+          // Formatting buttons on a deck's notes. Both put the caret back where the
+          // player was, and hand the new text to the caller's binding.
+          wrapSelection: function (el, mark) {
+            if (!el || el.value === undefined) return null;
+            var s = el.selectionStart, e = el.selectionEnd, v = el.value;
+            // Marks go against the words, not the spaces around them.
+            while (s < e && /\s/.test(v[s])) s++;
+            while (e > s && /\s/.test(v[e - 1])) e--;
+            var n = v.slice(0, s) + mark + v.slice(s, e) + mark + v.slice(e);
+            if (el.maxLength > 0 && n.length > el.maxLength) return v;
+            el.value = n;
+            el.focus();
+            el.setSelectionRange(s + mark.length, e + mark.length);
+            return n;
+          },
+          prefixLines: function (el, prefix) {
+            if (!el || el.value === undefined) return null;
+            var v = el.value, s = v.lastIndexOf('\n', el.selectionStart - 1) + 1, e = el.selectionEnd;
+            var lines = v.slice(s, e).split('\n');
+            var done = lines.map(function (l) { return l.indexOf(prefix) === 0 ? l : prefix + l; }).join('\n');
+            var n = v.slice(0, s) + done + v.slice(e);
+            if (el.maxLength > 0 && n.length > el.maxLength) return v;
+            el.value = n;
+            el.focus();
+            el.setSelectionRange(s + done.length, s + done.length);
+            return n;
+          },
+          selectAll: function (el) {
+            if (!el || !el.select) return false;
+            try { el.select(); el.setSelectionRange(0, 4096); } catch (e) { }
+            return true;
+          },
+          // Keyboard play depends on keydown reaching the board root, and a
+          // re-render that removes the focused button drops focus to <body>,
+          // which is outside it. Pull focus back whenever it has fallen out of
+          // the given element, but never steal it from something the player is
+          // actually using.
+          keepFocus: function (el) {
+            if (!el) return false;
+            var a = document.activeElement;
+            if (a && a !== document.body && el.contains(a)) return false;
+            try { el.focus({ preventScroll: true }); } catch (e) { return false; }
+            return true;
+          },
+          // A villain whose art file is not on the server has to lie face down
+          // like any other card we have no picture for. A broken image is not
+          // a card. Blazor's @onerror does not fire for an img (the error
+          // event does not bubble), so the tiles wire this inline instead.
+          artMissing: function (img) {
+            var card = img && img.closest ? img.closest('.rotate__card') : null;
+            if (card) card.classList.add('is-down');
+          }
+        };
+      })();
+    </script>
+    <link rel="preload" href="fonts/big-shoulders-display-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link href="MarvelChampions.Web.Client.styles.css" rel="stylesheet" />
+    <style>
+        /* ---------------------------------------------------------------
+           v1 splash. Scoped so it cannot touch v2 — see the switch above.
+           --------------------------------------------------------------- */
+        html:not([data-ui="v2"]) body {
+            background-color: #1a1a2e;
+            color: #f0f0f0;
+        }
+        html:not([data-ui="v2"]) .loading-progress {
+            position: relative; width: 200px; height: 200px;
+        }
+        html:not([data-ui="v2"]) .loading-progress circle {
+            fill: none; stroke: #ED1D24; stroke-width: 0.7rem;
+            transform-origin: 50% 50%; transform: rotate(-90deg);
+        }
+        html:not([data-ui="v2"]) .loading-progress circle:last-child {
+            stroke: #FFD700;
+            stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+            transition: stroke-dasharray 0.05s ease-in-out;
+        }
+        html:not([data-ui="v2"]) .splash-stage {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+        html:not([data-ui="v2"]) .loading-progress-text {
+            position: absolute; text-align: center; font-weight: bold; color: #FFD700;
+        }
+        html:not([data-ui="v2"]) .loading-progress-text:after {
+            content: var(--blazor-load-percentage-text, "Loading");
+        }
+        html:not([data-ui="v2"]) .splash-v2 { display: none; }
+        html[data-ui="v2"] .splash-v1 { display: none; }
+
+        /* ---------------------------------------------------------------
+           v2 splash — the first paint a player ever sees, in the same
+           language as the app. Values are token-first with hard fallbacks,
+           because this has to hold even if css/v2 has not landed yet.
+           --------------------------------------------------------------- */
+        html[data-ui="v2"] body {
+            background: var(--g-0, #0B0A0A);
+            color: var(--ink-1, #F0EDE6);
+        }
+        html[data-ui="v2"] .splash-stage {
+            position: fixed; inset: 0;
+            display: grid;
+            grid-template-rows: 1fr auto;
+            padding: clamp(24px, 5vw, 64px);
+            background:
+                radial-gradient(120% 90% at 12% -8%, rgba(255,240,224,.085), transparent 58%),
+                radial-gradient(80% 70% at 8% 4%, rgba(155,120,219,.16), transparent 60%),
+                repeating-linear-gradient(90deg, rgba(255,255,255,.020) 0 1px, transparent 1px 3px),
+                repeating-linear-gradient(0deg,  rgba(0,0,0,.30) 0 1px, transparent 1px 3px),
+                linear-gradient(160deg, #201E1B 0%, #171614 42%, #0B0A0A 100%);
+        }
+        .splash2 { align-self: center; max-width: 640px; }
+        .splash2__eyebrow {
+            font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+            font-size: 9px; font-weight: 600; letter-spacing: .19em;
+            text-transform: uppercase; color: #948D82; margin-bottom: 14px;
+        }
+        .splash2__mark {
+            font-family: "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", sans-serif;
+            font-weight: 900; font-size: clamp(56px, 12vw, 132px); line-height: .78;
+            letter-spacing: -.015em; text-transform: uppercase; color: #F0EDE6;
+        }
+        .splash2__meter {
+            display: flex; align-items: center; gap: 16px; margin-top: 28px;
+        }
+        .splash2__rule {
+            flex: 1; height: 2px; background: #3A3630; position: relative; overflow: hidden;
+        }
+        .splash2__rule > i {
+            position: absolute; inset: 0 auto 0 0; display: block; background: #9B78DB;
+            width: var(--blazor-load-percentage, 0%);
+            transition: width .12s linear;
+        }
+        .splash2__pct {
+            font-family: "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", sans-serif;
+            font-weight: 800; font-size: 19px; font-variant-numeric: tabular-nums;
+            color: #B4AEA4; min-width: 4ch; text-align: right;
+        }
+        .splash2__pct:after { content: var(--blazor-load-percentage-text, "Loading"); }
+        .splash2__foot {
+            font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+            font-size: 10.5px; line-height: 1.5; color: #5D574E; max-width: 62ch;
+        }
+        .splash2__foot a { color: #948D82; }
+        @media (prefers-reduced-motion: reduce) {
+            .splash2__rule > i { transition: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app">
+      <div class="splash-stage">
+        <div class="splash-v1">
+        <h1 style="color: #ED1D24; margin-bottom: 20px; font-weight: bold; font-size: 1.75rem;">MARVEL CHAMPIONS — PLAY ONLINE</h1>
+        <svg class="loading-progress">
+            <circle r="40%" cx="50%" cy="50%" />
+            <circle r="40%" cx="50%" cy="50%" />
+        </svg>
+        <div class="loading-progress-text"></div>
+        <div style="max-width: 560px; margin-top: 28px; text-align: center; color: #aab2c8; font-size: 0.95rem; line-height: 1.6; padding: 0 20px;">
+            <p style="margin: 0 0 10px 0;">
+                Play the Marvel Champions card game in your browser against a real AI opponent —
+                free, no install, no signup. Pick a hero, face villains like Rhino, Klaw, and Ultron,
+                and battle through full games with the complete rules engine.
+            </p>
+            <p style="margin: 0; font-size: 0.85rem; color: #787e96;">
+                Looking for deck testing, win-rate statistics, and tier lists? Visit
+                this local host.
+                Unofficial fan project — not affiliated with Fantasy Flight Games or Marvel.
+            </p>
+        </div>
+        </div>
+
+        <div class="splash-v2 splash2">
+            <div class="splash2__eyebrow">Unofficial fan project</div>
+            <div class="splash2__mark">Marvel<br>Champions</div>
+            <div class="splash2__meter">
+                <span class="splash2__rule"><i></i></span>
+                <span class="splash2__pct"></span>
+            </div>
+        </div>
+        <div class="splash-v2 splash2__foot">
+            The card game, in your browser, against a real opponent. Free, no install, no signup.
+            
+            Not affiliated with Fantasy Flight Games or Marvel.
+        </div>
+      </div>
+    </div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="." class="reload">Reload</a>
+        <span class="dismiss">X</span>
+    </div>
+
+    <!--
+        PWA install chip + offline banner (Phase 6). Install chip
+        appears once when the browser fires beforeinstallprompt and is
+        dismissable; offline banner toggles on the browser's
+        online/offline events. Both driven by js/pwa.js.
+    -->
+    <div id="offline-banner" class="offline-banner" aria-hidden="true" aria-live="polite">
+        <span>You're offline. Gameplay needs a connection — we'll keep checking.</span>
+    </div>
+    <div id="install-chip" class="install-chip" aria-hidden="true">
+        <span class="install-chip-label">Install for a faster, full-screen experience</span>
+        <button type="button" class="install-chip-action">Install</button>
+        <button type="button" class="install-chip-dismiss" aria-label="Dismiss">×</button>
+    </div>
+
+    <!--
+        Game-log chip + expandable timeline (Phase 5). The chip
+        surfaces the latest event above the command deck so players
+        can audit "what just happened" without opening a full panel.
+        Tap chip → expand timeline overlay. Driven by js/log-chip.js.
+        Mobile-only.
+    -->
+    <div id="log-chip" class="log-chip" aria-hidden="true" role="button" tabindex="0">
+        <span class="log-chip-icon" aria-hidden="true">›</span>
+        <span class="log-chip-text">No events yet</span>
+    </div>
+    <div id="log-timeline" class="log-timeline" aria-hidden="true" role="dialog" aria-label="Recent events">
+        <div class="log-timeline-panel">
+            <div class="log-timeline-header">
+                <span>Recent events</span>
+                <button type="button" class="log-timeline-close" aria-label="Close" onclick="logChip.close()">×</button>
+            </div>
+            <ul class="log-timeline-list"></ul>
+        </div>
+    </div>
+
+    <!--
+        Intent bar (Phase 4). A persistent thin chip pinned above the
+        command deck that mirrors whatever prompt is currently open
+        ("Choose a target", "Pay resources"…). Driven by
+        js/intent-bar.js, styled in mobile.css. Mobile-only.
+    -->
+    <div id="intent-bar" class="intent-bar" aria-hidden="true" aria-live="polite">
+        <span class="intent-bar-pulse" aria-hidden="true"></span>
+        <span class="intent-bar-label">Awaiting your move</span>
+        <span class="intent-bar-detail" style="display:none;"></span>
+    </div>
+
+    <!--
+        Mobile card inspector sheet (Phase 3). Hidden until long-press
+        on a card. Styled in mobile.css; driven by js/card-inspector.js.
+        Lives at the page root so the bottom sheet can fix-position
+        above all Blazor content without z-index gymnastics.
+    -->
+    <div id="card-inspector-sheet" class="card-inspector-sheet" aria-hidden="true" role="dialog" aria-label="Card details">
+        <div class="card-inspector-grip" aria-hidden="true"></div>
+        <div class="card-inspector-content">
+            <div class="card-inspector-art">
+                <img class="card-inspector-image" alt="" />
+                <span class="card-inspector-cost" aria-hidden="true"></span>
+            </div>
+            <div class="card-inspector-meta">
+                <div class="card-inspector-name"></div>
+                <div class="card-inspector-type"></div>
+            </div>
+        </div>
+    </div>
+    <script src="_framework/blazor.webassembly.js"></script>
+    <script src="js/keyboard.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/sound-manager.js"></script>
+    <script src="js/touch-handler.js"></script>
+    <script src="js/board-fit.js"></script>
+    <script src="js/card-inspector.js"></script>
+    <script src="js/zone-drag.js"></script>
+    <script src="js/hand-drag.js"></script>
+    <script src="js/intent-bar.js"></script>
+    <script src="js/matchup-image.js"></script>
+    <script src="js/log-chip.js"></script>
+    <script src="js/pwa.js"></script>
+    <script src="js/performance-helpers.js"></script>
+    <script src="js/replay-helpers.js"></script>
+    <script src="js/replay-debug.js"></script>
+    <script src="js/achievement-helpers.js"></script>
+    <script src="js/autoplay-helpers.js"></script>
+    <script src="js/card-preview.js"></script>
+    <script src="js/card-upright.js"></script>
+    <script src="js/card-language.js"></script>
+    <script src="js/mobile-hover-gate.js"></script>
+    <script src="js/network-monitor.js"></script>
+    <script src="js/game-log.js"></script>
+    <script src="js/board-resize.js"></script>
+    <script src="js/coach.js"></script>
+    <script src="js/target-arrow.js"></script>
+    <script src="js/spotlight-keys.js"></script>
+
+    <!--
+        Ko-fi floating support button. Runs in both designs. It is a
+        third-party overlay that cannot be restyled, so it stays as-is, and it
+        stays hidden on /game routes: the board is sized to fit its viewport
+        exactly and a floating pill over it would cover cards.
+        v2's footer carries the same link as well.
+    -->
+    <script>
+      var kofi = document.createElement('script');
+      kofi.src = 'https://storage.ko-fi.com/cdn/scripts/overlay-widget.js';
+      document.head.appendChild(kofi);
+    </script>
+    <script>
+      // Helper to show/hide Ko-Fi widget based on current route
+      window.updateKofiVisibility = function() {
+        var kofiButton = document.querySelector('[id*="kofi-widget"]');
+        if (kofiButton) {
+          // Hidden wherever a board owns the whole viewport and puts controls
+          // along the bottom: the widget floats above them and silently eats
+          // the clicks in that corner. That is the live board (/game) and the
+          // replay viewer (/replay, /replay-viewer), which is the same board
+          // with a transport deck under it.
+          var path = window.location.pathname;
+          var overBoard = path.indexOf('/game') === 0 || path.indexOf('/replay') === 0;
+          kofiButton.style.display = overBoard ? 'none' : 'block';
+        }
+      };
+
+      // Wait for Blazor to initialize before drawing Ko-Fi widget
+      window.addEventListener('load', function() {
+        setTimeout(function() {
+          if (typeof kofiWidgetOverlay !== 'undefined') {
+            /* disabled */ void({
+              'type': 'floating-chat',
+              'floating-chat.donateButton.text': 'Support',
+              'floating-chat.donateButton.background-color': '#00b9fe',
+              'floating-chat.donateButton.text-color': '#fff',
+              'floating-chat.position': 'right'
+            });
+
+            // Adjust button position to avoid covering content
+            setTimeout(function() {
+              var kofiButton = document.querySelector('[id*="kofi-widget"]');
+              if (kofiButton && kofiButton.shadowRoot) {
+                var floatingChat = kofiButton.shadowRoot.querySelector('.floatingchat-container');
+                if (floatingChat) {
+                  floatingChat.style.bottom = '80px';
+                }
+              }
+              // Initial visibility check
+              window.updateKofiVisibility();
+
+              // Instrumentation. The widget is a third-party shadow root, so the
+              // only thing observable from out here is a click reaching the host
+              // element — which means "opened the panel", not "donated". Logged
+              // as a click anyway: it is the one intent signal this surface gives.
+              // Impressions are not logged; it is on every non-/game route, so
+              // its view count would just be the page-view count.
+              if (kofiButton && !kofiButton.dataset.mcTracked) {
+                kofiButton.dataset.mcTracked = '1';
+                kofiButton.addEventListener('click', function () {
+                  try {
+                    // Resolved against <base href> so a deep SPA route such as
+                    // /cycle/1 does not post to /cycle/api/support/event.
+                    fetch(new URL('api/support/event', document.baseURI), {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ surface: 'kofi-widget', kind: 'click' }),
+                      keepalive: true
+                    }).catch(function () {});
+                  } catch (e) { /* never let measurement break the widget */ }
+                });
+              }
+            }, 1000);
+          }
+        }, 2000);
+      });
+    </script>
+</body>
+
+</html>

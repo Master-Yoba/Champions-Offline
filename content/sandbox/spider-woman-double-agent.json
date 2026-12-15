@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "spider-woman-double-agent",
+  "name": "Spider-Woman Double Agent",
+  "group": "Spider-Woman",
+  "description": "Jessica Drew in alter-ego form: use her action to look at the top card of your deck or the encounter deck (once per round).",
+  "setup": {
+    "identity": "spider-woman",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 3,
+  "form": "alter-ego"
+}

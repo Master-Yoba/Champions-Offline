@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "captain-america-wonder",
+  "name": "Captain America ally costs",
+  "group": "Captain America",
+  "description": "Captain America controlled mechanic check.",
+  "setup": {
+    "identity": "captain-america",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 13,
+  "form": "hero",
+  "hand": [
+    "01088"
+  ],
+  "allies": [
+    "03014"
+  ],
+  "supports": [
+    "03019"
+  ],
+  "encounterTop": [
+    "01186",
+    "01109"
+  ]
+}

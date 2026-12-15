@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "vision-mass-form",
+  "name": "Vision: mass forms and Ultron's Drones",
+  "group": "Vision",
+  "description": "Vision against Rhino, Intangible, with his nemesis Ultron engaged with you and Ultron Drones in play. Intangible cannot attack or defend and takes 2 less damage from each attack. Use Density Manipulation on Vision to flip the mass form to Dense (+2 ATK and DEF) and draw a card. When Ultron attacks you in the villain phase, the top card of your deck enters play facedown as a Drone minion engaged with you.",
+  "setup": {
+    "identity": "vision",
+    "scenario": "rhino",
+    "modules": ["bomb_scare"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": ["26008", "01088", "01089", "01090"],
+  "minions": ["26029"],
+  "environments": ["26031"],
+  "encounterTop": ["01104", "01104", "01104", "01104"]
+}

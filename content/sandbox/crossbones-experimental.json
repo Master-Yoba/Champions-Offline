@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "crossbones-experimental",
+  "name": "Crossbones Experimental Weapons",
+  "group": "Crossbones",
+  "description": "Attack on Mount Athena one threat from completion: the villain phase advances to The Infinity Stone, which reveals the top card of the Experimental Weapons deck.",
+  "setup": {
+    "identity": "hulk",
+    "scenario": "crossbones",
+    "modules": [
+      "hydra_assault",
+      "weap_master",
+      "legions_of_hydra"
+    ]
+  },
+  "seed": 4,
+  "form": "hero",
+  "mainSchemeThreat": 2,
+  "encounterTop": [
+    "04068"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "nebula-techniques",
+  "name": "Nebula, her Techniques and the Power Stone",
+  "group": "Nebula",
+  "description": "Nebula (I) holding the Power Stone with Cutthroat Ambition and Weapon Mastery attached: as she activates she resolves both Specials (1 threat, 1 damage) and discards them; Nebula's Ship gains an evasion counter as the villain phase begins.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "nebula",
+    "modules": ["space_pirates"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "villainAttachments": ["16094", "16097"],
+  "hand": ["01090", "01089"],
+  "encounterTop": ["01104", "01104", "01104"]
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "zola-test-counters",
+  "name": "Zola Test Counters",
+  "group": "Zola",
+  "description": "Two test counters on The Island of Dr. Zola and Black Cat held beneath Hydra Prison. End the turn: the third counter puts a minion into play and removes three; Zola's Mutate is revealed and attaches Neurological Implants.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "zola",
+    "modules": [
+      "under_attack"
+    ]
+  },
+  "seed": 5,
+  "form": "hero",
+  "mainSchemeCounters": {
+    "test": 2
+  },
+  "hand": [
+    "01088",
+    "01090"
+  ],
+  "encounterTop": [
+    "01104",
+    "04116",
+    "01107",
+    "04115",
+    "04119"
+  ]
+}

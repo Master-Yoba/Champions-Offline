@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "setup": {
+    "identity": "black-panther",
+    "scenario": "rhino"
+  },
+  "id": "black-panther-ancestral",
+  "name": "Ancestral Knowledge and Shuri",
+  "group": "Black Panther",
+  "description": "In alter-ego, play Ancestral Knowledge to recover up to three different card titles, or Shuri to search for an upgrade. Wakanda Forever variants share one title.",
+  "form": "alter-ego",
+  "hand": [
+    "01042",
+    "01041",
+    "01044",
+    "01044"
+  ],
+  "discardPile": [
+    "01043a",
+    "01043b",
+    "01088",
+    "01047"
+  ],
+  "supports": [
+    "01045"
+  ],
+  "minions": [],
+  "sideSchemes": []
+}

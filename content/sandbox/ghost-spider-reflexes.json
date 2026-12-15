@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "ghost-spider-reflexes",
+  "name": "Ghost-Spider: George Stacy and Dizzying Reflexes",
+  "group": "Ghost-Spider",
+  "description": "Ghost-Spider against Rhino, George Stacy in play, Ghost Kick and two Energy in hand. Use George Stacy to attach Ghost Kick facedown to him. Then thwart: after the basic power, Ghost Kick is offered from George Stacy as if from your hand; after it resolves, Dizzying Reflexes readies Ghost-Spider.",
+  "setup": {
+    "identity": "ghost-spider",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "mainSchemeThreat": 5,
+  "supports": [
+    "27007"
+  ],
+  "hand": [
+    "27002",
+    "01088",
+    "01088"
+  ]
+}

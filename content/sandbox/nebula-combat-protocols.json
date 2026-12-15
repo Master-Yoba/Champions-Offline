@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "nebula-combat-protocols",
+  "name": "Nebula: Combat Protocols",
+  "group": "Nebula",
+  "description": "Nebula in hero form against Rhino with Weapons Master and Unyielding Persistence in play: +1 ATK, +1 THW, retaliate 1 and stalwart. End the turn: at the start of her next turn Combat Protocols resolves both Specials in the order you choose (4 damage to an enemy, a tough status card), then discards both.",
+  "setup": {
+    "identity": "nebula",
+    "scenario": "rhino",
+    "modules": ["bomb_scare"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": ["22004", "01088", "01090"],
+  "upgrades": ["22007", "22006"],
+  "encounterTop": ["01104", "01104", "01104"]
+}

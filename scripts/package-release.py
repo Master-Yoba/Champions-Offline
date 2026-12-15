@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Cross-platform self-contained release packager for Marvel Champions: Offline Edition."""
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import tarfile
+import time
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def digest(path: Path) -> str:
+    return hashlib.file_digest(path.open('rb'), 'sha256').hexdigest()
+
+
+def dotnet_cmd() -> str:
+    if os.name != 'nt' and (ROOT / '.cache/dotnet/dotnet').exists():
+        return str(ROOT / 'scripts/dotnet.sh')
+    return 'dotnet'
+
+
+def run(args, **kwargs):
+    subprocess.run(args, cwd=ROOT, check=True, **kwargs)
+
+
+def write_zip(source_dir: Path, archive_path: Path, arc_prefix: str):
+    with zipfile.ZipFile(archive_path, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for p in sorted(source_dir.rglob('*')):
+            if p.is_file():
+                zf.write(p, f'{arc_prefix}/{p.relative_to(source_dir).as_posix()}')
+
+
+def package_assets_only(out_dir: Path, version: str):
+    out_dir.mkdir(parents=True, exist_ok=True)
+    archive = out_dir / f'champions-offline-card-assets-{version}.zip'
+    assets_root = ROOT / 'assets/mvp'
+    if not (assets_root / 'asset-map.json').exists():
+        raise SystemExit('assets/mvp/asset-map.json not found')
+    with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as zf:
+        for p in sorted(assets_root.rglob('*')):
+            if p.is_file():
+                zf.write(p, f'assets/mvp/{p.relative_to(assets_root).as_posix()}')
+    sha = digest(archive)
+    archive.with_suffix(archive.suffix + '.sha256').write_text(f'{sha}  {archive.name}\n')
+    print(f'Card assets archive: {archive} ({archive.stat().st_size:,} bytes, sha256={sha})')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rid', choices=['linux-x64', 'win-x64'], default='linux-x64')
+    parser.add_argument('--version', default='dev')
+    parser.add_argument('--out-dir', default='.local/releases')
+    parser.add_argument('--with-art', action='store_true', help='Bundle assets/mvp/cards/ inside the OS release archive')
+    parser.add_argument('--assets-only', action='store_true', help='Only build the standalone card-assets zip')
+    parser.add_argument('--frozen-client', action='store_true', help='Ship frozen client assemblies instead of rebuilding src/Client/')
+    args = parser.parse_args()
+
+    out_dir = (ROOT / args.out_dir).resolve()
+    if args.assets_only:
+        package_assets_only(out_dir, args.version)
+        return
+
+    rebuilt = not args.frozen_client
+    run(['node', 'scripts/prepare-host-client.mjs'])
+    if rebuilt:
+        run(['python3', 'scripts/build-client.py'])
+    verify_cmd = ['python3', 'scripts/verify-project.py']
+    if not args.with_art:
+        verify_cmd.append('--no-art')
+    run(verify_cmd)
+
+    stage = ROOT / f'.local/release-stage-{args.rid}'
+    if stage.exists():
+        shutil.rmtree(stage)
+    stage.mkdir(parents=True)
+
+    dotnet = dotnet_cmd()
+    run([
+        dotnet, 'publish', 'src/Host/Host.csproj',
+        '-c', 'Release',
+        '-r', args.rid,
+        '--self-contained', 'true',
+        '-p:PublishSingleFile=false',
+        '--nologo',
+        '-o', str(stage / 'app'),
+    ])
+
+    current = json.loads((ROOT / 'vendor/client/current.json').read_text())
+    snapshot_id = current['snapshotId']
+    copy_paths = [
+        'vendor/client/current.json',
+        f'vendor/client/{snapshot_id}',
+        'assets/mvp/asset-map.json',
+        'content/mvp-manifest.json',
+        'content/coverage.csv',
+        'content/supported.json',
+        'content/identities.json',
+        'content/scenarios.json',
+        'content/decks.json',
+        'content/campaigns.json',
+        'content/card-corrections.json',
+        'content/cards',
+        'client-patches/bootstrap.mjs',
+        'client-patches/board-demo.js',
+        'client-patches/continuity.js',
+        '.local/host-client',
+        'docs/operations.md',
+        'docs/supported-content.md',
+    ]
+    if args.with_art:
+        copy_paths.append('assets/mvp/cards')
+    if rebuilt:
+        copy_paths.append('.local/rebuilt-client')
+    for extra in ('LICENSE', 'NOTICE'):
+        if (ROOT / extra).exists():
+            copy_paths.append(extra)
+
+    for rel in copy_paths:
+        src = ROOT / rel
+        dst = stage / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if src.is_dir():
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+        else:
+            shutil.copy2(src, dst)
+
+    if args.rid == 'win-x64':
+        shutil.copy2(ROOT / 'tools/Package/play.bat', stage / 'play.bat')
+    else:
+        launcher = stage / 'play.sh'
+        shutil.copy2(ROOT / 'tools/Package/play-offline.sh', launcher)
+        launcher.chmod(0o755)
+    shutil.copy2(ROOT / 'tools/Package/README.md', stage / 'README.md')
+
+    manifest = {
+        'schemaVersion': 1,
+        'platform': args.rid,
+        'version': args.version,
+        'snapshotId': snapshot_id,
+        'clientMode': 'rebuilt' if rebuilt else 'frozen',
+        'includesArt': args.with_art,
+        'builtAtUtc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+        'files': [],
+    }
+    for p in sorted(stage.rglob('*')):
+        if p.is_file():
+            manifest['files'].append({
+                'path': p.relative_to(stage).as_posix(),
+                'bytes': p.stat().st_size,
+                'sha256': digest(p),
+            })
+    (stage / 'package-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    name = f'champions-offline-{args.version}-{args.rid}'
+    if args.rid == 'win-x64':
+        archive = out_dir / f'{name}.zip'
+        write_zip(stage, archive, name)
+    else:
+        archive = out_dir / f'{name}.tar.gz'
+        with tarfile.open(archive, 'w:gz') as tar:
+            tar.add(stage, arcname=name)
+    sha = digest(archive)
+    archive.with_suffix(archive.suffix + '.sha256').write_text(f'{sha}  {archive.name}\n')
+    shutil.rmtree(stage)
+    print(f'Built {archive} ({archive.stat().st_size:,} bytes, sha256={sha})')
+
+
+if __name__ == '__main__':
+    main()

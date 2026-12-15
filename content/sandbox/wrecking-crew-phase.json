@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "wrecking-crew-phase",
+  "name": "Wrecking Crew villain phase",
+  "group": "The Wrecking Crew",
+  "description": "End the turn: Escaped Convict's boost moves the counter to Piledriver, who attacks after Wrecker; Held Hostage then attaches to Pile It On!.",
+  "setup": {"identity": "spider-man", "scenario": "wrecking-crew"},
+  "seed": 7,
+  "form": "hero",
+  "hand": [],
+  "encounterTop": ["07009", "07036"]
+}

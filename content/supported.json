@@ -1,0 +1,787 @@
+{
+  "schemaVersion": 2,
+  "packs": [
+    {
+      "code": "core",
+      "name": "Core Set"
+    },
+    {
+      "code": "gob",
+      "name": "The Green Goblin"
+    },
+    {
+      "code": "cap",
+      "name": "Captain America"
+    },
+    {
+      "code": "msm",
+      "name": "Ms. Marvel"
+    },
+    {
+      "code": "twc",
+      "name": "The Wrecking Crew"
+    },
+    {
+      "code": "thor",
+      "name": "Thor"
+    },
+    {
+      "code": "bkw",
+      "name": "Black Widow"
+    },
+    {
+      "code": "drs",
+      "name": "Doctor Strange"
+    },
+    {
+      "code": "hlk",
+      "name": "Hulk"
+    },
+    {
+      "code": "trors",
+      "name": "The Rise of Red Skull"
+    },
+    {
+      "code": "toafk",
+      "name": "The Once and Future Kang",
+      "playerCards": false
+    },
+    {
+      "code": "ant",
+      "name": "Ant-Man"
+    },
+    {
+      "code": "wsp",
+      "name": "Wasp"
+    },
+    {
+      "code": "qsv",
+      "name": "Quicksilver"
+    },
+    {
+      "code": "scw",
+      "name": "Scarlet Witch"
+    },
+    {
+      "code": "gmw",
+      "name": "The Galaxy's Most Wanted"
+    },
+    {
+      "code": "stld",
+      "name": "Star-Lord"
+    },
+    {
+      "code": "gam",
+      "name": "Gamora"
+    },
+    {
+      "code": "drax",
+      "name": "Drax"
+    },
+    {
+      "code": "vnm",
+      "name": "Venom"
+    },
+    {
+      "code": "mts",
+      "name": "The Mad Titan's Shadow"
+    },
+    {
+      "code": "nebu",
+      "name": "Nebula"
+    },
+    {
+      "code": "warm",
+      "name": "War Machine"
+    },
+    {
+      "code": "hood",
+      "name": "The Hood",
+      "playerCards": false
+    },
+    {
+      "code": "valk",
+      "name": "Valkyrie",
+      "playerCards": true
+    },
+    {
+      "code": "vision",
+      "name": "Vision",
+      "playerCards": true
+    },
+    {
+      "code": "sm",
+      "name": "Sinister Motives",
+      "playerCards": true
+    },
+    {
+      "code": "nova",
+      "name": "Nova",
+      "playerCards": true
+    },
+    {
+      "code": "ironheart",
+      "name": "Ironheart",
+      "playerCards": true
+    },
+    {
+      "code": "spiderham",
+      "name": "Spider-Ham",
+      "playerCards": true
+    },
+    {
+      "code": "spdr",
+      "name": "SP//dr",
+      "playerCards": true
+    },
+    {
+      "code": "mut_gen",
+      "name": "Mutant Genesis",
+      "playerCards": true
+    }
+  ],
+  "modularSets": [
+    "bomb_scare",
+    "masters_of_evil",
+    "under_attack",
+    "legions_of_hydra",
+    "the_doomsday_chair",
+    "goblin_gimmicks",
+    "a_mess_of_things",
+    "power_drain",
+    "running_interference",
+    "hydra_assault",
+    "weap_master",
+    "exper_weapon",
+    "hydra_patrol",
+    "temporal",
+    "mot",
+    "anachronauts",
+    "band_of_badoon",
+    "ship_command",
+    "galactic_artifacts",
+    "menagerie_medley",
+    "power_stone",
+    "space_pirates",
+    "kree_militant",
+    "black_order",
+    "armies_of_titan",
+    "children_of_thanos",
+    "infinity_gauntlet",
+    "legions_of_hel",
+    "frost_giants",
+    "enchantress",
+    "beasty_boys",
+    "brothers_grimm",
+    "crossfire_crew",
+    "mister_hyde",
+    "ransacked_armory",
+    "sinister_syndicate",
+    "state_of_emergency",
+    "streets_of_mayhem",
+    "wrecking_crew_modular",
+    "city_in_chaos",
+    "down_to_earth",
+    "symbiotic_strength",
+    "personal_nightmare",
+    "whispers_of_paranoia",
+    "guerrilla_tactics",
+    "sinister_assault",
+    "goblin_gear",
+    "osborn_tech",
+    "armadillo",
+    "zzzax",
+    "inheritors",
+    "ironspider_sinister",
+    "brotherhood",
+    "mystique",
+    "zero_tolerance",
+    "sentinels",
+    "acolytes",
+    "future_past"
+  ],
+  "identities": [
+    {
+      "identity": "spider-man",
+      "decks": [
+        "spider-man-justice-core"
+      ]
+    },
+    {
+      "identity": "she-hulk",
+      "decks": [
+        "she-hulk-aggression-core"
+      ]
+    },
+    {
+      "identity": "captain-marvel",
+      "decks": [
+        "captain-marvel-leadership-core"
+      ]
+    },
+    {
+      "identity": "iron-man",
+      "decks": [
+        "iron-man-aggression-core"
+      ]
+    },
+    {
+      "identity": "black-panther",
+      "decks": [
+        "black-panther-protection-core"
+      ]
+    },
+    {
+      "identity": "captain-america",
+      "decks": [
+        "captain-america-leadership"
+      ]
+    },
+    {
+      "identity": "ms-marvel",
+      "decks": [
+        "ms-marvel-protection"
+      ]
+    },
+    {
+      "identity": "thor",
+      "decks": [
+        "thor-aggression"
+      ]
+    },
+    {
+      "identity": "black-widow",
+      "decks": [
+        "black-widow-justice"
+      ]
+    },
+    {
+      "identity": "doctor-strange",
+      "decks": [
+        "doctor-strange-protection"
+      ]
+    },
+    {
+      "identity": "hulk",
+      "decks": [
+        "hulk-aggression"
+      ]
+    },
+    {
+      "identity": "hawkeye",
+      "decks": [
+        "hawkeye-leadership"
+      ]
+    },
+    {
+      "identity": "spider-woman",
+      "decks": [
+        "spider-woman-aggression-justice"
+      ]
+    },
+    {
+      "identity": "ant-man",
+      "decks": [
+        "ant-man-leadership"
+      ]
+    },
+    {
+      "identity": "wasp",
+      "decks": [
+        "wasp-aggression"
+      ]
+    },
+    {
+      "identity": "quicksilver",
+      "decks": [
+        "quicksilver-protection"
+      ]
+    },
+    {
+      "identity": "scarlet-witch",
+      "decks": [
+        "scarlet-witch-justice"
+      ]
+    },
+    {
+      "identity": "groot",
+      "decks": [
+        "groot-protection"
+      ]
+    },
+    {
+      "identity": "rocket",
+      "decks": [
+        "rocket-aggression"
+      ]
+    },
+    {
+      "identity": "star-lord",
+      "decks": [
+        "star-lord-leadership"
+      ]
+    },
+    {
+      "identity": "gamora",
+      "decks": [
+        "gamora-aggression"
+      ]
+    },
+    {
+      "identity": "drax",
+      "decks": [
+        "drax-protection"
+      ]
+    },
+    {
+      "identity": "venom",
+      "decks": [
+        "venom-justice"
+      ]
+    },
+    {
+      "identity": "spectrum",
+      "decks": [
+        "spectrum-leadership"
+      ]
+    },
+    {
+      "identity": "adam-warlock",
+      "decks": [
+        "adam-warlock-all"
+      ]
+    },
+    {
+      "identity": "nebula",
+      "decks": [
+        "nebula-justice"
+      ]
+    },
+    {
+      "identity": "war-machine",
+      "decks": [
+        "war-machine-leadership"
+      ]
+    },
+    {
+      "identity": "valkyrie",
+      "decks": [
+        "valkyrie-aggression"
+      ]
+    },
+    {
+      "identity": "vision",
+      "decks": [
+        "vision-protection"
+      ]
+    },
+    {
+      "identity": "ghost-spider",
+      "decks": [
+        "ghost-spider-protection"
+      ]
+    },
+    {
+      "identity": "spider-man-miles-morales",
+      "decks": [
+        "spider-man-miles-morales-justice"
+      ]
+    },
+    {
+      "identity": "nova",
+      "decks": [
+        "nova-aggression"
+      ]
+    },
+    {
+      "identity": "ironheart",
+      "decks": [
+        "ironheart-leadership"
+      ]
+    },
+    {
+      "identity": "spider-ham",
+      "decks": [
+        "spider-ham-justice"
+      ]
+    },
+    {
+      "identity": "spdr",
+      "decks": [
+        "spdr-protection"
+      ]
+    },
+    {
+      "identity": "colossus",
+      "decks": [
+        "colossus-protection"
+      ]
+    },
+    {
+      "identity": "shadowcat",
+      "decks": [
+        "shadowcat-aggression"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario": "rhino",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "klaw",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "ultron",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "risky-business",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "mutagen-formula",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "wrecking-crew",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 0
+    },
+    {
+      "scenario": "crossbones",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 3
+    },
+    {
+      "scenario": "absorbing-man",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "taskmaster",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "zola",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "red-skull",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "kang",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1,
+      "excludedModules": [
+        "infinity_gauntlet"
+      ]
+    },
+    {
+      "scenario": "drang",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "collector-infiltrate",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "collector-escape",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "nebula",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "ronan",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "ebony-maw",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "tower-defense",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1,
+      "excludedModules": [
+        "infinity_gauntlet"
+      ]
+    },
+    {
+      "scenario": "thanos",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "hela",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "loki",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "hood",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 7,
+      "modulesByRule": true,
+      "excludedModules": [
+        "infinity_gauntlet"
+      ]
+    },
+    {
+      "scenario": "sandman",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "venom",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "mysterio",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "sinister-six",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 0
+    },
+    {
+      "scenario": "venom-goblin",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "sabretooth",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "project-wideawake",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "master-mold",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "mansion-attack",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "magneto",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    }
+  ],
+  "clientModuleIds": {
+    "bomb_scare": "bomb-scare",
+    "masters_of_evil": "masters-of-evil",
+    "under_attack": "under-attack",
+    "legions_of_hydra": "legions-of-hydra",
+    "the_doomsday_chair": "doomsday-chair",
+    "goblin_gimmicks": "goblin-gimmicks",
+    "a_mess_of_things": "a-mess-of-things",
+    "power_drain": "power-drain",
+    "running_interference": "running-interference",
+    "hydra_assault": "hydra-assault",
+    "weap_master": "weapon-master",
+    "exper_weapon": "experimental-weapons",
+    "hydra_patrol": "hydra-patrol",
+    "temporal": "temporal",
+    "mot": "master-of-time",
+    "anachronauts": "anachronauts",
+    "band_of_badoon": "band-of-badoon",
+    "ship_command": "ship-command",
+    "galactic_artifacts": "galactic-artifacts",
+    "menagerie_medley": "menagerie-medley",
+    "power_stone": "power-stone",
+    "space_pirates": "space-pirates",
+    "kree_militant": "kree-militants",
+    "black_order": "black-order",
+    "armies_of_titan": "armies-of-titan",
+    "children_of_thanos": "children-of-thanos",
+    "infinity_gauntlet": "infinity-gauntlet",
+    "legions_of_hel": "legions-of-hel",
+    "frost_giants": "frost-giants",
+    "enchantress": "enchantress",
+    "beasty_boys": "beasty-boys",
+    "brothers_grimm": "brothers-grimm",
+    "crossfire_crew": "crossfires-crew",
+    "mister_hyde": "mister-hyde",
+    "ransacked_armory": "ransacked-armory",
+    "sinister_syndicate": "sinister-syndicate",
+    "state_of_emergency": "state-of-emergency",
+    "streets_of_mayhem": "streets-of-mayhem",
+    "wrecking_crew_modular": "wrecking-crew",
+    "city_in_chaos": "city-in-chaos",
+    "down_to_earth": "down-to-earth",
+    "symbiotic_strength": "symbiotic-strength",
+    "personal_nightmare": "personal-nightmare",
+    "whispers_of_paranoia": "whispers-of-paranoia",
+    "guerrilla_tactics": "guerilla-tactics",
+    "sinister_assault": "sinister-assault",
+    "goblin_gear": "goblin-gear",
+    "osborn_tech": "osborn-tech",
+    "armadillo": "armadillo",
+    "zzzax": "zzzax",
+    "inheritors": "the-inheritors",
+    "ironspider_sinister": "iron-spiders-sinister-six",
+    "brotherhood": "brotherhood",
+    "mystique": "mystique",
+    "zero_tolerance": "zero-tolerance",
+    "sentinels": "sentinels",
+    "acolytes": "acolytes",
+    "future_past": "future-past"
+  },
+  "clientModuleNames": {
+    "enchantress": "Enchantress (modular)",
+    "wrecking_crew_modular": "Wrecking Crew (modular)"
+  },
+  "alternativeSets": [
+    {
+      "set": "standard_ii",
+      "replaces": "standard",
+      "cardQuantities": {
+        "standard": {
+          "24049": 0,
+          "24049b": 0
+        },
+        "expert": {
+          "24049": 0,
+          "24049a": 0
+        }
+      }
+    },
+    {
+      "set": "expert_ii",
+      "replaces": "expert"
+    }
+  ]
+}

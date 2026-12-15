@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "kang-separate-areas",
+  "name": "Kang Separate Game Areas",
+  "group": "Kang",
+  "description": "Spider-Man and She-Hulk, multi-handed. Kang (I) with 1 health left. Spider-Man attacks (his tough status card is discarded) and ends his turn; She-Hulk changes to hero form and attacks: Kang (I) is defeated. At the end of her turn, the end of the phase, each player reveals a random stage 3A with its own Kang (II), in a game area of their own.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "kang",
+    "modules": [
+      "temporal"
+    ],
+    "seats": [
+      "she-hulk"
+    ]
+  },
+  "seed": 5,
+  "form": "hero",
+  "villainDamage": 99
+}

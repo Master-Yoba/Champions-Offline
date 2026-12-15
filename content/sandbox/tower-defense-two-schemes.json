@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "tower-defense-two-schemes",
+  "name": "Tower Defense: two main schemes",
+  "group": "Tower Defense",
+  "description": "Spider-Man in hero form in Tower Defense: Under Siege and The Armies of Thanos are both in play with Proxima Midnight and Corvus Glaive; Focused Defense starts on The Armies of Thanos and moves after the player phase; Avengers Tower starts with 1 damage.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "tower-defense",
+    "modules": ["armies_of_titan"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": ["01090"],
+  "encounterTop": ["01104", "01104", "01104"]
+}

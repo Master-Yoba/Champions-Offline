@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "immortal-klaw",
+  "name": "Thwart The \"Immortal\" Klaw",
+  "group": "Klaw",
+  "description": "Klaw II has 20 damage and The \"Immortal\" Klaw's +10 hit points (28 in all). Thwart the scheme's last threat: Klaw loses the 10 hit points, and with 20 damage on 18 he is defeated.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "klaw"
+  },
+  "villainStage": 2,
+  "villainDamage": 20,
+  "sideSchemes": [
+    {
+      "code": "01127",
+      "threat": 1
+    }
+  ],
+  "hand": [
+    "01090",
+    "01088",
+    "01005",
+    "01003"
+  ],
+  "minions": []
+}

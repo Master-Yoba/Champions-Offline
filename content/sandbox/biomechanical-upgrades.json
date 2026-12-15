@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "biomechanical-upgrades",
+  "name": "Biomechanical Upgrades",
+  "group": "Modular sets",
+  "description": "Choose between tied minions, then replace defeat with healing.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "rhino",
+    "modules": [
+      "the_doomsday_chair"
+    ]
+  },
+  "seed": 71,
+  "form": "hero",
+  "hand": [],
+  "minions": [
+    "01182",
+    "01182"
+  ],
+  "encounterTop": [
+    "01142",
+    "01185",
+    "01118"
+  ]
+}

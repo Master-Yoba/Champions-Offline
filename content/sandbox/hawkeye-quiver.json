@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "hawkeye-quiver",
+  "name": "Hawkeye Quiver",
+  "group": "Hawkeye",
+  "description": "Hawkeye's Bow and Quiver are in play. Use the Quiver to attach an Arrow from the top 5 cards, play it from the Quiver (it exhausts the Bow), then use Quick Draw to ready the Bow.",
+  "setup": {
+    "identity": "hawkeye",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "upgrades": [
+    "04002",
+    "04003"
+  ],
+  "hand": [
+    "01088",
+    "01089",
+    "01090"
+  ]
+}

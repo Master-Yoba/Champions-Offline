@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "melter",
+  "name": "Melter must be defended by an ally",
+  "group": "Modular sets",
+  "description": "Melter is engaged with you and Black Cat and Daredevil are ready. End your turn: when Melter attacks, you must defend with an ally.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "klaw"
+  },
+  "minions": [
+    "01132"
+  ],
+  "allies": [
+    "01002",
+    "01058"
+  ],
+  "encounterTop": [
+    "01186",
+    "01187"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "sabretooth-senator",
+  "name": "Sabretooth: Robert Kelly and Infiltration",
+  "group": "Mutant Genesis",
+  "description": "Spider-Man against Sabretooth with 1 threat left on Find the Senator, the Helicarrier in play and Infiltration on top of the deck. Thwart Find the Senator: Robert Kelly becomes your ally and The Injured Senator is the main scheme. End the turn: Infiltration is drawn, stays in hand, and you discard the Helicarrier. In the villain phase, an undefended attack deals its damage to Robert Kelly.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "sabretooth",
+    "modules": [
+      "brotherhood",
+      "mystique"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "sideSchemes": [
+    {
+      "code": "32065a",
+      "threat": 1
+    }
+  ],
+  "supports": [
+    "01092"
+  ],
+  "hand": [],
+  "playerDeckTop": [
+    "32082"
+  ],
+  "encounterTop": [
+    "32071",
+    "32071"
+  ]
+}

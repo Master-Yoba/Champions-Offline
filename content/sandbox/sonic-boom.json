@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "sonic-boom",
+  "name": "Sonic Boom: spend or exhaust",
+  "group": "Klaw",
+  "description": "Sonic Boom is the encounter card for this villain phase, and you hold Energy, Genius and Strength. End your turn: choose to spend energy, mental and physical, or to exhaust each character you control.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "klaw"
+  },
+  "hand": [
+    "01088",
+    "01089",
+    "01090",
+    "01003"
+  ],
+  "allies": [
+    "01002"
+  ],
+  "encounterTop": [
+    "01186",
+    "01187",
+    "01123"
+  ],
+  "minions": []
+}

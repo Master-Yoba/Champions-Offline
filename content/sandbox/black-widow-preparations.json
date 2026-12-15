@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "black-widow-preparations",
+  "name": "Black Widow Preparation responses",
+  "group": "Black Widow",
+  "description": "End the turn. Rhino's boost card is Frost Giant (1 icon and a stun): discard Target Acquired to cancel the stun, or Attacrobatics to cancel the icon and damage Rhino. Then Hydra Mercenary enters: Widow's Bite deals 2 and stuns it, and Widowmaker deals 1 more after each Preparation resolves.",
+  "setup": {
+    "identity": "black-widow",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "08004",
+    "01088"
+  ],
+  "upgrades": [
+    "08010",
+    "08006",
+    "08024",
+    "08009"
+  ],
+  "encounterTop": [
+    "06029",
+    "01101"
+  ]
+}

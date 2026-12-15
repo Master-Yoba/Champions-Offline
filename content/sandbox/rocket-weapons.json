@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "rocket-weapons",
+  "name": "Rocket Raccoon's Particle Cannon",
+  "group": "Rocket Raccoon",
+  "description": "Rocket Raccoon against Rhino with the Particle Cannon (2 charge counters) and Shocker engaged. Fire the cannon at Shocker: 4 damage defeats him with 1 excess, which overkill deals to Rhino, and \"Murdered You!\" offers to draw a card. The cannon keeps its last charge counter.",
+  "setup": {
+    "identity": "rocket",
+    "scenario": "rhino",
+    "modules": ["bomb_scare"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": ["01089"],
+  "upgrades": ["16036"],
+  "minions": ["01103"],
+  "encounterTop": ["01104", "01104"]
+}

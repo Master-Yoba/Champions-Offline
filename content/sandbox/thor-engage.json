@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "thor-engage",
+  "name": "Thor engage and allies",
+  "group": "Thor",
+  "description": "Defender of the Nine Realms discards Advance and puts Weapons Runner into play: Thor's response draws 2. Heimdall looks at the next encounter cards, Valkyrie damages a minion, Hall of Heroes gains glory and Battle Fury readies Thor after a basic attack defeats a minion.",
+  "setup": {
+    "identity": "thor",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "06003",
+    "06020",
+    "06012",
+    "01088",
+    "01089",
+    "01090"
+  ],
+  "supports": [
+    "06017"
+  ],
+  "upgrades": [
+    "06018"
+  ],
+  "encounterTop": [
+    "01186",
+    "01121",
+    "01104",
+    "01105"
+  ],
+  "mainSchemeThreat": 6
+}

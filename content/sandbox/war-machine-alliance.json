@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "war-machine-alliance",
+  "name": "War Machine: As One! (Alliance)",
+  "group": "War Machine",
+  "description": "War Machine and Star-Lord, multi-handed, against Rhino. War Machine (an Avenger) controls Cosmo (a Guardian ally) and holds As One!, an Alliance card: any player may help pay for it. Play it, pay with one card from your hand and one from Star-Lord's, then exhaust War Machine and Cosmo to deal their combined ATK to Rhino.",
+  "setup": {
+    "identity": "war-machine",
+    "scenario": "rhino",
+    "modules": ["bomb_scare"],
+    "seats": ["star-lord"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": ["23032", "01083"],
+  "allies": ["17020"],
+  "encounterTop": ["01104", "01104", "01104"]
+}

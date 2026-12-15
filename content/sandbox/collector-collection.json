@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "collector-collection",
+  "name": "Collector and The Collection",
+  "group": "Infiltrate the Museum",
+  "description": "Collector (I) with a card of yours in The Collection and Philosopher's Stone (Victory 0, 1 threat) in play: The Grand Collection's Hero Action returns the card to your discard pile; thwarting Philosopher's Stone sends it to the victory display and offers 2 cards.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "collector-infiltrate",
+    "modules": ["menagerie_medley"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "sideSchemes": [{ "code": "16129", "threat": 1 }],
+  "hand": ["01090", "01089"],
+  "encounterTop": ["01104", "01104", "01104"]
+}

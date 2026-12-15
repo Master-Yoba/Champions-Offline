@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "drang-milano",
+  "name": "Drang, the Milano and the Badoon Ship",
+  "group": "Brotherhood of Badoon",
+  "description": "Drang (I) with 5 threat on Terrestrial Invasion, Spatial Positioning (an amplify icon) in play and a Badoon Lieutenant patrolling: the main scheme cannot be thwarted, but its First Player Action exhausts the Milano to remove 3 threat. Drang's scheme resolves Charge Up on the Badoon Ship.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "drang",
+    "modules": ["band_of_badoon"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "mainSchemeThreat": 5,
+  "minions": ["16119"],
+  "sideSchemes": [{ "code": "16069" }],
+  "hand": ["01090", "01089"],
+  "encounterTop": ["01104", "01104", "01104"]
+}

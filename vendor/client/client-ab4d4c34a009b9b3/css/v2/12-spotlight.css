@@ -1,0 +1,1650 @@
+/* ==========================================================================
+   SPOTLIGHT — the full-width table, admin preview.
+
+   Everything here hangs off .board.is-spotlight, which BoardV2 sets when an admin
+   picks Spotlight in Settings > Table (stored under mc-board-theme). It draws the
+   classic markup plus a few Spotlight-only pieces (.spot-*), and re-lays it out:
+
+   - the log is a drawer opened from the Log button, so the table has the width
+   - a top bar: turn and phase left, the schemes as banners in the middle, the
+     encounter deck, Log and the menu on the right (the arena's tool bar)
+   - your column on the left: identity, health, hand, stats, then what your hero
+     can do as full-width buttons with number keys and the outcome on the right
+   - the villain centre stage with its minions to the left, your cards under it
+   - the hand fanned along the foot, the preview fixed at the right edge, End turn
+     bottom right
+
+   Desktop only (1280px and up). Below that the classic layout stands.
+   No literal colours: tokens and color-mix over tokens only (tools/ui/checks.sh).
+   ========================================================================== */
+
+/* The Spotlight-only pieces are not drawn by any other theme, and below 1280 Spotlight
+   is the classic board, so they hide there. */
+.spot-only { display: none; }
+.spot-end__sub { display: none; }
+.spot-enc { display: none; }
+
+@media (min-width: 1280px) {
+
+  .board.is-spotlight {
+    --spot-side-w: 236px;
+    --spot-right-w: 268px;
+    --spot-top-h: 76px;
+    --spot-card-w: calc(var(--stage-h) * var(--card-ratio));
+    /* how far the two scheme banners reach in over the villain's column, so they meet
+       in the middle of the table above it rather than either side of it */
+    --spot-meet: calc(var(--spot-card-w) / -2 - var(--s-5) + var(--s-2));
+    --spot-ring: var(--hero);
+    /* the rows are shared out of what is left under the top bar */
+    --board-avail: calc(100dvh - 150px - var(--board-outside, 0px));
+    --stage-h:      clamp(200px, calc(var(--board-avail) * .37), 360px);
+    --card-board-h: clamp(140px, calc(var(--board-avail) * .25), 236px);
+    --card-mini-h:  clamp(104px, calc(var(--board-avail) * .19), 176px);
+    --card-hand-h:  clamp(132px, calc(var(--board-avail) * .23), 212px);
+    grid-template-columns: minmax(0, 1fr);
+    background:
+      radial-gradient(46% 42% at 54% 30%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+      radial-gradient(80% 70% at 55% 45%, var(--g-2) 0%, var(--g-1) 55%, var(--g-0) 100%);
+  }
+
+  /* ----------------------------------------------------- log as a drawer -- */
+  .board.is-spotlight .rail {
+    grid-column: 1;
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: min(360px, 86vw);
+    transform: translateX(100%);
+    transition: transform var(--d-beat) var(--ease-out);
+    box-shadow: var(--e-sheet);
+  }
+  .board.is-spotlight.is-rail-open .rail { transform: none; }
+  .board.is-spotlight > .board__table { transition: margin-right var(--d-beat) var(--ease-out); }
+  .board.is-spotlight.is-rail-open > .board__table { margin-right: min(360px, 86vw); }
+  .board.is-spotlight .prompt-stage { inset: 0; }
+  .board.is-spotlight.is-rail-open .prompt-stage { inset: 0 min(360px, 86vw) 0 0; }
+  .board.is-spotlight .bar__tools { display: none; }
+
+  /* The tool bar (shared with Arena) and the encounter deck beside it. */
+  .board.is-spotlight .arena-tools { top: var(--s-3); right: var(--s-5); display: flex; align-items: center; gap: var(--s-2); }
+  .board.is-spotlight.is-rail-open .arena-tools { right: calc(min(360px, 86vw) + var(--s-5)); }
+  .board.is-spotlight .arena-tools { transition: right var(--d-beat) var(--ease-out); }
+  .board.is-spotlight .arena-tools__bar { background: var(--g-2); }
+  /* Invite viewers: beside the turn number, where the top bar has room. */
+  .board.is-spotlight .watch-float { right: auto; left: calc(var(--s-5) + 120px); top: var(--s-4); }
+  .board.is-spotlight .watch-float > .btn { display: none; }
+  .board.is-spotlight .spot-enc {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: 44px;
+    padding: 0 var(--s-3) 0 var(--s-2);
+    border: 0;
+    border-radius: 8px;
+    background: var(--g-2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    color: var(--ink-1);
+    font: inherit;
+    cursor: pointer;
+  }
+  .board.is-spotlight .spot-enc:disabled { cursor: default; }
+  .board.is-spotlight .spot-enc:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--line-3); }
+  .board.is-spotlight .spot-enc__back {
+    width: 22px; height: 30px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, var(--g-1)), var(--g-1));
+    box-shadow: inset 0 0 0 1px var(--line-3);
+  }
+  .board.is-spotlight .spot-enc__n {
+    font-family: var(--font-num);
+    font-weight: var(--wt-display);
+    font-size: 24px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .board.is-spotlight .spot-enc__l {
+    display: flex; flex-direction: column;
+    font-size: 9px; font-weight: var(--wt-label);
+    letter-spacing: var(--track-label); text-transform: uppercase;
+    color: var(--ink-3); text-align: left; line-height: 1.3;
+  }
+  .board.is-spotlight .spot-enc__l small { font-size: 10px; letter-spacing: 0; text-transform: none; font-weight: var(--wt-body); }
+
+  /* -------------------------------------------------------------- grid -- */
+  .board.is-spotlight > .board__table {
+    position: relative;
+    grid-template-columns:
+      [side] var(--spot-side-w)
+      [mid] minmax(0, 1fr)
+      [vil] auto
+      [rest] minmax(0, 1fr)
+      [right] var(--spot-right-w);
+    grid-template-rows:
+      [top] var(--spot-top-h)
+      [stage] minmax(min-content, auto)
+      [seats] auto
+      [zones] calc(var(--card-mini-h) + 34px)
+      [open] minmax(0, 1fr)
+      [hand] calc(var(--card-hand-h) * .9);
+    column-gap: var(--s-5);
+    row-gap: var(--s-3);
+    padding: var(--s-3) var(--s-5) 0;
+    /* clip, not hidden: the hand hangs off the foot by design, and a hidden overflow is
+       still a scroll box that a hovered card or a focus scrolls (the whole table jumped). */
+    overflow: clip;
+  }
+  .board.is-spotlight > .board__table > * { grid-row: auto; grid-column: auto; }
+  .board.is-spotlight .row1,
+  .board.is-spotlight .row2 { display: contents; }
+
+  /* ---------------------------------------------------------- top bar -- */
+  .board.is-spotlight .strip {
+    grid-row: top; grid-column: side;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 6px;
+    border: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .board.is-spotlight .strip__turn { font-size: 34px; padding: 0; }
+  .board.is-spotlight .strip__phase {
+    align-self: flex-start;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--hero);
+    color: var(--on-hero);
+  }
+  .board.is-spotlight .strip__phase--villain { background: var(--accent); color: var(--on-accent); }
+  .board.is-spotlight .strip__phase .icon { display: none; }
+  .board.is-spotlight :is(.strip__you, .strip__now, .strip__pick, .strip__spacer, .strip__counts) { display: none; }
+
+  .board.is-spotlight > .board__table > .cw-banner { grid-row: stage; grid-column: mid / right; align-self: start; justify-self: center; z-index: 3; }
+
+  /* The main scheme: a banner, its threat a big number over a segmented track. */
+  .board.is-spotlight .tracks {
+    grid-row: top; grid-column: mid;
+    justify-self: end;
+    margin-right: var(--spot-meet);
+    z-index: 1;
+    align-self: center;
+    display: flex;
+    gap: var(--s-3);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .board.is-spotlight .track-wrap {
+    padding: 8px 16px 8px 8px;
+    border-radius: 8px;
+    background: var(--g-2);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent), 0 8px 20px var(--scrim);
+    min-width: 0;
+  }
+  .board.is-spotlight .track-wrap + .track-wrap { border-top: 0; padding-top: 8px; }
+  .board.is-spotlight .track__body { grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3); align-items: center; }
+  .board.is-spotlight .track__art { height: 48px; width: auto; max-width: 70px; }
+  .board.is-spotlight .track__head { margin: 0; gap: var(--s-2); }
+  .board.is-spotlight .track__name { font-size: 19px; line-height: 1; }
+  .board.is-spotlight .track__count { align-items: baseline; }
+  .board.is-spotlight .track__count .counter__n { font-size: 30px; color: var(--accent-ink); }
+  .board.is-spotlight .track__bars { height: 5px; }
+
+  /* Side schemes and the encounter piles: the rest of the top bar. */
+  .board.is-spotlight .col3 {
+    grid-row: top; grid-column: rest;
+    justify-self: start;
+    margin-left: var(--spot-meet);
+    z-index: 1;
+    align-self: center;
+    max-height: var(--spot-top-h);
+    max-width: 100%;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    container-type: normal;
+  }
+
+  /* ------------------------------------------------------ centre stage -- */
+  .board.is-spotlight .stage {
+    grid-row: stage; grid-column: vil;
+    align-self: start;
+    display: grid;
+    grid-template-columns: var(--spot-card-w);
+    grid-template-rows: var(--stage-h) auto;
+    gap: 0;
+    padding-top: var(--s-2);
+  }
+  .board.is-spotlight .stage__id { display: none; }
+  .board.is-spotlight .stage__frame {
+    grid-column: 1; grid-row: 1;
+    width: var(--spot-card-w);
+    height: var(--stage-h);
+    overflow: visible;
+    border-radius: var(--r-card);
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--accent) 75%, transparent),
+      0 0 60px -12px var(--accent),
+      0 22px 44px var(--scrim-strong);
+  }
+  .board.is-spotlight .stage__art { top: 0; height: 100%; object-fit: cover; object-position: 50% 0; border-radius: var(--r-card); }
+  .board.is-spotlight .stage__frame::after { display: none; }
+  .board.is-spotlight .stage__attach-count { display: none; }
+  /* statuses: chips beside the card, on its left */
+  .board.is-spotlight .stage__markers {
+    top: var(--s-3);
+    right: calc(100% + var(--s-3));
+    left: auto;
+    align-items: flex-end;
+    max-width: 200px;
+  }
+  /* attachments: tucked tabs under the card, name and counters showing */
+  .board.is-spotlight .stage__attachments {
+    position: relative;
+    inset: auto;
+    grid-column: 1; grid-row: 2;
+    padding: 0 var(--s-2);
+    z-index: 1;
+  }
+  .board.is-spotlight .stage__attachments .attached { flex-direction: column; gap: 0; align-items: stretch; flex-wrap: nowrap; }
+  .board.is-spotlight .stage__attachments .attached__item,
+  .board.is-spotlight .enemy .attached__item,
+  .board.is-spotlight .zone .attached__item {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    min-height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--line-2);
+    border-top: 0;
+    border-radius: 0 0 6px 6px;
+    background: var(--g-3);
+    font-size: 11px;
+    font-weight: var(--wt-medium);
+    color: var(--ink-1);
+  }
+  .board.is-spotlight .stage__attachments .attached__item + .attached__item { margin-left: 6px; margin-right: -6px; }
+  .board.is-spotlight :is(.stage__attachments, .enemy, .zone) .attached__art { display: none; }
+  .board.is-spotlight :is(.stage__attachments, .enemy, .zone) .attached__name {
+    flex: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* health: a big round token at the card's right foot, the stats beside it */
+  .board.is-spotlight .stage__readout {
+    display: flex;
+    grid-column: 1; grid-row: 1;
+    align-self: end;
+    justify-self: end;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--s-2);
+    margin: 0 calc(var(--s-6) * -1) calc(var(--s-3) * -1) 0;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .board.is-spotlight .stage__hp {
+    position: relative;
+    inset: auto;
+    order: 2;
+    width: 82px; height: 82px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--g-1);
+    box-shadow: 0 0 0 3px var(--hp-villain), 0 8px 18px var(--scrim-strong);
+    pointer-events: auto;
+  }
+  .board.is-spotlight .stage__hp .counter { flex-direction: column; align-items: center; gap: 0; }
+  .board.is-spotlight .stage__hp .counter__n { font-size: 36px; line-height: .9; }
+  .board.is-spotlight .stage__hp .ticks { display: none; }
+  .board.is-spotlight .stage__hp .consequence {
+    position: absolute; top: 100%; left: 50%; transform: translate(-50%, 6px);
+    white-space: nowrap;
+  }
+  .board.is-spotlight .stage__stats {
+    position: relative;
+    inset: auto;
+    order: 1;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    pointer-events: auto;
+  }
+  .board.is-spotlight .stage__stats .stat {
+    width: auto;
+    padding: 2px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--scrim-strong);
+  }
+
+  .board.is-spotlight .col3__zones { display: flex; gap: var(--s-3); align-items: center; }
+  .board.is-spotlight .col3__list { display: flex; gap: var(--s-3); align-items: center; }
+  .board.is-spotlight .col3__none { display: none; }
+  .board.is-spotlight .col3 .side-item {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px 6px 6px;
+    border-radius: 8px;
+    background: var(--g-2);
+    box-shadow: inset 0 0 0 1px var(--line-2), 0 8px 20px var(--scrim);
+    max-width: 280px;
+  }
+  .board.is-spotlight .col3 .side { border: 0; padding: 0; gap: var(--s-2); align-items: center; }
+  .board.is-spotlight .col3 .side__art { width: 64px; height: 44px; object-fit: cover; border-radius: 4px; }
+  .board.is-spotlight .col3 .side__name { font-size: 14px; font-weight: var(--wt-strong); }
+  .board.is-spotlight .col3 .side__threat { font-size: 24px; color: var(--accent-ink); }
+  .board.is-spotlight .col3 .side--crisis { box-shadow: none; }
+  .board.is-spotlight .col3 .side-item:has(.side--crisis) { box-shadow: inset 0 0 0 1px var(--crisis), 0 8px 20px var(--scrim); }
+  .board.is-spotlight .col3 .side__attached { display: none; }
+  .board.is-spotlight .col3 .stacks { display: flex; gap: var(--s-2); }
+  .board.is-spotlight .col3 .stacks__item--pile,
+  .board.is-spotlight .col3 .stacks__item--top { display: none; }
+
+  /* --------------------------------------------- minions, left of the villain */
+  .board.is-spotlight .enemies {
+    grid-row: stage; grid-column: mid;
+    justify-self: end;
+    align-self: start;
+    display: flex;
+    flex-direction: row-reverse;
+    gap: var(--s-4);
+    max-width: 100%;
+    overflow: visible hidden;
+    padding: calc(var(--s-5) + 4px) 0 0;
+    margin: 0;
+  }
+  .board.is-spotlight .enemies__label {
+    position: absolute;
+    top: 0; right: 0;
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+  .board.is-spotlight .enemies { position: relative; }
+  .board.is-spotlight .enemies__empty { align-self: center; color: var(--ink-3); }
+  .board.is-spotlight .enemy__trait { display: none; }
+  .board.is-spotlight .enemy__name { font-size: 13px; }
+  /* enemies past what the column holds still scroll sideways, the newest nearest the villain */
+  .board.is-spotlight .citymap { grid-row: stage; grid-column: rest; align-self: start; }
+
+  /* the board pick's question floats over the top of the stage row */
+  .board.is-spotlight > .board__table > .prompt-hint {
+    grid-row: stage; grid-column: mid / right;
+    justify-self: center;
+    align-self: start;
+    width: max-content;
+    max-width: min(100%, 680px);
+    margin: 0;
+    z-index: 8;
+  }
+
+  /* --------------------------------------------------- your play area -- */
+  .board.is-spotlight > .board__table > .seats { grid-row: seats; grid-column: mid / right; }
+  .board.is-spotlight .row3 {
+    grid-row: zones; grid-column: mid / right;
+    display: flex;
+    gap: var(--s-5);
+    align-items: flex-start;
+    min-width: 0;
+  }
+  .board.is-spotlight .row3 .zones { flex: 1; min-width: 0; }
+  .board.is-spotlight .row3 .identity-wrap--mob { display: none; }
+  /* deck and discard are in your column; the hero's own piles (Sense, Weather) stay here */
+  .board.is-spotlight .mystacks > .stacks__item--deck,
+  .board.is-spotlight .mystacks > .stacks__item--deck + .stacks__item { display: none; }
+  .board.is-spotlight .mystacks:not(:has(> .stacks__item:not(.stacks__item--deck):nth-of-type(n+3))) { display: none; }
+
+  /* exhausted cards: turned and dimmed */
+  .board.is-spotlight .zone .card-obj.card-obj--exhausted,
+  .board.is-spotlight .enemy .card-obj.card-obj--exhausted { filter: brightness(.72) saturate(.8); }
+
+  /* ------------------------------------------------------------- hand -- */
+  .board.is-spotlight > .board__table > .hand {
+    grid-row: hand; grid-column: mid / right;
+    align-self: start;
+    justify-self: center;
+    min-height: 0;
+    overflow: visible;
+    z-index: 4;
+  }
+  .board.is-spotlight .hand .hand__card .card-obj { transition: transform var(--d-quick) var(--ease-out), box-shadow var(--d-quick) var(--ease-out); }
+  .board.is-spotlight .hand .hand__card:hover { z-index: 5; }
+  .board.is-spotlight .hand .hand__card:hover .card-obj { transform: translateY(-28px) scale(1.06); box-shadow: 0 0 0 2px var(--hero), var(--e-lift); }
+  .board.is-spotlight .hand__meta { display: none; }
+
+  /* The preview: one fixed spot at the right edge, never beside the pointer. */
+  .board.is-spotlight .peek--hover,
+  .board.is-spotlight .peek--hover.peek--left {
+    --peek-w: calc(var(--spot-right-w) - var(--s-2));
+    --peek-h: calc(var(--peek-w) / .689);
+    left: auto;
+    right: var(--s-5);
+    top: calc(var(--spot-top-h) + var(--s-5));
+    transform: none;
+  }
+  .board.is-spotlight .peek--hover.peek--wide { --peek-h: calc(var(--peek-w) * .689); }
+  .board.is-spotlight.is-rail-open .peek--hover { right: calc(min(360px, 86vw) + var(--s-5)); }
+
+  /* ------------------------------------------- End turn, bottom right -- */
+  .board.is-spotlight > .board__table > .board__bar {
+    grid-row: open / -1; grid-column: right;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: var(--s-2);
+    padding: 0 0 var(--s-5);
+    background: none;
+    border: 0;
+    position: relative;
+    z-index: 5;
+  }
+  .board.is-spotlight .board__bar .bar__res { display: flex; order: -1; justify-content: flex-start; flex-wrap: wrap; }
+  .board.is-spotlight .board__bar .bar__res::before {
+    content: "Resources in hand";
+    flex-basis: 100%;
+    font-size: var(--fs-micro);
+    font-weight: var(--wt-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .board.is-spotlight .board__bar > .btn--primary,
+  .board.is-spotlight .board__bar .bar__go .btn--primary {
+    min-height: 62px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--hero);
+    color: var(--on-hero);
+    font-family: var(--font-display);
+    font-size: 22px;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: 0 10px 24px var(--scrim);
+  }
+  .board.is-spotlight .board__bar > .btn--primary .icon { display: none; }
+  .board.is-spotlight .board__bar > .btn--primary:disabled { opacity: .45; }
+  .board.is-spotlight .spot-end__sub {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    font-weight: var(--wt-strong);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .board.is-spotlight .board__bar > .undo { align-self: flex-end; }
+  .board.is-spotlight .board__bar :is(.bar__go, .bar__ask) { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-2); }
+
+  /* ------------------------------------------------ your column, left -- */
+  .board.is-spotlight .identity-wrap--desk {
+    grid-row: stage; grid-column: side;
+    align-self: start;
+    display: block;
+    height: 150px;
+    margin: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .board.is-spotlight .identity-wrap--desk .powers,
+  .board.is-spotlight .identity-wrap--desk .identity > :not(.identity__card),
+  .board.is-spotlight .identity-wrap--desk .identity__form { display: none; }
+  .board.is-spotlight .identity-wrap--desk .identity { width: 100%; height: 150px; }
+  .board.is-spotlight .identity-wrap--desk .identity__card { width: 100%; height: 100%; }
+  .board.is-spotlight .identity-wrap--desk .card {
+    --card-h: 150px;
+    width: 100%;
+    height: 150px;
+  }
+  .board.is-spotlight .identity-wrap--desk .card-obj {
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--line-2), var(--e-card);
+  }
+  .board.is-spotlight .identity-wrap--desk .card__img { object-fit: cover; object-position: 50% 18%; }
+  .board.is-spotlight .identity-wrap--desk :is(.statbar, .card__badge, .card__name) { display: none; }
+  .board.is-spotlight:has(.spot-tag--turn) .identity-wrap--desk .card-obj { box-shadow: 0 0 0 2px var(--hero), var(--e-card); }
+  .board.is-spotlight .identity-wrap--desk ~ .identity-wrap--desk { display: none; }
+
+  .board.is-spotlight .spot-side {
+    grid-row: stage / -1; grid-column: side;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: calc(150px + var(--s-3)) 0 var(--s-4);
+    min-height: 0;
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .board.is-spotlight .spot-side__who { display: flex; flex-direction: column; gap: 4px; }
+  .board.is-spotlight .spot-side__name {
+    font-family: var(--font-display);
+    font-weight: var(--wt-display);
+    font-size: 26px;
+    line-height: .95;
+    color: var(--ink-1);
+  }
+  .board.is-spotlight .spot-side__tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .board.is-spotlight .spot-tag {
+    padding: 3px 7px;
+    border-radius: 3px;
+    background: var(--g-3);
+    color: var(--ink-1);
+    font-size: 9.5px;
+    font-weight: var(--wt-strong);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+  }
+  .board.is-spotlight .spot-tag--turn { background: var(--hero); color: var(--on-hero); }
+
+  .board.is-spotlight .spot-side__tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .board.is-spotlight .spot-tile {
+    display: flex; flex-direction: column; gap: 2px;
+    min-height: 64px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--g-2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+  .board.is-spotlight .spot-tile--hp {
+    background: color-mix(in srgb, var(--hp-hero) 10%, var(--g-2));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hp-hero) 40%, transparent);
+  }
+  .board.is-spotlight .spot-tile__l {
+    font-size: 9.5px; font-weight: var(--wt-label);
+    letter-spacing: var(--track-label); text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .board.is-spotlight .spot-tile--hp .spot-tile__l,
+  .board.is-spotlight .spot-tile--hp .spot-tile__n { color: var(--hp-hero); }
+  .board.is-spotlight .spot-tile__n {
+    font-family: var(--font-num);
+    font-weight: var(--wt-display);
+    font-variant-numeric: tabular-nums;
+    font-size: 34px;
+    line-height: .9;
+    color: var(--ink-1);
+    white-space: nowrap;
+  }
+  .board.is-spotlight .spot-tile__n small { font-size: 16px; color: var(--ink-2); }
+
+  .board.is-spotlight .spot-side__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+  .board.is-spotlight .spot-stat {
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 54px;
+    justify-content: center;
+    padding: 6px 0;
+    border-radius: 6px;
+    background: var(--g-2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+  }
+  .board.is-spotlight .spot-stat b {
+    font-family: var(--font-num);
+    font-weight: var(--wt-display);
+    font-size: 26px;
+    line-height: .9;
+  }
+  .board.is-spotlight .spot-stat small {
+    font-size: 9px; font-weight: var(--wt-label);
+    letter-spacing: var(--track-label); text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .board.is-spotlight .spot-stat--thw b { color: var(--stat-thw); }
+  .board.is-spotlight .spot-stat--atk b { color: var(--stat-atk); }
+  .board.is-spotlight .spot-stat--def b { color: var(--stat-def); }
+  .board.is-spotlight .spot-stat--rec b { color: var(--stat-rec); }
+
+  .board.is-spotlight .spot-side__label {
+    display: flex; justify-content: space-between;
+    margin-top: 4px;
+    font-size: var(--fs-micro); font-weight: var(--wt-label);
+    letter-spacing: var(--track-label); text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .board.is-spotlight .spot-side__label .is-ready { color: var(--hp-hero); }
+  .board.is-spotlight .spot-side__verbs { display: flex; flex-direction: column; gap: 6px; }
+  .board.is-spotlight .spot-verb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--g-2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    color: var(--ink-1);
+    font: var(--wt-strong) 14px/1.2 var(--font-body);
+    text-align: left;
+    cursor: pointer;
+    transition: box-shadow var(--d-quick) var(--ease-out);
+  }
+  .board.is-spotlight .spot-verb:hover,
+  .board.is-spotlight .spot-verb:focus-visible { box-shadow: inset 0 0 0 1px var(--hero); outline: none; }
+  .board.is-spotlight .spot-verb.is-armed {
+    background: color-mix(in srgb, var(--hero) 14%, var(--g-2));
+    box-shadow: inset 0 0 0 2px var(--hero);
+  }
+  .board.is-spotlight .spot-key {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 22px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: var(--g-4);
+    color: var(--ink-1);
+    font: var(--wt-strong) 11.5px/1 var(--font-body);
+    flex: none;
+  }
+  .board.is-spotlight .spot-verb__what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .board.is-spotlight .spot-verb__hint {
+    font-size: 11.5px; font-weight: var(--wt-medium);
+    color: var(--ink-3);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .board.is-spotlight .spot-verb__out { flex: none; font-size: 12px; font-weight: var(--wt-medium); color: var(--ink-2); white-space: nowrap; }
+  .board.is-spotlight .spot-verb--atk .spot-verb__out { color: var(--stat-atk); }
+  .board.is-spotlight .spot-verb--thw .spot-verb__out { color: var(--accent-ink); }
+  .board.is-spotlight .spot-verb--rec .spot-verb__out { color: var(--hp-hero); }
+  .board.is-spotlight .spot-side__idle {
+    padding: 2px 0;
+    font-size: var(--fs-small);
+    color: var(--ink-3);
+  }
+  .board.is-spotlight .spot-side__piles { display: flex; gap: 8px; margin-top: 6px; }
+  .board.is-spotlight .spot-pile {
+    flex: 1;
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    color: var(--ink-1);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .board.is-spotlight .spot-pile:disabled { cursor: default; }
+  .board.is-spotlight .spot-pile:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--line-3); }
+  .board.is-spotlight .spot-pile__back {
+    width: 20px; height: 28px; border-radius: 3px; flex: none;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--res-physical) 60%, var(--g-1)), var(--g-1));
+  }
+  .board.is-spotlight .spot-pile__back--face { background: var(--g-3); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .board.is-spotlight .spot-pile b {
+    display: block;
+    font-family: var(--font-num); font-weight: var(--wt-display);
+    font-size: 18px; line-height: 1;
+  }
+  .board.is-spotlight .spot-pile small { font-size: 10.5px; color: var(--ink-3); }
+
+  /* ---------------------------------------------------- picking a target --
+     Solid rings, not the classic dashed ones: one ring for "you may pick this",
+     thicker on the one under the pointer. */
+  .board.is-spotlight .board__table.is-picking .card-obj--targetable,
+  .board.is-spotlight .board__table.is-picking .side.is-targetable,
+  .board.is-spotlight .board__table.is-picking .stage__frame.is-targetable,
+  .board.is-spotlight .board__table.is-picking .track.is-targetable .track__art,
+  .board.is-spotlight .board__table.is-picking .attached__item.is-targetable .attached__art {
+    outline: 2px solid var(--spot-ring);
+    outline-offset: 3px;
+  }
+  .board.is-spotlight .board__table.is-picking .card-obj--targetable:not(.card-obj--target):hover,
+  .board.is-spotlight .board__table.is-picking .side.is-targetable:hover,
+  .board.is-spotlight .board__table.is-picking .stage__frame.is-targetable:hover,
+  .board.is-spotlight .board__table.is-picking .track.is-targetable:hover .track__art,
+  .board.is-spotlight .board__table.is-picking .attached__item.is-targetable:hover .attached__art {
+    outline-width: 4px;
+    outline-offset: 2px;
+  }
+  .board.is-spotlight .side.is-targetable { outline-style: solid; }
+
+  /* Villain phase: the table panel becomes a page on the centre stage. The acting card (and
+     its boost cards beside it) on the left, the title and the running total big, the answers
+     as numbered rows, and the phase's steps as a tracker across the top. The board behind
+     dims; holding Alt (See board) brings it back. */
+  .board.is-spotlight .tpanel:not(.tpanel--strip) {
+    --spot-page-top: calc(var(--spot-top-h) + 58px);
+    top: var(--spot-page-top);
+    left: calc(var(--spot-side-w) + var(--s-6));
+    right: calc(var(--spot-right-w) + var(--s-5));
+    width: auto;
+    max-width: 1120px;
+    margin-inline: auto;
+    max-height: calc(100dvh - var(--spot-page-top) - var(--s-6));
+    transform: none;
+    display: grid;
+    /* Left: the acting card with its boost cards under it. Right: what is happening and
+       the question. The left column is as wide as the card, never the cards beside it, so
+       the title keeps its width at 1280. */
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "who titles sum"
+      "who lines lines"
+      "who ask ask"
+      "cards ask ask"
+      "cards skip skip"
+      "cards peek peek";
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    column-gap: var(--s-6);
+    padding: var(--s-6);
+    background: var(--g-1);
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    animation: spot-page-in var(--d-move, 200ms) var(--ease-out, ease-out);
+  }
+  .board.is-spotlight.is-rail-open .tpanel:not(.tpanel--strip) { right: calc(min(360px, 86vw) + var(--s-5)); }
+  @keyframes spot-page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__head { display: contents; }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__who {
+    grid-area: who;
+    align-self: start;
+    width: clamp(170px, 15vw, 240px);
+    border-radius: var(--r-card);
+    border: 0;
+    box-shadow: var(--e-card), 0 0 0 2px var(--accent), 0 0 40px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__who.is-wide { width: clamp(230px, 21vw, 330px); }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__titles { grid-area: titles; align-self: end; gap: var(--s-2); }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__eyebrow { color: var(--accent-ink); }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__title { font-size: clamp(30px, 2.8vw, 44px); line-height: 1; }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__sum {
+    grid-area: sum;
+    align-self: end;
+    margin: 0;
+    padding: var(--s-2) var(--s-4);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 16%, var(--g-2));
+    border: 1px solid var(--accent);
+    font-size: 30px;
+  }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__sum small { color: var(--ink-2); }
+
+  /* Boost cards line up under the acting card, a size down. */
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__cards {
+    grid-area: cards;
+    align-self: start;
+    padding: 0;
+    gap: var(--s-3);
+    width: clamp(170px, 15vw, 240px);
+    margin-top: var(--s-4);
+    justify-content: flex-start;
+  }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tslot { flex: 1 1 0; max-width: 150px; }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tslot.is-wide { max-width: none; }
+  /* With no acting card the cards stand alone at the top of the column. */
+  .board.is-spotlight .tpanel:not(.tpanel--strip):not(:has(.tpanel__who)) .tpanel__cards { grid-area: 1 / 1 / 7 / 2; margin-top: 0; }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__lines {
+    grid-area: lines;
+    align-items: flex-start;
+    text-align: left;
+    padding: var(--s-4) 0 0;
+    font-size: var(--fs-2, 15px);
+    color: var(--ink-2);
+  }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__skip { grid-area: skip; padding: var(--s-3) 0 0; color: var(--ink-3); }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__ask { grid-area: ask; align-self: start; padding: var(--s-4) 0 0; border: 0; }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__peek {
+    grid-area: peek;
+    position: static;
+    padding: var(--s-4) 0 0;
+    background: none;
+    border-top: 0;
+    justify-content: flex-start;
+  }
+
+  /* The answers: full-width rows, a number key on the left and the outcome on the right. */
+  .board.is-spotlight .tpanel__ask .caption__acts { flex-direction: column; align-items: stretch; gap: var(--s-2); width: 100%; }
+  .board.is-spotlight .tpanel__ask .caption__acts > .btn {
+    justify-content: flex-start;
+    gap: var(--s-3);
+    min-height: 52px;
+    padding: 0 var(--s-4);
+    font-size: 16px;
+    text-align: left;
+  }
+  .board.is-spotlight .tpanel__ask .caption__acts > .btn.btn--quiet { background: var(--g-2); border: 1px solid var(--line-2); }
+  .board.is-spotlight .tpanel__ask .caption__acts > .btn.btn--quiet:hover { border-color: var(--spot-ring); }
+  .board.is-spotlight .tpanel__ask .caption__acts > .btn .spot-key { flex: none; }
+  .board.is-spotlight .spot-def__out { margin-left: auto; font-size: 13px; font-weight: var(--wt-body, 400); opacity: .85; white-space: nowrap; }
+  .board.is-spotlight .tpanel__ask .pickalt__label { margin-top: var(--s-2); }
+
+  /* The phase's steps, as a tracker across the top of the table. */
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__trail {
+    position: fixed;
+    top: calc(var(--spot-top-h) + var(--s-2));
+    left: calc(var(--spot-side-w) + var(--s-6));
+    right: calc(var(--spot-right-w) + var(--s-5));
+    justify-content: center;
+    gap: var(--s-2);
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__trail span {
+    flex: none; display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px var(--s-3);
+    border-radius: 999px;
+    background: var(--g-2);
+    border: 1px solid var(--line-1);
+    color: var(--ink-3);
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__trail span::before,
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__trail span::after { content: none; }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__trail span.is-done { color: var(--ink-2); }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__trail span.is-done::before { content: "\2713"; content: "\2713" / ""; color: var(--hero); }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__trail span.is-now {
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: var(--wt-strong);
+  }
+
+  /* The board behind the page steps back; See board (or Alt) brings it forward again. */
+  .board.is-spotlight:has(.tpanel:not(.tpanel--strip)) > .board__table { filter: brightness(.42) saturate(.7); transition: filter var(--d-move, 200ms); }
+  :root.mc-peek .board.is-spotlight > .board__table { filter: none; }
+  /* See board (or Alt held): the page goes completely, leaving one pill to come back by.
+     Spotlight's page rules outrank the classic peek rules, so they are restated here. */
+  :root.mc-peek .board.is-spotlight .tpanel:not(.tpanel--strip) {
+    animation: none;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    pointer-events: none;
+  }
+  :root.mc-peek .board.is-spotlight .tpanel:not(.tpanel--strip) > :not(.tpanel__peek),
+  :root.mc-peek .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__head { display: none; }
+  :root.mc-peek .board.is-spotlight .tpanel:not(.tpanel--strip) > .tpanel__peek {
+    position: fixed;
+    top: calc(var(--spot-top-h) + var(--s-2));
+    bottom: auto; right: auto;
+    left: 50%;
+    width: auto; height: auto;
+    transform: translateX(-50%);
+    z-index: calc(var(--z-lift) + 4);
+    padding: var(--s-1);
+    border-radius: 999px;
+    background: var(--g-1);
+    border: 1px solid var(--spot-ring);
+    box-shadow: var(--e-stage-panel);
+    pointer-events: auto;
+  }
+  :root.mc-peek .board.is-spotlight .tpanel__peek .btn { border: 0; border-radius: 999px; }
+
+  /* The dock's copy of a hand question repeats the one already asked over the hand. */
+  .board.is-spotlight .bar__ask { display: none; }
+  /* While a question is asked on the page or over the hand, the dock would ask it a second
+     time: it steps aside (and comes back with See board). */
+  .board.is-spotlight:has(.tpanel, .hand__ask) .board__bar { visibility: hidden; }
+  :root.mc-peek .board.is-spotlight .board__bar { visibility: visible; }
+
+  /* A defender asked on the table outside the villain phase (Assault on your turn) sits in
+     the prompt hint; its answers get the same numbered rows, under the question. */
+  .board.is-spotlight .prompt-hint:has(.caption__acts .spot-key) { grid-template-columns: minmax(0, 1fr); min-width: min(560px, 100%); }
+  .board.is-spotlight .prompt-hint:has(.caption__acts .spot-key) .caption__acts {
+    grid-column: 1;
+    grid-row: auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    margin-top: var(--s-3);
+  }
+  .board.is-spotlight .prompt-hint .caption__acts > .btn:has(.spot-key) {
+    justify-content: flex-start;
+    gap: var(--s-3);
+    min-height: 48px;
+    padding: 0 var(--s-4);
+    font-size: 15px;
+    text-align: left;
+  }
+  .board.is-spotlight .prompt-hint .caption__acts > .btn.btn--quiet:has(.spot-key) { background: var(--g-2); border: 1px solid var(--line-2); }
+  .board.is-spotlight .prompt-hint .caption__acts > .btn.btn--quiet:has(.spot-key):hover { border-color: var(--spot-ring); }
+  .board.is-spotlight .prompt-hint .caption__acts > .pickalt__label { text-align: left; }
+
+  /* The engine's own questions on Spotlight (PromptHost): defenders and responses read as
+     the same numbered rows as the attack page's, key first, what it does after. */
+  .board.is-spotlight .prompt__options { flex-direction: column; flex-wrap: nowrap; gap: var(--s-2); }
+  .board.is-spotlight .prompt__options > .prompt__option {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s-3);
+    width: 100%;
+    min-height: 52px;
+    padding: var(--s-2) var(--s-4);
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: var(--g-2);
+    font-size: 15px;
+  }
+  .board.is-spotlight .prompt__options > .prompt__option:hover:not([disabled]) { border-color: var(--spot-ring); }
+  .board.is-spotlight .prompt__options > .prompt__option[disabled] { border-style: solid; }
+  .board.is-spotlight .prompt__options > .prompt__option .prompt__option-body { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+  .board.is-spotlight .prompt__options > .prompt__option .prompt__option-body > span { font-weight: var(--wt-strong); }
+  .board.is-spotlight .prompt__options > .prompt__option small { font-size: 13px; color: var(--ink-2); text-align: right; }
+
+  .board.is-spotlight .resp { gap: var(--s-3); padding: var(--s-4); border-radius: 10px; }
+  .board.is-spotlight .resp__opt {
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    padding: var(--s-2) var(--s-3);
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: var(--g-2);
+  }
+  .board.is-spotlight .resp__opt + .resp__opt { border-top: 1px solid var(--line-2); padding-top: var(--s-2); }
+  .board.is-spotlight .resp__opt:hover { border-color: var(--spot-ring); }
+  .board.is-spotlight .resp__art { width: 46px; }
+  .board.is-spotlight .resp__what b { font-size: 15px; }
+  .board.is-spotlight .resp__opt > .btn,
+  .board.is-spotlight .resp__foot > .btn { gap: var(--s-2); min-height: 44px; }
+  .board.is-spotlight .spot-key--word { padding: 0 7px; font-size: 10.5px; letter-spacing: .04em; }
+  .board.is-spotlight .btn--primary > .spot-key { background: color-mix(in srgb, var(--on-hero) 18%, transparent); color: inherit; }
+
+  /* Paying for a card. It goes down on the centre stage with its bill beside it: what is
+     paid out of what it costs, a meter, the resources picked, what the card does, and the
+     buttons (Enter plays it, Esc cancels). The hand stays where it is and is what you pay
+     with: a picked card lifts with a check. Spendable things that are not hand cards
+     (Energy Channel's tokens and the like) line up in the right column. Same HandPayment
+     underneath; only where things sit changes. */
+  .board.is-spotlight:has(.hand__subject) {
+    --spot-pay-card-h: clamp(260px, 40vh, 400px);
+    --spot-pay-card-w: calc(var(--spot-pay-card-h) * var(--card-ratio));
+    --spot-pay-gap: var(--s-6);
+    --spot-pay-bill-w: 380px;
+    --spot-pay-mid: calc((var(--spot-side-w) + 100vw - var(--spot-right-w)) / 2);
+    --spot-pay-left: calc(var(--spot-pay-mid) - (var(--spot-pay-card-w) + var(--spot-pay-gap) + var(--spot-pay-bill-w)) / 2);
+    --spot-pay-top: calc(var(--spot-top-h) + var(--s-6));
+  }
+  .board.is-spotlight .hand__aside { display: contents; }
+  .board.is-spotlight .hand__subject {
+    position: fixed;
+    left: var(--spot-pay-left);
+    top: var(--spot-pay-top);
+    z-index: calc(var(--z-lift) + 3);
+  }
+  .board.is-spotlight .hand__subject > .hand__poollabel { display: none; }
+  .board.is-spotlight .hand__subject .card--mini { --card-h: var(--spot-pay-card-h); }
+  .board.is-spotlight .hand__subjectcard .card-obj {
+    box-shadow: var(--e-card), 0 0 0 2px var(--hero), 0 0 48px color-mix(in srgb, var(--hero) 30%, transparent);
+  }
+  .board.is-spotlight .hand__subject .card__name { display: none; }
+
+  .board.is-spotlight:has(.hand__subject) .hand > .hand__strip {
+    position: fixed;
+    left: calc(var(--spot-pay-left) + var(--spot-pay-card-w) + var(--spot-pay-gap));
+    top: var(--spot-pay-top);
+    bottom: auto;
+    width: var(--spot-pay-bill-w);
+    transform: none;
+    z-index: calc(var(--z-lift) + 3);
+  }
+  .board.is-spotlight:has(.hand__subject) .hand__strip .tpanel--strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-4);
+    padding: var(--s-5);
+    border-radius: 14px;
+    background: var(--g-1);
+    border: 1px solid var(--line-2);
+    box-shadow: var(--e-stage-panel);
+  }
+  .board.is-spotlight:has(.hand__subject) .hand__strip .tpanel__titles { flex: none; gap: var(--s-1); }
+  .board.is-spotlight:has(.hand__subject) .hand__strip .tpanel__title { font-size: 26px; line-height: 1.05; }
+  .board.is-spotlight:has(.hand__subject) .hand__strip .tpanel__detail { color: var(--ink-2); }
+  .board.is-spotlight:has(.hand__subject) .hand__strip .tpanel__acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--s-3);
+  }
+  .board.is-spotlight:has(.hand__subject) .hand__strip .tpanel__acts > :not(.btn) { flex: 1 1 100%; }
+  .board.is-spotlight:has(.hand__subject) .hand__strip .tpanel__acts > .btn { min-height: 46px; }
+  .board.is-spotlight:has(.hand__subject) .hand__strip .tpanel__acts > .btn--primary { flex: 1 1 0; order: 10; }
+  .board.is-spotlight:has(.hand__subject) .hand__strip .tpanel__acts > .btn:not(.btn--primary) { order: 11; }
+  /* A question the hand answers (end of turn, discard, mulligan) sits over the hand as one
+     wide bar, never as wide as the hand: one card left in hand made it a narrow column. */
+  .board.is-spotlight:not(:has(.hand__subject)) .hand > .hand__strip {
+    width: min(760px, calc(100vw - 2 * 300px));
+    bottom: calc(100% + var(--s-3));
+  }
+  .board.is-spotlight:not(:has(.hand__subject)) .hand__strip .tpanel--strip {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s-5);
+    padding: var(--s-4) var(--s-5);
+    border-radius: 12px;
+    background: var(--g-1);
+    border: 1px solid var(--line-2);
+    box-shadow: var(--e-stage-panel);
+  }
+  .board.is-spotlight:not(:has(.hand__subject)) .hand__strip .tpanel__titles { flex: 1 1 auto; min-width: 0; gap: var(--s-1); }
+  .board.is-spotlight:not(:has(.hand__subject)) .hand__strip .tpanel__title { font-size: 22px; line-height: 1.05; }
+  .board.is-spotlight:not(:has(.hand__subject)) .hand__strip .tpanel__acts { flex: none; display: flex; align-items: center; gap: var(--s-3); }
+  .board.is-spotlight:not(:has(.hand__subject)) .hand__strip .tpanel__acts > .btn { min-height: 42px; }
+
+  .board.is-spotlight .hand__strip .hand__tally {
+    order: -2;
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: .02em;
+    text-transform: none;
+    color: var(--ink-1);
+  }
+  .board.is-spotlight .spot-meter { order: -1; display: flex; gap: 4px; height: 10px; }
+  .board.is-spotlight .spot-meter i { flex: 1; border-radius: 3px; background: var(--g-4); }
+  .board.is-spotlight .spot-meter i.is-paid { background: var(--hero); }
+  .board.is-spotlight .spot-bill__does {
+    order: 5;
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line-1);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+
+  /* Picked cards in the hand lift, with a check. */
+  .board.is-spotlight .hand--picking > :is(.hand__card, div:not([class])):has(.card-obj--target) { position: relative; translate: 0 -30px; }
+  .board.is-spotlight .hand--picking > :is(.hand__card, div:not([class])):has(.card-obj--target)::after {
+    content: "\2713" / "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    translate: -50% 0;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--hero);
+    color: var(--on-hero);
+    font-weight: var(--wt-strong);
+    z-index: 2;
+  }
+
+  .board.is-spotlight .hand--picking .card-obj--targetable:not(.card-obj--target) { outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent); }
+  .board.is-spotlight .hand--picking .card-obj--targetable:not(.card-obj--target):hover { outline-color: var(--accent); outline-width: 3px; }
+  .board.is-spotlight .hand--picking .card-obj--target { box-shadow: 0 0 0 3px var(--hero), var(--e-lift); }
+  /* A picked hand card otherwise falls under the table's "not a target" fade (it drops
+     card-obj--targetable once picked, and the fade's hand exemption loses on specificity). */
+  .board.is-spotlight .board__table.is-picking .hand .card-obj.card-obj--target { opacity: 1; }
+
+  /* Other spendable sources, in the right column. */
+  .board.is-spotlight:has(.hand__subject) .hand__pool {
+    position: fixed;
+    right: var(--s-5);
+    top: var(--spot-pay-top);
+    width: calc(var(--spot-right-w) - var(--s-5));
+    z-index: calc(var(--z-lift) + 3);
+    gap: var(--s-2);
+  }
+  .board.is-spotlight:has(.hand__subject) .hand__poollist { flex-wrap: wrap; overflow: visible; }
+
+  /* The table behind the payment steps back. */
+  .board.is-spotlight:has(.hand__subject) :is(.stage, .enemies, .seats, .prompt-hint),
+  .board.is-spotlight:has(.hand__subject) .row3 :is(.zone__label, .zones__none, .zone__card:not(:has(.card-obj--targetable, .card-obj--target))) {
+    opacity: .22;
+    transition: opacity var(--d-move, 200ms);
+  }
+  /* A card in play that can pay stays lit, ringed like the hand cards that can. */
+  .board.is-spotlight:has(.hand__subject) .row3 .zone__card:has(.card-obj--targetable) .card-obj { box-shadow: 0 0 0 2px var(--hero), var(--e-lift); }
+  .board.is-spotlight:has(.hand__subject) .row3 .zone__card:has(.card-obj--target) .card-obj { box-shadow: 0 0 0 3px var(--hero), var(--e-lift); }
+  /* The far-right "Also spendable" column: its sources are in the bill now. */
+  .board.is-spotlight:has(.hand__subject) .hand__pool { display: none; }
+
+  /* ============================================================ clean-up pass --
+     Dec 5: the scene fills the table, the banners share one shape, the villain's numbers
+     sit under its card, the hand reads without hovering, cards in play show what they can
+     do, a target ask never covers the targets, and the villain phase page keeps one size. */
+
+  /* The scene: the villain row is centred between the top bar and your play area, the play
+     area sits just above the hand, and a thin row above the hand holds a target ask. */
+  .board.is-spotlight {
+    --stage-h: clamp(200px, calc(var(--board-avail) * .36), 420px);
+    --card-hand-h: clamp(140px, calc(var(--board-avail) * .24), 220px);
+  }
+  .board.is-spotlight > .board__table {
+    grid-template-rows:
+      [top] var(--spot-top-h)
+      [lift] minmax(0, 1fr)
+      [stage] auto
+      [drop] minmax(0, 1fr)
+      [seats] auto
+      [zones] auto
+      [open] auto
+      [hand] calc(var(--card-hand-h) + var(--s-5));
+  }
+  .board.is-spotlight .spot-side,
+  .board.is-spotlight .identity-wrap--desk { grid-row-start: lift; }
+  .board.is-spotlight .spot-side { grid-row-end: -1; }
+  .board.is-spotlight > .board__table > .board__bar { grid-row: zones / -1; }
+  .board.is-spotlight .row3 { min-height: calc(var(--card-mini-h) + 24px); }
+  .board.is-spotlight .zones__none { display: none; }
+
+  /* The minions share the villain's top edge; their label heads the row on the left. */
+  .board.is-spotlight .enemies { padding-top: calc(var(--s-2) + 20px); }
+  .board.is-spotlight .stage { padding-top: calc(var(--s-2) + 20px); }
+  .board.is-spotlight .enemies__label { left: 0; right: auto; top: 0; }
+
+  /* The villain's numbers: a strip under the card, HP first, nothing over the card. */
+  .board.is-spotlight .stage { grid-template-rows: var(--stage-h) auto auto; }
+  .board.is-spotlight .stage__readout {
+    grid-column: 1; grid-row: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-self: stretch;
+    justify-content: center;
+    gap: var(--s-3);
+    margin: var(--s-3) 0 0;
+  }
+  .board.is-spotlight .stage__attachments { grid-row: 3; margin-top: var(--s-2); }
+  .board.is-spotlight .stage__hp {
+    order: 0;
+    width: auto; height: 44px;
+    padding: 0 var(--s-4);
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 2px var(--hp-villain), 0 6px 14px var(--scrim);
+  }
+  .board.is-spotlight .stage__hp .counter { flex-direction: row; align-items: baseline; gap: 2px; }
+  .board.is-spotlight .stage__hp .counter__n { font-size: 30px; line-height: 1; }
+  .board.is-spotlight .stage__stats { order: 1; flex-direction: row; align-items: center; gap: var(--s-2); }
+  .board.is-spotlight .stage__stats .stat {
+    height: 44px;
+    padding: 0 var(--s-3);
+    border-radius: 999px;
+    background: var(--g-2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    display: inline-flex; align-items: center;
+  }
+
+  /* Scheme banners: one height, one line, the threat and track in the same place. */
+  .board.is-spotlight .track-wrap,
+  .board.is-spotlight .col3 .side-item {
+    height: 62px;
+    box-sizing: border-box;
+    padding-block: 0;
+    display: flex;
+    align-items: center;
+  }
+  .board.is-spotlight .track-wrap { max-width: 360px; }
+  .board.is-spotlight .track__art,
+  .board.is-spotlight .col3 .side__art { height: 46px; width: 64px; max-width: none; object-fit: cover; border-radius: 4px; }
+  .board.is-spotlight .track__head { flex-wrap: nowrap; min-width: 0; }
+  .board.is-spotlight :is(.track__name, .col3 .side__name) {
+    min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* The banner is one fixed height, so the main scheme's buttons must not join its flow:
+     "Choose this" grew the banner past 62px, pushed the name off the top and fell below
+     the clip, so the main scheme could not be picked. While picking, the whole banner is
+     the button; the scheme's own action, when it has one, hangs under the banner. */
+  .board.is-spotlight .track-wrap { position: relative; }
+  .board.is-spotlight .track { position: static; flex: 1; min-width: 0; }
+  .board.is-spotlight .track__acts {
+    position: absolute; top: calc(100% + 6px); left: 0;
+    margin: 0; padding: 0; border: 0;
+    z-index: 4;
+  }
+  .board.is-spotlight .track.is-targetable .track__acts { inset: 0; top: 0; }
+  .board.is-spotlight .track.is-targetable .track__acts > :not(.track__pick) { display: none; }
+  .board.is-spotlight .track.is-targetable .track__pick {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    margin: 0; padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .board.is-spotlight .track.is-targetable .track__pick:focus-visible { opacity: 1; background: transparent; outline: 2px solid var(--spot-ring); }
+  /* The ring goes round the whole banner, the same as a side scheme's. */
+  .board.is-spotlight .track.is-targetable .track__art { outline: 0 !important; }
+  .board.is-spotlight .track-wrap:has(.track.is-targetable) { outline: 3px solid var(--spot-ring); outline-offset: 2px; }
+  .board.is-spotlight .track-wrap:has(.track.is-targetable):hover { outline-width: 4px; }
+  .board.is-spotlight .track__count .consequence { margin-left: var(--s-2); font-size: 14px; }
+  /* The main scheme banner reads like a side scheme's: art on the left, the name over the
+     threat beside it, so the name is never pushed off the top of the 62px banner. */
+  .board.is-spotlight .track {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: var(--s-3);
+    row-gap: 2px;
+    align-items: center;
+    padding: 0;
+  }
+  .board.is-spotlight .track__body { display: contents; }
+  .board.is-spotlight .track__art { grid-column: 1; grid-row: 1 / 3; }
+  .board.is-spotlight .track__head { grid-column: 2; grid-row: 1; align-self: end; }
+  .board.is-spotlight .track__body > .min0 {
+    grid-column: 2; grid-row: 2; align-self: start;
+    display: flex; flex-direction: row-reverse; align-items: center; gap: var(--s-3);
+    min-width: 0;
+  }
+  .board.is-spotlight .track__body > .min0 > .track__bars { flex: 1 1 auto; min-width: 40px; }
+  .board.is-spotlight .track__count { flex: none; margin: 0; gap: var(--s-2); align-items: center; }
+  .board.is-spotlight .track__count .counter__n { font-size: 26px; line-height: 1; }
+  .board.is-spotlight .track__count > .t-label { display: none; }
+  .board.is-spotlight .track__name { font-size: 17px; }
+  .board.is-spotlight .col3 .side-item { width: 260px; max-width: 260px; }
+  .board.is-spotlight .col3 .side { flex: 1; min-width: 0; flex-wrap: nowrap; }
+  .board.is-spotlight .col3 .side__body { min-width: 0; flex: 1; }
+  .board.is-spotlight .col3 :is(.zone, .col3__zones, .col3__list, .col3__zone) { border: 0; padding: 0; }
+  .board.is-spotlight .col3 :is(.zone__label, .col3__label, .col3__envhead) { display: none; }
+  .board.is-spotlight .col3 :is(.col3__env, .stacks) { border: 0; padding: 0; margin: 0; }
+  .board.is-spotlight .col3 .stacks { display: none; }
+  .board.is-spotlight .col3 { overflow: visible; max-height: none; }
+  .board.is-spotlight .col3 .side__kind { white-space: nowrap; }
+
+  /* The hand: high enough to read the names, costs and resources without hovering. */
+  .board.is-spotlight > .board__table > .hand { align-self: start; padding-top: var(--s-2); }
+
+  /* The villain's statuses: chips along the top of its own card, not out over the minions. */
+  .board.is-spotlight .stage__markers {
+    top: 44px; left: var(--s-2); right: auto;
+    align-items: flex-start;
+    z-index: 6;
+  }
+
+  /* Your column: the identity's art, not its printed badges; rows on one rhythm. */
+  .board.is-spotlight .identity-wrap--desk .card__img { transform: scale(1.32); transform-origin: 72% 22%; }
+  .board.is-spotlight .identity-wrap--desk .card-obj { overflow: hidden; }
+  .board.is-spotlight .spot-tile,
+  .board.is-spotlight .spot-stat { min-height: 58px; }
+  /* The column never runs off the screen: your cards scroll inside their own list. */
+  .board.is-spotlight .spot-side { overflow: hidden; }
+  .board.is-spotlight .spot-side > * { flex: none; }
+  .board.is-spotlight .spot-side > .spot-side__verbs--cards {
+    flex: 0 1 auto;
+    min-height: 98px;
+    max-height: calc(5 * 46px + 4 * 6px);
+    overflow: hidden auto;
+    scrollbar-width: thin;
+  }
+  .board.is-spotlight .spot-side__piles { margin-top: auto; padding-top: 6px; }
+  .board.is-spotlight .spot-verb--card .spot-verb__label { font-size: 14px; }
+  .board.is-spotlight .spot-verb--card .spot-verb__hint { -webkit-line-clamp: 1; }
+
+  /* Watchers sit in the tool group, top right. */
+  .board.is-spotlight .spot-watch { display: inline-flex; align-items: center; }
+  .board.is-spotlight .spot-watch .watch__label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .board.is-spotlight .spot-watch .watch { width: 44px; justify-content: center; padding: 0; height: 44px; border-radius: 8px; background: var(--g-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+
+  /* End turn, Undo and what's in hand: one stack, right-aligned to the column. */
+  .board.is-spotlight > .board__table > .board__bar { justify-content: flex-end; gap: var(--s-3); }
+  .board.is-spotlight .board__bar .bar__res { padding: var(--s-3); border-radius: 8px; background: var(--g-2); box-shadow: inset 0 0 0 1px var(--line-2); gap: var(--s-2); }
+  .board.is-spotlight .board__bar > .undo { align-self: stretch; }
+  .board.is-spotlight .board__bar > .undo .btn { width: 100%; justify-content: center; }
+  .board.is-spotlight .board__bar > .btn--primary,
+  .board.is-spotlight .board__bar .bar__go .btn--primary { letter-spacing: .03em; }
+
+  /* Cards in play that can act now: a gold ring, and their actions under them. */
+  .board.is-spotlight .zone__card.can-act > .card .card-obj,
+  .board.is-spotlight .zone__card.can-act .card-obj:not(.card-obj--exhausted) { box-shadow: 0 0 0 2px var(--hero), var(--e-card); }
+  .board.is-spotlight .zone__strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+    width: 100%;
+    position: relative;
+    z-index: var(--z-lift);
+  }
+  .board.is-spotlight .zone__sact {
+    flex: 1 1 0;
+    min-width: 52px;
+    min-height: 38px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 3px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--g-2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    color: var(--ink-1);
+    font: var(--wt-strong) 12px/1.1 var(--font-body);
+    cursor: pointer;
+  }
+  .board.is-spotlight .zone__sact small { font-size: 10.5px; font-weight: var(--wt-medium); color: var(--ink-3); white-space: nowrap; }
+  .board.is-spotlight .zone__sact--atk small { color: var(--stat-atk); }
+  .board.is-spotlight .zone__sact--thw small { color: var(--accent-ink); }
+  .board.is-spotlight .zone__sact:hover,
+  .board.is-spotlight .zone__sact:focus-visible { box-shadow: inset 0 0 0 1px var(--hero); outline: none; }
+
+  /* A target ask: one slim bar above the hand, never over the table. */
+  .board.is-spotlight > .board__table > .prompt-hint {
+    grid-row: hand; grid-column: mid / right;
+    align-self: start;
+    z-index: calc(var(--z-lift) + 6);
+    justify-self: center;
+    width: auto;
+    max-width: min(100%, 1100px);
+    margin: 0 0 var(--s-2);
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  .board.is-spotlight > .board__table > .prompt-hint .tpanel--strip,
+  .board.is-spotlight > .board__table > .prompt-hint:not(:has(.tpanel)) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4);
+    border-radius: 10px;
+    background: var(--g-1);
+    box-shadow: inset 0 0 0 1px var(--spot-ring), 0 8px 20px var(--scrim);
+  }
+  .board.is-spotlight > .board__table > .prompt-hint .tpanel--strip .tpanel__lines,
+  .board.is-spotlight > .board__table > .prompt-hint .caption__media,
+  .board.is-spotlight > .board__table > .prompt-hint .caption__from,
+  .board.is-spotlight > .board__table > .prompt-hint .tpanel--strip .caption__text,
+  .board.is-spotlight > .board__table > .prompt-hint .tpanel--strip .caption__hint { display: none; }
+  .board.is-spotlight > .board__table > .prompt-hint .tpanel__titles { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+  .board.is-spotlight > .board__table > .prompt-hint .tpanel__lines { display: none; }
+  .board.is-spotlight > .board__table > .prompt-hint .tpanel__title { font-size: 18px; line-height: 1.15; }
+  .board.is-spotlight > .board__table > .prompt-hint .caption { display: flex; align-items: center; gap: var(--s-3); padding: 0; background: none; border: 0; box-shadow: none; }
+  .board.is-spotlight > .board__table > .prompt-hint .caption__acts {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--s-2);
+    margin: 0;
+    width: auto;
+  }
+  .board.is-spotlight > .board__table > .prompt-hint .pickalt { display: inline-flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
+  .board.is-spotlight > .board__table > .prompt-hint .pickalt__label { flex: none; text-align: left; margin: 0; }
+  .board.is-spotlight > .board__table > .prompt-hint .pickalt__opt {
+    display: inline-flex; align-items: center; gap: var(--s-2);
+    min-height: 36px;
+    padding: 0 var(--s-3) 0 var(--s-2);
+    border: 0;
+    border-radius: 6px;
+    background: var(--g-2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    color: var(--ink-1);
+    font: var(--wt-strong) 13px/1 var(--font-body);
+    cursor: pointer;
+  }
+  .board.is-spotlight > .board__table > .prompt-hint .pickalt__opt:hover { box-shadow: inset 0 0 0 1px var(--spot-ring); }
+  /* The defender answers stay rows, but in the bar they run across it. */
+  .board.is-spotlight .prompt-hint:has(.caption__acts .spot-key) { min-width: 0; }
+  .board.is-spotlight .prompt-hint:has(.caption__acts .spot-key) .caption__acts { flex-direction: row; margin-top: 0; }
+  .board.is-spotlight .prompt-hint .caption__acts > .btn:has(.spot-key) { min-height: 40px; font-size: 14px; }
+
+  /* On the table, every legal target lifts a little in its ring; the rest step back. */
+  .board.is-spotlight .board__table.is-picking :is(.zone, .enemy, .enemies) .card-obj--targetable:not(.card-obj--target) { transform: translateY(-4px); }
+  .board.is-spotlight .board__table.is-picking .stage__frame.is-targetable { transform: translateY(-4px); }
+  .board.is-spotlight .board__table.is-picking .consequence {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--hero);
+    color: var(--on-hero);
+    font-weight: var(--wt-strong);
+  }
+  .board.is-spotlight .board__table.is-picking .zone__strip { visibility: hidden; }
+
+  /* The villain phase page: one size and one place for every step, Continue in the same
+     spot. The answers sit at its foot; what happened fills the space above them. */
+  .board.is-spotlight .tpanel:not(.tpanel--strip) {
+    height: min(560px, calc(100dvh - var(--spot-page-top) - var(--s-6)));
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    overflow: hidden;
+  }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__lines { overflow: hidden auto; min-height: 0; }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__lines > :first-child { font-size: 22px; font-weight: var(--wt-strong); color: var(--ink-1); line-height: 1.25; }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__ask { align-self: end; overflow: hidden auto; max-height: 100%; }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__ask .caption__acts > .btn--primary:only-child { align-self: flex-end; width: auto; min-width: 220px; justify-content: center; }
+
+  /* The step tracker rides just above the page, whatever the page holds. */
+  .board.is-spotlight .tpanel:not(.tpanel--strip) { overflow: visible; }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__trail {
+    position: absolute;
+    top: -46px; left: 0; right: 0;
+  }
+  /* A playback page with no card to show: the words stand where the card would. */
+  .board.is-spotlight .tpanel.is-playing:not(:has(.tpanel__who)):not(:has(.tslot)) .tpanel__titles { grid-column: 1 / -1; }
+
+  /* What the phase has done so far, above Continue. */
+  .board.is-spotlight .spot-sofar {
+    list-style: none;
+    margin: 0 0 var(--s-3);
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .board.is-spotlight .spot-sofar li {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--g-2);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .board.is-spotlight .spot-sofar li:last-child { color: var(--ink-1); box-shadow: inset 0 0 0 1px var(--accent); }
+
+  /* A press taken, waiting on the server: the answers hold still, the pressed one stays lit. */
+  .board.is-spotlight .tpanel.is-sent :is(.tpanel__ask, .prompt__options, .resp) { pointer-events: none; }
+  .board.is-spotlight .tpanel.is-sent :is(.tpanel__ask .btn, .prompt__option, .resp .btn):not(.is-pressed) { opacity: .5; }
+  .board.is-spotlight .tpanel.is-sent .is-pressed { box-shadow: inset 0 0 0 2px var(--hero); transform: translateY(1px); }
+
+  /* The page, calmer. Two columns: the acting card with its boost cards under it on the
+     left, everything said and asked on the right, so a boost card never lands on the
+     villain's text and the answers always fit. Hairlines, not boxes. */
+  .board.is-spotlight .tpanel:not(.tpanel--strip) {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+      "who titles"
+      "who sum"
+      "who lines"
+      "who ask"
+      "who skip"
+      "who peek";
+    border-color: var(--line-1);
+    box-shadow: 0 18px 48px var(--scrim);
+  }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__who { grid-row: 1 / -1; width: clamp(150px, 13vw, 200px); }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__who.is-wide { width: clamp(210px, 19vw, 300px); }
+  .board.is-spotlight .tpanel:not(.tpanel--strip):has(.tpanel__who) .tpanel__cards {
+    grid-area: auto;
+    grid-column: 1; grid-row: 1 / -1;
+    align-self: end;
+    width: clamp(150px, 13vw, 200px);
+    margin: 0;
+  }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tslot { max-width: 96px; }
+  /* The total under the title as a plain line, not a ringed badge. */
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__sum {
+    grid-area: sum;
+    justify-self: start; align-self: start;
+    display: inline-flex; align-items: baseline; gap: var(--s-2);
+    margin: var(--s-2) 0 0;
+    padding: 0;
+    border: 0; border-radius: 0;
+    background: none;
+    font-size: 20px;
+    color: var(--ink-1);
+  }
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__sum small {
+    font-family: var(--font-body);
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-3);
+  }
+  /* The answers fit: the story above gives way, the answers never scroll out of sight. */
+  .board.is-spotlight .tpanel:not(.tpanel--strip) .tpanel__ask { max-height: none; overflow: visible; }
+  /* Answer rows: sentence case in the body face, a hairline between, the outcome muted on the right. */
+  .board.is-spotlight .tpanel__ask .caption__acts { gap: 0; }
+  .board.is-spotlight .tpanel__ask .caption__acts > .btn:not(:only-child) {
+    min-height: 46px;
+    padding: 0 var(--s-3);
+    border: 0;
+    border-bottom: 1px solid var(--line-1);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink-1);
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: var(--wt-label);
+    letter-spacing: 0;
+    text-transform: none;
+    box-shadow: none;
+  }
+  .board.is-spotlight .tpanel__ask .caption__acts > .btn:not(:only-child):first-child { border-top: 1px solid var(--line-1); }
+  .board.is-spotlight .tpanel__ask .caption__acts > .btn:not(:only-child):hover { background: var(--g-2); }
+  .board.is-spotlight .tpanel__ask .caption__acts > .btn--primary:not(:only-child) { box-shadow: inset 3px 0 0 var(--hero); }
+  .board.is-spotlight .tpanel__ask .caption__acts > .btn:not(:only-child) .spot-def__out {
+    font-size: 14px;
+    font-weight: var(--wt-body, 400);
+    letter-spacing: 0;
+    text-transform: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+    opacity: 1;
+  }
+  /* The villain's attack arrow points at a board the page is covering. */
+  :root:not(.mc-peek) body:has(.board.is-spotlight .tpanel:not(.tpanel--strip)) .mc-arrow { display: none; }
+
+  /* Paying: the sources that are not in your hand, as rows in the bill. */
+  .board.is-spotlight .spot-paywith { display: flex; flex-direction: column; gap: var(--s-2); }
+  .board.is-spotlight .spot-paywith__label { margin-top: var(--s-2); color: var(--ink-3); }
+  .board.is-spotlight .spot-paywith__hand { color: var(--ink-2); }
+  .board.is-spotlight .spot-paysrc {
+    display: flex; align-items: center; gap: var(--s-3);
+    width: 100%;
+    padding: var(--s-2);
+    border: 1px solid var(--hero);
+    border-radius: 8px;
+    background: var(--g-2);
+    color: var(--ink-1);
+    text-align: left;
+    cursor: pointer;
+  }
+  .board.is-spotlight .spot-paysrc:hover { background: var(--g-3); }
+  .board.is-spotlight .spot-paysrc.is-picked { box-shadow: inset 0 0 0 2px var(--hero); background: color-mix(in srgb, var(--hero) 14%, var(--g-2)); }
+  .board.is-spotlight .spot-paysrc.is-off { border-color: var(--line-1); color: var(--ink-3); cursor: default; }
+  .board.is-spotlight .spot-paysrc__art { width: 34px; height: 48px; object-fit: cover; border-radius: 3px; flex: none; }
+  .board.is-spotlight .spot-paysrc__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .board.is-spotlight .spot-paysrc__body b { font-size: 14px; font-weight: var(--wt-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .board.is-spotlight .spot-paysrc__body small { font-size: 12.5px; color: var(--ink-2); }
+  .board.is-spotlight .spot-paysrc__worth {
+    flex: none; min-width: 28px; height: 28px;
+    display: inline-grid; place-items: center;
+    border-radius: 999px;
+    background: var(--hero); color: var(--on-hero);
+    font-family: var(--font-num); font-size: 17px;
+  }
+  /* A confirm that can't go yet: plainly off, and it says what is missing. */
+  .board.is-spotlight :is(.hand__strip, .spot-handask) .btn--primary:disabled,
+  .board.is-spotlight :is(.hand__strip, .spot-handask) .btn--primary[disabled] {
+    background: var(--g-3);
+    border-color: var(--line-2);
+    color: var(--ink-2);
+    opacity: 1;
+  }
+
+  /* A villain phase step the hand answers (Avalanche!'s resource): the hand stays lit and
+     clickable under the page, and the page carries the buttons. */
+  .board.is-spotlight:has(.spot-handask) > .board__table { filter: none; }
+  .board.is-spotlight:has(.spot-handask) > .board__table > :not(.hand) { filter: brightness(.42) saturate(.7); }
+  .board.is-spotlight:has(.spot-handask) .hand > :is(.hand__strip, .hand__ask) { display: none; }
+  .board.is-spotlight .spot-handask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-3); }
+  .board.is-spotlight .spot-handask__tally { font-family: var(--font-display); font-size: 22px; color: var(--ink-1); }
+  .board.is-spotlight .spot-handask__acts { margin-left: auto; display: flex; gap: var(--s-3); }
+  .board.is-spotlight .spot-handask__acts .btn { min-height: 44px; gap: var(--s-2); }
+
+  /* The top row right of the main scheme: side schemes, environments and anything else
+     that lives up there are all one tile, side by side with one gap, shrinking (name cut
+     with an ellipsis, the whole card on hover) rather than running under the tools. */
+  .board.is-spotlight .col3 { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: var(--s-3); min-width: 0; max-width: 100%; }
+  .board.is-spotlight .col3 :is(.col3__zones, .col3__env, .col3__list) { display: contents; }
+  .board.is-spotlight .col3 :is(.col3__none, .col3__envhead) { display: none; }
+  .board.is-spotlight .col3 .side-item { flex: 0 1 240px; width: auto; min-width: 0; max-width: 240px; }
+  .board.is-spotlight .col3 .side__body { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .board.is-spotlight .col3 .side__body > * { min-width: 0; }
+  /* A small type label over the name, the same on every tile. */
+  .board.is-spotlight .col3 .side__kind,
+  .board.is-spotlight .col3 .side:not(.side--flat) .side__body::before {
+    display: block; order: -1;
+    font-size: 10px; line-height: 1.1; color: var(--ink-3);
+    font-weight: var(--wt-label); letter-spacing: var(--track-label); text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .board.is-spotlight .col3 .side:not(.side--flat) .side__body::before { content: "Side scheme"; }
+  .board.is-spotlight .col3 .side__threat { line-height: 1; flex: none; }
+  /* One shell for every tile, the main scheme included: same height, edge and corner.
+     Crisis keeps its amber edge because it changes how you play. */
+  .board.is-spotlight .track-wrap,
+  .board.is-spotlight .col3 .side-item {
+    height: 62px; border-radius: 8px; background: var(--g-2);
+    box-shadow: inset 0 0 0 1px var(--line-2), 0 8px 20px var(--scrim);
+  }
+  .board.is-spotlight .col3 .side-item:has(.side--crisis) { box-shadow: inset 0 0 0 1px var(--crisis), 0 8px 20px var(--scrim); }
+
+  /* When the tiles do not fit right of the villain, the whole row spreads across the
+     space between the hero panel and the tools: the main scheme first, the rest after it,
+     sharing what is left. Five or more (three on a narrower screen) go to two short rows.
+     The tools float over the right column and are wider than it by about this much. */
+  .board.is-spotlight { --spot-tools-spill: 140px; }
+  .board.is-spotlight .board__table:has(.col3:not([data-tiles="0"], [data-tiles="1"], [data-tiles="2"])) .tracks,
+  .board.is-spotlight .board__table:has(.col3:not([data-tiles="0"], [data-tiles="1"], [data-tiles="2"])) .col3 {
+    grid-column: mid / right; margin: 0;
+  }
+  .board.is-spotlight .board__table:has(.col3:not([data-tiles="0"], [data-tiles="1"], [data-tiles="2"])) .tracks { justify-self: start; }
+  .board.is-spotlight .board__table:has(.col3:not([data-tiles="0"], [data-tiles="1"], [data-tiles="2"])) .tracks .track-wrap { width: 280px; max-width: 280px; }
+  .board.is-spotlight .board__table:has(.col3:not([data-tiles="0"], [data-tiles="1"], [data-tiles="2"])) .col3 {
+    justify-self: start; margin-left: calc(280px + var(--s-3)); width: calc(100% - 280px - var(--s-3) - var(--spot-tools-spill));
+  }
+  .board.is-spotlight .board__table:has(.col3:not([data-tiles="0"], [data-tiles="1"], [data-tiles="2"])) .col3 .side-item { flex: 1 1 0; }
+  .board.is-spotlight .board__table .row1 .col3:not([data-tiles="0"], [data-tiles="1"], [data-tiles="2"], [data-tiles="3"], [data-tiles="4"]) { flex-wrap: wrap; row-gap: 6px; align-content: center; }
+  .board.is-spotlight .board__table .row1 .col3:not([data-tiles="0"], [data-tiles="1"], [data-tiles="2"], [data-tiles="3"], [data-tiles="4"]) .side-item {
+    flex: 1 1 calc(33% - var(--s-3)); max-width: none; height: 34px; padding-block: 0;
+  }
+  .board.is-spotlight .board__table .row1 .col3:not([data-tiles="0"], [data-tiles="1"], [data-tiles="2"], [data-tiles="3"], [data-tiles="4"]) :is(.side__art, .side__kind) { display: none; }
+  .board.is-spotlight .board__table .row1 .col3:not([data-tiles="0"], [data-tiles="1"], [data-tiles="2"], [data-tiles="3"], [data-tiles="4"]) .side:not(.side--flat) .side__body::before { display: none; }
+  .board.is-spotlight .board__table .row1 .col3:not([data-tiles="0"], [data-tiles="1"], [data-tiles="2"], [data-tiles="3"], [data-tiles="4"]) .side__body { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: var(--s-2); padding-left: 6px; }
+  .board.is-spotlight .board__table .row1 .col3:not([data-tiles="0"], [data-tiles="1"], [data-tiles="2"], [data-tiles="3"], [data-tiles="4"]) .side__threat { font-size: 18px; }
+  @media (max-width: 1799px) {
+    .board.is-spotlight .board__table:has(.col3[data-tiles="2"]) :is(.tracks, .col3) { grid-column: mid / right; margin: 0; }
+    .board.is-spotlight .board__table:has(.col3[data-tiles="2"]) .tracks { justify-self: start; }
+    .board.is-spotlight .board__table:has(.col3[data-tiles="2"]) .tracks .track-wrap { width: 280px; max-width: 280px; }
+    .board.is-spotlight .board__table:has(.col3[data-tiles="2"]) .col3 { justify-self: start; margin-left: calc(280px + var(--s-3)); width: calc(100% - 280px - var(--s-3) - var(--spot-tools-spill)); }
+    .board.is-spotlight .board__table:has(.col3[data-tiles="2"]) .col3 .side-item { flex: 1 1 0; }
+    .board.is-spotlight .board__table .row1 .col3:is([data-tiles="3"], [data-tiles="4"]) { flex-wrap: wrap; row-gap: 6px; align-content: center; }
+    .board.is-spotlight .board__table .row1 .col3:is([data-tiles="3"], [data-tiles="4"]) .side-item { flex: 1 1 calc(50% - var(--s-3)); max-width: none; height: 34px; }
+    .board.is-spotlight .board__table .row1 .col3:is([data-tiles="3"], [data-tiles="4"]) :is(.side__art, .side__kind) { display: none; }
+    .board.is-spotlight .board__table .row1 .col3:is([data-tiles="3"], [data-tiles="4"]) .side:not(.side--flat) .side__body::before { display: none; }
+    .board.is-spotlight .board__table .row1 .col3:is([data-tiles="3"], [data-tiles="4"]) .side__body { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: var(--s-2); padding-left: 6px; }
+    .board.is-spotlight .board__table .row1 .col3:is([data-tiles="3"], [data-tiles="4"]) .side__threat { font-size: 18px; }
+  }
+
+  /* Card menu: number keys beside its items. */
+  .board.is-spotlight .cmenu__key { display: inline-flex; }
+}
+
+/* Card menu keys are Spotlight's only (the menu reads the same elsewhere). */
+.cmenu__key {
+  display: none;
+  align-items: center; justify-content: center;
+  min-width: 20px; height: 20px;
+  margin-left: auto;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--g-4);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: var(--wt-strong);
+}

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "shadowcat-phase",
+  "name": "Shadowcat: Phase Control and Phased defense",
+  "group": "Mutant Genesis",
+  "description": "Shadowcat starts in alter-ego with Solid in play. Use Phase Control to flip to Phased, flip to hero form, end the turn, and defend Rhino's attack in Phased mass form to take no damage and flip back to Solid.",
+  "setup": {
+    "identity": "shadowcat",
+    "scenario": "rhino",
+    "modules": ["bomb_scare"]
+  },
+  "seed": 3,
+  "form": "alter_ego",
+  "hand": ["32037", "32039", "32040", "32052"],
+  "encounterTop": ["01104", "01104", "01104", "01104"]
+}

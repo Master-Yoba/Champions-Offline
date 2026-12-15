@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "hood-warehouse-district",
+  "name": "Streets of Mayhem: Warehouse District",
+  "group": "The Hood",
+  "description": "Spider-Man against Rhino with Streets of Mayhem: Warehouse District is in play, so every character is steady, and an Armored Guard is engaged with you. Play Mockingbird and use her response to stun the Armored Guard: a steady minion holds its first stunned card and is not stunned yet.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "rhino",
+    "modules": ["streets_of_mayhem"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": ["01083", "01088", "01089", "01090"],
+  "minions": ["24041"],
+  "environments": ["24063"],
+  "encounterTop": ["01104", "01104", "01104"]
+}

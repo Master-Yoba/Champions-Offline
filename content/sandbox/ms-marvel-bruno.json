@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "ms-marvel-bruno",
+  "name": "Ms. Marvel Bruno",
+  "group": "Ms. Marvel",
+  "description": "Ms. Marvel controlled mechanic check.",
+  "setup": {
+    "identity": "ms-marvel",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 13,
+  "form": "alter-ego",
+  "hand": [
+    "05003"
+  ],
+  "supports": [
+    "05007"
+  ]
+}

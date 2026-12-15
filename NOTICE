@@ -1,0 +1,19 @@
+Marvel Champions: Offline Edition
+=================================
+
+1. Original Code (AGPL-3.0)
+   The rules engine (src/Engine/), ASP.NET host (src/Host/), compatibility/projection
+   adapter (src/Compatibility/), host patches (client-patches/), build/packaging scripts
+   (scripts/, tools/), and test suites (tests/) are licensed under the GNU Affero General
+   Public License v3.0 (see LICENSE).
+
+2. Browser Client (No License Granted)
+   The recovered browser client C# sources (src/Client/) and pinned static/runtime files
+   (vendor/client/) originate from the Marvel Simulator browser client. They are NOT
+   covered by this repository's AGPL-3.0 license; no license is granted for them and all
+   rights remain with their original authors.
+
+3. Game & Card Data
+   Marvel Champions: The Card Game, its characters, card text, and card art are copyright
+   Marvel and Fantasy Flight Games. This is an unofficial fan project not affiliated with
+   or endorsed by Marvel or Fantasy Flight Games.

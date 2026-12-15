@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "spdr-suit-up",
+  "name": "SP//dr: Suit Up! and Sync Ratio",
+  "group": "SP//dr",
+  "description": "Peni Parker against Rhino with the Inactive SP//dr Suit, Host Spider in play and Web-Trap in hand. Change to hero form: the Active Suit becomes the identity and SP//dr attaches to it. Play Web-Trap paying with Sync Ratio (Host Spider's and SP//dr's wild resources): 5 damage and Rhino is stunned. Change back to alter-ego form: Peni Parker returns and the Suit is Inactive again.",
+  "setup": {
+    "identity": "spdr",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 3,
+  "form": "alter-ego",
+  "mainSchemeThreat": 5,
+  "upgrades": [
+    "31010"
+  ],
+  "hand": [
+    "31006"
+  ]
+}

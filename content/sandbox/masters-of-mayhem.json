@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "masters-of-mayhem",
+  "name": "Masters of Mayhem",
+  "group": "Modular sets",
+  "description": "Whirlwind and Radioactive Man are engaged with you, and Masters of Mayhem is this villain phase's encounter card. End your turn: after their normal attacks, each of them attacks again.",
+  "setup": {
+    "identity": "she-hulk",
+    "scenario": "klaw"
+  },
+  "minions": [
+    "01130",
+    "01129"
+  ],
+  "encounterTop": [
+    "01186",
+    "01187",
+    "01133"
+  ]
+}

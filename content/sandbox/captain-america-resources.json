@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "captain-america-resources",
+  "name": "Captain America resources",
+  "group": "Captain America",
+  "description": "Pay for Heroic Strike using two generated resource sources.",
+  "setup": {
+    "identity": "captain-america",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 13,
+  "form": "hero",
+  "hand": [
+    "03004",
+    "01088"
+  ],
+  "upgrades": [
+    "03010",
+    "03034"
+  ]
+}

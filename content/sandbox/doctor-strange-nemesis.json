@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "doctor-strange-nemesis",
+  "name": "Doctor Strange Baron Mordo and Counterspell",
+  "group": "Doctor Strange",
+  "description": "End the turn: Baron Mordo discards the top of your deck when he attacks, then Counterspell attaches to your hero and cancels the next event you play. Next round, Open the Dark Dimension takes the top Invocation card until it is defeated. Protective Ward cancels a treachery.",
+  "setup": {
+    "identity": "doctor-strange",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "09007",
+    "09004",
+    "01088",
+    "01090",
+    "01089"
+  ],
+  "minions": [
+    "09028"
+  ],
+  "encounterTop": [
+    "01186",
+    "09030",
+    "09029"
+  ]
+}

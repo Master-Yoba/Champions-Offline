@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "quicksilver-speed",
+  "name": "Quicksilver's Super Speed",
+  "group": "Quicksilver",
+  "description": "Quicksilver with Shocker engaged and threat on the main scheme. Thwart: Super Speed readies him. Play Speed Cyclone paying with Energy (2 resources): Rhino and Shocker are stunned.",
+  "setup": {
+    "identity": "quicksilver",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 5,
+  "form": "hero",
+  "minions": [
+    "01103"
+  ],
+  "mainSchemeThreat": 4,
+  "hand": [
+    "14006",
+    "14019"
+  ]
+}

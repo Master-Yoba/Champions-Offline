@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "absorbing-man-environments",
+  "name": "Absorbing Man environments",
+  "group": "Absorbing Man",
+  "description": "Four delay counters. A Dense Forest boost replaces Snowy Hillside and deals two indirect damage after an undefended attack once the fifth delay counter is placed.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "absorbing-man",
+    "modules": [
+      "hydra_patrol"
+    ]
+  },
+  "seed": 4,
+  "form": "hero",
+  "environments": [
+    "04081"
+  ],
+  "mainSchemeCounters": {
+    "delay": 4
+  },
+  "hand": [
+    "01090",
+    "01089"
+  ],
+  "encounterTop": [
+    "04080",
+    "04153"
+  ]
+}

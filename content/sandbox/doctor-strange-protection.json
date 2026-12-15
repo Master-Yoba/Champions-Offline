@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "doctor-strange-protection",
+  "name": "Doctor Strange Protection cards",
+  "group": "Doctor Strange",
+  "description": "End the turn and defend: Desperate Defense gives +2 DEF and readies you if you take no damage, then Unflappable draws a card; Warning reduces damage by 1. Iron Fist's mystic counter stuns and damages as he attacks; Clea shuffles into your deck when defeated; The Night Nurse heals 1 and discards a status card; Momentum Shift heals 2 to deal 2.",
+  "setup": {
+    "identity": "doctor-strange",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "09015",
+    "09021",
+    "09016",
+    "01090",
+    "01088"
+  ],
+  "allies": [
+    "09014",
+    "09013"
+  ],
+  "supports": [
+    "09019"
+  ],
+  "upgrades": [
+    "09020"
+  ],
+  "heroDamage": 3
+}

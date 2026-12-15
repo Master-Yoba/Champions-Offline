@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "loki-swap",
+  "name": "Loki: a defeated Loki replaced",
+  "group": "Loki",
+  "description": "Spider-Man in hero form against a random Loki with 1 hit point left, the Infinity Gauntlet on him. Attack Loki: he goes to the victory display and a random set-aside Loki enters at full hit points with the Gauntlet; one more defeated Loki wins in Standard.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "loki",
+    "modules": ["enchantress", "frost_giants"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "villainDamage": 19,
+  "hand": ["01090"],
+  "encounterTop": ["01104", "01104", "01104", "01104"]
+}

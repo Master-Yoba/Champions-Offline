@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "rhino-final-blow",
+  "name": "Rhino one hit from defeat",
+  "group": "Rhino",
+  "description": "Rhino II with 1 health left: one attack wins the game (post-game record, History, campaign victory screens).",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "villainStage": 2,
+  "villainDamage": 14
+}

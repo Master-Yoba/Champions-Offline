@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "hulk-smash",
+  "name": "Hulk Smash overkill",
+  "group": "Hulk",
+  "description": "Hulk Smash overkill. A controlled position for the Hulk pack mechanics.",
+  "setup": {
+    "identity": "hulk",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "10003",
+    "10007",
+    "01088"
+  ],
+  "minions": [
+    "01101"
+  ]
+}

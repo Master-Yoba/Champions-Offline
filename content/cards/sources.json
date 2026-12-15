@@ -1,0 +1,197 @@
+{
+  "packs": {
+    "ant": {
+      "cards": 35,
+      "fetchedAt": "2026-10-03T12:32:49Z",
+      "sha256": "09adeb579d9f05ce6bd51453cff92a86b33b7b6316098c27749afad0ccdc7657",
+      "url": "https://marvelcdb.com/api/public/cards/ant.json?encounter=1"
+    },
+    "bkw": {
+      "cards": 34,
+      "fetchedAt": "2026-09-29T14:49:25Z",
+      "sha256": "735d0b1c50093c68213c7190283aa8ca24365975a937a0a35ee421aef7b5efd0",
+      "url": "https://marvelcdb.com/api/public/cards/bkw.json?encounter=1"
+    },
+    "cap": {
+      "cards": 35,
+      "fetchedAt": "2026-09-28T07:08:31Z",
+      "sha256": "e83e9dd789e6be19f4e4b2d6be2d5f999d1cc029dae3da08be474ac632abc64f",
+      "url": "https://marvelcdb.com/api/public/cards/cap.json?encounter=1"
+    },
+    "core": {
+      "cards": 216,
+      "fetchedAt": "2026-10-03T12:32:47Z",
+      "sha256": "dbb7d36026a4324cfeca9df6bf46fe76c1eb31d7b8638012532a9249b4c186e6",
+      "url": "https://marvelcdb.com/api/public/cards/core.json?encounter=1"
+    },
+    "drax": {
+      "cards": 34,
+      "fetchedAt": "2026-10-20T16:47:51Z",
+      "sha256": "bb75124c3a8005f3985e07f71902cdc1e9b75bad721fd6d5b91bd369241d1507",
+      "url": "https://marvelcdb.com/api/public/cards/drax.json?encounter=1"
+    },
+    "drs": {
+      "cards": 40,
+      "fetchedAt": "2026-10-03T12:32:48Z",
+      "sha256": "db9233d77047fb3c3f49e0d49c4b2345723d4f62646b98f9156cc0ed9d789aa6",
+      "url": "https://marvelcdb.com/api/public/cards/drs.json?encounter=1"
+    },
+    "gam": {
+      "cards": 33,
+      "fetchedAt": "2026-10-20T16:47:51Z",
+      "sha256": "5e7d70753fcb7b3690deb2b22c99396faf81ca1da0664f646ae5b9d5f23ca67f",
+      "url": "https://marvelcdb.com/api/public/cards/gam.json?encounter=1"
+    },
+    "gmw": {
+      "cards": 207,
+      "fetchedAt": "2026-10-19T19:30:21Z",
+      "sha256": "62cc861e600e5bec307629f329e4724b33c60b9e69fc81b2b8fa6bd29bc1903f",
+      "url": "https://marvelcdb.com/api/public/cards/gmw.json?encounter=1"
+    },
+    "gob": {
+      "cards": 61,
+      "fetchedAt": "2026-09-28T06:28:06Z",
+      "sha256": "a5851deb4ef5f78ee0eb7cb5357b1154d4b2cf9c7e05eb34c5d3b8c0d41e551e",
+      "url": "https://marvelcdb.com/api/public/cards/gob.json?encounter=1"
+    },
+    "hlk": {
+      "cards": 33,
+      "fetchedAt": "2026-09-29T19:46:35Z",
+      "sha256": "d0897c2176568e89f572f98c0912234d8a6739664f48f16b9bac80fe0edb731b",
+      "url": "https://marvelcdb.com/api/public/cards/hlk.json?encounter=1"
+    },
+    "hood": {
+      "cards": 78,
+      "fetchedAt": "2026-10-21T13:56:11Z",
+      "sha256": "b0aea28956fada93e350d40941f77367a3ad6482dba3d54e44c18e354dd9a5fb",
+      "url": "https://marvelcdb.com/api/public/cards/hood.json?encounter=1"
+    },
+    "ironheart": {
+      "cards": 43,
+      "fetchedAt": "2026-10-28T09:51:20Z",
+      "sha256": "5b49579a606211c8b44e2f77cb0151855c19656d930b0098cbbbd07987abc982",
+      "url": "https://marvelcdb.com/api/public/cards/ironheart.json?encounter=1"
+    },
+    "msm": {
+      "cards": 34,
+      "fetchedAt": "2026-10-03T12:32:47Z",
+      "sha256": "3e62823e572b85b604eb8af970ec8c6b1d3f18f95dddccb22eaaa9e91aa55d2c",
+      "url": "https://marvelcdb.com/api/public/cards/msm.json?encounter=1"
+    },
+    "mts": {
+      "cards": 222,
+      "fetchedAt": "2026-10-20T20:27:48Z",
+      "sha256": "69221d12e4bff44babf8689c2ce49451c8d1b60b73a91b3a4294e93390e93a71",
+      "url": "https://marvelcdb.com/api/public/cards/mts.json?encounter=1"
+    },
+    "mut_gen": {
+      "cards": 237,
+      "fetchedAt": "2026-10-29T07:16:38Z",
+      "sha256": "d8f6e19ffef63a8810f5024ded7e265cca9ae98885038d3844f7049b0361793d",
+      "url": "https://marvelcdb.com/api/public/cards/mut_gen.json?encounter=1"
+    },
+    "nebu": {
+      "cards": 36,
+      "fetchedAt": "2026-10-21T13:56:10Z",
+      "sha256": "88ca9801f8aec2a0a9ff702639faa6cbe9d246a4c0e7af7c074343dcc8c0fa1e",
+      "url": "https://marvelcdb.com/api/public/cards/nebu.json?encounter=1"
+    },
+    "nova": {
+      "cards": 33,
+      "fetchedAt": "2026-10-28T09:51:19Z",
+      "sha256": "ffd5e2c399defbe6f5994ddb7dd08d6b9a245c1d0aacd33576cb901b8ba0c3dd",
+      "url": "https://marvelcdb.com/api/public/cards/nova.json?encounter=1"
+    },
+    "qsv": {
+      "cards": 33,
+      "fetchedAt": "2026-10-01T16:24:16Z",
+      "sha256": "256e7e8e5c2fee4f976990937572fdb574ab0810817d311a31cc7b7aa1feada0",
+      "url": "https://marvelcdb.com/api/public/cards/qsv.json?encounter=1"
+    },
+    "scw": {
+      "cards": 32,
+      "fetchedAt": "2026-10-01T16:24:16Z",
+      "sha256": "433516c61bfb205dfdbb868a01713164be24ae6cebea9df40e5cef30afd05ead",
+      "url": "https://marvelcdb.com/api/public/cards/scw.json?encounter=1"
+    },
+    "sm": {
+      "cards": 218,
+      "fetchedAt": "2026-10-27T09:54:16Z",
+      "sha256": "6af307bca16e5ef5bab7db03be6053779bc95cb55843e668c35835a085a47397",
+      "url": "https://marvelcdb.com/api/public/cards/sm.json?encounter=1"
+    },
+    "spdr": {
+      "cards": 39,
+      "fetchedAt": "2026-10-28T09:51:20Z",
+      "sha256": "b47caf1e26ea773e48ebafca6c0f83527639a0414c0ced33a6c0cbb0956eab33",
+      "url": "https://marvelcdb.com/api/public/cards/spdr.json?encounter=1"
+    },
+    "spiderham": {
+      "cards": 39,
+      "fetchedAt": "2026-10-28T09:51:20Z",
+      "sha256": "ecc10a7de96838e3999221e98be34dfd8b3258b9b5ecbd761a587afb7781ba63",
+      "url": "https://marvelcdb.com/api/public/cards/spiderham.json?encounter=1"
+    },
+    "stld": {
+      "cards": 32,
+      "fetchedAt": "2026-10-20T16:47:51Z",
+      "sha256": "c814a84bd0b49eeeb1ed22f21328dceca8d1c966012cba3c286963b8d186b218",
+      "url": "https://marvelcdb.com/api/public/cards/stld.json?encounter=1"
+    },
+    "thor": {
+      "cards": 35,
+      "fetchedAt": "2026-09-29T09:24:48Z",
+      "sha256": "9fa1a9acf8d0fd40904fa73e5fee6de85094206eb67d67c7a414b3315b6a63bb",
+      "url": "https://marvelcdb.com/api/public/cards/thor.json?encounter=1"
+    },
+    "toafk": {
+      "cards": 65,
+      "fetchedAt": "2026-10-01T16:24:14Z",
+      "sha256": "a938596cd8a1816526c877053acd6bd72dfa39c744c19bd6c362853e5d8c8e76",
+      "url": "https://marvelcdb.com/api/public/cards/toafk.json?encounter=1"
+    },
+    "trors": {
+      "cards": 191,
+      "fetchedAt": "2026-09-30T10:11:35Z",
+      "sha256": "f9a313de4db268f738cb163c3807b3b1717ebe239a9b5c2608309498eb3f8d2c",
+      "url": "https://marvelcdb.com/api/public/cards/trors.json?encounter=1"
+    },
+    "twc": {
+      "cards": 61,
+      "fetchedAt": "2026-09-28T13:14:56Z",
+      "sha256": "9ad8361023697dc22fbc4d663765cf93219560afc013d618226f38b7e7eb63fd",
+      "url": "https://marvelcdb.com/api/public/cards/twc.json?encounter=1"
+    },
+    "valk": {
+      "cards": 37,
+      "fetchedAt": "2026-10-21T13:56:11Z",
+      "sha256": "61a4ed6ef3e66a6587799b29948e480ed3d10e09a791caa40f90fe6b38076900",
+      "url": "https://marvelcdb.com/api/public/cards/valk.json?encounter=1"
+    },
+    "vision": {
+      "cards": 39,
+      "fetchedAt": "2026-10-21T14:03:04Z",
+      "sha256": "63501d3a43055976bbd37187793a56ebf61c2c6f2abf327e0c4b5d5d2d2d3e13",
+      "url": "https://marvelcdb.com/api/public/cards/vision.json?encounter=1"
+    },
+    "vnm": {
+      "cards": 30,
+      "fetchedAt": "2026-10-20T16:47:52Z",
+      "sha256": "ebcd18e31ad8756ceebdc0192f513b3b8706ba400937fba1f9ff1ab517547750",
+      "url": "https://marvelcdb.com/api/public/cards/vnm.json?encounter=1"
+    },
+    "warm": {
+      "cards": 36,
+      "fetchedAt": "2026-10-21T13:56:10Z",
+      "sha256": "3c35feabc45e7816a57f505b12cc76841c071deaf76f4bb708b3a192de62ca29",
+      "url": "https://marvelcdb.com/api/public/cards/warm.json?encounter=1"
+    },
+    "wsp": {
+      "cards": 36,
+      "fetchedAt": "2026-10-01T16:24:15Z",
+      "sha256": "e443158e8deb73873cd1382b5fbd7dd66ca4c8587f41ac06ae983c4c6dd7fc64",
+      "url": "https://marvelcdb.com/api/public/cards/wsp.json?encounter=1"
+    }
+  },
+  "schemaVersion": 1
+}

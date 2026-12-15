@@ -1,0 +1,24 @@
+<Project>
+  <Import Project="../../Directory.Build.props" />
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>true</NoStdLib>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>annotations</Nullable>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>14</LangVersion>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../..'))=/_</PathMap>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <EnableSDKAnalyzers>false</EnableSDKAnalyzers>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <ClientSnapshotId>client-ab4d4c34a009b9b3</ClientSnapshotId>
+    <FrozenFramework>$(MSBuildThisFileDirectory)../../vendor/client/$(ClientSnapshotId)/_framework</FrozenFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(FrozenFramework)/*.dll" Exclude="$(FrozenFramework)/MarvelChampions.Web.*.dll" />
+  </ItemGroup>
+</Project>

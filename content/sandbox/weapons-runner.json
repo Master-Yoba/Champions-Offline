@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "weapons-runner",
+  "name": "Weapons Runner as a boost card",
+  "group": "Klaw",
+  "description": "Weapons Runner is on top of the encounter deck. End your turn in hero form: it is Klaw's first boost card and enters play engaged with you instead of being discarded.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "klaw"
+  },
+  "encounterTop": [
+    "01121",
+    "01186"
+  ],
+  "minions": []
+}

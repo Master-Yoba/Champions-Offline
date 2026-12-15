@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "gamora-clobber",
+  "name": "Gamora: Clobber and Finesse",
+  "group": "Gamora",
+  "description": "Gamora in hero form against Rhino, with Clobber and Strength in hand and 3 threat on the main scheme. Clobber, the first card played this round, returns to her hand; Finesse then offers to remove 1 threat.",
+  "setup": {
+    "identity": "gamora",
+    "scenario": "rhino",
+    "modules": ["bomb_scare"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": ["18012", "01090"],
+  "mainSchemeThreat": 3,
+  "encounterTop": ["01104", "01104", "01104"]
+}

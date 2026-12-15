@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "ms-marvel-dagger",
+  "name": "Ms. Marvel Red Dagger",
+  "group": "Ms. Marvel",
+  "description": "Defeat interrupt with two different resource types.",
+  "setup": {
+    "identity": "ms-marvel",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 13,
+  "form": "hero",
+  "hand": [
+    "05019",
+    "05020"
+  ],
+  "allies": [
+    "05002"
+  ],
+  "encounterTop": [
+    "01193",
+    "01109"
+  ]
+}

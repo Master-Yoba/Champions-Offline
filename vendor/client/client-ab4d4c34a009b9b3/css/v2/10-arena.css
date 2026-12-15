@@ -1,0 +1,1749 @@
+/* ==========================================================================
+   ARENA — the redesigned table, a choice for every player.
+
+   Everything here hangs off .board.is-arena, which BoardV2 sets when the player
+   is on Arena in Settings > Table (new browsers start on it; earlier ones stay classic). It is a skin and a re-layout over the
+   same markup: no interaction lives here, so the classic board is untouched.
+
+   - the villain's art, blurred, is the room behind the table
+   - a header: the turn large, the phase over who is acting, the seats as a pill
+   - main scheme left, villain centre as a whole card with its health and stats
+     in a pill under it, any other villains fanned either side, side schemes right
+   - minions centred under the villain, then the cards you have in play
+   - a glass dock along the foot: your identity card rising out of it, who you
+     are and your piles, the hand in the middle, Undo / End turn on the right
+   - villain attachments are a ledger beside the card; attachments on minions,
+     allies and the main scheme are the real cards tucked behind, titles showing
+   - the log and chat are a drawer at every width
+   - Log, Chat, Report and Debug are header icons; the rest sits behind More
+
+   The layout is 1200px and up: below that the stage row cannot hold a scheme, a
+   villain with its ledger and the side schemes side by side, so the arena keeps
+   the classic layout (tablet and phone) under the backdrop and header tools.
+   ========================================================================== */
+
+.bar__tools { display: contents; }
+
+.board.is-arena {
+  --arena-tools-w: 236px;
+  --arena-glass: color-mix(in srgb, var(--g-0) 62%, transparent);
+  --arena-glass-edge: inset 0 0 0 1px color-mix(in srgb, var(--ink-1) 8%, transparent), 0 20px 50px rgba(0, 0, 0, .45);
+  background: var(--g-0);
+}
+
+/* Toasts live bottom-left everywhere else, which on this table is your identity card:
+   "pick a defender" arrived on top of the card it was asking you to pick. Above the
+   turn buttons instead, at the right, where nothing on the table is ever clicked. */
+@media (min-width: 1200px) {
+  :root:has(.board.is-arena) .toasts {
+    left: auto;
+    right: var(--s-4);
+    bottom: calc(var(--s-4) + 136px + env(safe-area-inset-bottom));
+    align-items: flex-end;
+  }
+}
+
+/* ------------------------------------------------------------- backdrop -- */
+.arena-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.arena-bg img {
+  position: absolute;
+  left: -10%;
+  top: -30%;
+  width: 120%;
+  height: 110%;
+  object-fit: cover;
+  filter: blur(60px) saturate(1.35);
+  opacity: .5;
+}
+.arena-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(900px 560px at 50% 22%, transparent 0%, color-mix(in srgb, var(--g-0) 55%, transparent) 55%, var(--g-0) 100%);
+}
+.board.is-arena > .board__table { position: relative; z-index: 1; }
+.board.is-arena .strip { border-bottom-color: color-mix(in srgb, var(--ink-1) 8%, transparent); }
+
+/* ------------------------------------------------- drawer + dock layout -- */
+
+/* From 1200 (where the arena layout starts) the log is a drawer; below 1280 the classic
+   board already makes it one, 340px wide - the arena's is 360 from here up. */
+@media (min-width: 1200px) {
+  .board.is-arena { grid-template-columns: minmax(0, 1fr); }
+  .board.is-arena .rail {
+    grid-column: 1;
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: min(360px, 86vw);
+    transform: translateX(100%);
+    transition: transform var(--d-beat) var(--ease-out);
+    box-shadow: var(--e-sheet);
+  }
+  .board.is-arena.is-rail-open .rail { transform: none; }
+  /* The open log takes its width from the table rather than lying over it: as an overlay
+     it covered End turn and the right of the dock. */
+  .board.is-arena > .board__table { transition: margin-right var(--d-beat) var(--ease-out); }
+  .board.is-arena.is-rail-open > .board__table { margin-right: min(360px, 86vw); }
+  /* the open drawer's foot carries Undo and End turn, so the dock's copy steps aside
+     and the hand keeps the width the drawer took */
+  .board.is-arena.is-rail-open > .board__table > .board__bar { display: none; }
+  .board.is-arena .board__bar { display: flex; }
+  /* The classic board stops a prompt's dim short of its docked log column. Here the log
+     is a drawer, so that column is empty table: prompts centred over the table minus a
+     phantom rail, a little left of the villain. Make room only while the drawer is open. */
+  .board.is-arena .prompt-stage { inset: 0; }
+  .board.is-arena.is-rail-open .prompt-stage { inset: 0 min(360px, 86vw) 0 0; }
+}
+.board.is-arena .board__bar .btn--primary {
+  min-width: 160px;
+  border: 0;
+  background: linear-gradient(180deg, #F0BE60, #E2A233);
+  color: #171003;
+}
+.board.is-arena .board__bar .btn--primary:disabled { opacity: .45; }
+.arena-me { display: none; }
+.arena-feed { display: none; }
+@media (max-width: 1199px) {
+  .board.is-arena :is(.arena-flank, .arena-minions) { display: none; }
+}
+
+/* --------------------------------------------------------- header tools -- */
+.arena-tools {
+  position: absolute;
+  top: var(--s-1);
+  right: var(--s-3);
+  z-index: var(--z-over);
+}
+.arena-tools__bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--g-0) 70%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.arena-tools .btn { border-radius: 999px; }
+.arena-tools .btn.is-on {
+  background: var(--accent-soft);
+  color: var(--ink-1);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.arena-tools__dot-host { position: relative; display: inline-flex; }
+.arena-tools__dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hp-villain);
+  box-shadow: 0 0 0 2px var(--g-0);
+  pointer-events: none;
+}
+.arena-tools__admin {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  transform: translateX(-50%);
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--crisis);
+  color: #1c1405;
+  font-size: 7px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.arena-tools__sep { width: 1px; height: 20px; margin: 0 2px; background: var(--line-2); }
+.arena-more__scrim { position: fixed; inset: 0; z-index: -1; }
+.arena-more {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 252px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--surface-void);
+  box-shadow: var(--e-sheet), inset 0 0 0 1px var(--line-2);
+}
+.arena-more__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.arena-more__item:hover, .arena-more__item.is-on { background: var(--g-2); }
+.arena-more__item b { display: block; font-size: 13px; font-weight: var(--wt-strong); }
+.arena-more__item small { display: block; margin-top: 2px; font-size: 11px; color: var(--ink-3); }
+
+/* The watchers chip moves left of the tools; the old debug chip is in the tools now. */
+/* The header tools are the arena layout's (1200 up). Narrower, the classic board's own
+   bar carries Log, Settings and the rest, and the debug chip floats where it always has. */
+.arena-tools { display: none; }
+@media (min-width: 1200px) {
+  .arena-tools { display: block; }
+  .board.is-arena .bar__tools { display: none; }
+  .board.is-arena .watch-float { right: calc(var(--s-3) + var(--arena-tools-w)); }
+  .board.is-arena .watch-float > .btn { display: none; }
+  /* the log drawer opens over the right edge: the header tools step out of its way */
+  .board.is-arena.is-rail-open .arena-tools { right: calc(min(360px, 86vw) + var(--s-3)); }
+  .board.is-arena.is-rail-open .watch-float { right: calc(min(360px, 86vw) + var(--s-3) + var(--arena-tools-w)); }
+  .board.is-arena .arena-tools,
+  .board.is-arena .watch-float { transition: right var(--d-beat) var(--ease-out); }
+  /* The seat pill stays: hiding it while the log was open removed the only seat
+     switcher at a table, and a player thought their partner had been eliminated. */
+  .board.is-arena .strip,
+  .board.is-arena:has(.watch-float.has-debug) .strip { padding-right: calc(var(--watch-gutter) + var(--arena-tools-w)); }
+}
+
+/* ================================================================ layout ==
+   One grid for the whole table, in the shape of the Live boards in the design:
+
+     1  header ............................................ seats  tools
+     2  main    [villain] [VILLAIN] [villain]  | side schemes + in play (fixed box)
+        scheme                                 | minions (fixed box)
+     3  (the prompt and the phase reveal float here, zero tall)
+     4  (the classic minion rail: not drawn here)
+     5             your cards in play, from the left
+     6  the open middle
+     7  [identity] you / piles        hand              Undo
+     8  [  card  ] deck · discard     hand              End turn
+
+   Row 2 is the villain's room. Everything on the villain's side lives in it, in
+   boxes that never change size, so a minion or a side scheme coming and going
+   never moves your cards in play (the complaint that sent the first arena back).
+
+   Rows 7 and 8 are the dock. Its glass is the table's own ::before, laid in the
+   same two rows and pushed down so the identity card rises out of it. */
+@media (min-width: 1200px) {
+  /* header 48 + stage title and readout 56 + zone labels 19 + the identity's form line
+     and powers 50 + seven gaps 70 + padding 20. Measured, not guessed: a short budget
+     does not scroll, it squeezes the auto rows into each other. */
+  :root:has(.board.is-arena) { --board-fixed: 268px; }
+  :root:has(.app--flush > .notice):has(.board.is-arena) { --board-fixed: 300px; }
+  /* The height is shared out by what is on the table. The room is always there (its
+     boxes are fixed); an empty zones row gives its share to the room and the dock. */
+  .board.is-arena {
+    /* the villain card's share is fixed; the room's extra height (--room-x) is the
+       minion box's, and an empty zones row gives its share to that box rather than
+       to a bigger villain - players said the villain already dwarfed their cards */
+    --k-stage: .46;
+    --room-x: calc(var(--board-avail) * (.08 + var(--k-room-z, 0)));
+    --k-dock:  calc(.21 + var(--k-dock-z, 0));
+    --stage-h:      clamp(150px, calc(var(--board-avail) * var(--k-stage)), 560px);
+    --card-board-h: clamp(96px,  calc(var(--board-avail) * .21), 280px);
+    /* your cards in play: the dock's old lift is theirs now, so they stand nearer the
+       villain's size (players said the villain dwarfed them) */
+    --card-mini-h:  clamp(72px,  calc(var(--board-avail) * .25), 280px);
+    /* the hand is as tall as the identity card beside it, never taller: a hand that
+       towered over the hero read as the most important thing on the table */
+    --card-hand-h:  min(var(--card-dock-h), 330px);
+    --card-dock-h:  clamp(96px,  calc(var(--board-avail) * var(--k-dock)), 290px);
+    /* The dock's glass starts at the top of its rows. A lift that let the identity card
+       rise out of it left an empty band under your cards in play, and at most sizes the
+       card never rose at all; that height went to your cards in play instead. */
+    --dock-lift: 0px;
+  }
+  /* An empty row gives back its share and the lines under its cards. */
+  .board.is-arena:not(:has(> .board__table > .row3 .zone)) { --k-room-z: .14; --k-dock-z: .04; }
+  /* Column 2 (who you are, your piles, your powers) is one width in every state. Sized
+     by its content, it grew and shrank with the powers row - Hero, then Attack Thwart
+     Alter-ego, then nothing in the villain phase - and slid the hand sideways each time. */
+  .board.is-arena > .board__table {
+    grid-template-columns: auto clamp(260px, 19vw, 330px) minmax(0, 1fr) minmax(176px, auto);
+    grid-template-rows:
+      minmax(48px, auto)
+      calc(var(--stage-h) + 56px + var(--room-x))
+      0
+      0
+      minmax(auto, 1fr)
+      0
+      auto
+      auto
+      minmax(44px, auto);
+    column-gap: var(--s-5);
+    row-gap: 10px;
+    padding: var(--s-2) var(--s-4) var(--s-3);
+  }
+  .board.is-arena > .board__table > :is(.strip, .cw-banner, .row1, .prompt-hint, .reveal, .row2) { grid-column: 1 / -1; }
+  .board.is-arena > .board__table > .cw-banner { grid-row: 3; align-self: start; justify-self: center; z-index: 3; }
+  /* The board-pick question floats at the right of the middle, like the phase reveal,
+     and stays in that margin: at its classic 680px it ran over the centred minions it
+     was asking about (Goblin Thrall, attacking). */
+  .board.is-arena > .board__table > .prompt-hint { margin-right: 0; max-width: min(600px, 33%); }
+
+  /* ---------------------------------------------------------------- header */
+  .board.is-arena .strip {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: var(--s-4);
+    row-gap: 5px;
+    padding-top: var(--s-1);
+    padding-bottom: 0;
+    padding-left: var(--s-1);
+    border: 0;
+    overflow: visible;
+  }
+  .board.is-arena .strip__turn {
+    grid-row: 1 / span 2;
+    padding: 0;
+    font-size: 40px;
+    font-weight: 900;
+    line-height: .85;
+    text-transform: uppercase;
+  }
+  .board.is-arena .strip__phase {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    padding: 0;
+    border: 0;
+    font-size: 10px;
+    letter-spacing: .2em;
+  }
+  .board.is-arena .strip__phase .icon { display: none; }
+  .board.is-arena .strip__you {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-1);
+  }
+  .board.is-arena :is(.strip__now, .strip__pick) {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    justify-self: start;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--arena-glass);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--arena-glass-edge);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  /* The last action reads at the right of the header, beside the Log button that holds
+     the rest of the story; at the left it sat a screen away from the log it belongs to. */
+  .board.is-arena .strip__now { justify-self: end; }
+  .board.is-arena .strip__spacer { display: none; }
+  .board.is-arena .strip__counts { grid-column: 4; grid-row: 1 / span 2; }
+
+  /* The seats are a pill in the header, between the turn and the tools. The strip
+     keeps their width clear on its right, estimated by how many there are. */
+  .board.is-arena:has(.seats) { --arena-seats-w: 490px; }
+  .board.is-arena:has(.seats > .seat:nth-child(3)) { --arena-seats-w: 720px; }
+  .board.is-arena:has(.seats > .seat:nth-child(4)) { --arena-seats-w: 950px; }
+  /* split game areas add a line of their own, which wants the width for two areas */
+  .board.is-arena:has(.seats > .seat):has(.seats .area-chip) { --arena-seats-w: 980px; }
+  .board.is-arena .strip,
+  .board.is-arena:has(.watch-float.has-debug) .strip {
+    /* only what the pill can actually take (it scrolls past that), or four seats on a
+       1440 window left the phase line three letters wide */
+    padding-right: calc(var(--watch-gutter) + var(--arena-tools-w)
+      + min(var(--arena-seats-w, 0px), 100% - 330px - var(--watch-gutter) - var(--arena-tools-w)));
+  }
+  .board.is-arena > .board__table > .seats {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+    /* never over the turn and phase: what the header cannot fit, the pill scrolls */
+    max-width: min(var(--arena-seats-w), calc(100% - 330px - var(--watch-gutter) - var(--arena-tools-w)));
+    margin-right: calc(var(--watch-gutter) + var(--arena-tools-w) + var(--s-2));
+    padding: 4px;
+    gap: 2px;
+    border-radius: 999px;
+    background: var(--arena-glass);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--arena-glass-edge);
+    z-index: 2;
+  }
+  /* A seat is a portrait and two lines, the same shape whatever it carries: the hero
+     and its tags on top, health, conditions and the person playing it underneath.
+     The classic tab stacked those in up to four rows, so two chips side by side came
+     out different heights and the pill looked ragged. */
+  .board.is-arena .seat {
+    display: grid;
+    grid-template-columns: 34px auto minmax(0, 1fr);
+    grid-template-areas: "face who who" "face hp player";
+    align-items: center;
+    column-gap: 8px;
+    row-gap: 2px;
+    min-width: 0;
+    max-width: 320px;
+    flex: 0 1 auto;
+    padding: 4px 16px 4px 4px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    animation: none;
+  }
+  .board.is-arena .seat.is-shown { background: color-mix(in srgb, var(--ink-1) 10%, transparent); }
+  .board.is-arena .seat.is-acting { background: transparent; box-shadow: inset 0 0 0 1px var(--accent); }
+  .board.is-arena .seat.is-shown.is-acting { background: color-mix(in srgb, var(--ink-1) 10%, transparent); }
+  .board.is-arena .seat.is-attacked { box-shadow: inset 0 0 0 1px var(--danger-ink); }
+  .board.is-arena .seat__face {
+    display: block;
+    grid-area: face;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 14%;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink-1) 18%, transparent);
+  }
+  .board.is-arena .seat:not(.is-shown):not(.is-acting) .seat__face { opacity: .78; }
+  /* the nameplate ring is the portrait's rim here, not a rule across a pill's top */
+  .board.is-arena .seat--ring { border-top: 0; }
+  .board.is-arena .seat--ring .seat__face { box-shadow: 0 0 0 2px var(--seat-ring); }
+  .board.is-arena .seat__who {
+    grid-area: who;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .board.is-arena .seat__name {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    letter-spacing: .04em;
+  }
+  /* the tags ride on the second line, after the health (the first-line copy is hidden) */
+  .board.is-arena .seat__who .seat__tags { display: none; }
+  .board.is-arena .seat__tags--row { display: inline-flex; flex: none; margin: 0; padding: 0 0 0 2px; gap: 4px; }
+  .board.is-arena .seat__tag { font-size: 9px; line-height: 1; }
+  .board.is-arena :is(.seat__turn, .seat__turn--mine, .seat__offer, .seat__hit) {
+    flex: none;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .board.is-arena .seat__row { grid-area: hp; flex-wrap: nowrap; gap: 5px; }
+  .board.is-arena .seat__row > .t-tiny { display: none; }
+  .board.is-arena .seat__hp { font-size: 15px; line-height: 1; }
+  .board.is-arena .seat__marks { gap: 2px; min-height: 0; }
+  .board.is-arena .seat__marks .marker { width: 16px; height: 16px; }
+  .board.is-arena .seat__marks .marker .icon { width: 10px; height: 10px; }
+  .board.is-arena .seat__marks .t-tiny { font-size: 9px; }
+  .board.is-arena .seat__player {
+    grid-area: player;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .board.is-arena .seat__player-name { color: var(--ink-2); }
+
+  /* Split game areas (Kang's stage 3, Protection Racket): the other areas join the pill
+     as a second line, one compact chip each - its name, its villain's health, its
+     scheme's threat and who is there. Squeezed onto the seats' line they overlapped the
+     chips beside them. The seat's own area label is dropped: the area chips say it. */
+  .board.is-arena > .board__table > .seats:has(.area-chip) {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    border-radius: 24px;
+    overflow: visible;
+  }
+  .board.is-arena .seats:has(.area-chip)::before {
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+    height: 0;
+  }
+  .board.is-arena .seats .area-chip { order: 2; }
+  .board.is-arena .seat__area { display: none; }
+  .board.is-arena .area-chip {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    padding: 5px 14px;
+    border: 1px dashed color-mix(in srgb, var(--ink-1) 16%, transparent);
+    border-radius: 999px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .board.is-arena .area-chip__label { font-size: 9px; font-weight: 600; letter-spacing: .14em; flex: none; }
+  .board.is-arena .area-chip__row { gap: 5px; flex: 0 1 auto; min-width: 0; }
+  .board.is-arena .area-chip__name { max-width: 12ch; }
+  .board.is-arena .area-chip .t-tiny { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* the main scheme's name is nearly always the area's own name: just its threat */
+  .board.is-arena .area-chip__row + .area-chip__row .area-chip__name { display: none; }
+  .board.is-arena .area-chip__row + .area-chip__row::before {
+    content: "threat";
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .board.is-arena .area-chip { gap: 8px; padding: 4px 12px; }
+  .board.is-arena .area-chip__name { max-width: 11ch; }
+  /* a taller pill (seats over areas) must not drag the turn line down with it */
+  .board.is-arena:has(.area-chip) .strip { align-self: start; }
+  /* three or four seats on a narrower window: the titles step back to the hover text so
+     the hero and the player's name keep the chip */
+  @media (max-width: 1699px) {
+    .board.is-arena .seats:has(> .seat:nth-child(3)) .seat__title { display: none; }
+    .board.is-arena .seats:has(> .seat:nth-child(3)) .seat { max-width: 230px; }
+  }
+
+  /* ------------------------------ row 2: the villain's room -------------- */
+  /* Main scheme, the villain (with any others flanking it), then a right-hand column
+     that gets all the spare width: the side schemes and environments in a box of a
+     fixed height on top, the minions in a box under it. Neither box ever grows, so
+     nothing below the room moves when a card arrives or leaves. */
+  .board.is-arena .row1 {
+    --flank-k: .56;
+    --flank-card-w: calc(var(--stage-h) * var(--flank-k) * var(--card-ratio));
+    --flank-w: calc(var(--flank-n, 0) * (var(--flank-card-w) + var(--s-3)));
+    --side-h: calc(var(--stage-h) * .38 + 22px);
+    grid-template-columns: auto var(--flank-w) auto var(--flank-w) minmax(0, 1fr);
+    grid-template-rows: var(--side-h) minmax(0, 1fr);
+    column-gap: var(--s-5);
+    row-gap: var(--s-3);
+    align-items: start;
+  }
+  .board.is-arena .row1 > * { grid-row: 1 / -1; }
+  .board.is-arena .row1 > .tracks {
+    grid-column: 1;
+    order: 0;
+    justify-self: start;
+    /* about the villain card's own width: on an empty table a wider one outgrew it */
+    width: min(300px, calc(var(--stage-h) * .82));
+    scrollbar-width: thin;
+    max-height: 100%;
+  }
+  .board.is-arena .row1:has(> .arena-flank) { --flank-n: 1; }
+  /* two or three a side (the Wrecking Crew, the Sinister Six): smaller, so the room's
+     column keeps its width */
+  .board.is-arena .row1:has(> .arena-flank--l .enemy ~ .enemy) { --flank-n: 2; --flank-k: .46; }
+  .board.is-arena .row1:has(> .arena-flank--l .enemy ~ .enemy ~ .enemy) { --flank-n: 3; --flank-k: .4; }
+  .board.is-arena .row1 > .arena-flank--l { grid-column: 2; justify-self: end; }
+  .board.is-arena .row1 > .stage         { grid-column: 3; }
+  .board.is-arena .row1 > .arena-flank--r { grid-column: 4; justify-self: start; }
+  .board.is-arena .row1 > .tracks:has(> .track-wrap + .track-wrap) { gap: var(--s-3); overflow-y: auto; }
+  .board.is-arena .tracks > .track-wrap + .track-wrap { border-top: 0; padding-top: 0; }
+  .board.is-arena .row1 > .col3 {
+    grid-column: 5;
+    grid-row: 1;
+    justify-self: stretch;
+    width: auto;
+    height: var(--side-h);
+  }
+  .board.is-arena .row1 > .arena-minions { grid-column: 5; grid-row: 2; }
+  /* The Big Apple: the city map takes a sixth column, the room's full height. */
+  .board.is-arena .row1:has(> .citymap) {
+    grid-template-columns: auto var(--flank-w) auto var(--flank-w) minmax(0, 1fr) auto;
+  }
+  .board.is-arena .row1 > .citymap { grid-column: 6; grid-row: 1 / -1; }
+
+  /* The main scheme: its name as a label, the card, then the threat large over a
+     thin bar - the count is what you read, the bar is how close. */
+  .board.is-arena .track__head { flex-wrap: wrap; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-2); }
+  .board.is-arena .track__name {
+    font-family: var(--font-body);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: .2em;
+    color: var(--ink-2);
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  /* The card under it already prints the name: the label says what the card is, the
+     way "Side schemes" and "Minions" do. The name stays for screen readers. */
+  .board.is-arena .track__name { font-size: 0; }
+  .board.is-arena .track__name::before { content: "Main scheme"; font-size: 10px; text-transform: uppercase; }
+  .board.is-arena .track__body { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
+
+  /* The last three log lines under the main scheme, in the room's spare height, newest on
+     top and brightest. They replace the one-line pill at the header's far right, which sat
+     a screen away from the table it described. Refined and Command keep the log docked
+     open, so there the feed would only repeat it. */
+  .board.is-arena .arena-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    margin-top: var(--s-3);
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--arena-glass);
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-1) 8%, transparent);
+    color: var(--ink-3);
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+  }
+  .board.is-arena .arena-feed:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-1) 22%, transparent); }
+  .board.is-arena .arena-feed__line {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .board.is-arena .arena-feed__line:first-child { color: var(--ink-1); }
+  .board.is-arena .arena-feed__line:nth-child(2) { color: var(--ink-2); }
+  .board.is-arena:has(.arena-feed) .strip__now { display: none; }
+
+  /* Your hero's health is printed large beside the card: the card's own HP cell only
+     squeezed THW, ATK and DEF. */
+  .board.is-arena .identity-wrap--mob .statbar .st--hp { display: none; }
+  /* The whole card, whatever its scan's proportions: scans run a little wider or narrower
+     than 88:63, and covering the box cut the card's right edge off (The Break-In!). The
+     shadow follows the card, not the box, so a letterboxed scan has no empty frame. */
+  .board.is-arena .track__art {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 88 / 63;
+    object-fit: contain;
+    border-radius: 9px;
+    box-shadow: none;
+    filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .45));
+  }
+  .board.is-arena .track__body > .min0 { display: flex; flex-direction: column; gap: var(--s-2); }
+  .board.is-arena .track__count { order: -1; margin-top: var(--s-1); align-items: baseline; }
+  .board.is-arena .track__count .counter__n { font-size: min(56px, calc(var(--stage-h) * .17)); }
+  .board.is-arena .track__bars { height: 6px; }
+  /* On paper a pale villain colour (Rhino's gold) washed the count and the bar out: both
+     are taken toward ink there, and the empty steps get an edge to read against. */
+  :root[data-theme="light"] .board.is-arena .track__count .counter__n { color: color-mix(in srgb, var(--accent-ink) 62%, #000); }
+  :root[data-theme="light"] .board.is-arena .track__bar { background: color-mix(in srgb, var(--ink-1) 14%, transparent); }
+  :root[data-theme="light"] .board.is-arena .track__bar.is-full { background: color-mix(in srgb, var(--accent-ink) 70%, #000); }
+
+  /* The villain: its name and stage as a label over the whole card, the piles in a
+     narrow column at its left foot, health and stats in one pill across its foot. */
+  .board.is-arena .stage {
+    --arena-card-w: calc(var(--stage-h) * var(--card-ratio));
+    /* the piles at the card's left foot, the attachment ledger at its right, each as
+       wide as it needs: the room's column to the right takes every spare pixel */
+    grid-template-columns: auto var(--arena-card-w) auto;
+    grid-template-rows: auto var(--stage-h);
+    column-gap: var(--s-3);
+    row-gap: var(--s-2);
+    align-items: start;
+  }
+  .board.is-arena .stage__id { display: contents; }
+  .board.is-arena .stage__id-top {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: center;
+    align-items: baseline;
+    gap: var(--s-2);
+    overflow: visible;
+    white-space: nowrap;
+  }
+  .board.is-arena :is(.stage__name, .stage__stage) {
+    writing-mode: horizontal-tb;
+    transform: none;
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: .2em;
+    text-shadow: none;
+  }
+  .board.is-arena .stage__name { color: var(--ink-1); }
+  .board.is-arena .stage__piles {
+    /* the classic board moves these to the side-scheme column on a short window */
+    display: flex;
+    justify-self: end;
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+    padding: 0;
+    border: 0;
+  }
+  /* Beside the card there is room the classic name column does not have: full-size piles, labels back. */
+  .board.is-arena .stage__piles { --pile-h: 56px; }
+  .board.is-arena .stage__piles .pileface .pile-mini__l { display: block; }
+  .board.is-arena .stage__piles .pileface__n { font-size: 13px; min-width: 22px; padding: 1px 6px; bottom: -6px; }
+  .board.is-arena .stage__frame {
+    grid-column: 2;
+    grid-row: 2;
+    width: var(--arena-card-w);
+    overflow: visible;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--ink-1) 18%, transparent),
+      0 0 90px -10px var(--accent),
+      0 30px 60px rgba(0, 0, 0, .6);
+  }
+  /* On paper the glow is a pink wash, and it reached the piles beside the card and
+     faded their counts: a tighter glow, and the piles on a glass plate of their own. */
+  :root[data-theme="light"] .board.is-arena .stage__frame {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--ink-1) 18%, transparent),
+      0 0 36px -14px var(--accent),
+      0 18px 36px rgba(0, 0, 0, .3);
+  }
+  :root[data-theme="light"] .board.is-arena .stage__piles {
+    position: relative;
+    z-index: 1;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--arena-glass);
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-1) 10%, transparent);
+  }
+  .board.is-arena .stage__art {
+    top: 0;
+    height: 100%;
+    object-position: 50% 0;
+    border-radius: var(--r-card);
+  }
+  .board.is-arena .stage__frame::after { display: none; }
+  .board.is-arena .stage__attach-count { display: none; }
+  .board.is-arena .stage__readout {
+    position: relative;
+    z-index: 6;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    justify-self: center;
+    margin-bottom: -26px;
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+    padding: 6px 18px;
+    border-radius: 999px;
+    background: var(--arena-glass);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--arena-glass-edge);
+    white-space: nowrap;
+  }
+  .board.is-arena :is(.stage__hp, .stage__stats) {
+    position: relative;
+    inset: auto;
+    width: auto;
+    padding: 0;
+    background: none;
+  }
+  .board.is-arena .stage__hp { padding-right: var(--s-4); border-right: 1px solid color-mix(in srgb, var(--ink-1) 12%, transparent); }
+  .board.is-arena .stage__hp .ticks { display: none; }
+  .board.is-arena .stage__hp .counter__n { font-size: clamp(26px, calc(var(--stage-h) * .1), 46px); }
+  .board.is-arena .stage__stats { gap: var(--s-2); align-items: center; }
+  .board.is-arena .stage__stats .stat { width: auto; padding: 0 4px; border: 0; background: none; }
+  .board.is-arena .stage__stats .stat__n { font-size: clamp(20px, calc(var(--stage-h) * .075), 34px); }
+
+  /* The other villains, either side of the stage, smaller and turned in toward it:
+     the nearest is next to the card, the rest further out. Full strength while they
+     act, while a pick could land on them, or under the pointer. */
+  .board.is-arena .arena-flank {
+    --card-board-h: calc(var(--stage-h) * var(--flank-k, .56));
+    align-self: center;
+    margin-top: var(--s-5);
+  }
+  /* turned cards lean past their boxes: no scroll box here, which would clip them */
+  .board.is-arena .arena-flank .enemies { gap: var(--s-3); overflow: visible; padding: 0; margin: 0; }
+  .board.is-arena .arena-flank--l .enemies { flex-direction: row-reverse; }
+  .board.is-arena .arena-flank .enemies__label { display: none; }
+  .board.is-arena .arena-flank .enemy {
+    filter: brightness(.7) saturate(.85);
+    transition: filter var(--d-quick) var(--ease-out), transform var(--d-quick) var(--ease-out);
+  }
+  .board.is-arena .arena-flank--l .enemy { transform: rotate(-5deg); transform-origin: 50% 100%; }
+  .board.is-arena .arena-flank--r .enemy { transform: rotate(5deg); transform-origin: 50% 100%; }
+  .board.is-arena .arena-flank--l .enemy ~ .enemy { transform: rotate(-9deg) translateY(12px) scale(.9); transform-origin: 100% 100%; }
+  .board.is-arena .arena-flank--r .enemy ~ .enemy { transform: rotate(9deg) translateY(12px) scale(.9); transform-origin: 0 100%; }
+  .board.is-arena .arena-flank .enemy:is(:hover, :focus-within, .is-acting, .is-target),
+  .board.is-arena .board__table.is-picking .arena-flank .enemy { filter: none; }
+  .board.is-arena .arena-flank .enemy:is(:hover, :focus-within) { transform: none; z-index: 2; }
+  .board.is-arena .arena-flank .enemy__name { font-size: 15px; text-align: center; }
+  .board.is-arena .arena-flank .enemy__trait { text-align: center; white-space: nowrap; letter-spacing: .1em; }
+  .board.is-arena .arena-flank .enemy { display: flex; flex-direction: column; align-items: center; }
+  /* ...so the rail below does not draw them a second time. */
+  .board.is-arena > .board__table > .row2 .enemy--villain { display: none; }
+
+  /* Side schemes and environments: a row of cards across the top of the room's
+     column, in a box that never grows. The card is what you know it by and its threat
+     is a badge on its corner; the name is in the peek. Past three cards they step down
+     a size, past five again and wrap into a second line inside the same box. */
+  /* Each size also fits the column's width (cqw is the column: an inline-size
+     container), counting every card as landscape - the widest a card can be: three
+     across at full size, five at the middle size, five a line in two lines. */
+  .board.is-arena .row1 > .col3 { container-type: inline-size; --side-art-h: min(calc(var(--side-h) - 34px), calc((100cqw - 2 * 12px - 24px) * .716 / 3)); }
+  .board.is-arena .row1 > .col3:has(.col3__list--mid) { --side-art-h: min(calc((var(--side-h) - 34px) * .72), calc((100cqw - 4 * 12px - 24px) * .716 / 5)); }
+  .board.is-arena .row1 > .col3:has(.col3__list--dense) { --side-art-h: min(calc((var(--side-h) - 42px) / 2), calc((100cqw - 4 * 12px - 24px) * .716 / 5)); }
+  .board.is-arena .col3__zones {
+    flex: 1 1 auto;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--s-5);
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .board.is-arena .col3__zones > .col3__list,
+  .board.is-arena .col3__env { flex: 0 1 auto; min-width: 0; }
+  .board.is-arena .col3__zones > .col3__list:has(.side-item)::before {
+    content: "Side schemes";
+    display: block;
+    flex-basis: 100%;
+    padding-bottom: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  /* .col3 in the selector: the row rule below (.col3 .stacks__item { display: flex }) is as
+     specific and later, so without it the piles came back whenever Removed or Victory showed. */
+  .board.is-arena .col3 .stacks .stacks__item--pile { display: none; }
+  /* the scenario counters left at the foot of the column (Removed, Stones, Cells) */
+  /* the scenario's counters (Stones, Victory, Removed) stand at the box's right, a column of
+     their own: under the cards they ran into them, and the box cannot grow to make room */
+  .board.is-arena .row1 > .col3 { flex-direction: row; align-items: flex-start; gap: var(--s-5); }
+  .board.is-arena .col3 .stacks {
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--s-2);
+    margin: 0 0 0 auto;
+    padding: 18px 0 0;
+    border-top: 0;
+    text-align: right;
+  }
+  .board.is-arena .col3 .stacks__item,
+  .board.is-arena .col3 .stacks__item + .stacks__item { flex: none; padding: 0; border: 0; }
+  .board.is-arena .col3 .stacks__n { font-size: 18px; }
+  .board.is-arena .col3 .stacks__item { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; }
+  .board.is-arena .stacks:not(:has(.stacks__item:not(.stacks__item--pile))) { display: none; }
+  .board.is-arena .col3__env { padding-left: 0; border-left: 0; }
+  .board.is-arena :is(.col3__envhead, .col3__none) { border: 0; padding: 0 0 4px; color: var(--ink-2); }
+  .board.is-arena .col3__list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-3);
+    min-height: auto;
+  }
+  .board.is-arena .side-item { display: block; position: relative; }
+  .board.is-arena .side,
+  .board.is-arena .side-item:last-child .side {
+    position: relative;
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .board.is-arena .side .side__art {
+    display: block;
+    height: var(--side-art-h) !important;
+    width: calc(var(--side-art-h) / .716) !important;
+    opacity: 1 !important;
+    border-radius: 7px;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink-1) 10%, transparent), 0 12px 28px rgba(0, 0, 0, .55);
+  }
+  .board.is-arena .side--flat .side__art { width: calc(var(--side-art-h) * .716) !important; }
+  .board.is-arena .side.is-targetable { outline-offset: 3px; border-radius: 8px; }
+  /* the name is the card's own title: kept for screen readers, the peek shows it large */
+  .board.is-arena .side__name,
+  .board.is-arena .side--flat .side__body {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  /* A Spell applies to one hero. The title stays with the peek, this line stays on the card. */
+  .board.is-arena .side--flat .side__body:has(.side__owner) {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: auto;
+    clip: auto;
+    padding: 1px 4px;
+    background: rgba(0, 0, 0, .72);
+    border-radius: 0 0 7px 7px;
+  }
+  .board.is-arena .side--flat .side__body:has(.side__owner) > :not(.side__owner) { display: none; }
+  .board.is-arena .side--flat .side__owner {
+    display: block;
+    color: #fff;
+    font-size: 9px;
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+  /* The card is too small for a sentence here: the hero's name is the part that matters. */
+  .board.is-arena .side--flat .side__owner-lead { display: none; }
+  /* Inside the card's corner: hung 6px past it, the badge was cut off by the side-scheme
+     box, which clips what overflows it (the box cannot grow without moving the minions). */
+  .board.is-arena .side:not(.side--flat) .side__body {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+  /* Read across the table: larger, on the bright gold in both themes. The light theme's
+     --crisis is a dark gold, and the near-black count on it could not be made out. */
+  .board.is-arena .side__threat {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #F0BE60, #E2A233);
+    color: #1c1405;
+    font-size: clamp(17px, calc(var(--side-art-h) * .2), 26px);
+    font-weight: 800;
+    line-height: 1.1;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 4px 12px rgba(0, 0, 0, .5);
+  }
+  .board.is-arena .side__threat .t-num__of { color: inherit; opacity: .8; font-size: .72em; }
+  .board.is-arena .side .consequence { padding: 1px 6px; border-radius: 999px; background: var(--scrim-strong); }
+  /* crisis, assault, acceleration and the action dot: along the card's top edge */
+  .board.is-arena .side > span[style] {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    margin: 0 !important;
+    transform: scale(1.25);
+    transform-origin: 0 0;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5));
+  }
+  .board.is-arena .side > span[style] .t-label { padding: 0 4px; border-radius: 4px; background: var(--scrim-strong); color: #fff; }
+  /* chips as tall as the covered-icon discs beside them, on a solid ground over the art */
+  .board.is-arena .side > span[style] .token { min-height: 30px; padding: 0 9px; gap: 5px; background: var(--scrim-strong); }
+  .board.is-arena .side > span[style] .token .icon { width: 18px; height: 18px; }
+  .board.is-arena .side > span[style] .token__n { font-size: var(--num-md, 18px); }
+  /* What is attached to a side scheme (Chance Encounter on Build Support): a named pill
+     along the card's foot, left of the threat badge. A thumbnail poking out over the
+     scheme's top edge covered its title and named nothing. */
+  .board.is-arena .side-item > .side { z-index: 1; }
+  .board.is-arena .side__attached {
+    position: absolute;
+    left: 4px;
+    right: 44px;
+    bottom: 4px;
+    z-index: 2;
+    padding: 0 !important;
+  }
+  .board.is-arena .side__attached .attached { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+  .board.is-arena .side__attached .attached__item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 0;
+    padding: 1px 6px 1px 2px;
+    border: 0;
+    border-left: 2px solid var(--hp-villain);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--g-0) 86%, transparent);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .45);
+  }
+  .board.is-arena .side__attached .attached__item--mine { border-left-color: var(--hp-hero); }
+  /* two show; any more are in the peek */
+  .board.is-arena .side__attached .attached__item:nth-child(n+3) { display: none; }
+  .board.is-arena .side__attached .side__attached-more {
+    display: block;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--g-0) 86%, transparent);
+    color: var(--ink-1);
+  }
+  .board.is-arena .side__attached .attached__art { width: 16px; height: 16px; border-radius: 3px; object-fit: cover; object-position: 50% 15%; flex: none; }
+  .board.is-arena .side__attached .attached__name {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-1);
+  }
+  .board.is-arena .side__attached .attached__owner { display: none; }
+
+  /* The minions: a box of a fixed size under the side schemes. The cards are as large
+     as the box allows for how many there are: one row (narrower as they
+     come) and on to ten, then two rows. The lines under each card are one line apiece,
+     so a long owner name can never reach the cards in play below. The card keeps its
+     printed stats across its foot, the same as everywhere else. */
+  .board.is-arena .row1 > .arena-minions {
+    container-type: size;
+    align-self: stretch;
+    height: 100%;
+    min-width: 0;
+    padding-top: var(--s-2);
+    border-top: 1px solid color-mix(in srgb, var(--ink-1) 8%, transparent);
+    overflow: hidden;
+  }
+  .board.is-arena .arena-minions .enemies {
+    --mn: 1; --mr: 1; --mc: var(--mn);
+    --mcap: 56px;
+    --mt: 0;
+    --card-board-h: max(48px, min(
+      calc((100cqh - 26px - var(--mr) * var(--mcap) - (var(--mr) - 1) * 8px) / var(--mr) / (1 + .15 * var(--mt))),
+      calc((100cqw - (var(--mc) - 1) * 12px) / var(--mc) / var(--card-ratio)),
+      240px));
+    display: grid;
+    grid-template-columns: repeat(var(--mc), auto);
+    justify-content: start;
+    align-items: start;
+    gap: 8px 12px;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+  }
+  .board.is-arena .arena-minions .enemies:has(> div:nth-of-type(2)) { --mn: 2; }
+  .board.is-arena .arena-minions .enemies:has(> div:nth-of-type(3)) { --mn: 3; }
+  .board.is-arena .arena-minions .enemies:has(> div:nth-of-type(4)) { --mn: 4; }
+  .board.is-arena .arena-minions .enemies:has(> div:nth-of-type(5)) { --mn: 5; }
+  .board.is-arena .arena-minions .enemies:has(> div:nth-of-type(6)) { --mn: 6; }
+  /* The box is wide and short: one row of narrower cards beats two rows that each
+     pay for their name lines (eight minions at 1440: 110px tall in one row, 51 in two) */
+  .board.is-arena .arena-minions .enemies:has(> div:nth-of-type(7)) { --mn: 7; }
+  .board.is-arena .arena-minions .enemies:has(> div:nth-of-type(8)) { --mn: 8; }
+  .board.is-arena .arena-minions .enemies:has(> div:nth-of-type(9)) { --mn: 9; }
+  .board.is-arena .arena-minions .enemies:has(> div:nth-of-type(10)) { --mn: 10; }
+  .board.is-arena .arena-minions .enemies:has(> div:nth-of-type(11)) { --mr: 2; --mc: 6; }
+  .board.is-arena .arena-minions .enemies:has(> div:nth-of-type(13)) { --mr: 2; --mc: 7; }
+  .board.is-arena .arena-minions .enemies:has(> div:nth-of-type(15)) { --mr: 2; --mc: 8; }
+  /* the classic rail's sideways "Engaged" tab, read across as the room's own label */
+  .board.is-arena .arena-minions .enemies__label {
+    display: block;
+    grid-column: 1 / -1;
+    position: static;
+    writing-mode: horizontal-tb;
+    transform: none;
+    height: auto;          /* the classic tab is a card tall */
+    line-height: 14px;
+    margin: 0;
+    padding: 0;
+    font-size: 0;
+  }
+  .board.is-arena .arena-minions .enemies__label::after {
+    content: "Minions";
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .board.is-arena .arena-minions .enemies__empty { display: block; grid-column: 1 / -1; color: var(--ink-3); }
+  .board.is-arena .arena-minions .enemy {
+    width: calc(var(--card-board-h) * var(--card-ratio));
+    min-width: 0;
+  }
+  .board.is-arena .arena-minions .enemy :is(.enemy__name, .enemy__trait, .enemy__held) {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Who a minion is engaged with is the one line a table needs whole: "Engaged with Nathan
+     Summers" ellipsised at card width named nobody. Two lines, then clip. */
+  .board.is-arena .arena-minions .enemy .enemy__who {
+    max-width: 100%;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .board.is-arena .arena-minions .enemy__name { font-size: 13px; line-height: 1.25; }
+  .board.is-arena .arena-minions .enemy :is(.enemy__who, .enemy__trait) { font-size: 10px; line-height: 1.3; }
+  .board.is-arena .arena-minions .enemy__held { font-size: 9px; }
+
+  /* ------------------------------------------------ rows 4-5: the middle -- */
+  /* the minions are in the room; the classic rail (and its desk identity) is not drawn */
+  .board.is-arena > .board__table > .row2 { display: none; }
+  .board.is-arena .identity-wrap--desk { display: none; }
+
+  .board.is-arena .row3 { display: contents; }
+  /* Your cards in play, anchored left, never centred: a centred row slid left and back
+     every time something entered or left it. A group that runs out of width overlaps
+     its cards rather than scrolling. */
+  /* Spare height opens above your cards, never between them and the dock. */
+  .board.is-arena .zones {
+    grid-column: 1 / -1;
+    grid-row: 5;
+    align-self: end;
+    justify-self: start;
+    max-width: 100%;
+    overflow: visible;
+    gap: var(--s-6);
+    padding-left: var(--s-1);
+  }
+  .board.is-arena .zones > span { display: none; }   /* "No cards in play" */
+  /* A card's actions hang under it, as on the classic board, but out of the flow: in the
+     flow they made the row taller, and the row stands on the dock, so the card you had
+     just clicked jumped up. As wide as their labels need, not the card's width: laid over
+     a mini card's foot, Thwart and Ability were cut off. They lie over the dock's top edge
+     while open, above the hand. */
+  .board.is-arena .zone__card:has(> .zone__acts) { z-index: calc(var(--z-lift) + 2); }
+  .board.is-arena .zone__acts {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    min-width: 100%;
+    width: max-content;
+    max-width: 260px;
+    margin: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .5);
+  }
+  .board.is-arena .zone__acts .zone__act { padding-inline: 8px; white-space: nowrap; }
+  .board.is-arena .zone__acts .zone__act--text { white-space: normal; }
+  .board.is-arena .zone__label { border-top: 0; padding-top: 0; }
+
+  /* A short window (720-800px): the dock's text column is taller than its card, so the
+     card is given that height rather than sitting small in a tall panel, and the
+     "Hero · seat" line goes - the card and the powers under the name already say it. */
+  @media (max-height: 800px) {
+    .board.is-arena { --card-dock-h: clamp(118px, calc(var(--board-avail) * var(--k-dock)), 290px); }
+    /* Your cards in play give the dock a little height: the name, HP, piles and powers
+       beside the identity card need more than the card does, and short of it the name
+       rose out over the top of the panel. */
+    .board.is-arena { --card-mini-h: clamp(72px, calc(var(--board-avail) * .22), 280px); }
+    .board.is-arena .arena-me__form { display: none; }
+    .board.is-arena .arena-me { gap: 3px; }
+  }
+
+  /* -------------------------------------------------- rows 7-9: the dock --
+     Column 1 is the identity card alone; column 2 is who you are (7), your piles (8)
+     and your powers (9). The powers used to hang under the card, and being wider than
+     it they made column 1 wide and pushed the name away from the card it names. Row 9
+     keeps its height when the powers are not drawn (another seat's board, the villain
+     phase), so the dock never moves under the hand. */
+  .board.is-arena > .board__table::before {
+    content: "";
+    grid-column: 1 / -1;
+    grid-row: 7 / span 3;
+    margin-top: var(--dock-lift);
+    border-radius: 18px;
+    background: var(--arena-glass);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--arena-glass-edge);
+    pointer-events: none;
+  }
+  .board.is-arena .identity-wrap.identity-wrap--mob { --card-board-h: var(--card-dock-h); display: contents; }
+  .board.is-arena .identity-wrap--mob > .identity {
+    position: relative;
+    grid-column: 1;
+    grid-row: 7 / span 3;
+    align-self: end;
+    padding: 0 0 var(--s-3) var(--s-4);
+  }
+  .board.is-arena .identity-wrap--mob > .powers {
+    position: relative;
+    grid-column: 2;
+    grid-row: 9;
+    align-self: start;
+    justify-self: start;
+    margin-bottom: var(--s-3);
+    border-top: 0;
+  }
+  .board.is-arena .identity-wrap--mob > .powers .powers__btn:first-child { padding-left: 0; }
+  /* row 9 above is the powers' 32px and their 12px margin, drawn or not, so the dock
+     never moves when they come and go; a long row of powers narrows to fit column 2 */
+  /* Four powers in hero form (Attack, Thwart, Alter-ego, Ability) fit the column at a
+     tighter letter-spacing; a fifth wraps to a second line rather than the labels running
+     over each other, which is what shrinking the buttons below their text did. */
+  .board.is-arena .identity-wrap--mob > .powers { max-width: 100%; min-width: 0; flex-wrap: wrap; row-gap: 2px; }
+  .board.is-arena .identity-wrap--mob > .powers .powers__btn { flex: none; min-width: 0; padding-inline: 7px; letter-spacing: .07em; }
+  /* Under 1700 the column is too narrow for four with their icons: the words carry it. */
+  @media (max-width: 1699px) {
+    .board.is-arena .identity-wrap--mob > .powers .powers__btn > :is(svg, .icon) { display: none; }
+  }
+  /* Encounter cards dealt to you: their back stands on the identity card's corner. Beside
+     it they widened column 1 for the villain phase and pushed the hand right and back. */
+  .board.is-arena .identity-wrap--mob .identity__incoming {
+    position: absolute;
+    /* below the HP chip, which holds the card's top-right corner */
+    top: 38px;
+    left: calc(var(--s-4) + var(--card-dock-h) * var(--card-ratio) - 22px);
+    z-index: 3;
+    margin: 0;
+  }
+  .board.is-arena .identity-wrap--mob .identity__incoming .card--mini { --card-h: 64px; }
+
+  .board.is-arena .arena-me {
+    position: relative;
+    grid-column: 2;
+    grid-row: 7;
+    align-self: end;
+    /* starts inside the glass: on a short window this column is the dock's tallest
+       thing, and the name sat above the panel's top edge */
+    margin-top: calc(var(--dock-lift) + var(--s-3));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 280px;
+    min-width: 0;
+  }
+  .arena-me__form {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .arena-me__name {
+    font-family: var(--font-display);
+    font-size: clamp(24px, calc(var(--card-dock-h) * .15), 40px);
+    font-weight: 900;
+    line-height: .9;
+    text-transform: uppercase;
+    color: var(--ink-1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .arena-me__hp { font-size: clamp(12px, calc(var(--card-dock-h) * .055), 14px); color: var(--ink-2); }
+  .arena-me__hp b {
+    font-family: var(--font-num);
+    font-size: clamp(22px, calc(var(--card-dock-h) * .11), 30px);
+    font-weight: 900;
+    color: var(--hp-hero);
+  }
+  .arena-me__hp b.is-hurt { color: var(--crisis); }
+
+  /* Hero or alter-ego is said once, over the name: the copy under the card goes, but
+     keeps its line, so a keyword chip arriving there never moves the dock. On a short
+     window the line over the name is the one that goes (above). */
+  @media (min-height: 801px) {
+    .board.is-arena .identity-wrap--mob .identity__form > span:first-child {
+      display: inline-block;
+      width: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
+  }
+
+  /* deck, discard and any hero pile, as a line under the name */
+  .board.is-arena .mystacks {
+    position: relative;
+    grid-column: 2;
+    grid-row: 8;
+    align-self: start;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    border: 0;
+  }
+  .board.is-arena .mystacks .stacks__item,
+  .board.is-arena .mystacks .stacks__item + .stacks__item {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    flex: none;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  .board.is-arena .mystacks .stacks__n { font-size: 22px; }
+  /* The faceup top card (Magik's deck, Daredevil's next sense, Doctor Strange's next spell)
+     rides this line as a thumbnail with its label beside it. At full mini size it made the
+     line a card tall, ran over the dock below and pushed the identity card off its panel.
+     Still a card, because for Magik and Daredevil it is the button that plays it. */
+  .board.is-arena .mystacks .stacks__item--top { flex-direction: row; align-items: center; gap: 6px; }
+  .board.is-arena .mystacks .stacks__item--top .card { --card-h: 52px; }
+  .board.is-arena .mystacks .stacks__item--top .card__name { display: none; }
+  .board.is-arena .mystacks .stacks__topname {
+    display: block;
+    margin-top: 2px;
+    color: var(--ink-1);
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  /* Deck and discard as cards no taller than the line of numbers they replaced, with the
+     label beside the card. This column has no room to give: when cards in play take the
+     board's spare height its row shrinks, and the name and HP above rise out over the top
+     of the panel. 36px piles did that at scaled 1080p, worse with a hero pile on a second
+     line (Doctor Strange's next spell), so that line is the same height. */
+  .board.is-arena .mystacks { --pile-h: 28px; align-items: center; row-gap: var(--s-2); }
+  .board.is-arena .mystacks .stacks__item:has(.pileface) { align-items: center; }
+  .board.is-arena .mystacks .pileface { flex-direction: row; gap: 7px; margin-bottom: 0; }
+  .board.is-arena .mystacks .pileface .t-label { margin-top: 0; }
+  .board.is-arena .mystacks .pileface__n { font-size: 10px; min-width: 16px; padding: 0 3px; bottom: -5px; }
+  .board.is-arena .mystacks .pileface__empty ~ .pileface__n { bottom: 50%; }
+  .board.is-arena .mystacks .stacks__item--top .card { --card-h: 28px; }
+  .board.is-arena .mystacks .pileface__text { align-items: flex-start; gap: 1px; }
+  .board.is-arena .mystacks .pileface__text .t-label { margin-top: 0; }
+  .board.is-arena .mystacks .pileface__sub { max-width: none; white-space: nowrap; text-align: left; }
+  /* With a hero pile on the line the deck and discard drop their words, so all three stay
+     on one line: the back and the faceup card say which is which. */
+  .board.is-arena .mystacks:has(.stacks__item--hero) .stacks__item:not(.stacks__item--hero) .pileface > .t-label { display: none; }
+  /* A narrower column has no room for the words: the back and the faceup card say which
+     pile is which (the tooltip names it), so a hero pile still fits on the same line. */
+  @media (max-width: 1365px) {
+    .board.is-arena .mystacks .pileface .t-label { display: none; }
+  }
+
+  .board.is-arena .hand__meta { position: relative; z-index: calc(var(--z-lift) + 1); }
+  /* the last card keeps its width, so the fan never runs under its own count */
+  .board.is-arena .hand__card:not(:has(~ .hand__card)) { flex-shrink: 0; }
+  /* The hand fits its column. The cards are as tall as the dock allows, but never so
+     tall that the fan runs past the column: a seven-card mulligan pushed its own Keep
+     button off the screen and covered the hero's name. Width per card is .716 of its
+     height less the 10px the fan overlaps; 190px is kept for the count or the confirm. */
+  .board.is-arena > .board__table > .hand {
+    container-type: inline-size;
+    --hand-n: 5;
+    /* the card being paid for, beside the fan: about .78 of a hand card plus its divider */
+    --hand-aside-k: 0;
+    --hand-aside-w: 0px;
+    --hand-reserve: 190px;
+    --card-hand-h: min(
+      var(--card-dock-h), 330px,
+      calc((100cqw - var(--hand-reserve) - var(--hand-aside-w) + var(--hand-n) * 10px)
+           / ((var(--hand-n) + var(--hand-aside-k)) * .716)));
+  }
+  /* Paying: the card being played stands beside the fan, which the size above did not
+     count, so the fan ran on under the "4 of 4 paid" confirm and hid the last card. */
+  .board.is-arena > .board__table > .hand:has(> .hand__aside) { --hand-aside-k: .78; --hand-aside-w: 56px; }
+  .board.is-arena > .board__table > .hand:has(> :nth-child(6 of :not(.hand__ask, .hand__aside, .hand__meta, .hand__empty, .hand__strip))) { --hand-n: 6; }
+  .board.is-arena > .board__table > .hand:has(> :nth-child(7 of :not(.hand__ask, .hand__aside, .hand__meta, .hand__empty, .hand__strip))) { --hand-n: 7; }
+  .board.is-arena > .board__table > .hand:has(> :nth-child(8 of :not(.hand__ask, .hand__aside, .hand__meta, .hand__empty, .hand__strip))) { --hand-n: 8; }
+  .board.is-arena > .board__table > .hand:has(> :nth-child(9 of :not(.hand__ask, .hand__aside, .hand__meta, .hand__empty, .hand__strip))) { --hand-n: 9; }
+  .board.is-arena > .board__table > .hand:has(> :nth-child(10 of :not(.hand__ask, .hand__aside, .hand__meta, .hand__empty, .hand__strip))) { --hand-n: 10; }
+  .board.is-arena > .board__table > .hand:has(> :nth-child(11 of :not(.hand__ask, .hand__aside, .hand__meta, .hand__empty, .hand__strip))) { --hand-n: 11; }
+  .board.is-arena > .board__table > .hand:has(> :nth-child(12 of :not(.hand__ask, .hand__aside, .hand__meta, .hand__empty, .hand__strip))) { --hand-n: 12; }
+  .board.is-arena > .board__table > .hand {
+    position: relative;
+    grid-column: 3;
+    grid-row: 7 / span 3;
+    align-self: end;
+    /* room for the fan's tilt and negative margins, clear of the name beside it */
+    padding: 0 var(--s-4) var(--s-2);
+  }
+  /* The confirm is pinned at the hand's right (06-board.css) and reserves its width there;
+     the padding above overrode that reserve, so the fan centred under "4 of 4 paid" and
+     the last card was covered. */
+  /* The confirm's width is reserved by the padding, so the fan does not also keep the
+     190px it holds for the hand count (not drawn while a question is open): with both,
+     the cards shrank to thumbnails. */
+  .board.is-arena > .board__table > .hand:has(> .hand__ask) { padding-right: calc(240px + var(--s-5)); --hand-reserve: 16px; }
+  .board.is-arena > .board__table > .hand > .hand__ask { width: 240px; }
+  /* While a hand question is open the bar beside it is empty (Undo and End turn step aside
+     for it), so the hand takes that column too - unless the villain phase's Continue is there. */
+  .board.is-arena > .board__table:not(:has(> .board__bar .bar__go)) > .hand:has(> .hand__ask) { grid-column: 3 / 5; }
+
+  .board.is-arena > .board__table > .board__bar {
+    position: relative;
+    grid-column: 4;
+    grid-row: 7 / span 3;
+    align-self: end;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: var(--s-2);
+    padding: 0 var(--s-4) var(--s-4) 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .board.is-arena .board__bar .btn {
+    min-height: 44px;
+    border-radius: 999px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+  .board.is-arena .board__bar .bar__go { display: flex; flex-direction: column; gap: var(--s-2); }
+  /* the phone's copy of the hand's confirm: the fan carries its own at this width */
+  .board.is-arena .board__bar .bar__ask { display: none; }
+
+  /* The villain phase on the table. A step that is only words (threat placed, the
+     minions have activated) docks at the right of the middle, where the board-pick
+     prompt sits, so the minions it is talking about stay in view; a step that turns a
+     card over keeps the centre, because the card is the announcement. Glass either way. */
+  .board.is-arena > .board__table > .reveal {
+    background: color-mix(in srgb, var(--g-0) 78%, transparent);
+    backdrop-filter: blur(16px);
+    border-radius: 0 14px 14px 0;
+    box-shadow: var(--arena-glass-edge);
+  }
+  .board.is-arena > .board__table > .reveal--words {
+    justify-self: end;
+    /* the right-hand margin beside the centred minions, never across them */
+    width: auto;
+    max-width: min(440px, 30%);
+    margin-top: var(--s-4);
+  }
+  .board.is-arena > .board__table > .reveal--words .reveal__headline { font-size: var(--fs-h3); line-height: 1.3; }
+
+  /* Waiting on another seat's decision (online): a note, not a question, so it sits at
+     the right of the middle with the other notes. Pinned top-centre, it covered the seat
+     pill - the very place that says who is being waited on. */
+  .board.is-arena .prompt-stage--waiting .prompt-stage__panel {
+    position: fixed;
+    top: calc(var(--stage-h) + 110px + var(--room-x));
+    right: var(--s-4);
+    max-width: min(440px, 30vw);
+  }
+
+  /* A decision about cards (Black Cat's discards, a deck search, a mulligan) shows
+     them in the panel at a size you can read, not the thumbnail size of the zones. */
+  .board.is-arena .prompt-stage__panel {
+    --card-mini-h: clamp(120px, 22dvh, 200px);
+    --card-board-h: clamp(130px, 24dvh, 220px);   /* a revealed boost, in the attack panel */
+  }
+
+  /* Paying: the card being played and the other things you can spend sit beside the
+     fan. They were thumbnails a third the height of the hand they were next to. */
+  .board.is-arena .hand__aside { --card-mini-h: calc(var(--card-hand-h) * .78); }
+  /* The label wraps to its card's width. On one line "ALSO SPENDABLE" was wider than the
+     mini card under it, which the hand's size formula does not count, so the fan ran on
+     under the payment's confirm and hid the last card. */
+  .board.is-arena .hand__poollabel { white-space: normal; }
+}
+
+/* Villain attachments: a ledger beside the card. One bar per card — whose it is
+   on the edge, its name, its counters — instead of thumbnails over the art. */
+@media (min-width: 1200px) {
+  .board.is-arena .stage__attachments {
+    position: static;
+    grid-column: 3;
+    grid-row: 2;
+    align-self: start;
+    width: auto;
+    max-height: var(--stage-h);
+  }
+  /* Down the card's height, then a second column beside the first rather than a
+     scrolling list (The Hood carries seven): every attachment stays readable. */
+  .board.is-arena .stage__attachments .attached {
+    /* a grid, not a wrapping flex column: a column-wrap flexbox does not widen for
+       its extra columns, so the second one spilled over the side schemes */
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(auto-fill, 36px);
+    grid-auto-columns: 180px;
+    gap: 4px 6px;
+    max-height: var(--stage-h);
+  }
+  .board.is-arena .stage__attachments .attached__item {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    width: 180px;
+    min-height: 32px;
+    padding: 3px 8px 3px 5px;
+    border-left: 3px solid var(--hp-villain);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--g-0) 72%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-1) 7%, transparent);
+    overflow: hidden;
+  }
+  .board.is-arena .stage__attachments .attached__item--mine { border-left-color: var(--hp-hero); }
+  .board.is-arena .stage__attachments .attached__art {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    object-position: 50% 20%;
+    box-shadow: none;
+  }
+  /* A long ledger (five or more) packs tighter: shorter rows and narrower columns, so
+     The Hood's seven take two columns beside the card rather than three */
+  .board.is-arena .stage__attachments:has(.attached__item:nth-child(5)) .attached {
+    grid-template-rows: repeat(auto-fill, 28px);
+    grid-auto-columns: 150px;
+    gap: 3px 5px;
+  }
+  .board.is-arena .stage__attachments:has(.attached__item:nth-child(5)) .attached__item {
+    width: 150px;
+    min-height: 28px;
+    padding: 2px 6px 2px 4px;
+    gap: 6px;
+  }
+  .board.is-arena .stage__attachments:has(.attached__item:nth-child(5)) .attached__art { width: 20px; height: 20px; }
+  .board.is-arena .stage__attachments:has(.attached__item:nth-child(5)) .attached__name { font-size: 11px; line-height: 1.1; }
+  .board.is-arena .stage__attachments .attached__name {
+    display: block;   /* the classic board hides them from four up: Loki's six read blank */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    background: none;
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-align: left;
+    text-transform: none;
+  }
+}
+
+/* ------------------------------ tucked attachments: minions, allies, scheme --
+   The attached cards sit BEHIND their host, each nudged up and right, so only
+   the title band shows above it — the way they lie on a real table. They stay
+   live: the visible band is still the attachment, so targeting, abilities and
+   the hover peek all work on it. */
+.board.is-arena .enemy      { --host-h: var(--card-board-h); }
+.board.is-arena .zone__card { --host-h: var(--card-mini-h); }
+.board.is-arena :is(.enemy, .zone__card) { --tuck: calc(var(--host-h) * .15); }
+.board.is-arena :is(.enemy, .zone__card) > .card { z-index: 1; }
+.board.is-arena :is(.enemy, .zone__card) > .attached {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--host-h) * var(--card-ratio));
+  height: 0;
+  margin: 0;
+  display: block;
+  z-index: 0;
+}
+.board.is-arena :is(.enemy, .zone__card) > .attached > .attached__item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--host-h);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--g-2);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--hp-villain), 0 10px 24px rgba(0, 0, 0, .55);
+  transform: translate(calc(8px + var(--k, 0) * 10px), calc(-1 * (var(--k, 0) + 1) * var(--tuck)));
+}
+.board.is-arena :is(.enemy, .zone__card) > .attached > .attached__item--mine { box-shadow: 0 0 0 1px var(--hp-hero), 0 10px 24px rgba(0, 0, 0, .55); }
+.board.is-arena :is(.enemy, .zone__card) > .attached > .attached__item:nth-child(2) { --k: 1; }
+.board.is-arena :is(.enemy, .zone__card) > .attached > .attached__item:nth-child(3) { --k: 2; }
+.board.is-arena :is(.enemy, .zone__card) > .attached > .attached__item:nth-child(4) { --k: 3; }
+.board.is-arena :is(.enemy, .zone__card) > .attached > .attached__item:nth-child(n+5) { --k: 4; }
+.board.is-arena .zone__card > .attached > .attached__item {
+  transform: translateY(calc(-1 * (var(--k, 0) + 1) * var(--tuck)));
+}
+/* the nearer band in front: each card is full height, so a later (higher) one drawn on
+   top covered every band below it - three minions under the Raft showed one title */
+.board.is-arena :is(.enemy, .zone__card) > .attached > .attached__item { z-index: calc(10 - var(--k, 0)); }
+.board.is-arena .zone__card > .attached > .attached__item:nth-child(n+3) { --k: 2; }
+.board.is-arena :is(.enemy, .zone__card) > .attached .attached__art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  border-radius: inherit;
+}
+.board.is-arena :is(.enemy, .zone__card) > .attached :is(.attached__name, .attached__owner) {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.board.is-arena :is(.enemy, .zone__card) > .attached :is(.attached__hp, .attached__n) {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  margin: 0;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--scrim-strong);
+}
+.board.is-arena :is(.enemy, .zone__card) > .attached .attached__hp ~ .attached__n { right: 30px; }
+/* room above the host for the bands: a minion takes its own; your cards in play share
+   one baseline, so the row reserves the most any of them needs (three bands at most) */
+.board.is-arena .enemy:has(> .attached > .attached__item:nth-child(1)) { margin-top: var(--tuck); }
+.board.is-arena .enemy:has(> .attached > .attached__item:nth-child(2)) { margin-top: calc(var(--tuck) * 2); }
+.board.is-arena .enemy:has(> .attached > .attached__item:nth-child(3)) { margin-top: calc(var(--tuck) * 3); }
+.board.is-arena .enemy:has(> .attached > .attached__item:nth-child(4)) { margin-top: calc(var(--tuck) * 4); }
+.board.is-arena .enemy:has(> .attached > .attached__item:nth-child(5)) { margin-top: calc(var(--tuck) * 5); }
+.board.is-arena .zones:has(.zone__card > .attached > .attached__item) { --zt: 1; }
+.board.is-arena .zones:has(.zone__card > .attached > .attached__item:nth-child(2)) { --zt: 2; }
+.board.is-arena .zones:has(.zone__card > .attached > .attached__item:nth-child(3)) { --zt: 3; }
+.board.is-arena .zones .zone__cards { padding-top: calc(var(--zt, 0) * var(--card-mini-h) * .15); }
+
+/* The main scheme is landscape: portrait attachments stand behind its top edge,
+   side by side, titles above it. */
+.board.is-arena .track__body { position: relative; }
+.board.is-arena .track__art { position: relative; z-index: 1; }
+.board.is-arena .track__body:has(.attached) { margin-top: 24px; }
+.board.is-arena .track__body .attached {
+  position: absolute;
+  left: 6px;
+  top: 0;
+  height: 0;
+  margin: 0;
+  display: block;
+  z-index: 0;
+}
+.board.is-arena .track__body .attached__item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 46px;
+  height: 67px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-inset);
+  background: var(--g-2);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--hp-villain), 0 8px 18px rgba(0, 0, 0, .5);
+  transform: translate(calc(var(--k, 0) * 52px), -24px);
+}
+.board.is-arena .track__body .attached__item--mine { box-shadow: 0 0 0 1px var(--hp-hero), 0 8px 18px rgba(0, 0, 0, .5); }
+.board.is-arena .track__body .attached__item:nth-child(2) { --k: 1; }
+.board.is-arena .track__body .attached__item:nth-child(3) { --k: 2; }
+.board.is-arena .track__body .attached__item:nth-child(n+4) { --k: 3; }
+.board.is-arena .track__body .attached__art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  border-radius: inherit;
+}
+.board.is-arena .track__body .attached :is(.attached__name, .attached__owner) {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.board.is-arena .track__body .attached :is(.attached__hp, .attached__n) {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  margin: 0;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--scrim-strong);
+}
+
+/* What is attached to a minion in the room: named pills across the card's art, the way the
+   side schemes show theirs. Tucked behind the card, only a sliver of each attachment's
+   art showed and nothing said what it was (Spider-Tracer, Webbed Up). Two pills show;
+   the rest are in the peek. */
+@media (min-width: 1200px) {
+  .board.is-arena .arena-minions .enemy { margin-top: 0 !important; }
+  /* Right of the printed SCH and ATK icons down the art's left edge: across the full
+     width the pills covered them (Armored Guard under Priority Target). */
+  .board.is-arena .arena-minions .enemy > .attached {
+    top: calc(var(--host-h) * .15);
+    left: calc(var(--host-h) * var(--card-ratio) * .24);
+    width: calc(var(--host-h) * var(--card-ratio) * .76 - 4px);
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 2;
+  }
+  .board.is-arena .arena-minions .enemy > .attached > .attached__item {
+    position: relative;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px 1px 2px;
+    border: 0;
+    border-left: 2px solid var(--hp-villain);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--g-0) 86%, transparent);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .45);
+    transform: none;
+    z-index: auto;
+  }
+  .board.is-arena .arena-minions .enemy > .attached > .attached__item--mine { border-left-color: var(--hp-hero); }
+  .board.is-arena .arena-minions .enemy > .attached > .attached__item:nth-child(n+3) { display: none; }
+  .board.is-arena .arena-minions .enemy > .attached .attached__art {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    border-radius: 3px;
+    object-position: 50% 15%;
+  }
+  .board.is-arena .arena-minions .enemy > .attached .attached__name {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-1);
+  }
+  .board.is-arena .arena-minions .enemy > .attached :is(.attached__hp, .attached__n) {
+    position: static;
+    margin-left: auto;
+    padding: 0;
+    background: none;
+    font-size: 10px;
+  }
+}
+
+/* How many status cards are on you (Luke Cage's tough cards, a stack of stuns): the
+   number sits inside the chip at reading size. As the corner badge it was 10px on a
+   13px disc, and players could not tell how many tough cards they held. */
+.board.is-arena .identity .marker--named .marker__n {
+  position: static;
+  min-width: 16px;
+  height: 16px;
+  margin-left: 2px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--g-0);
+  border: 0;
+  color: var(--ink-1);
+  font-size: 13px;
+  line-height: 16px;
+}

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "scarlet-witch-chaos",
+  "name": "Scarlet Witch counts boost icons",
+  "group": "Scarlet Witch",
+  "description": "Scarlet Witch with her Crest and Molecular Decay. Play Molecular Decay on Rhino: as each discarded encounter card's boost icons are counted, Chaos Control can count the top card instead (once per phase) and the Crest can count 1 more or 1 less.",
+  "setup": {
+    "identity": "scarlet-witch",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 5,
+  "form": "hero",
+  "hand": [
+    "15005",
+    "15020",
+    "15021"
+  ],
+  "upgrades": [
+    "15009"
+  ],
+  "encounterTop": [
+    "01104",
+    "01111",
+    "01111"
+  ]
+}

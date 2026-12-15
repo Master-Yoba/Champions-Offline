@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "villainous-kang",
+  "name": "Villainous Kang (Master of Time)",
+  "group": "Kang",
+  "description": "Kang (Master of Time) is engaged with you, with the Master of Time set against Rhino. End your turn: after Rhino, Kang (Master of Time) attacks with a boost card of his own (Villainous), Explosion, for 1 + 2 damage.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "rhino",
+    "modules": [
+      "mot"
+    ]
+  },
+  "seed": 5,
+  "form": "hero",
+  "hand": [],
+  "minions": [
+    "11047"
+  ],
+  "encounterTop": [
+    "01104",
+    "01111",
+    "01104",
+    "01104"
+  ]
+}

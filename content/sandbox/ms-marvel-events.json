@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "ms-marvel-events",
+  "name": "Ms. Marvel events",
+  "group": "Ms. Marvel",
+  "description": "Ms. Marvel controlled mechanic check.",
+  "setup": {
+    "identity": "ms-marvel",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 13,
+  "form": "hero",
+  "hand": [
+    "05003",
+    "05021"
+  ],
+  "upgrades": [
+    "05010",
+    "05009"
+  ]
+}

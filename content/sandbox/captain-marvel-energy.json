@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "captain-marvel-energy",
+  "name": "Captain Marvel identity and Energy Channel",
+  "group": "Captain Marvel",
+  "description": "Use Commander, flip to hero and use Rechannel. Charge Energy Channel with Energy Absorption, then attack. Cosmic Flight gives Aerial and the Helmet gives +2 DEF. Crisis Interdiction can remove threat from two schemes.",
+  "form": "alter-ego",
+  "heroDamage": 2,
+  "hand": [
+    "01014",
+    "01014",
+    "01088",
+    "01089",
+    "01090",
+    "01012",
+    "01013"
+  ],
+  "upgrades": [
+    "01018",
+    "01017",
+    "01016"
+  ],
+  "supports": [
+    "01015"
+  ],
+  "mainSchemeThreat": 3,
+  "sideSchemes": [
+    {
+      "code": "01107",
+      "threat": 4
+    }
+  ],
+  "minions": [],
+  "setup": {
+    "identity": "captain-marvel",
+    "scenario": "rhino"
+  }
+}

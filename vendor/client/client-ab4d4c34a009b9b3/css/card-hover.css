@@ -1,0 +1,263 @@
+/* Marvel Champions - Card Hover and Preview Effects */
+
+/* Base card hover styles */
+.card-component {
+    position: relative;
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+    cursor: pointer;
+}
+
+.card-component:hover {
+    transform: translateY(-6px);
+    z-index: 100;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* Card preview on hover - desktop only */
+@media (any-hover: hover) and (min-width: 768px) {
+    .card-component::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        width: 300px;
+        height: 420px;
+        background: inherit;
+        background-size: cover;
+        border-radius: var(--radius-lg, 16px);
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.2s ease-out;
+        z-index: 1000;
+        box-shadow: var(--shadow-panel, 0 24px 80px rgba(0, 0, 0, 0.5));
+    }
+
+    .card-component:hover::after {
+        transform: translate(-50%, -50%) scale(3);
+        opacity: 1;
+    }
+}
+
+/* Floating preview panel */
+.card-preview-panel {
+    position: fixed;
+    width: 350px;
+    background: var(--surface-base, rgba(30, 30, 32, 0.95));
+    border: 0.5px solid var(--border-default, rgba(255, 255, 255, 0.08));
+    border-radius: var(--radius-lg, 16px);
+    padding: 15px;
+    box-shadow: var(--shadow-panel, 0 24px 80px rgba(0, 0, 0, 0.5));
+    z-index: 10000;
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    transition: all 0.2s ease-out;
+    pointer-events: none;
+    font-family: var(--font-system, -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif);
+}
+
+.card-preview-panel.visible {
+    opacity: 1;
+    transform: none;
+}
+
+.card-preview-panel .card-image {
+    width: 100%;
+    height: 420px;
+    border-radius: var(--radius-md, 9px);
+    margin-bottom: 10px;
+    object-fit: cover;
+    border: 0.5px solid var(--border-default, rgba(255, 255, 255, 0.08));
+}
+
+.card-preview-panel .card-details {
+    color: var(--text-primary, rgba(255, 255, 255, 0.92));
+}
+
+.card-preview-panel .card-name {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-primary, rgba(255, 255, 255, 0.92));
+    margin-bottom: 5px;
+    letter-spacing: -0.01em;
+}
+
+.card-preview-panel .card-type {
+    font-size: 0.85rem;
+    color: var(--text-tertiary, rgba(255, 255, 255, 0.45));
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.card-preview-panel .card-text {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-secondary, rgba(255, 255, 255, 0.65));
+    padding: 10px;
+    background: var(--surface-input, rgba(255, 255, 255, 0.06));
+    border-radius: var(--radius-sm, 5px);
+    border-left: 0.5px solid var(--border-prominent, rgba(255, 255, 255, 0.2));
+}
+
+.card-preview-panel .card-stats {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 0.5px solid var(--border-default, rgba(255, 255, 255, 0.08));
+}
+
+.card-preview-panel .stat {
+    text-align: center;
+}
+
+.card-preview-panel .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-tertiary, rgba(255, 255, 255, 0.45));
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.card-preview-panel .stat-value {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--text-primary, rgba(255, 255, 255, 0.92));
+}
+
+/* Subtle type-specific hover tints */
+.card-component.hero-card:hover {
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.5),
+        0 0 0 0.5px rgba(52, 199, 89, 0.3);
+}
+
+.card-component.villain-card:hover {
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.5),
+        0 0 0 0.5px rgba(255, 69, 58, 0.3);
+}
+
+.card-component.aspect-aggression:hover {
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.5),
+        0 0 0 0.5px rgba(255, 69, 58, 0.3);
+}
+
+.card-component.aspect-justice:hover {
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.5),
+        0 0 0 0.5px rgba(255, 214, 10, 0.3);
+}
+
+.card-component.aspect-leadership:hover {
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.5),
+        0 0 0 0.5px rgba(100, 210, 255, 0.3);
+}
+
+.card-component.aspect-protection:hover {
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.5),
+        0 0 0 0.5px rgba(52, 199, 89, 0.3);
+}
+
+/* Quick zoom on hold */
+.card-component.zooming {
+    position: fixed !important;
+    z-index: 9999 !important;
+    transform: scale(3) !important;
+    transition: transform 0.2s ease !important;
+}
+
+/* Highlight for selectable cards */
+.card-component.selectable {
+    cursor: pointer;
+    position: relative;
+}
+
+.card-component.selectable::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    right: -3px;
+    bottom: -3px;
+    border: 0.5px solid var(--border-prominent, rgba(255, 255, 255, 0.2));
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.2s ease-out;
+}
+
+.card-component.selectable:hover::before {
+    opacity: 1;
+}
+
+/* Selected card effect */
+.card-component.selected {
+    transform: translateY(-8px);
+    box-shadow:
+        0 16px 40px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(52, 199, 89, 0.4);
+    z-index: 101;
+}
+
+.card-component.selected::before {
+    content: '✓';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 24px;
+    height: 24px;
+    background: var(--color-success-bg, rgba(52, 199, 89, 0.12));
+    border: 0.5px solid var(--color-success-border, rgba(52, 199, 89, 0.3));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-success, rgba(52, 199, 89, 0.9));
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 1;
+}
+
+/* Targeting mode highlight */
+.card-component.targetable {
+    animation: pulse-target 2s infinite;
+}
+
+@keyframes pulse-target {
+    0%, 100% {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+    50% {
+        box-shadow:
+            0 4px 16px rgba(0, 0, 0, 0.3),
+            0 0 0 1px rgba(255, 69, 58, 0.3);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -100% 0;
+    }
+    100% {
+        background-position: 100% 0;
+    }
+}
+
+/* Disable hover on touch devices */
+@media (hover: none) {
+    .card-component:hover {
+        transform: none;
+    }
+
+    .card-component::after {
+        display: none;
+    }
+
+    /* Tap to preview on mobile */
+    .card-component:active {
+        transform: scale(0.97);
+    }
+}

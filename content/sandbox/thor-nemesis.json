@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "thor-nemesis",
+  "name": "Thor Loki and Odin's Anger",
+  "group": "Thor",
+  "description": "Hammer Throw Loki: Advance on top of the encounter deck is a treachery, so he heals instead. End the turn: after Rhino's boost, Odin's Anger asks to flip, then exhaust Odinson or discard Mjolnir and be stunned.",
+  "setup": {
+    "identity": "thor",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "06005",
+    "01088",
+    "01090"
+  ],
+  "upgrades": [
+    "06009"
+  ],
+  "minions": [
+    "06028"
+  ],
+  "encounterTop": [
+    "01186",
+    "01105",
+    "06026"
+  ]
+}

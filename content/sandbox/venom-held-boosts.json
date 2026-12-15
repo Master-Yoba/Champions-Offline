@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "venom-held-boosts",
+  "name": "Venom: boost cards on your identity",
+  "group": "Venom",
+  "description": "Spider-Man against Venom with Symbiotic Strength and Down to Earth, Maria Hill ready. Attack Venom with Maria Hill (deal the damage: his tough card absorbs it), then with Spider-Man: Vengeance places a facedown boost card on your identity. End the turn: as Venom activates against you, \"Leave Us Alone!\" moves it to him.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "venom",
+    "modules": [
+      "down_to_earth"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "allies": [
+    "01067"
+  ],
+  "hand": [
+    "01089",
+    "01090"
+  ]
+}

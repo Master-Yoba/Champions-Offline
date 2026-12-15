@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "ultron",
+    "modules": [
+      "under_attack"
+    ]
+  },
+  "seed": 71,
+  "form": "hero",
+  "hand": [
+    "01088",
+    "01089",
+    "01090",
+    "01006",
+    "01003"
+  ],
+  "minions": [],
+  "id": "ultron-norad",
+  "name": "Assault on NORAD",
+  "group": "Ultron",
+  "description": "Choose threat or a Drone during the villain phase, then resolve Ultron II and boost choices.",
+  "villainStage": 2,
+  "mainSchemeStage": 2,
+  "encounterTop": [
+    "01144a",
+    "01144b",
+    "01154"
+  ]
+}

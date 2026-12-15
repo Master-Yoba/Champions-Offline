@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "valkyrie-death-glow",
+  "name": "Valkyrie: Death-Glow and Have at Thee!",
+  "group": "Valkyrie",
+  "description": "Valkyrie against Rhino with a Hydra Bomber engaged with you. Death-Glow is set aside (Brunnhilde's Setup) and shows in your hand: Death Perception plays it as if it were in your hand. Attach it to the Hydra Bomber, then play Have at Thee! on the Bomber: the attack gains overkill against the Death-Glow enemy, so 5 of its 7 damage go to Rhino, and Death-Glow is set aside again, ready to be played.",
+  "setup": {
+    "identity": "valkyrie",
+    "scenario": "rhino",
+    "modules": ["bomb_scare"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": ["25012", "01088", "01089", "01090", "01055"],
+  "minions": ["01110"],
+  "encounterTop": ["01104", "01104", "01104"]
+}

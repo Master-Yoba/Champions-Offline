@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "bruce-banner-research",
+  "name": "Bruce Banner research",
+  "group": "Hulk",
+  "description": "Bruce Banner research. A controlled position for the Hulk pack mechanics.",
+  "setup": {
+    "identity": "hulk",
+    "scenario": "rhino"
+  },
+  "seed": 3,
+  "form": "alter-ego",
+  "hand": [
+    "10007",
+    "10032",
+    "01088"
+  ],
+  "supports": [
+    "10008"
+  ]
+}

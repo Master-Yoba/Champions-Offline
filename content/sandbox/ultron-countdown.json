@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "ultron",
+    "modules": [
+      "under_attack"
+    ]
+  },
+  "seed": 71,
+  "form": "hero",
+  "hand": [
+    "01088",
+    "01089",
+    "01090",
+    "01006",
+    "01003"
+  ],
+  "minions": [],
+  "id": "ultron-countdown",
+  "name": "Countdown to Oblivion",
+  "group": "Ultron",
+  "description": "The final scheme cannot be thwarted. Exercise Under Attack costs and damage.",
+  "mainSchemeStage": 3,
+  "mainSchemeThreat": 2,
+  "villainAttachments": [
+    "01152",
+    "01153"
+  ],
+  "encounterTop": [
+    "01154",
+    "01151"
+  ]
+}

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MarvelChampions.Web.Shared</AssemblyName>
+    <OutputType>Library</OutputType>
+    <UseAppHost>false</UseAppHost>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+</Project>

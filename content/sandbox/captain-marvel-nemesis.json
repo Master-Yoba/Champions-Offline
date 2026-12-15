@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "captain-marvel-nemesis",
+  "name": "Captain Marvel faces Yon-Rogg",
+  "group": "Captain Marvel",
+  "description": "End the turn: Yon-Rogg attacks and adds threat to The Psyche-Magnitron. Cosmic Flight can prevent damage. Yon-Rogg’s Treason then discards printed energy cards from your hand.",
+  "hand": [
+    "01014",
+    "01089",
+    "01072"
+  ],
+  "upgrades": [
+    "01017"
+  ],
+  "minions": [
+    "01177"
+  ],
+  "sideSchemes": [
+    {
+      "code": "01176",
+      "threat": 3
+    }
+  ],
+  "encounterTop": [
+    "01186",
+    "01179"
+  ],
+  "setup": {
+    "identity": "captain-marvel",
+    "scenario": "rhino"
+  }
+}

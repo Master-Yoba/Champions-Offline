@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "setup": {
+    "identity": "black-panther",
+    "scenario": "rhino"
+  },
+  "id": "black-panther-protection",
+  "name": "Black Panther Protection responses",
+  "group": "Black Panther",
+  "description": "End the turn and defend with your hero. Retaliate resolves first; Counter-Punch attacks and Indomitable readies your hero. Black Widow can cancel the revealed encounter by spending Genius.",
+  "hand": [
+    "01077",
+    "01078",
+    "01089",
+    "01044"
+  ],
+  "allies": [
+    "01075"
+  ],
+  "upgrades": [
+    "01081",
+    "01082"
+  ],
+  "supports": [
+    "01080"
+  ],
+  "heroDamage": 2,
+  "minions": [],
+  "sideSchemes": [],
+  "encounterTop": [
+    "01101",
+    "01158",
+    "01101"
+  ]
+}

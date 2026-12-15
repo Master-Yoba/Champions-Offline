@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      MC_NO_ART: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Build rebranded browser client
+        run: python3 scripts/build-client.py
+
+      - name: Prepare host client patches
+        run: node scripts/prepare-host-client.mjs
+
+      - name: Verify project & guardrails
+        run: |
+          python3 scripts/verify-project.py --no-art
+          node tools/Refactor/content-literals.mjs
+
+      - name: Run contract tests
+        run: dotnet run --project tests/Compatibility/Contracts.csproj -c Release -- .
+
+      - name: Run continuity tests
+        run: dotnet run --project tests/Continuity/Continuity.csproj -c Release
+
+      - name: Run engine tests
+        run: dotnet run --project tests/Engine/EngineTests.csproj -c Release -- .

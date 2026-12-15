@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "titanias-fury",
+  "name": "Titania's Fury",
+  "group": "She-Hulk",
+  "description": "Titania is engaged with She-Hulk and Titania's Fury is the encounter card for this villain phase. End your turn: Titania attacks for her remaining hit points.",
+  "setup": {
+    "identity": "she-hulk",
+    "scenario": "rhino"
+  },
+  "minions": [
+    "01162"
+  ],
+  "encounterTop": [
+    "01186",
+    "01164"
+  ]
+}

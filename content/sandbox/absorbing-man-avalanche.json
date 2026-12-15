@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "absorbing-man-avalanche",
+  "name": "Absorbing Man Avalanche",
+  "group": "Absorbing Man",
+  "description": "Five delay counters. Reveal Avalanche after the villain attack: choose to spend energy or assign three indirect damage. Ball and Chain can be shuffled back with its physical-resource Hero Action.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "absorbing-man",
+    "modules": [
+      "hydra_patrol"
+    ]
+  },
+  "seed": 4,
+  "form": "hero",
+  "environments": [
+    "04082"
+  ],
+  "mainSchemeCounters": {
+    "delay": 5
+  },
+  "hand": [
+    "01088",
+    "01090"
+  ],
+  "encounterTop": [
+    "04089",
+    "04091"
+  ],
+  "villainAttachments": [
+    "04084"
+  ]
+}

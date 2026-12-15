@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "taskmaster-captive",
+  "name": "Taskmaster Captive",
+  "group": "Taskmaster",
+  "description": "Captured by Hydra holds a facedown Captive ally with 1 threat left. Thwart it to rescue Elektra into your hand, play her for 0 and spend a physical resource to deal 3 damage.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "taskmaster",
+    "modules": [
+      "weap_master"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "hand": [
+    "01090",
+    "01088"
+  ],
+  "sideSchemes": [
+    {
+      "code": "04107",
+      "threat": 1,
+      "beneath": [
+        "04100"
+      ]
+    }
+  ]
+}

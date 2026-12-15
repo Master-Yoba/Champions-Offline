@@ -1,0 +1,558 @@
+/* Marvel Champions Animation Library */
+
+:root {
+    --animation-speed: 1;
+}
+
+/* ─── Standardized Apple-style transitions ─── */
+
+@keyframes apple-slide-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes apple-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Card Play Animation - Slide from hand to board */
+@keyframes slideInFromBottom {
+    0% {
+        transform: translateY(80px) scale(0.95);
+        opacity: 0;
+    }
+    100% {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+.card-play-animation {
+    animation: slideInFromBottom 0.35s ease-out;
+}
+
+/* Damage/Thwart Number Popup */
+@keyframes floatUpFade {
+    0% {
+        transform: translateY(0) scale(0.8);
+        opacity: 0;
+    }
+    15% {
+        transform: translateY(-8px) scale(1.05);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-40px) scale(1);
+        opacity: 0;
+    }
+}
+
+.damage-popup {
+    position: absolute;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--color-danger, rgba(255, 69, 58, 0.9));
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    animation: floatUpFade 1.2s ease-out;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+.heal-popup {
+    position: absolute;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--color-success, rgba(52, 199, 89, 0.9));
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    animation: floatUpFade 1.2s ease-out;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+.thwart-popup {
+    position: absolute;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--color-info, rgba(100, 210, 255, 0.9));
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    animation: floatUpFade 1.2s ease-out;
+    pointer-events: none;
+    z-index: 1000;
+}
+
+/* Attack Animation */
+@keyframes attackShake {
+    0%, 100% { transform: translateX(0); }
+    15% { transform: translateX(-4px); }
+    30% { transform: translateX(4px); }
+    45% { transform: translateX(-3px); }
+    60% { transform: translateX(3px); }
+    75% { transform: translateX(-2px); }
+    90% { transform: translateX(1px); }
+}
+
+.attack-animation {
+    animation: attackShake 0.4s ease-in-out;
+}
+
+/* Phase Transition */
+@keyframes phaseTransition {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.phase-transition {
+    animation: phaseTransition 0.3s ease-out;
+}
+
+/* Card Draw Animation */
+@keyframes drawCard {
+    0% {
+        transform: translateX(-40px) translateY(-20px) scale(0.9);
+        opacity: 0;
+    }
+    100% {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+.draw-animation {
+    animation: drawCard 0.3s ease-out;
+}
+
+/* Exhausted Animation */
+@keyframes exhaust {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(90deg);
+        filter: grayscale(50%);
+    }
+}
+
+.exhaust-animation {
+    animation: exhaust 0.25s ease-in-out forwards;
+}
+
+/* Ready Animation */
+@keyframes ready {
+    0% {
+        transform: rotate(90deg);
+        filter: grayscale(50%);
+    }
+    100% {
+        transform: rotate(0deg);
+        filter: grayscale(0%);
+    }
+}
+
+.ready-animation {
+    animation: ready 0.25s ease-in-out forwards;
+}
+
+/* Victory Animation */
+@keyframes victory {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.03);
+    }
+}
+
+.victory-animation {
+    animation: victory 2s ease-in-out infinite;
+}
+
+/* Defeat Animation */
+@keyframes defeat {
+    0% {
+        opacity: 1;
+        filter: grayscale(0%);
+    }
+    100% {
+        opacity: 0.7;
+        filter: grayscale(100%);
+    }
+}
+
+.defeat-animation {
+    animation: defeat 1s ease-in-out forwards;
+}
+
+/* Subtle highlight for important elements */
+@keyframes glowPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 rgba(255, 255, 255, 0);
+    }
+    50% {
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.1);
+    }
+}
+
+.glow-animation {
+    animation: glowPulse 2.5s ease-in-out infinite;
+}
+
+/* Boost Card Reveal */
+@keyframes boostReveal {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.boost-reveal-animation {
+    animation: boostReveal 0.3s ease-out;
+}
+
+/* Encounter Card Reveal */
+@keyframes encounterReveal {
+    from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.encounter-reveal-animation {
+    animation: encounterReveal 0.3s ease-out;
+}
+
+/* Surge Effect */
+@keyframes surge {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.03);
+        filter: brightness(1.1);
+    }
+}
+
+.surge-animation {
+    animation: surge 0.5s ease-in-out;
+}
+
+/* Threat Placement */
+@keyframes threatPlace {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.threat-animation {
+    animation: threatPlace 0.25s ease-out;
+}
+
+/* Flip Animation for Identity Change */
+@keyframes flipIdentity {
+    0% {
+        transform: perspective(600px) rotateY(0deg);
+    }
+    50% {
+        transform: perspective(600px) rotateY(90deg);
+    }
+    51% {
+        transform: perspective(600px) rotateY(-90deg);
+    }
+    100% {
+        transform: perspective(600px) rotateY(0deg);
+    }
+}
+
+.flip-animation {
+    animation: flipIdentity 0.5s ease-in-out;
+}
+
+/* Resource Generation Animation */
+@keyframes resourceGenerate {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.resource-animation {
+    animation: resourceGenerate 0.2s ease-out;
+}
+
+/* Stunned/Confused Status */
+@keyframes statusPulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.status-animation {
+    animation: statusPulse 2s ease-in-out infinite;
+}
+
+/* Minion Spawn */
+@keyframes minionSpawn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.minion-spawn-animation {
+    animation: minionSpawn 0.3s ease-out;
+}
+
+/* Scheme Advancement */
+@keyframes schemeAdvance {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-3px);
+    }
+    75% {
+        transform: translateX(3px);
+    }
+}
+
+.scheme-advance-animation {
+    animation: schemeAdvance 0.3s ease-in-out;
+}
+
+/* Card Hover Effect */
+.card-hover {
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    z-index: 100;
+}
+
+/* Button Press Animation */
+@keyframes buttonPress {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(0.97);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.button-press {
+    animation: buttonPress 0.12s ease-out;
+}
+
+/* Loading Spinner */
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.spinner {
+    animation: spin 1s linear infinite;
+}
+
+/* Notification Slide-in */
+@keyframes slideInNotification {
+    from {
+        transform: translateX(20px);
+        opacity: 0;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+.notification-animation {
+    animation: slideInNotification 0.25s ease-out;
+}
+
+/* Victory Screen Effects */
+@keyframes victoryBurst {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.victory-burst {
+    animation: victoryBurst 0.5s ease-out;
+}
+
+@keyframes confetti {
+    0% {
+        transform: translateY(-100vh) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    animation: confetti 3s ease-in-out;
+}
+
+/* Defeat Screen Effects */
+@keyframes defeatFade {
+    0% {
+        filter: grayscale(0%) blur(0px);
+    }
+    100% {
+        filter: grayscale(100%) blur(1px);
+    }
+}
+
+.defeat-fade {
+    animation: defeatFade 1.5s ease-in-out forwards;
+}
+
+/* Turn Indicator */
+@keyframes turnIndicator {
+    0%, 100% {
+        border-color: var(--border-default, rgba(255, 255, 255, 0.08));
+    }
+    50% {
+        border-color: var(--border-prominent, rgba(255, 255, 255, 0.2));
+    }
+}
+
+.turn-indicator {
+    animation: turnIndicator 2.5s ease-in-out infinite;
+}
+
+/* Combo Effect */
+@keyframes comboFlash {
+    0%, 100% {
+        background: transparent;
+    }
+    50% {
+        background: rgba(255, 255, 255, 0.04);
+    }
+}
+
+.combo-animation {
+    animation: comboFlash 0.3s ease-out;
+}
+
+/* Card Discard Animation */
+@keyframes discardFade {
+    0% {
+        transform: none;
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(20px) scale(0.9);
+        opacity: 0;
+    }
+}
+
+.discard-animation {
+    animation: discardFade 0.3s ease-in;
+}
+
+/* Upgrade Animation */
+@keyframes upgradeShine {
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.upgrade-animation {
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    background-size: 200% 100%;
+    animation: upgradeShine 0.8s ease-out;
+}
+
+/* Crisis Effect */
+@keyframes crisisAlert {
+    0%, 100% {
+        background-color: transparent;
+    }
+    50% {
+        background-color: rgba(255, 69, 58, 0.08);
+    }
+}
+
+.crisis-animation {
+    animation: crisisAlert 0.5s ease-in-out 3;
+}
+
+/* Smooth Transitions for Common Elements */
+.smooth-transition {
+    transition: all 0.25s ease-out;
+}
+
+.fast-transition {
+    transition: all 0.12s ease-out;
+}
+
+.slow-transition {
+    transition: all 0.4s ease-out;
+}
+
+/* Accessibility - Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

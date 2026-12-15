@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "hela-wounded",
+  "name": "Hela: Wounded, and Odin rescued",
+  "group": "Hela",
+  "description": "Spider-Man in hero form against Hela A1 with 1 hit point left, Odin a Captive on Odin's Torment, and Hall of Nastrond in play with 1 threat. Attack Hela: with Odin captive she flips to her Wounded side with infinite hit points. Next turn, thwart Hall of Nastrond: Odin is rescued under your control and Hela flips back to her Mystic side, her hit points reset with the scheme in the victory display.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "hela",
+    "modules": ["legions_of_hel", "frost_giants"]
+  },
+  "seed": 3,
+  "form": "hero",
+  "villainDamage": 7,
+  "sideSchemes": [{ "code": "21141", "threat": 1 }],
+  "hand": ["01090"],
+  "encounterTop": ["01104", "01104", "01104", "01104"]
+}

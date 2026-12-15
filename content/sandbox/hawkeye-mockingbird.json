@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "hawkeye-mockingbird",
+  "name": "Hawkeye Mockingbird",
+  "group": "Hawkeye",
+  "description": "Mockingbird is in play and you hold a resource. End the turn: when Rhino attacks you, spend the resource and return Mockingbird to your hand to prevent all damage.",
+  "setup": {
+    "identity": "hawkeye",
+    "scenario": "rhino",
+    "modules": [
+      "bomb_scare"
+    ]
+  },
+  "seed": 3,
+  "form": "hero",
+  "allies": [
+    "04004"
+  ],
+  "hand": [
+    "01088"
+  ],
+  "encounterTop": [
+    "01104",
+    "01101"
+  ]
+}

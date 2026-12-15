@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup><RootNamespace>MarvelChampions.Local.Host</RootNamespace></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Compatibility/Compatibility.csproj" /></ItemGroup>
+</Project>

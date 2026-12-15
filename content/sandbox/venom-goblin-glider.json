@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "venom-goblin-glider",
+  "name": "Venom Goblin: the glider moves, Midtown flips",
+  "group": "Venom Goblin",
+  "description": "Peter Parker against Venom Goblin with Goblin Gear: Midtown Manhattan, with the glider counter, one threat short of its limit. End the turn: step one completes it, so it flips to its Symbiote environment and the glider moves to Upper Manhattan (the least threat). Venom Goblin schemes there, then moves the glider to Lower Manhattan and asks: 2 threat there or its Special.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "venom-goblin",
+    "modules": [
+      "goblin_gear"
+    ]
+  },
+  "seed": 3,
+  "form": "alter-ego",
+  "mainSchemeThreat": 11,
+  "encounterTop": [
+    "27140",
+    "27124"
+  ]
+}

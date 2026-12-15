@@ -1,0 +1,1104 @@
+/*
+ * Marvel Champions — Mobile & Responsive Styles
+ *
+ * Single source of truth for breakpoint behavior. Merged from the former
+ * mobile.css + responsive.css pair so we have one set of rules to reason
+ * about. Extend the tokens in :root below before adding magic numbers.
+ *
+ * Breakpoints:
+ *   Mobile   ≤ 767px
+ *   Tablet   768–1023px
+ *   Desktop  ≥ 1024px  (handled in app.css and component styles)
+ *
+ * Token conventions match app.css (--sp-*, --radius-*, --surface-*).
+ * Card sizing tokens (--card-w-*, --card-h-*) are intentionally explicit
+ * rather than aspect-ratio derived so layout math stays predictable.
+ *
+ * TODO (Phase 5): un-hide .game-log on mobile and dock as a collapsed
+ *   "Last Event" chip that can expand into a timeline.
+ */
+
+:root {
+    /* Card sizing — mobile */
+    --card-w-sm: 60px;   /* allies, supports, upgrades, choice cards */
+    --card-h-sm: 84px;
+    --card-w-md: 80px;   /* hand cards, board cards */
+    --card-h-md: 112px;
+    --card-w-lg: 100px;  /* villain, main scheme */
+    --card-h-lg: 140px;
+
+    /* Card sizing — tablet */
+    --card-w-md-tablet: 90px;
+    --card-h-md-tablet: 126px;
+    --card-w-lg-tablet: 110px;
+    --card-h-lg-tablet: 154px;
+
+    /* Hand / command surface heights */
+    --hand-area-h: 140px;
+    --hand-area-h-landscape: 120px;
+    /* Command deck — Phase 2. The hand collapses to a peek by default
+     * and expands to ~50vh when the player swipes up or taps the grip.
+     * Reverted Phase 1's peek bump back to 92px — the bigger peek paired
+     * with bigger hand cards made the bottom dock too tall. */
+    --command-deck-peek-h: 92px;
+    --command-deck-expanded-h: 50vh;
+    --command-deck-grip-h: 18px;
+
+    /* Touch target minimum (WCAG / iOS HIG) */
+    --touch-min: 44px;
+
+    /* Control bar strip that rides above the hand peek on phones (M2).
+     * GameBoard positions .bottom-panel with this; the floating widgets
+     * below (action panel, intent bar, log chip) offset past it too. */
+    --control-bar-h: 56px;
+
+    /* Safe-area insets — resolve to 0 on browsers without the env. */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* Mobile-only DOM lives at the page root (see index.html). Hide it on
+ * desktop so the empty container doesn't render — the actual bottom-
+ * sheet styles are scoped inside the mobile media query below. */
+.card-inspector-sheet,
+.intent-bar,
+.log-chip,
+.log-timeline { display: none; }
+@media (max-width: 767px) {
+    .card-inspector-sheet { display: block; }
+    .intent-bar { display: flex; }
+    /* Log chip is hidden by default; .visible adds it to the layout. */
+    .log-chip { display: none; }
+    .log-chip.visible { display: inline-flex; }
+    .log-timeline { display: block; }
+}
+
+/*
+ * (M4: the Phase 4 "target-highlight primitives" that used to live here
+ * were never toggled by any Razor code. The behavior shipped in M3
+ * through the classes the components actually render: valid targets
+ * pulse via .targetable/.targeted, and non-targets recede via the
+ * .targeting-active rule in GameBoard.razor.)
+ */
+
+
+/* =====================================================================
+ * Mobile (≤ 767px)
+ * ===================================================================== */
+@media (max-width: 767px) {
+
+    /* Game board — the page must NEVER scroll sideways on a phone; only
+     * individual card rows scroll. overflow-x:auto here was masking the
+     * villain grid's 260px column floors (fixed in VillainArea M1). */
+    .game-board {
+        padding: var(--sp-1);
+        overflow-x: hidden;
+    }
+
+    /* M4 purge: this block used to restyle the villain area, player board,
+     * and a "status bar" via selectors that never existed in the components
+     * (.minions-row, .player-areas, .hero-section, .villain-card-container,
+     * .game-status-bar, ...). Zone layout now lives in each component's own
+     * scoped styles (VillainArea/PlayerBoardArea/GameBoard ≤767px blocks) —
+     * see docs/mobile-ux-plan.md. Only real, global rules remain below. */
+
+    .phase-badge {
+        font-size: 1rem;
+    }
+
+    .turn-info {
+        width: 28px;
+        height: 28px;
+        font-size: 0.8rem;
+    }
+
+    /* Generic card display sizing (CardDisplay.razor) */
+    .card-display {
+        width: var(--card-w-md);
+        height: var(--card-h-md);
+    }
+
+    .card-display.large {
+        width: var(--card-w-lg);
+        height: var(--card-h-lg);
+    }
+
+    /*
+     * Hand area — command deck (Phase 2).
+     * Default state on mobile is "peek" — only card tops and a grip
+     * are visible so the board keeps the rest of the viewport. Adding
+     * .deck-expanded to <body> (via touch-handler.js, swipe-up or grip
+     * tap) lifts the deck to half-screen height for hand browsing.
+     */
+    /* .game-board prefix: HandArea.razor's own <style> block renders after
+     * this sheet in the cascade and was overriding the peek clamp (its
+     * min-height: ~130px beat our max-height: 92px — the hand bled through
+     * the log/friends docks). Higher specificity settles it. */
+    .game-board .hand-area {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(26, 26, 46, 0.98), rgba(26, 26, 46, 0.9));
+        border-top: 2px solid var(--marvel-gold);
+        padding: var(--sp-2) var(--sp-1);
+        padding-top: var(--command-deck-grip-h);
+        padding-bottom: calc(var(--sp-2) + var(--safe-bottom));
+        padding-left: calc(var(--sp-1) + var(--safe-left));
+        padding-right: calc(var(--sp-1) + var(--safe-right));
+        z-index: 100;
+        min-height: 0;
+        max-height: calc(var(--command-deck-peek-h) + var(--safe-bottom));
+        overflow: hidden;
+        transition: max-height 0.28s ease;
+        touch-action: pan-y;
+    }
+
+    /* Drag handle / affordance: tells the player "I lift". */
+    .hand-area::before {
+        content: '';
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 44px;
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.3);
+        pointer-events: none;
+    }
+
+    body.deck-expanded .game-board .hand-area {
+        max-height: calc(var(--command-deck-expanded-h) + var(--safe-bottom));
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Hide the hand-header text in peek mode — the grip + cards are the
+     * affordance. Restore on expand for the count + limit indicator. */
+    .game-board .hand-area .hand-header {
+        display: none;
+    }
+
+    body.deck-expanded .game-board .hand-area .hand-header {
+        display: flex;
+    }
+
+    .game-board .hand-cards {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        gap: var(--sp-1);
+        padding-bottom: var(--sp-1);
+        min-height: 0;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Expanded deck: let the hand wrap into a browsable grid. */
+    body.deck-expanded .game-board .hand-cards {
+        flex-wrap: wrap;
+        justify-content: center;
+        overflow-x: visible;
+    }
+
+    /* Reverted: Phase 1 bumped these to 108×152 which was actually larger
+     * than the desktop 95×133 — way too big on a phone. Back to the
+     * original tokens (80×112). */
+    .game-board .hand-card {
+        width: var(--card-w-md);
+        flex: 0 0 var(--card-w-md);
+        height: var(--card-h-md);
+        transition: transform var(--dur-base) var(--ease-out);
+    }
+
+    /* The 28px cost disc + 14px resource dots suit a 95px desktop card;
+     * on an 80px phone card they swallow a third of the art. */
+    .game-board .card-cost-overlay {
+        width: 20px;
+        height: 20px;
+        font-size: 0.7rem;
+        top: 3px;
+        left: 3px;
+        border-width: 1px;
+    }
+
+    .game-board .resource-circle {
+        width: 10px;
+        height: 10px;
+    }
+
+    /* :active lift removed — see Hotfix 7 commit message. The old rule
+     * launched the card 20px up + 10% scale while the finger was still
+     * touching it, then snapped back on release. Felt awful. The
+     * subtle scale-down feedback now lives in the
+     * (hover: none) and (pointer: coarse) block below. */
+
+    /*
+     * Action panel — rides above the hand, tracks deck state so the
+     * actions don't get hidden when the player lifts the hand.
+     */
+    .action-panel {
+        position: fixed;
+        bottom: calc(var(--command-deck-peek-h) + var(--control-bar-h) + 10px + var(--safe-bottom));
+        left: var(--sp-1);
+        right: var(--sp-1);
+        background: rgba(26, 26, 46, 0.95);
+        border-radius: var(--radius-md);
+        padding: var(--sp-1);
+        display: flex;
+        gap: var(--sp-1);
+        flex-wrap: wrap;
+        justify-content: center;
+        z-index: 90;
+        transition: bottom 0.28s ease;
+    }
+
+    body.deck-expanded .action-panel {
+        bottom: calc(var(--command-deck-expanded-h) + var(--control-bar-h) + 10px + var(--safe-bottom));
+    }
+
+    .action-button {
+        flex: 0 0 calc(25% - 5px);
+        padding: 8px 4px;
+        font-size: 0.7rem;
+        min-height: 40px;
+    }
+
+    .action-button .action-icon {
+        font-size: 1rem;
+    }
+
+    .action-buttons {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    /* ActionPanel buttons (Bootstrap .btn inside .action-buttons) — give
+     * them a real touch target and readable text. Two per row keeps the
+     * labels legible instead of squeezing 4 across with 11px text. */
+    .action-buttons .btn {
+        flex: 1 1 calc(50% - 6px);
+        min-height: var(--touch-min);
+        padding: 8px 12px;
+        font-size: var(--fs-13);
+        font-weight: var(--fw-medium);
+        gap: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .action-buttons .btn .icon {
+        flex-shrink: 0;
+    }
+
+    .action-buttons .btn .action-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Control bar — compact single scroll row above the hand peek. (The old
+     * rules wrapped it and styled a phantom .control-button class — the real
+     * buttons are .control-btn.) */
+    .control-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        align-items: center;
+        min-height: var(--control-bar-h);
+        padding: var(--sp-1);
+        gap: var(--sp-1);
+    }
+
+    .control-bar .control-btn {
+        flex: 0 0 auto;
+        min-height: var(--touch-min);
+        padding: 5px 10px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    /* Dev tools don't earn phone real estate — with them in the row,
+     * End Turn scrolled off the right edge. */
+    .control-bar .simulate-btn,
+    .control-bar .debug-btn {
+        display: none;
+    }
+
+    /* Keep End Turn on-screen even with Undo present: drop the redundant
+     * "Your Turn" chip (solo) and the center message strip (toasts cover
+     * it), compact the left chips, and pin the action cluster right. */
+    .control-bar .your-turn-indicator,
+    .control-bar .control-center {
+        display: none;
+    }
+
+    .control-bar .control-left {
+        flex: 0 1 auto;
+        gap: 4px;
+    }
+
+    .control-bar .turn-badge,
+    .control-bar .phase-badge {
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        white-space: nowrap;
+    }
+
+    .control-bar .control-right {
+        margin-left: auto;
+        flex: 0 0 auto;
+    }
+
+    .control-bar .end-turn {
+        flex-shrink: 0;
+    }
+
+    /* The feedback-discovery callout renders as a 270x177 block floating
+     * over the middle of a phone board (measured via Playwright), eating
+     * taps. The flag button itself is discoverable enough on phones. */
+    .feedback-callout {
+        display: none;
+    }
+
+    /* Resource pool — floating top-right */
+    .resource-pool {
+        position: fixed;
+        top: calc(90px + var(--safe-top));
+        right: calc(var(--sp-1) + var(--safe-right));
+        padding: var(--sp-1);
+        border-radius: 15px;
+        z-index: 50;
+    }
+
+    .resource-item {
+        width: 30px;
+        height: 30px;
+    }
+
+    .resource-icon {
+        font-size: 1rem;
+    }
+
+    /* Modals */
+    .modal-dialog {
+        margin: var(--sp-2);
+        max-width: calc(100vw - 20px);
+    }
+
+    .modal-content {
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+    }
+
+    /* (M4: removed phantom .card-choice-panel/.choice-cards/.choice-card
+     * rules — the real choice sheet is .choice-overlay/.choice-panel and
+     * carries its own mobile treatment in CardChoicePanel.razor.) */
+
+    /* Settings panel */
+    .settings-panel .settings-content {
+        width: calc(100vw - 20px);
+        max-width: 320px;
+        right: var(--sp-2);
+        top: 60px;
+    }
+
+    /* Connection / network indicator — keep clear of notch */
+    .connection-indicator {
+        top: calc(var(--sp-1) + var(--safe-top));
+        left: calc(var(--sp-1) + var(--safe-left));
+        font-size: 0.7rem;
+        padding: 4px 8px;
+    }
+
+    /* Spectator panel — keep clear of notch */
+    .spectator-panel {
+        width: calc(100vw - 20px);
+        max-width: 280px;
+        top: calc(50px + var(--safe-top));
+        right: calc(var(--sp-2) + var(--safe-right));
+    }
+
+    /* Game log (still visible if rendered — see TODO at top) */
+    .game-log {
+        max-height: 200px;
+        font-size: 0.75rem;
+    }
+
+    /* Tutorial */
+    .tutorial-tooltip {
+        max-width: calc(100vw - 20px);
+        padding: 15px;
+    }
+
+    .tutorial-footer {
+        flex-direction: column;
+        gap: var(--sp-2);
+    }
+
+    .tutorial-btn {
+        width: 100%;
+    }
+
+    /* Loading spinner */
+    .marvel-text {
+        font-size: 2rem;
+    }
+
+    .champions-text {
+        font-size: 1rem;
+    }
+
+    .loading-spinner-wrapper {
+        width: 60px;
+        height: 60px;
+    }
+
+    /* Toast notifications — sit above the deck, follow expansion */
+    .toast-container {
+        bottom: calc(var(--command-deck-peek-h) + var(--control-bar-h) + 20px + var(--safe-bottom));
+        left: var(--sp-2);
+        right: var(--sp-2);
+        transition: bottom 0.28s ease;
+    }
+
+    body.deck-expanded .toast-container {
+        bottom: calc(var(--command-deck-expanded-h) + var(--control-bar-h) + 20px + var(--safe-bottom));
+    }
+
+    .toast {
+        max-width: 100%;
+        font-size: 0.85rem;
+    }
+
+    /* (M4: removed phantom deck-viewer rules — the real DeckViewerModal
+     * uses modal-content/deck-grid classes and styles itself.) */
+
+    /* Demo scenario selector */
+    .scenario-grid {
+        grid-template-columns: 1fr;
+        padding: var(--sp-2);
+    }
+
+    .scenario-card {
+        padding: 15px;
+    }
+
+    /* Debug panel — clear of the hand, follow deck */
+    .debug-deck-viewer {
+        bottom: calc(var(--command-deck-peek-h) + var(--safe-bottom));
+        top: auto;
+        right: var(--sp-1);
+        transition: bottom 0.28s ease;
+    }
+
+    body.deck-expanded .debug-deck-viewer {
+        bottom: calc(var(--command-deck-expanded-h) + var(--safe-bottom));
+    }
+
+    .debug-deck-viewer.expanded {
+        width: 250px;
+        max-height: 50vh;
+    }
+
+    /* Keyboard guide is irrelevant on touch */
+    .keyboard-guide {
+        display: none;
+    }
+
+    /*
+     * Hidden on phones. The log chip + timeline replace the log viewer;
+     * the friends dock and debug deck viewer are desktop tools. (The old
+     * list hid a phantom .friends-list — the real component roots are
+     * .friends-panel and .game-log-viewer, verified via Playwright probe.)
+     */
+    .game-log,
+    .game-log-viewer,
+    .friends-panel,
+    .debug-deck-viewer,
+    .spectator-panel,
+    .achievement-panel {
+        display: none;
+    }
+
+    /* In-game the floating auth pill collides with the phase ribbon and
+     * settings gear; sign-in lives on the lobby pages on phones. */
+    body:has(.game-board) .auth-menu {
+        display: none;
+    }
+}
+
+
+    /*
+     * Intent bar (Phase 4). Sits above the command deck, shifts with
+     * deck state so it never gets occluded. Hidden until a prompt is
+     * surfaced by js/intent-bar.js.
+     */
+    .intent-bar {
+        position: fixed;
+        left: var(--sp-2);
+        right: var(--sp-2);
+        bottom: calc(var(--command-deck-peek-h) + var(--control-bar-h) + 58px + var(--safe-bottom));
+        z-index: 95;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(20, 20, 28, 0.92);
+        border: 0.5px solid var(--border-default);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: var(--text-primary);
+        font-size: 0.85rem;
+        font-weight: 500;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        transform: translateY(6px);
+        pointer-events: none;
+        transition: opacity 0.18s ease, transform 0.18s ease, bottom 0.28s ease;
+    }
+
+    .intent-bar.visible {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+    }
+
+    body.deck-expanded .intent-bar {
+        bottom: calc(var(--command-deck-expanded-h) + var(--control-bar-h) + 58px + var(--safe-bottom));
+    }
+
+    .intent-bar-pulse {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--color-warning, #ffd60a);
+        box-shadow: 0 0 8px var(--color-warning, #ffd60a);
+        animation: intent-pulse 1.4s ease-in-out infinite;
+        flex-shrink: 0;
+    }
+
+    .intent-bar-label {
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .intent-bar-detail {
+        color: var(--text-secondary);
+        font-weight: 400;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 55vw;
+    }
+
+    @keyframes intent-pulse {
+        0%, 100% { transform: scale(1);   opacity: 1;   }
+        50%      { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    /*
+     * Log chip + expandable timeline (Phase 5). Sits above the intent
+     * bar so the player has a glanceable "what just happened" without
+     * opening a full panel. Tap to expand; tap entry / backdrop to close.
+     */
+    .log-chip {
+        position: fixed;
+        left: var(--sp-2);
+        bottom: calc(var(--command-deck-peek-h) + var(--control-bar-h) + 100px + var(--safe-bottom));
+        z-index: 95;
+        align-items: center;
+        gap: 6px;
+        max-width: calc(100vw - 32px);
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(20, 20, 28, 0.88);
+        border: 0.5px solid var(--border-subtle);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+        transition: bottom 0.28s ease, transform 0.2s ease, color 0.2s ease;
+    }
+
+    .log-chip:active {
+        transform: scale(0.97);
+    }
+
+    body.deck-expanded .log-chip {
+        bottom: calc(var(--command-deck-expanded-h) + var(--control-bar-h) + 100px + var(--safe-bottom));
+    }
+
+    .log-chip-icon {
+        color: var(--color-info, #64a0ff);
+        font-weight: 700;
+    }
+
+    .log-chip-text {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 70vw;
+    }
+
+    /* Brief flash when a new entry arrives so the player notices
+     * the chip even if they're focused on the board. */
+    .log-chip.flash {
+        animation: log-chip-flash 0.6s ease-out;
+    }
+
+    @keyframes log-chip-flash {
+        0%   { background: rgba(48, 209, 88, 0.35); color: var(--text-primary); }
+        100% { background: rgba(20, 20, 28, 0.88); color: var(--text-secondary); }
+    }
+
+    /* Expanded timeline overlay */
+    .log-timeline {
+        position: fixed;
+        inset: 0;
+        z-index: 1100;
+        background: rgba(0, 0, 0, 0.55);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .log-timeline.open {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .log-timeline-panel {
+        position: absolute;
+        left: var(--sp-2);
+        right: var(--sp-2);
+        bottom: calc(var(--command-deck-peek-h) + var(--control-bar-h) + 140px + var(--safe-bottom));
+        max-height: 60vh;
+        background: var(--surface-raised);
+        border: 0.5px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    body.deck-expanded .log-timeline-panel {
+        bottom: calc(var(--command-deck-expanded-h) + var(--control-bar-h) + 140px + var(--safe-bottom));
+    }
+
+    .log-timeline-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--sp-2) var(--sp-3);
+        border-bottom: 0.5px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .log-timeline-close {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 1.4rem;
+        line-height: 1;
+        padding: 4px 10px;
+        cursor: pointer;
+    }
+
+    .log-timeline-list {
+        list-style: none;
+        margin: 0;
+        padding: 4px 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        flex: 1;
+    }
+
+    .log-timeline-entry {
+        padding: 6px var(--sp-3);
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        border-left: 2px solid transparent;
+    }
+
+    .log-timeline-entry.important {
+        color: var(--color-warning, #ffd60a);
+        border-left-color: var(--color-warning, #ffd60a);
+    }
+
+    /*
+     * Card inspector bottom sheet (Phase 3).
+     *
+     * Long-press a card to lift this sheet over the board. Tap another
+     * card to swap, swipe down or tap the backdrop to dismiss. The
+     * board stays visible above so the player keeps spatial context.
+     */
+    .card-inspector-sheet {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1200;
+        background: var(--surface-raised);
+        border-top: 0.5px solid var(--border-default);
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.45);
+        padding-bottom: var(--safe-bottom);
+        padding-left: var(--safe-left);
+        padding-right: var(--safe-right);
+        max-height: 72vh;
+        transform: translateY(100%);
+        transition: transform 0.28s ease;
+        will-change: transform;
+        pointer-events: none;
+        visibility: hidden;
+    }
+
+    .card-inspector-sheet.open {
+        transform: translateY(0);
+        pointer-events: auto;
+        visibility: visible;
+    }
+
+    .card-inspector-grip {
+        width: 44px;
+        height: 4px;
+        margin: 8px auto 6px;
+        border-radius: 2px;
+        background: var(--border-prominent);
+        cursor: pointer;
+    }
+
+    .card-inspector-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--sp-3);
+        padding: var(--sp-2) var(--sp-3) var(--sp-4);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        max-height: calc(72vh - 18px);
+    }
+
+    .card-inspector-art {
+        position: relative;
+        width: min(70vw, 280px);
+        aspect-ratio: 5 / 7;
+        background: var(--surface-base);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        box-shadow: var(--shadow-card);
+    }
+
+    .card-inspector-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .card-inspector-cost {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        min-width: 24px;
+        height: 24px;
+        padding: 0 6px;
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.7);
+        color: var(--text-primary);
+        font-weight: 700;
+        font-size: 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+    }
+
+    .card-inspector-meta {
+        text-align: center;
+        color: var(--text-primary);
+    }
+
+    .card-inspector-name {
+        font-size: 1.05rem;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .card-inspector-type {
+        font-size: 0.8rem;
+        color: var(--text-tertiary);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+
+/* =====================================================================
+ * Tablet (768–1023px)
+ * ===================================================================== */
+@media (min-width: 768px) and (max-width: 1023px) {
+
+    .game-board {
+        padding: var(--sp-2);
+    }
+
+    /* (M4: removed the phantom .villain-area grid rule — it isn't a grid —
+     * and the phantom .player-areas selector.) */
+    .player-board-area {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--sp-2);
+    }
+
+    .card-display {
+        width: var(--card-w-md-tablet);
+        height: var(--card-h-md-tablet);
+    }
+
+    .card-display.large {
+        width: var(--card-w-lg-tablet);
+        height: var(--card-h-lg-tablet);
+    }
+
+    .hand-area {
+        position: relative;
+        padding: var(--sp-2);
+    }
+
+    .hand-cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sp-2);
+        justify-content: center;
+    }
+
+    .hand-card {
+        width: var(--card-w-md-tablet);
+        height: var(--card-h-md-tablet);
+    }
+
+    .action-button {
+        flex: 0 0 calc(20% - 8px);
+    }
+
+    .control-bar {
+        padding: var(--sp-2);
+    }
+
+    .modal-dialog {
+        max-width: 600px;
+    }
+
+    .debug-deck-viewer.expanded {
+        width: 280px;
+    }
+}
+
+
+/* =====================================================================
+ * Landscape mobile — reclaim vertical space
+ * ===================================================================== */
+@media (max-width: 767px) and (orientation: landscape) {
+
+    .phase-badge {
+        font-size: 0.9rem;
+    }
+
+    .resource-pool {
+        top: calc(70px + var(--safe-top));
+    }
+
+    /* Landscape uses a shorter peek and a shorter expanded ceiling so
+     * the board still has breathing room when the hand lifts. */
+    .game-board .hand-area {
+        max-height: calc(var(--hand-area-h-landscape) + var(--safe-bottom));
+    }
+
+    body.deck-expanded .game-board .hand-area {
+        max-height: calc(60vh + var(--safe-bottom));
+    }
+
+    .game-board .hand-card {
+        flex: 0 0 60px;
+        height: 85px;
+    }
+
+    .action-panel {
+        bottom: calc(var(--hand-area-h-landscape) + 10px + var(--safe-bottom));
+    }
+
+    body.deck-expanded .action-panel {
+        bottom: calc(60vh + 10px + var(--safe-bottom));
+    }
+
+    /* Hide non-essential overlays to free up height */
+    .connection-indicator {
+        display: none;
+    }
+}
+
+
+/* =====================================================================
+ * Touch devices (no hover, coarse pointer)
+ * Applies regardless of viewport — phones, tablets, touch laptops.
+ * ===================================================================== */
+@media (hover: none) and (pointer: coarse) {
+
+    button,
+    .btn,
+    .clickable,
+    .action-button,
+    .card-display {
+        min-height: var(--touch-min);
+        min-width: var(--touch-min);
+    }
+
+    .modal .btn-close,
+    .close-button {
+        width: var(--touch-min);
+        height: var(--touch-min);
+        font-size: 1.5rem;
+    }
+
+    /* Hover transforms don't translate to touch — disable for every
+     * tappable card class actually rendered on the board. The previous
+     * selector targeted .card-display / .card-component which aren't
+     * the real class names, so the lifts kept firing on tap and made
+     * the click target jump around under the user's finger. */
+    .card-display:hover,
+    .hand-card-wrapper:hover,
+    .hand-card-wrapper:hover .hand-card,
+    .board-card:hover,
+    .ally-card:hover,
+    .support-card:hover,
+    .upgrade-card:hover,
+    .minion-card:hover,
+    .scheme-card:hover,
+    .villain-card:hover,
+    .attached-mini-card:hover,
+    .featured-slot:hover,
+    .featured-slot:hover .featured-slot__thumb,
+    .attachment-card:hover,
+    .mulligan-card:hover,
+    .card-selection-wrapper:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    /* Tactile feedback on tap — subtle scale-down (no translate, no
+     * shadow, so the click target stays put). */
+    .card-display:active,
+    .hand-card-wrapper:active,
+    .board-card:active,
+    .ally-card:active,
+    .support-card:active,
+    .upgrade-card:active,
+    .minion-card:active,
+    .scheme-card:active,
+    .villain-card:active,
+    .featured-slot:active,
+    .mulligan-card:active,
+    .card-selection-wrapper:active,
+    .action-button:active,
+    .control-btn:active,
+    .context-menu-item:active {
+        opacity: 0.85;
+        transform: scale(0.97);
+        transition: transform var(--dur-fast) var(--ease-out),
+                    opacity var(--dur-fast) var(--ease-out);
+    }
+
+    /* Prevent thumb-mash misfires in the hand */
+    .hand-card {
+        margin-bottom: var(--sp-2);
+    }
+
+    .scrollable {
+        -webkit-overflow-scrolling: touch;
+        scroll-behavior: smooth;
+    }
+
+    /* Keep interactive surfaces from triggering text selection */
+    .card-display,
+    .action-button,
+    .control-btn {
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+}
+
+
+/* =====================================================================
+ * High-DPI / Retina
+ * ===================================================================== */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+
+    .card-display {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+
+    .card-display,
+    .phase-indicator-container,
+    .resource-pool,
+    .modal-content,
+    .panel {
+        border-width: 0.5px;
+    }
+}
+
+
+/* =====================================================================
+ * Reduced motion
+ * ===================================================================== */
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+
+/* =====================================================================
+ * Print
+ * ===================================================================== */
+@media print {
+
+    .no-print,
+    .action-panel,
+    .control-bar,
+    .action-buttons,
+    .settings-panel,
+    .connection-indicator,
+    .tutorial-overlay,
+    .debug-deck-viewer,
+    .modal {
+        display: none !important;
+    }
+
+    .game-board {
+        padding: 0;
+        background: white;
+        color: black;
+    }
+
+    .card-display {
+        page-break-inside: avoid;
+    }
+}
