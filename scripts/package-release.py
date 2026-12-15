@@ -58,6 +58,7 @@ def main():
     parser.add_argument('--with-art', action='store_true', help='Bundle assets/mvp/cards/ inside the OS release archive')
     parser.add_argument('--assets-only', action='store_true', help='Only build the standalone card-assets zip')
     parser.add_argument('--frozen-client', action='store_true', help='Ship frozen client assemblies instead of rebuilding src/Client/')
+    parser.add_argument('--no-launcher', action='store_true', help='Skip building the Avalonia GUI launcher')
     args = parser.parse_args()
 
     out_dir = (ROOT / args.out_dir).resolve()
@@ -89,6 +90,27 @@ def main():
         '--nologo',
         '-o', str(stage / 'app'),
     ])
+
+    if not args.no_launcher and (ROOT / 'src/Launcher/Launcher.csproj').exists():
+        launcher_stage = ROOT / f'.local/launcher-stage-{args.rid}'
+        if launcher_stage.exists():
+            shutil.rmtree(launcher_stage)
+        launcher_stage.mkdir(parents=True)
+        run([
+            dotnet, 'publish', 'src/Launcher/Launcher.csproj',
+            '-c', 'Release',
+            '-r', args.rid,
+            '--self-contained', 'true',
+            '-p:PublishSingleFile=true',
+            '-p:IncludeNativeLibrariesForSelfExtract=true',
+            '--nologo',
+            '-o', str(launcher_stage),
+        ])
+        launcher_bin = 'ChampionsOffline.exe' if args.rid == 'win-x64' else 'ChampionsOffline'
+        shutil.copy2(launcher_stage / launcher_bin, stage / launcher_bin)
+        if args.rid != 'win-x64':
+            (stage / launcher_bin).chmod(0o755)
+        shutil.rmtree(launcher_stage)
 
     current = json.loads((ROOT / 'vendor/client/current.json').read_text())
     snapshot_id = current['snapshotId']

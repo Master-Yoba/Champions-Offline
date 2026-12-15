@@ -9,8 +9,9 @@ A local, offline way to play *Marvel Champions: The Card Game* solo or multi-han
 Ready-to-play self-contained builds for **Windows (x64)** and **Linux (x64)** are published under [GitHub Releases](https://github.com/Master-Yoba/Champions-Offline/releases) — no .NET SDK or Node required:
 
 1. Download the release archive for your OS (`champions-offline-*-win-x64.zip` or `champions-offline-*-linux-x64.tar.gz`) and extract it.
-2. Download `champions-offline-card-assets-*.zip` from Releases and extract it into the same folder (so `assets/mvp/cards/` sits alongside `play.bat` / `play.sh`).
-3. Run **`play.bat`** (Windows) or **`./play.sh`** (Linux) and open `http://127.0.0.1:4174/?ui=v2`.
+2. Download `champions-offline-card-assets-*.zip` from Releases.
+3. Launch **`ChampionsOffline.exe`** (Windows) or **`./ChampionsOffline`** (Linux) for the GUI launcher — use **Import Assets Zip...** to install & verify the card art, optionally enable **Allow LAN access**, and click **Start Game**.
+   (CLI launchers `play.bat` / `./play.sh` are also included for headless or scripted use.)
 
 Pass `--bind 0.0.0.0` to play from another device on your LAN, or `--data-dir <path>` to choose the save directory.
 
