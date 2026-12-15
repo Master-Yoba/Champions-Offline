@@ -29,3 +29,19 @@ The manually dispatched **WASM engine lab** workflow builds the browser assets a
 - Inspect `reports/` for the responsive layout and measurements. Times are milliseconds. Command times include projection and checkpoint generation. Total latency also includes IndexedDB commit and worker messaging, before paint. Managed bytes report GC allocations still in the heap and WASM bytes report linear memory capacity. These are separate measures, neither measures device RSS.
 
 Keep the worker's .NET import before the message listener. The SDK distinguishes independent workers from runtime-owned workers during module initialization.
+
+## W2 · Existing Blazor board
+
+The separate W2 build runs the rebuilt Blazor client on the main thread and the .NET 10 compatibility adapter and rules engine in a module worker. The bridge handles same-origin API requests and the board's JSON SignalR join, leave, state and ping messages in memory. The desktop Host and launcher are unchanged.
+
+From the repository root with the pinned SDK, Python, Node, root npm dependencies and Playwright Chromium installed, run
+
+```sh
+experiments/wasm/build-board.sh
+node experiments/wasm/board-smoke.mjs
+python3 -m http.server 8080 --bind 127.0.0.1 --directory .local/wasm-board
+```
+
+Open http://127.0.0.1:8080/?ui=v2 and use **Build one** with a preconstructed deck. Pass `--with-art` to the build to copy an existing local card collection into the static folder. Without it, card images can be missing. Each build replaces the staging folder.
+
+The Chromium test serves static files from disk, rejects escaped API and socket traffic, plays through the mulligan and form change, then checks that an independently issued Undo reaches the board. W2 games live in the current tab's worker. Reloading or closing the tab loses the game. Start at the root URL each time. Persistent saves, profiles, Endeavor progression, remote deck imports, asset installation and mobile packaging are outside this test. The W1 Android APK still uses the engine lab.

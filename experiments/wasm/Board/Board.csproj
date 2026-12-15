@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RuntimeFrameworkVersion>10.0.12</RuntimeFrameworkVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishTrimmed>false</PublishTrimmed>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <WasmEnableHotReload>false</WasmEnableHotReload>
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Hosted runners can resolve newer workload manifests than the pinned SDK. -->
+    <KnownWebAssemblySdkPack Update="Microsoft.NET.Sdk.WebAssembly.Pack" WebAssemblySdkPackVersion="$(RuntimeFrameworkVersion)" />
+    <ProjectReference Include="../../../src/Compatibility/Compatibility.csproj" />
+    <EmbeddedResource Include="../../../content/*.json" LogicalName="content/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../content/cards/*.json" LogicalName="content/cards/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../.local/host-client/client-catalog.json" LogicalName=".local/host-client/client-catalog.json" />
+    <EmbeddedResource Include="../../../vendor/client/current.json" LogicalName="vendor/client/current.json" />
+    <EmbeddedResource Include="../../../vendor/client/**/vt-challenges.json" LogicalName="vendor/client/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
