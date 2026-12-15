@@ -7,7 +7,7 @@ What the frozen client (snapshot `client-ab4d4c34a009b9b3`, captured 2026-12-14,
 - Deck validation and save accept an empty `draftSlots`. Preset setup accepts empty `deckSlots` and null `oneShotId` and `oneShotScenarioId`. The host refuses unsupported selections before creating a game or writing a deck.
 - [I15 rewind](history/progress/i15.md) accepts a bodyless `POST undo?steps=N` for 1–32 retained actions. Omitting the query means one. Only the successful reply reports `undoneSteps: N`. State reads and hub updates report zero.
 - `undoHistory` lists the newest action first, with its description, one-based acting seat and null blocked reason. Finished games send an empty list.
-- The client receives no custom heroes, account settings, encounter preview or Endeavor rewards. These calls do not contact an upstream service. Preferences stay in browser storage.
+- The client receives no custom heroes, account settings or encounter preview. These calls do not contact an upstream service. Preferences stay in browser storage.
 
 **I14 villain phase playback.** Computed snapshots carry the latest command's
 `beats` batch. A beat has a monotonic `seq`, `villainPhase`, a caption, a list of
@@ -42,7 +42,7 @@ and acknowledgement commands. See [playback behavior and tests](history/progress
 
 ## Account requests (G1)
 
-`CustomAuthStateProvider` signs the client in from `GET api/auth/me` (`{success, message, user: {id, email, displayName, isAdmin}}`), cached for 30 s. `Login.cs` posts `api/auth/register` (`{username, email, password}`) and `api/auth/login` (`{email, password, rememberMe}`), expects the same reply and then loads `/history` (the host redirects it to `/`). The account menu (`V2Account`) links Profile (`/profile/edit`), My records and History, and posts `api/auth/logout`. `EditProfile` uses `api/profile/me` (`MyProfileDto`: `slug`, `displayName`, `bio`, `isPublic`; `PUT` errors as `{error}`), `api/auth/password-status` (`{hasPassword}`; without one it offers "Set a password", as for Discord accounts) and `api/auth/change-password` (`{currentPassword, newPassword}` → `{success, message}`; the client requires 6+ characters). `DifficultyPreferenceService` reads and posts `api/user-preferences/difficulty` (`{standardDifficulty, expertDifficulty}`). Signed in, the client also asks for Endeavor state, the alt-art wall, campaigns and runs, challenge progress and daily/weekly assignments (and posts played/won/assignments); the host answers these empty or as no-ops, except campaigns (G2, below).
+`CustomAuthStateProvider` signs the client in from `GET api/auth/me` (`{success, message, user: {id, email, displayName, isAdmin}}`), cached for 30 s. `Login.cs` posts `api/auth/register` (`{username, email, password}`) and `api/auth/login` (`{email, password, rememberMe}`), expects the same reply and then loads `/history` (the host redirects it to `/`). The account menu (`V2Account`) links Profile (`/profile/edit`), My records and History, and posts `api/auth/logout`. `EditProfile` uses `api/profile/me` (`MyProfileDto`: `slug`, `displayName`, `bio`, `isPublic`; `PUT` errors as `{error}`), `api/auth/password-status` (`{hasPassword}`; without one it offers "Set a password", as for Discord accounts) and `api/auth/change-password` (`{currentPassword, newPassword}` → `{success, message}`; the client requires 6+ characters). `DifficultyPreferenceService` reads and posts `api/user-preferences/difficulty` (`{standardDifficulty, expertDifficulty}`). Signed in, the client also asks for Endeavor state, the alt-art wall, campaigns and runs, challenge progress and daily/weekly assignments (and posts played/won/assignments); Endeavor and campaigns use local profile data.
 
 ## Modular sets (C6.1)
 
@@ -499,7 +499,7 @@ History's types are the client page's own and are checked by field name in `test
   `allIds` under the lowest code; `aspect` "Basic" or the aspect, `type` "Ally", "Event", "Upgrade", "Support",
   "Resource" or "Player Side Scheme"; `resources` one symbol per resource; `cycle` 1, or 2 for The Rise of Red Skull)
   and `heroes` (`CatalogHeroDto`: `availability` 0, `signatureCards` with `signatureQuantity` and aspect "Hero",
-  `faces` Hero and Alter-Ego). `…/catalog/endeavor` answers the same.
+  `faces` Hero and Alter-Ego). `…/catalog/endeavor` filters this catalog to the owner’s unlocked cards and heroes.
 - `POST api/deck-builder/validate` (`DeckDraftDto`: `heroName`, `aspect`, `aspects`, `name`, `slots` without the
   identity kit) → `DeckLegalityDto`: `problems` (`severity` 0 error or 1 warning; `code` size, signature, aspect,
   copies, unique or card), counts (`countedCards`, `signatureCards`, `slotCards`, `permanentCards`, 40–50), and

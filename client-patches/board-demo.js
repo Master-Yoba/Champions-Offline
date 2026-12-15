@@ -77,16 +77,16 @@
     if(location.pathname!==lastPath){lastPath=location.pathname;lastStage=null;canEndTurn=false;step.textContent=location.pathname.startsWith('/game/')?'Loading…':engine?'Choose a precon, paste a MarvelCDB deck link, or import a deck file, then pick any scenario to play solo or multi-handed.':'Choose Spider-Man, then Rhino. Fixed solo setup: Justice · Standard I · Bomb Scare. No game engine yet.';}
     fitGuide();
     // Local profiles (G1, engine modes): sign in, profile page, Cards library, Records, Trophies and Nameplates.
-    const allowed=['/','/test','/?ui=v2','#main',...(engine?['/play','/learn','/login','/profile/edit','/cards','/records','/achievements','/nameplates']:[])];
+    const allowed=['/','/test','/?ui=v2','#main',...(engine?['/play','/endeavor','/learn','/login','/profile/edit','/cards','/records','/achievements','/nameplates']:[])];
     // Campaigns (G2, engine modes): the campaign pages, sign-in on the way to them, and a chapter game from its run.
     const campaignLink=href=>engine&&(/^\/campaigns(\/|$)/.test(href)||href.startsWith('/login?')||location.pathname.startsWith('/campaigns/run/')&&/^\/game\/[\w-]+$/.test(href));
     // Decks, Cards and History (G4, engine modes): deck builder, card library detail routes, and game history.
     const libraryLink=href=>engine&&(/^\/decks(\/new|\/edit\/[\w-]+)?(\?.*)?$/.test(href)||/^\/cards(\/|$)/.test(href)||href==='/history');
     document.querySelectorAll('#app a[href]').forEach(a=>{const href=a.getAttribute('href');if(!allowed.includes(href)&&!campaignLink(href)&&!libraryLink(href))exclude(a);});
-    // The home page's journeys keep Learn to play, Campaigns, and Your decks; the others lead to online-only features.
+    // The home page's journeys keep Endeavor, Learn to play, Campaigns, and Your decks; the others lead to online-only features.
     if(engine)document.querySelectorAll('.journeys').forEach(section=>{
       const cards=[...section.querySelectorAll('article.journey')];
-      cards.forEach(card=>card.toggleAttribute('data-mc-excluded',!/^\/(campaigns|decks|learn)(\/|$)/.test(card.querySelector('.journey__next')?.getAttribute('href')??'')));
+      cards.forEach(card=>card.toggleAttribute('data-mc-excluded',!/^\/(campaigns|decks|learn|endeavor)(\/|$)/.test(card.querySelector('.journey__next')?.getAttribute('href')??'')));
       section.toggleAttribute('data-mc-excluded',!cards.some(card=>!card.hasAttribute('data-mc-excluded')));
     });
     // Campaign runs are solo (the CSS above hides invite codes, play modes and extra hands): no Friends panel, and
@@ -109,7 +109,7 @@
     document.querySelectorAll('section.set__group').forEach(group=>{if(group.querySelector(':scope > h3')?.textContent.trim()==='Card language')exclude(group);});
     document.querySelectorAll('#app button').forEach(b=>{
       const text=b.textContent.trim().toLowerCase(), label=b.getAttribute('aria-label');
-      if(engine&&(text.startsWith('next up')&&!text.includes('back to the campaign')||['share','share as a challenge','export log','build for endeavor','building for endeavor','make private','copy link'].includes(text)))exclude(b);
+      if(engine&&(text.startsWith('next up')&&!text.includes('back to the campaign')&&!text.includes('endeavor')||['share','share as a challenge','export log','make private','copy link'].includes(text)))exclude(b);
       if(engine&&text.startsWith('end turn'))b.toggleAttribute('data-mc-excluded',!canEndTurn);
       if(['invite a friend','invite viewers','chat','use the old design'].includes(text)||text==='sign in'&&!(engine&&location.pathname==='/login')||(!engine&&['end turn','undo'].includes(text))||label==='Report something')exclude(b);
       // The modular set row: hidden in the scripted demo; in engine modes shown once a villain has

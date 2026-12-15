@@ -1,3 +1,4 @@
+using Dto = MarvelChampions.Web.Shared.Contracts;
 using System.Text.Json;
 using MarvelChampions.Local.Engine;
 using MarvelChampions.Local.Compatibility;
@@ -705,6 +706,90 @@ async Task CampaignContracts()
         Assert(reportId!=Guid.Empty&&File.Exists(reportFile)&&File.ReadAllText(reportFile).Contains("checkpoint"),"Local bug report saved with checkpoint");
         await Call("POST",$"/api/feedback/{reportId}/withdraw");
         Assert(!File.Exists(reportFile),"Withdrawn bug report removed");
+        // Endeavor uses the frozen contracts and the same game save boundary as a host restart.
+        {
+            using var saves = new LocalSaveStore(Path.Combine(temp.FullName, "missions"));
+            EngineAdapter Restart() => new(root, new NoPublisher(), 5, saves, Path.Combine(temp.FullName, "missions", "decks"));
+            var original = adapter;
+            adapter = Restart();
+            const string route = "/api/endeavor/";
+            async Task<Dto.EndeavorStateDto> Progress(string action = "state", object? data = null) =>
+                Decode<Dto.EndeavorStateDto>(await Call(action == "state" ? "GET" : "POST", route + action, data));
+            var blank = await Progress();
+            Assert(!blank.HasProfile && blank.StarterHeroOptions.Count >= 5, "Endeavor starter options");
+            var journey = await Progress("create", new { starterHero = "Spider-Man", startingBand = 0 });
+            var library = Decode<Dto.EndeavorLibraryDto>(await Call("GET", route + "library"));
+            Assert(journey.HasProfile && journey.ShopOffers.Count > 0 && library.UnlockedCount > 0 && library.Cards.Any(c => c.Buyable), "Starting library and shop");
+            var builder = Decode<Dto.DeckCatalogDto>(await Call("GET", "/api/deck-builder/catalog/endeavor"));
+            Assert(builder.Heroes.Count == 1 && builder.Cards.Count == library.UnlockedCount, "Builder respects unlocks");
+            foreach (var deckId in new[] { 31300, 900019 })
+            {
+                var response = await Call("POST", "/api/challenge/validate-deck", new { deckId, endeavor = true });
+                Assert(response.GetProperty("isValid").GetBoolean() == (deckId == 31300), "Endeavor validation " + response);
+            }
+            var focus = library.Cards.First(c => c.Buyable).Pack;
+            Assert((await Progress("salvage", new { pool = focus })).SalvagePool == focus, "Salvage focus");
+            var rules = new GameEngine(new Catalog(root));
+            List<string> missions = [];
+            async Task<Dto.EndeavorGameRewardsDto> Rewards(string id) => Decode<Dto.EndeavorGameRewardsDto>(await Call("GET", route + "game/" + id));
+            for (int round = 0; round < 4; round++)
+            {
+                var briefing = Decode<Dto.EndeavorBriefingDto>(await Call("POST", route + "roll", new { }));
+                var option = briefing.Options.Last();
+                var game = Decode<Dto.PresetChallengeResponse>(await Call("POST", "/api/challenge/play-preset", new
+                {
+                    name = "Mission", heroId = "Spider-Man", option.VillainId, moduleIds = Array.Empty<string>(), difficulty = "Expert",
+                    deckId = 31300, aspect = "justice", endeavorVtChallengeId = option.VtChallengeId, endeavorExpert = true,
+                    endeavorStandardTier = round == 1 ? 2 : 1, endeavorExpertTier = 1
+                }));
+                var id = game.GameSessionId;
+                missions.Add(id);
+                Assert(!(await Rewards(id)).Applied, "No rewards before game over");
+                await Call("POST", "/api/game/" + id + "/concede");
+                if (round > 0)
+                {
+                    var save = saves.Load().Single(s => s.GameId == id);
+                    var finished = rules.Restore(save.Session.Current);
+                    finished.Result = "Victory";
+                    await saves.WriteAsync(save with { Session = save.Session with { Current = rules.Checkpoint(finished) } });
+                }
+            }
+            adapter = Restart();
+            foreach (var id in missions)
+            {
+                var rewards = await Task.WhenAll(Rewards(id), Rewards(id));
+                Assert(rewards.Count(r => r.Applied) == 1 && rewards.All(r => r.Cards.Count == (id == missions[0] ? 0 : 3)), "Single mission reward");
+            }
+            adapter = Restart();
+            Assert(!(await Rewards(missions.Last())).Applied, "Reward survives restart");
+            journey = await Progress();
+            Assert(journey is { Wins: 3, Losses: 1, MaxBand: 1, PendingRecruitments: 1 }, $"Mission advancement {journey.Wins}/{journey.Losses}, band {journey.MaxBand}, recruits {journey.PendingRecruitments}");
+            var choice = journey.RecruitChoices.First();
+            Assert((await Progress("recruit", new { hero = choice })).UnlockedHeroes.Contains(choice), "Recruitment");
+            var offer = (await Progress()).ShopOffers.First();
+            var purchased = await Progress("shop/buy", new { cardId = offer.Id });
+            Assert(!purchased.ShopOffers.Any(c => c.Id == offer.Id), "Shop purchase");
+            Assert((await Progress("shop/crate")).CrateCards.Count == 3, "Crate");
+            var direct = Decode<Dto.EndeavorLibraryDto>(await Call("GET", route + "library")).Cards.First(c => c.Buyable);
+            var directPurchase = await Progress("shop/buy-direct", new { cardId = direct.Id });
+            var wild = directPurchase.LadderHeroes.First();
+            Assert((await Progress("recruit-wildcard", new { hero = wild })).UnlockedHeroes.Contains(wild), "Wildcard");
+            Assert((await Progress("switch-rules")).IsClassic, "Classic rules");
+            Assert(!(await Progress("reset", new { confirm = "RESET" })).HasProfile, "Reset");
+            var pair = await Progress("create", new { starterHero = "Spider-Man", secondHero = blank.SecondHeroOptions.First().Name });
+            var pairDeck = (await Call("GET", "/api/precons/catalog")).EnumerateArray().First(d => d.GetProperty("heroName").GetString() == pair.UnlockedHeroes.Last()).GetProperty("deckId").GetInt64();
+            var partner = await Call("POST", "/api/challenge/validate-deck", new { deckId = pairDeck, endeavor = true });
+            Assert(partner.GetProperty("isValid").GetBoolean(), "Second starter deck " + partner);
+            var pairMission = Decode<Dto.EndeavorBriefingDto>(await Call("POST", route + "roll", new { })).Options.First();
+            var paired = Decode<Dto.PresetChallengeResponse>(await Call("POST", "/api/challenge/play-preset", new
+            {
+                name = "Pair", heroId = "Spider-Man", pairMission.VillainId, moduleIds = Array.Empty<string>(), difficulty = "Standard",
+                deckId = 31300, aspect = "justice", endeavorVtChallengeId = pairMission.VtChallengeId,
+                extraSeats = new[] { new { heroId = pair.UnlockedHeroes.Last(), deckId = pairDeck, aspect = partner.GetProperty("aspect").GetString() } }
+            }));
+            Assert((await Rewards(paired.GameSessionId)).HasProfile, "Multi-handed mission");
+            adapter = original;
+        }
         // Play something new: dynamic randomizer config, filtered vt-challenges, and local challenge progress.
         var rndCfg=Decode<MarvelChampions.Web.Shared.Contracts.RandomizerConfigDto>(await Call("GET","/api/randomizer/config"));
         Assert(!rndCfg.DisabledVillainIds.Contains("rhino")&&!rndCfg.DisabledModuleIds.Contains("bomb-scare"),"Supported villain/module enabled in randomizer");
@@ -734,7 +819,7 @@ async Task CampaignContracts()
         Assert(tutSnap.TutorialId=="rhino"&&tutSnap.CurrentPhase=="Mulligan Phase"&&tutHand.Count==6&&tutHand.Any(c=>c.Name=="First Aid")&&tutHand.Any(c=>c.Name=="Aunt May")&&tutHand.Any(c=>c.Name=="Swinging Web Kick"),"Learn to play Rhino tutorial starts with scripted hand and TutorialId");
     }
     finally{temp.Delete(true);}
-    Console.WriteLine("G2 + Cards/Records/Achievements/Nameplates/Challenges/Tutorial frozen DTO checks passed.");
+    Console.WriteLine("G2 + Endeavor/Cards/Records/Achievements/Nameplates/Challenges/Tutorial frozen DTO checks passed.");
 }
 
 // Optional full reviewed replay check: npm run test:compare creates these computed checkpoints.

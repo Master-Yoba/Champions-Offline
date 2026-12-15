@@ -16,7 +16,8 @@ public sealed record ChoiceRequest(string ChoiceId, string? PlayerId);
 public sealed record PresetRequest(string Name, string HeroId, string VillainId,
     List<string> ModuleIds, string Difficulty, long DeckId, string Aspect,
     string? MainSchemeStage1, string? MainSchemeStage2, List<SeatRequest>? ExtraSeats,
-    Dictionary<string,int>? DeckSlots = null, string? OneShotId = null, string? OneShotScenarioId = null);
+    Dictionary<string,int>? DeckSlots = null, string? OneShotId = null, string? OneShotScenarioId = null,
+    string? EndeavorVtChallengeId = null, bool EndeavorExpert = false, int EndeavorStandardTier = 1, int EndeavorExpertTier = 0);
 // Another seat of a local multiplayer game (the client's SeatSetup). Since I9 each seat repeats the setup's first player
 // (1 is the setup's own hero).
 public sealed record SeatRequest(string HeroId, string? Aspect, long? DeckId, int? FirstPlayerSeat = null);

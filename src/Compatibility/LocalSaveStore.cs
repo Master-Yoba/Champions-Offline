@@ -32,6 +32,8 @@ public sealed class LocalSaveStore : IDisposable
     {
         var games=new List<SavedGame>();
         foreach(var path in Directory.GetFiles(directory,"*.json").Order()){
+            // Profile stores share this directory. Only game IDs use the save envelope.
+            if(!Guid.TryParseExact(Path.GetFileNameWithoutExtension(path),"D",out _))continue;
             try{games.Add(LoadOne(path,validate));}
             catch(Exception error)when(quarantine&&error is JsonException or InvalidDataException or NotSupportedException){
                 var target=Path.Combine(directory,"incompatible");Directory.CreateDirectory(target);var stamp="."+DateTime.UtcNow.Ticks;

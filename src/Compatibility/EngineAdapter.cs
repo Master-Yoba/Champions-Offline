@@ -262,9 +262,9 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
                 case "/api/library/encounter": return new(200, JsonSerializer.SerializeToElement<object?>(null)); // No local encounter preview.
                 case "/api/live-games/public":return Reply(200,Array.Empty<object>());
                 case "/api/cards/private-scenarios":return Reply(200,new{hidden=Array.Empty<string>(),visible=Array.Empty<string>()});
-                // G1: requests a signed-in client makes for online-only features (Endeavor, the alt-art
+                // G1: requests a signed-in client makes for online-only features (the alt-art
                 // wall, challenge ladders and daily/weekly challenges).
-                case "/api/endeavor/state":case "/api/altart/wall":return new(200,JsonSerializer.SerializeToElement<object?>(null));
+                case "/api/progression":case "/api/altart/wall":return new(200,JsonSerializer.SerializeToElement<object?>(null));
                 case "/api/reminders/preferences":return Reply(200,new{});
             }
         }
@@ -276,13 +276,18 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         if(await HandleChallengesAsync(request,cancellationToken) is {} challengeReply)return challengeReply;
         if(await HandleTutorialAsync(request,cancellationToken) is {} tutorialReply)return tutorialReply;
         if(await HandleCampaignAsync(method,path,body,owner,request.OwnerName,cancellationToken) is {} campaignReply)return campaignReply;
+        if(path.StartsWith("/api/endeavor/",StringComparison.Ordinal)||path is "/api/deck-builder/catalog/endeavor" or "/api/deck-builder/validate/endeavor")
+            return await HandleEndeavorAsync(request,cancellationToken);
         if(await HandleDeckBuilderAsync(method,path,body,owner,cancellationToken) is {} deckReply)return deckReply;
         if(await HandleHistoryAsync(request,cancellationToken) is {} historyReply)return historyReply;
         if(method=="POST"&&path=="/api/support/event")return Reply(200,new{accepted=false});
         if(method=="POST"&&path=="/api/challenge/validate-deck")
         {
             var requested=body is { } input && input.TryGetProperty("deckId",out var deck)&&deck.ValueKind==JsonValueKind.Number&&deck.TryGetInt64(out var number)?number:(long?)null;
-            return Reply(200,await ValidateDeckAsync(requested,owner,cancellationToken));
+            var validation=Reply(200,await ValidateDeckAsync(requested,owner,cancellationToken));
+            if(body?.TryGetProperty("endeavor",out var flag)==true && flag.ValueKind==JsonValueKind.True && validation.Payload.GetProperty("isValid").GetBoolean())
+                return await HandleEndeavorAsync(request,cancellationToken,validation:validation);
+            return validation;
         }
         if(method=="POST"&&path=="/api/challenge/play-preset")
         {
@@ -290,6 +295,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
             try{setup=body?.Deserialize<PresetRequest>(WireJson.Requests);}catch(JsonException){return Reject(400,"Invalid setup payload");}
             if (setup?.DeckSlots is { Count: > 0 } || setup?.OneShotId != null || setup?.OneShotScenarioId != null)
                 return Reject(400, "Inline decks and one-shot challenges are unavailable locally. Choose a saved deck or precon.");
+            if(setup?.EndeavorVtChallengeId is not null)return await HandleEndeavorAsync(request,cancellationToken,setup);
             if(setup is not null)setup=setup with {ModuleIds=WithoutTeamUpSwap(setup.ModuleIds)};
             var chosen=ChooseSetup(setup,owner);
             if(chosen is null||string.IsNullOrEmpty(owner))return Reject(400,Unsupported(setup));
@@ -310,12 +316,6 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
             var (id,refused)=await CreateGameAsync(owner,chosen,cancellationToken,local.GameId);
             return id is null?refused!:new(200,await sessions[id].Coordinator.ReadAsync(projection.Snapshot,cancellationToken));
         }
-        // PostGameRouter checks every signed-in game for online Endeavor rewards.
-        const string rewardsPath = "/api/endeavor/game/";
-        if (method == "GET" && path.StartsWith(rewardsPath, StringComparison.Ordinal))
-            return Find(path[rewardsPath.Length..], owner) is null
-                ? Reject(404, "Local game not found for this browser")
-                : Reply(200, new { applied = false });
         if(method=="GET"&&path.StartsWith("/api/post-game/",StringComparison.Ordinal))
         {
             var id=path[15..];var ended=Find(id,owner);if(ended is null)return Reject(404,"Local game not found for this browser");

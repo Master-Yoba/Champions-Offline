@@ -32,8 +32,8 @@ public sealed partial class EngineAdapter
         {
             switch (method, parts)
             {
-                case ("GET", ["catalog"]): case ("GET", ["catalog", "endeavor"]): return Reply(200, DeckCatalog());
-                case ("POST", ["validate"]): case ("POST", ["validate", "endeavor"]):
+                case ("GET", ["catalog"]): return Reply(200, DeckCatalog());
+                case ("POST", ["validate"]):
                     return Reply(200, Legality(Body<DeckDraftRequest>(body) ?? throw new RuleViolation("Missing deck.")));
                 case ("GET", ["decks"]): return Reply(200, (decks?.VisibleTo(owner) ?? []).Select(SavedDeck));
                 case ("POST", ["decks"]):
@@ -52,16 +52,19 @@ public sealed partial class EngineAdapter
 
     // --- Catalog (DeckCatalogDto) -------------------------------------------------------------------------------
     private object DeckCatalog() => deckCatalog ??= BuildCatalog();
-    private object BuildCatalog()
+    private IEnumerable<CardDefinition> BuilderCards()
     {
         var heroSets = catalog.Definitions.Values.Where(d => d.Type == "hero" && d.SetCode.Length > 0).Select(d => d.SetCode).ToHashSet();
-        var cards = catalog.Definitions.Values
-            .Where(d => catalog.Supported.Contains(d.Id) && CardTypes.ContainsKey(d.Type) && !heroSets.Contains(d.SetCode) && (d.Aspect == "basic" || DeckRules.Aspects.Contains(d.Aspect)))
-            .Where(d => Canonical(d.Id) == d.Id)
+        return catalog.Definitions.Values.Where(d => catalog.Supported.Contains(d.Id) && CardTypes.ContainsKey(d.Type)
+            && !heroSets.Contains(d.SetCode) && (d.Aspect == "basic" || DeckRules.Aspects.Contains(d.Aspect)) && Canonical(d.Id) == d.Id);
+    }
+    private object BuildCatalog(Journey? journey = null)
+    {
+        var cards = BuilderCards().Where(d => journey == null || journey.Cards.Contains(d.Id))
             .OrderBy(d => d.Name, StringComparer.Ordinal).ThenBy(d => d.Id, StringComparer.Ordinal).Select(d => CatalogCard(d, 0)).ToArray();
-        var heroes = BuilderIdentities.Select(i => catalog.Identities[i]).Select(i => new
+        var heroes = BuilderIdentities.Where(i => journey == null || journey.Heroes.Contains(HeroName(i))).Select(i => catalog.Identities[i]).Select(i => new
         {
-            name = catalog.Definitions[i.HeroFace].Name, alterEgo = catalog.Definitions[i.AlterEgoFace].Name, availability = 0, imageUrl = "/images/cards/" + i.HeroFace + ".jpg",
+            name = HeroName(i.Id), alterEgo = catalog.Definitions[i.AlterEgoFace].Name, availability = 0, imageUrl = "/images/cards/" + i.HeroFace + ".jpg",
             signatureCards = DeckRules.Signature(catalog, i.Id).OrderBy(c => c.Key, StringComparer.Ordinal).Select(c => CatalogCard(catalog.Definitions[c.Key], c.Value)).ToArray(),
             faces = new[] { new { name = catalog.Definitions[i.HeroFace].Name, imageUrl = "/images/cards/" + i.HeroFace + ".jpg", kind = "Hero" }, new { name = catalog.Definitions[i.AlterEgoFace].Name, imageUrl = "/images/cards/" + i.AlterEgoFace + ".jpg", kind = "Alter-Ego" } },
         }).OrderBy(h => h.name, StringComparer.Ordinal).ToArray();
@@ -89,17 +92,18 @@ public sealed partial class EngineAdapter
         var aspect = catalog.Identities[identity].AspectCount == 2 && aspects.Count == 2 ? aspects[0] + "/" + aspects[1] : aspects.FirstOrDefault() ?? "";
         return (identity, aspect, cards);
     }
-    private object Legality(DeckDraftRequest request)
+    private object Legality(DeckDraftRequest request, Journey? journey = null)
     {
         var (identity, aspect, cards) = Draft(request);
+        var locked = journey == null ? null : Locked(journey, identity, cards.Keys);
         var check = DeckRules.Validate(catalog, identity, aspect.Length == 0 ? null : aspect, cards);
         var signature = DeckRules.Signature(catalog, identity);
         var known = cards.Where(c => catalog.Definitions.ContainsKey(c.Key)).Select(c => (Card: catalog.Definitions[c.Key], Quantity: c.Value)).ToList();
         var counted = known.Where(c => !c.Card.Permanent).ToList();
         return new
         {
-            isLegal = check.IsValid,
-            problems = check.Errors.Select(e => Problem(0, e)).Concat(check.Warnings.Select(w => Problem(1, w))).ToArray(),
+            isLegal = check.IsValid && locked == null,
+            problems = check.Errors.Concat(locked == null ? [] : new[]{locked}).Select(e => Problem(0, e)).Concat(check.Warnings.Select(w => Problem(1, w))).ToArray(),
             countedCards = check.Count, signatureCards = signature.Values.Sum(), slotCards = check.Count - counted.Where(c => signature.ContainsKey(c.Card.Id)).Sum(c => c.Quantity),
             permanentCards = known.Where(c => c.Card.Permanent).Sum(c => c.Quantity), minDeckSize = DeckRules.MinimumSize, maxDeckSize = DeckRules.MaximumSize,
             resourceCounts = known.SelectMany(c => Resources(c.Card).Select(r => (r, c.Quantity))).GroupBy(x => x.r).ToDictionary(g => g.Key, g => g.Sum(x => x.Quantity)),

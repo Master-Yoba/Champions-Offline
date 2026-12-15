@@ -158,7 +158,7 @@ Clash of the Titans) is decided by the player acting, at the same screen (decisi
 
 ## Not supported yet
 
-Other heroes and scenarios beyond Mutant Genesis, modular sets beyond the fifty-eight supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Standard III and Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the five supported boxes (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives and Mutant Genesis), challenge runs and Endeavor; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
+Other heroes and scenarios beyond Mutant Genesis, modular sets beyond the fifty-eight supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Standard III and Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the five supported boxes (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives and Mutant Genesis), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
 
 ## Known differences from the live game
 
@@ -433,7 +433,15 @@ chapters). A lost or conceded chapter replays; a won one records its victory ins
 The Hydra Campaign cards (Permanent, Setup) and the Expert Campaign obligations are playable in these games. Choices
 are made on the run page and may change until the next chapter starts; an undecided optional choice is declined.
 Runs are solo or multi-handed (two to four heroes on one screen, [M1.6](history/progress/m1.6.md)): each seat keeps its hero,
-deck changes, choices and expert hit points; invitations, shared tables and Endeavor rewards are online-only. See [acceptance evidence](history/progress/g2.md).
+deck changes, choices and expert hit points; invitations and shared tables are online-only. See [acceptance evidence](history/progress/g2.md).
+
+## Endeavor
+
+Sign in with a local profile and choose **Pick your first hero** on Home. Choose a Core hero, a first-wave partner and a starting band. **Roll a briefing** offers up to three missions from the locally playable challenge list. Play solo or multi-handed. **Build for Endeavor** in Decks limits the catalog to the profile’s recruits and unlocked cards.
+
+A win grants cards and requisition points. A defeat grants one point. Every two wins unlock another villain, every three earn a recruitment, and three frontier wins advance clearance up to band 4. Modern rules open hero packs through recruitment and boxes through clearance. Classic opens whole cycles. Both keep cards already earned. A salvage focus gives the selected pool priority for drops.
+
+The host saves progress, pending missions and claimed rewards by owner in `endeavor.json` next to the game saves. Resetting Endeavor clears that profile’s progression and outstanding rewards.
 
 ## Decks and History (G4)
 
@@ -453,7 +461,7 @@ With a local profile signed in, the header's **Decks** and **History** tabs work
   played by type and drawn, encounter and boost cards, minions, side schemes and allies defeated, statuses received,
   flips, and per-card counts). Game length is shown for games started after this release.
 
-Building for Endeavor, sharing decks, the Pool aspect, records and replays are online-only and hidden. See
+Sharing decks, the Pool aspect, records and replays are online-only and hidden. See
 [acceptance evidence](history/progress/g4.md).
 
 ## Kang (C7.1)
