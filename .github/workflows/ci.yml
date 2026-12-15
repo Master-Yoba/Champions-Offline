@@ -60,3 +60,35 @@ jobs:
 
       - name: Run engine tests (shard ${{ matrix.shard }}/8)
         run: dotnet run --project tests/Engine/EngineTests.csproj -c Release -- . --shard ${{ matrix.shard }}/8
+
+  package-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
+          - os: macos-latest
+            rid: osx-arm64
+    runs-on: ${{ matrix.os }}
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Build and smoke-test packaged release (${{ matrix.rid }})
+        shell: bash
+        run: |
+          python3 scripts/package-release.py --rid ${{ matrix.rid }} --version ci --out-dir dist
+          archive=$(ls dist/champions-offline-* | grep -v '\.sha256$' | head -n 1)
+          python3 scripts/test-release.py "$archive" --rid ${{ matrix.rid }}

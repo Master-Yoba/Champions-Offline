@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.IO.Compression;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -609,42 +608,15 @@ internal sealed class MainWindow : Window
     {
         return Task.Run(() =>
         {
-            var rootFull = Path.TrimEndingDirectorySeparator(Path.GetFullPath(_packageRoot)) + Path.DirectorySeparatorChar;
-            using var archive = ZipFile.OpenRead(zipPath);
-            var entries = archive.Entries.Where(e => !string.IsNullOrEmpty(e.Name)).ToList();
-            int total = entries.Count;
-            int done = 0;
-
-            foreach (var entry in entries)
+            AssetArchive.Extract(zipPath, _packageRoot, (cur, total) =>
             {
-                var normalized = entry.FullName.Replace('\\', '/');
-                if (!normalized.StartsWith("assets/mvp/", StringComparison.Ordinal) || normalized.Contains(".."))
-                    throw new InvalidDataException($"Unexpected archive path: {entry.FullName}");
-                // Never overwrite the release's pinned asset-map.json with an older/different one from the art archive.
-                if (normalized.Equals("assets/mvp/asset-map.json", StringComparison.OrdinalIgnoreCase)
-                    && File.Exists(Path.Combine(_packageRoot, "assets", "mvp", "asset-map.json")))
+                var pct = total > 0 ? (double)cur / total * 100.0 : 100.0;
+                Dispatcher.UIThread.Post(() =>
                 {
-                    done++;
-                    continue;
-                }
-                var dest = Path.GetFullPath(Path.Combine(_packageRoot, normalized));
-                if (!dest.StartsWith(rootFull, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
-                    throw new InvalidDataException($"Path escapes package root: {entry.FullName}");
-                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-                entry.ExtractToFile(dest, overwrite: true);
-
-                done++;
-                if (done % 50 == 0 || done == total)
-                {
-                    var pct = total > 0 ? (double)done / total * 100.0 : 100.0;
-                    var cur = done;
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        _assetProgress.Value = pct;
-                        _assetStatusText.Text = $"Extracting card assets... {cur:N0} / {total:N0}";
-                    });
-                }
-            }
+                    _assetProgress.Value = pct;
+                    _assetStatusText.Text = $"Extracting card assets... {cur:N0} / {total:N0}";
+                });
+            });
         });
     }
 
