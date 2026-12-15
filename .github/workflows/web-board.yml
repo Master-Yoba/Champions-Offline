@@ -26,7 +26,9 @@ jobs:
           npm ci --ignore-scripts
           npm ci --prefix experiments/wasm --ignore-scripts
           experiments/wasm/build-web.sh
-          cd .local
+          mkdir web-package
+          cp .local/champions-web.zip web-package/
+          cd web-package
           sha256sum champions-web.zip > champions-web.zip.sha256
           unzip -tq champions-web.zip
       - name: Install browser engines
@@ -40,7 +42,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: champions-web
-          path: .local/champions-web.zip*
+          path: web-package/
           if-no-files-found: error
       - uses: actions/upload-pages-artifact@v3
         if: inputs.publish && github.ref == 'refs/heads/main'
