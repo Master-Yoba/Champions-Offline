@@ -124,6 +124,7 @@ def main():
             'DOTNET_CLI_TELEMETRY_OPTOUT': '1',
             'DOTNET_EnableDiagnostics': '0',
         }
+        # Stream Host diagnostics to the job log even if startup times out.
         proc = subprocess.Popen(
             [
                 str(host),
@@ -136,17 +137,15 @@ def main():
             ],
             cwd=pkg_root,
             env=env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
         )
         try:
             status_url = f'http://127.0.0.1:{port}/__local/status'
             status_data = None
-            for _ in range(60):
+            # A cold start on hosted Intel Macs can take longer than 15 seconds.
+            started = time.monotonic()
+            while time.monotonic() - started < 90:
                 if proc.poll() is not None:
-                    out = proc.stdout.read() if proc.stdout else ''
-                    raise SystemExit(f'Host exited prematurely (code {proc.returncode}):\n{out}')
+                    raise SystemExit(f'Host exited prematurely (code {proc.returncode})')
                 try:
                     with urllib.request.urlopen(status_url, timeout=2) as resp:
                         if resp.status == 200:
@@ -157,7 +156,7 @@ def main():
             if status_data is None:
                 raise SystemExit('Timed out waiting for Host /__local/status')
 
-            print('Host /__local/status OK:', json.dumps(status_data))
+            print(f'Host /__local/status OK after {time.monotonic() - started:.1f}s:', json.dumps(status_data))
 
             with urllib.request.urlopen(f'http://127.0.0.1:{port}/?ui=v2', timeout=5) as resp:
                 html = resp.read().decode('utf-8', errors='replace')
@@ -176,6 +175,7 @@ def main():
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 proc.kill()
+                proc.wait()
 
 
 if __name__ == '__main__':
