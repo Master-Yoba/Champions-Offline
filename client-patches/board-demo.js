@@ -26,6 +26,8 @@
     body { padding-top:58px!important; }
     /* Leave the local banner outside the Arena viewport so scrolling cannot cover More. */
     .app--flush:has(.board.is-arena) { min-height:0; height:calc(100dvh - var(--mc-guide-room, 58px)); }
+    #mc-demo-guide button.mc-demo-dismiss { background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:4px;padding:1px 8px;cursor:pointer;font:inherit;line-height:1.4; }
+    #mc-demo-guide button.mc-demo-dismiss:hover { background:rgba(255,255,255,.15); }
     #mc-demo-step { flex:1; }
     ${engine?'.db__mode-note,':''} .mc-none { display:none; }
   `;
@@ -46,8 +48,11 @@
   // The guide wraps as the supported villains grow (C12.2: four lines covered the header's Sign in): the page keeps room
   // for its actual height, 58px at the least. Set only when it changes (no ResizeObserver: its loop error reaches the
   // client's error handler).
+  const dismissKey='mc-offline-guide-dismissed';
+  const isDismissed=()=>{if(!engine)return false;try{return localStorage.getItem(dismissKey)==='1';}catch{return false;}};
   function fitGuide(){
-    if(!guide||!document.body)return;const room=Math.max(58,guide.offsetHeight)+'px';
+    if(!guide||!document.body)return;
+    const room=guide.hidden?'0px':Math.max(44,guide.offsetHeight)+'px';
     if(document.body.style.getPropertyValue('--mc-guide-room')!==room)document.body.style.setProperty('--mc-guide-room',room);
     if(document.body.style.getPropertyValue('padding-top')!==room)document.body.style.setProperty('padding-top',room,'important');
   }
@@ -55,16 +60,23 @@
     if(!document.body)return;
     if(!guide){
       guide=document.createElement('aside');guide.id='mc-demo-guide';guide.setAttribute('aria-label','Local demonstration');
-      const label=document.createElement('strong');label.textContent=engine?'Local game':'M3 · Scripted demo';
+      const label=document.createElement('strong');label.textContent=engine?'Offline Edition':'M3 · Scripted demo';
       step=document.createElement('span');step.id='mc-demo-step';step.setAttribute('aria-live','polite');
       const restart=document.createElement('a');restart.href='/?ui=v2';restart.textContent=engine?'New game':'New demo';
-      guide.append(label,step,restart);document.body.append(guide);
+      guide.append(label,step,restart);
+      if(engine){
+        const dismiss=document.createElement('button');dismiss.type='button';dismiss.id='mc-demo-dismiss';dismiss.className='mc-demo-dismiss';dismiss.setAttribute('aria-label','Dismiss notice');dismiss.title='Dismiss';dismiss.textContent='×';
+        dismiss.addEventListener('click',()=>{try{localStorage.setItem(dismissKey,'1');}catch{}guide.hidden=true;fitGuide();});
+        guide.append(dismiss);
+        if(isDismissed())guide.hidden=true;
+      }
+      document.body.append(guide);
       addEventListener('resize',fitGuide);
       // Playtest hosts (--sandbox) also offer starting from a staged position.
       if(engine)fetch('/__local/sandbox/positions').then(r=>r.ok?r.json():[]).then(positions=>{if(!positions.length)return;const link=document.createElement('a');link.href='/__local/sandbox';link.textContent='Sandbox';restart.before(link);}).catch(()=>{});
     }
     if(engine)document.querySelectorAll('.build__deckentry').forEach(deckFileImport);
-    if(location.pathname!==lastPath){lastPath=location.pathname;lastStage=null;canEndTurn=false;step.textContent=location.pathname.startsWith('/game/')?'Loading…':engine?'Choose a precon, paste a MarvelCDB deck link, or import a MarvelCDB deck file; then '+supported.villains.join(' or ')+'. Play solo, or multi-handed with up to four heroes, through victory or defeat.':'Choose Spider-Man, then Rhino. Fixed solo setup: Justice · Standard I · Bomb Scare. No game engine yet.';}
+    if(location.pathname!==lastPath){lastPath=location.pathname;lastStage=null;canEndTurn=false;step.textContent=location.pathname.startsWith('/game/')?'Loading…':engine?'Choose a precon, paste a MarvelCDB deck link, or import a deck file, then pick any scenario to play solo or multi-handed.':'Choose Spider-Man, then Rhino. Fixed solo setup: Justice · Standard I · Bomb Scare. No game engine yet.';}
     fitGuide();
     // Local profiles (G1, engine modes): sign in and the profile page are served locally.
     const allowed=['/','/test','/?ui=v2','#main',...(engine?['/login','/profile/edit']:[])];
