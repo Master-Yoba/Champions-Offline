@@ -21,7 +21,9 @@
     <label>Local profile<br><select id="profiles"></select></label>
     <form id="new-profile"><input required maxlength="32" size="15" placeholder="Profile name"> <button>Add</button></form>
     <small>Anyone using this device can switch profiles.</small>
-    <label>Import a desktop game (.json)<input type="file" id="game-file" accept=".json"></label>
+    <label>Import a desktop game (.json or .json.bak)<input type="file" id="game-file" accept=".json,.bak"></label>
+    <label>Import Endeavor progress (endeavor.json)<input type="file" id="journey-file" accept=".json"></label>
+    <div id="journey-picker" hidden><select aria-label="Saved Endeavor"></select> <button>Import progress</button></div>
     <div id="art-panel"></div><output role="status"></output>`;
   const open = document.createElement('button');
   open.id = 'offline-open';
@@ -43,6 +45,28 @@
     if (name) activate(name);
   };
   const status = dialog.querySelector('output');
+  const picker = dialog.querySelector('#journey-picker');
+  dialog.querySelector('#journey-file').onchange = async event => {
+    picker.hidden = true;
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      const journeys = Object.values(JSON.parse(await file.text())).filter(entry => entry.heroes?.length);
+      if (!journeys.length) throw new Error('No Endeavor progress found.');
+      const choice = picker.querySelector('select');
+      choice.replaceChildren();
+      journeys.forEach((entry, i) =>
+        choice.add(new Option((i + 1) + '. ' + entry.heroes.join(', ') + ' · ' + entry.wins + ' wins', i)));
+      picker.hidden = false;
+      picker.querySelector('button').onclick = async () => {
+        try {
+          const response = await fetch('/__local/import-endeavor', { method: 'POST', body: JSON.stringify(journeys[choice.value]) });
+          if (!response.ok) throw new Error(await response.json());
+          activate(active);
+        } catch (error) { status.value = 'Import failed. ' + error.message; }
+      };
+    } catch (error) { status.value = 'Import failed. ' + error.message; }
+  };
   dialog.querySelector('#game-file').onchange = async event => {
     const file = event.target.files[0];
     if (!file) return;

@@ -45,8 +45,12 @@ self.onmessage = ({ data: { id, request, profile } }) => {
       const board = await (api ??= boot(profile));
       const reply = JSON.parse(await board.Request(JSON.stringify(request)));
       try {
-        const next = board.Snapshot();
-        if (next !== snapshot) await commit(profile, next);
+        // Avoid serializing the profile on each progress poll or hub read.
+        // Other GET routes can apply rewards, so keep them in the transaction.
+        if (request.path !== '/gamehub' && !request.path.startsWith('/__local/engine/')) {
+          const next = board.Snapshot();
+          if (next !== snapshot) await commit(profile, next);
+        }
       } catch (error) {
         failure = error;
         throw error;

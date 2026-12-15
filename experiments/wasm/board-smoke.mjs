@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { chromium, _android } from 'playwright';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../.local/wasm-board/', import.meta.url));
@@ -45,9 +45,20 @@ if (!android) await page.route('**/*', route => {
 try {
   if (!android) await page.goto('https://board.test/?ui=v2');
   if (process.env.BOARD_ART_ZIP) {
-    await page.setInputFiles('#card-zip', process.env.BOARD_ART_ZIP);
-    await page.waitForFunction(() => /Ready for offline play|failed|repair/.test(document.querySelector('#offline-settings output').value), null, { timeout: 240000 });
-    assert.match(await page.locator('#offline-settings output').innerText(), /Ready for offline play/);
+    const install = async () => {
+      await page.setInputFiles('#card-zip', process.env.BOARD_ART_ZIP);
+      await page.waitForFunction(() => !document.querySelector('#card-zip').disabled &&
+        /Ready for offline play|failed|repair/.test(document.querySelector('#offline-settings output').value), null, { timeout: 240000 });
+      assert.match(await page.locator('#offline-settings output').innerText(), /Ready for offline play/);
+    };
+    await install();
+    await page.evaluate(async () => {
+      const storage = await caches.open('champions-art-v1');
+      const [first, second] = await storage.keys();
+      await storage.delete(first);
+      await storage.put(second, new Response('damaged'));
+    });
+    await install();
     await page.reload();
     await page.waitForFunction(async () => {
       const image = new Image();
@@ -91,6 +102,18 @@ try {
     body: JSON.stringify({ starterHero: 'Spider-Man', startingBand: 0 })
   })).json());
   assert.ok(journey.hasProfile);
+  const progress = await page.evaluate(async () => {
+    const db = await new Promise(resolve => {
+      const open = indexedDB.open('champions-board');
+      open.onsuccess = () => resolve(open.result);
+    });
+    const data = await new Promise(resolve => {
+      const read = db.transaction('profiles').objectStore('profiles').get('Default');
+      read.onsuccess = () => resolve(read.result);
+    });
+    db.close();
+    return JSON.parse(JSON.parse(data.snapshot)['endeavor.json']).local;
+  });
   const checkProfile = async expected => {
     await button('Build one').waitFor();
     const saved = await page.evaluate(async id => {
@@ -116,6 +139,31 @@ try {
   await page.fill('#new-profile input', 'Second');
   await Promise.all([page.waitForEvent('load'), page.click('#new-profile button')]);
   await checkProfile(false);
+  const importProgress = () => page.evaluate(async data =>
+    (await fetch('/__local/import-endeavor', { method: 'POST', body: JSON.stringify(data) })).status, progress);
+  assert.equal(await importProgress(), 200);
+  await page.reload();
+  await button('Build one').waitFor();
+  assert.equal(await importProgress(), 409);
+  const migrated = await page.evaluate(async () => (await fetch('/api/endeavor/state')).json());
+  assert.deepEqual(migrated.shopOffers, journey.shopOffers);
+  if (process.env.BOARD_SAVE) {
+    const envelope = JSON.parse(readFileSync(process.env.BOARD_SAVE, 'utf8'));
+    const current = JSON.parse(JSON.parse(envelope.payload).session.current);
+    const invalid = await page.evaluate(async input => {
+      try {
+        const response = await fetch('/__local/import-save', { method: 'POST', body: JSON.stringify(input) });
+        return !response.ok;
+      } catch { return true; }
+    }, { ...envelope, sha256: 'invalid' });
+    assert.ok(invalid);
+    await Promise.all([page.waitForEvent('load'), page.setInputFiles('#game-file', process.env.BOARD_SAVE)]);
+    await button('Build one').waitFor();
+    const restored = await page.evaluate(async id =>
+      (await fetch('/api/game/' + id + '/state')).json(), current.GameId);
+    assert.equal(restored.localRevision, current.Revision);
+    console.log('Desktop game migrated at revision', restored.localRevision);
+  }
   await page.click('#offline-open');
   await Promise.all([page.waitForEvent('load'), page.selectOption('#profiles', 'Default')]);
   await checkProfile(true);

@@ -67,6 +67,28 @@ public static partial class Program
         string Reply(int status, object? body) =>
             JsonSerializer.Serialize(new { status, body, updates = Events.Updates }, JsonSerializerOptions.Web);
 
+        if (request.Path == "/__local/import-endeavor")
+        {
+            var stateRequest = new CompatibilityRequest("GET", "/api/endeavor/state", null, Owner);
+            var current = await adapter.HandleAsync(stateRequest, default);
+            if (current.Payload.GetProperty("hasProfile").GetBoolean())
+                return Reply(409, "This profile already has an Endeavor. Create another local profile first.");
+
+            // Validate with the same projection used on startup before replacing the empty store.
+            Directory.CreateDirectory("/import");
+            const string path = "/import/endeavor.json";
+            try
+            {
+                File.WriteAllText(path, JsonSerializer.Serialize(new { local = request.Body }));
+                var candidate = new EngineAdapter("/board", Events, decksDirectory: "/import/decks");
+                var check = await candidate.HandleAsync(stateRequest, default);
+                if (check.StatusCode != 200 || !check.Payload.GetProperty("hasProfile").GetBoolean())
+                    return Reply(400, "Invalid Endeavor progress.");
+                File.Move(path, DataRoot + "/endeavor.json", true);
+                return Reply(200, true);
+            }
+            finally { File.Delete(path); }
+        }
         if (request.Path == "/__local/import-save")
         {
             var envelope = request.Body!.Value.Deserialize<SaveEnvelope>(JsonSerializerOptions.Web)!;
@@ -79,6 +101,7 @@ public static partial class Program
             try
             {
                 var game = staging.Load().Single();
+                if (game.Session.Forgotten) return Reply(400, "Desktop game was discarded. Select its earlier .json.bak file.");
                 var engine = new MarvelChampions.Local.Engine.GameEngine(new MarvelChampions.Local.Engine.Catalog("/board"));
                 var state = engine.Restore(game.Session.Current);
                 if (state.GameId != game.GameId) throw new InvalidDataException("Game identity mismatch");

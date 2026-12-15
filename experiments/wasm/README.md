@@ -48,7 +48,7 @@ The Chromium test serves static files from disk, rejects escaped API and socket 
 
 ### Profiles and recovery
 
-Open **Offline** in the lower left to add or switch local profiles. Each profile has its own games, decks, campaigns and Endeavor progress. These are local slots without passwords. The worker commits the desktop store files to IndexedDB before notifying the board. A second tab with an older revision must reload before writing. Use **Import a desktop game** to copy an individual desktop game JSON into the active profile. It checks the save checksum and game identity and rejects duplicates. It does not migrate desktop accounts or their progression. Removing app data or clearing site storage removes local saves.
+Open **Offline** in the lower left to add or switch local profiles. Each profile has its own games, decks, campaigns and Endeavor progress. These are local slots without passwords. The worker commits the desktop store files to IndexedDB before notifying the board. A second tab with an older revision must reload before writing. Use **Import a desktop game** to copy an individual desktop game JSON into the active profile. It checks the save checksum and game identity and rejects duplicates and discarded games. You can also select an earlier .json.bak file. To test a resumable save, set `BOARD_SAVE` to its path when running the Chromium smoke test. Use **Import Endeavor progress** with the desktop endeavor.json file and select the journey to copy into an empty slot. Import pending mission saves separately. Desktop account credentials are never copied. Removing app data or clearing site storage removes local saves.
 
 ### Card images
 
