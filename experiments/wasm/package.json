@@ -2,8 +2,8 @@
   "name": "champions-wasm-probe",
   "private": true,
   "dependencies": {
-    "@capacitor/android": "9.2.0",
-    "@capacitor/cli": "9.2.0",
-    "@capacitor/core": "9.2.0"
+    "@capacitor/android": "8.0.2",
+    "@capacitor/cli": "8.0.2",
+    "@capacitor/core": "8.0.2"
   }
 }

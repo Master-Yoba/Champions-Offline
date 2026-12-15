@@ -18,7 +18,7 @@ node experiments/wasm/smoke.mjs
 
 The first build needs NuGet access for the browser runtime. The other projects retain their offline restore configuration. To play manually, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory experiments/wasm/dist` and open `http://127.0.0.1:8080`. Keep the same origin to resume.
 
-For Android, install JDK 21, the Android SDK platform 37 and build tools 37.0.0. Run `experiments/wasm/android.sh` after the browser build. Capacitor generates the native project in the ignored android folder. Install the resulting `experiments/wasm/android/app/build/outputs/apk/debug/app-debug.apk` on a test device. Open **Champions Engine Lab** and choose **Check native parity** for the embedded verification.
+For Android, install JDK 21, the Android SDK platform 36 and build tools 36.0.0. Run `experiments/wasm/android.sh` after the browser build. Capacitor generates the native project in the ignored android folder. Install the resulting `experiments/wasm/android/app/build/outputs/apk/debug/app-debug.apk` on a test device. Open **Champions Engine Lab** and choose **Check native parity** for the embedded verification.
 
 ## Validation
 
