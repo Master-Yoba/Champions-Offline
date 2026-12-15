@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <RuntimeFrameworkVersion>10.0.12</RuntimeFrameworkVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <PublishTrimmed>false</PublishTrimmed>
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
@@ -10,6 +11,8 @@
     <CompressionEnabled>false</CompressionEnabled>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Hosted runners can resolve newer workload manifests than the pinned SDK. -->
+    <KnownWebAssemblySdkPack Update="Microsoft.NET.Sdk.WebAssembly.Pack" WebAssemblySdkPackVersion="$(RuntimeFrameworkVersion)" />
     <EmbeddedResource Include="../../../content/supported.json;../../../content/campaigns.json;../../../content/identities.json;../../../content/decks.json;../../../content/scenarios.json;../../../content/card-corrections.json" LogicalName="content/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../../content/cards/*.json" LogicalName="content/cards/%(Filename)%(Extension)" />
   </ItemGroup>
