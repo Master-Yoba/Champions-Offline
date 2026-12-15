@@ -127,7 +127,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
     private (List<string> Modules,List<string> Alternatives)? Choices(PresetRequest setup)
     {
         var fixedIds=FixedModules(setup.VillainId??"").Select(ClientModule).ToHashSet();var modules=new List<string>();var alternatives=new List<string>();
-        foreach(var id in setup.ModuleIds??[])
+        foreach(var id in (setup.ModuleIds??[]).Select(NormalizeModuleId))
         {
             if(id is "Standard" or "Expert"||fixedIds.Contains(id))continue;
             if(catalog.AlternativeSets.FirstOrDefault(a=>AlternativeName(a)==id) is {} alternative){alternatives.Add(alternative.Set);continue;}
@@ -140,6 +140,9 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
     }
     // The offered setup for a request's choices, starting from a listed setup of its deck, scenario and difficulty.
     private GameSetup? Offered(GameSetup? listed,PresetRequest setup)=>listed is null||Choices(setup) is not {} choices?null:catalog.WithChoices(listed,choices.Modules,choices.Alternatives);
+    // The pinned VT data spells this ID differently from the frozen module picker.
+    // Keep the picker ID on output and accept either spelling on input.
+    private static string NormalizeModuleId(string id) => id == "guerrilla-tactics" ? "guerilla-tactics" : id;
     private string ClientModule(string set)=>catalog.ClientModuleIds.GetValueOrDefault(set,set.Replace('_','-'));
     private IEnumerable<string> FixedModules(string scenario)=>catalog.Scenarios.TryGetValue(scenario,out var definition)?definition.ClientFixedModules??[]:[];
     private string VillainLabel(string scenario)=>catalog.Scenarios[scenario].ClientName??catalog.Scenarios[scenario].Name??catalog.Definitions[catalog.Scenarios[scenario].VillainList[0].Stages.Values.First()[0]].Name;
@@ -168,7 +171,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         if(setup.MainSchemeStage1 is not null||setup.MainSchemeStage2 is not null)return "Custom main-scheme stages are not supported locally.";
         if(!catalog.ScenarioModules.TryGetValue(setup.VillainId??"",out var choices))return "That villain is not supported locally yet.";
         var fixedIds=FixedModules(setup.VillainId!).Select(ClientModule).ToHashSet();
-        var count=choices[0].Count;var picked=(setup.ModuleIds??[]).Count(m=>m is not ("Standard" or "Expert")&&!fixedIds.Contains(m)&&catalog.AlternativeSets.All(a=>AlternativeName(a)!=m));
+        var count=choices[0].Count;var picked=(setup.ModuleIds??[]).Select(NormalizeModuleId).Count(m=>m is not ("Standard" or "Expert")&&!fixedIds.Contains(m)&&catalog.AlternativeSets.All(a=>AlternativeName(a)!=m));
         if(picked!=count)return $"{VillainLabel(setup.VillainId!)} uses exactly {count} modular set{(count==1?"":"s")}; {picked} {(picked==1?"is":"are")} chosen.";
         return "That combination of deck, villain, difficulty and modular sets is not supported locally.";
     }

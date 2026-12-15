@@ -130,7 +130,7 @@ public sealed partial class EngineAdapter
         return new
         {
             disabledVillainIds = allVillains.Where(v => !supportedVillains.Contains(v)).ToArray(),
-            disabledModuleIds = allModules.Where(m => !supportedModules.Contains(m)).ToArray(),
+            disabledModuleIds = allModules.Where(m => !supportedModules.Contains(NormalizeModuleId(m))).ToArray(),
             disabledDifficulties = allDifficulties.Where(d => !supportedDifficulties.Contains(d)).ToArray()
         };
     }
@@ -167,6 +167,7 @@ public sealed partial class EngineAdapter
                 {
                     var modId = modNode?.GetValue<string>();
                     if (string.IsNullOrEmpty(modId)) continue;
+                    modId = NormalizeModuleId(modId);
                     if (modId is "Standard" or "Expert" || fixedIds.Contains(modId)) continue;
                     if (!supportedModules.Contains(modId))
                     {

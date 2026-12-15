@@ -797,6 +797,21 @@ async Task CampaignContracts()
         var snapId=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"vendor/client/current.json"))).RootElement.GetProperty("snapshotId").GetString()!;
         var vtFiltered=JsonDocument.Parse(adapter.FilterVtChallenges(File.ReadAllText(Path.Combine(root,"vendor/client",snapId,"data/vt-challenges.json")))).RootElement.GetProperty("challenges");
         Assert(vtFiltered.GetArrayLength()>=100&&vtFiltered.EnumerateArray().All(c=>!rndCfg.DisabledVillainIds.Contains(c.GetProperty("villainId").GetString()!)),$"Filtered vt-challenges playable ({vtFiltered.GetArrayLength()})");
+        Assert(!rndCfg.DisabledModuleIds.Intersect(["guerrilla-tactics", "guerilla-tactics"]).Any(), "VT and picker module spellings enabled");
+        var tactics = vtFiltered.EnumerateArray().Where(c => c.GetProperty("moduleIds").EnumerateArray()
+            .Any(m => m.GetString() == "guerrilla-tactics")).ToList();
+        string[] tacticsIds = ["a-i-hivemind-ultron", "crafty-goblins-mutagen-formula", "mutate-teamwork",
+            "ghostbusters-red-skull", "the-perfect-couple", "hela-from-the-other-side"];
+        Assert(!tacticsIds.Except(tactics.Select(c => c.GetProperty("id").GetString())).Any(), "All six Guerrilla Tactics missions available");
+        foreach (var mission in tactics.Where(c => tacticsIds.Contains(c.GetProperty("id").GetString())))
+        {
+            var preset = await Call("POST", "/api/challenge/play-preset", new
+            {
+                name = mission.GetProperty("name").GetString(), heroId = "Spider-Man", villainId = mission.GetProperty("villainId").GetString(),
+                moduleIds = mission.GetProperty("moduleIds"), difficulty = "Standard", deckId = 31300, aspect = "justice"
+            });
+            await Call("POST", $"/api/game/{preset.GetProperty("gameSessionId").GetString()}/concede");
+        }
         await Call("POST","/api/challenge-assignments/daily",new{dateKey="2026-12-15",vtChallengeId="default-modular-rhino"});
         var dailyHist=await Call("GET","/api/challenge-assignments/daily");
         Assert(dailyHist.GetProperty("2026-12-15").GetString()=="default-modular-rhino","Daily assignment persisted");
