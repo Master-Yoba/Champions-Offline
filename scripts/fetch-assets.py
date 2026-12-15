@@ -54,7 +54,13 @@ def main():
         for member in zf.namelist():
             if not member.startswith('assets/mvp/') or '..' in Path(member).parts:
                 raise SystemExit(f'Refusing unsafe zip member: {member}')
-        zf.extractall(ROOT)
+        existing_map = (ROOT / 'assets/mvp/asset-map.json').exists()
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            if existing_map and info.filename == 'assets/mvp/asset-map.json':
+                continue
+            zf.extract(info, ROOT)
 
     count = verify_art()
     print(f'Extracted and verified {count} card art assets into assets/mvp/.')

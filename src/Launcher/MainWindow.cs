@@ -620,6 +620,13 @@ internal sealed class MainWindow : Window
                 var normalized = entry.FullName.Replace('\\', '/');
                 if (!normalized.StartsWith("assets/mvp/", StringComparison.Ordinal) || normalized.Contains(".."))
                     throw new InvalidDataException($"Unexpected archive path: {entry.FullName}");
+                // Never overwrite the release's pinned asset-map.json with an older/different one from the art archive.
+                if (normalized.Equals("assets/mvp/asset-map.json", StringComparison.OrdinalIgnoreCase)
+                    && File.Exists(Path.Combine(_packageRoot, "assets", "mvp", "asset-map.json")))
+                {
+                    done++;
+                    continue;
+                }
                 var dest = Path.GetFullPath(Path.Combine(_packageRoot, normalized));
                 if (!dest.StartsWith(rootFull, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
                     throw new InvalidDataException($"Path escapes package root: {entry.FullName}");

@@ -45,7 +45,10 @@ def package_assets_only(out_dir: Path, version: str, include_future_art: bool = 
     with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_STORED) as zf:
         for p in sorted(assets_root.rglob('*')):
             if p.is_file():
-                arc = f'assets/mvp/{p.relative_to(assets_root).as_posix()}'
+                rel = p.relative_to(assets_root).as_posix()
+                if rel == 'asset-map.json':
+                    continue
+                arc = f'assets/mvp/{rel}'
                 zf.write(p, arc)
                 added.add(arc)
         if include_future_art:
