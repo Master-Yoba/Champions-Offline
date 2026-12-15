@@ -37,6 +37,20 @@ jobs:
           name: champions-offline-android-debug
           path: experiments/wasm/dist/mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+  emulator:
+    needs: board
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: champions-offline-android-debug
+          path: apk
       - name: Enable hardware acceleration for the Android emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -49,8 +63,10 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          disk-size: 2048M
+          emulator-boot-timeout: 300
           script: |
-            adb install experiments/wasm/dist/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+            adb install apk/app-debug.apk
             adb shell svc wifi disable
             adb shell svc data disable
             adb shell cmd connectivity airplane-mode enable
