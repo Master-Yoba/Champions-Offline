@@ -5,5 +5,8 @@
     "@capacitor/android": "8.0.2",
     "@capacitor/cli": "8.0.2",
     "@capacitor/core": "8.0.2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
   }
 }

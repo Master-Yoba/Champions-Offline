@@ -1,0 +1,87 @@
+name: Tauri offline board
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: experiments/wasm/build-board.sh
+      - run: tar -C .local -cf board.tar wasm-board
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-web-assets
+          path: board.tar
+          retention-days: 1
+
+  desktop:
+    needs: assets
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            name: linux-amd64
+          - os: windows-latest
+            name: win-x64
+          - os: macos-latest
+            name: macos-universal
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-web-assets
+      - name: Prepare desktop shell
+        shell: bash
+        run: |
+          mkdir -p .local
+          tar -xf board.tar -C .local
+          npm ci --prefix experiments/wasm --ignore-scripts
+          rustup default stable
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xvfb
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: experiments/wasm/src-tauri
+          cache-on-failure: true
+      - name: Package and run the installed WebView self-test
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            macOS) python3 experiments/wasm/desktop.py --expect-arch arm64 ;;
+            Linux) xvfb-run -a python3 experiments/wasm/desktop.py ;;
+            Windows) python experiments/wasm/desktop.py ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: champions-desktop-${{ matrix.name }}
+          path: experiments/wasm/dist/desktop/*
+          if-no-files-found: error
+
+  intel:
+    needs: desktop
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: champions-desktop-macos-universal
+          path: experiments/wasm/dist/desktop
+      - run: python3 experiments/wasm/desktop.py --test-only --expect-arch x86_64

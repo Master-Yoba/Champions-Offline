@@ -67,3 +67,19 @@ adb install -r experiments/wasm/dist/mobile/android/app/build/outputs/apk/debug/
 ```
 
 The debug APK uses `org.championsoffline.board` and ships without card art by default. It runs separately from the W1 probe. The generated project is disposable. Rebuilds of the W1 lab replace the dist folder. Debug signing keys may vary between CI runs. Use a fresh emulator for `node experiments/wasm/board-smoke.mjs --android`. The test creates a game, starts Endeavor, force-stops the process and verifies profile recovery. The desktop alternative `--phone` exercises the touch layout.
+
+## W6 · Experimental Tauri desktop packages
+
+The **Tauri offline board** workflow builds the board once and embeds the same files in a Windows x64 portable ZIP, a Linux amd64 Debian package and a universal macOS DMG. The desktop app uses WebView2 on Windows, WebKitGTK on Linux and WKWebView on macOS. It does not require the desktop .NET runtime. The native launcher and its release workflow remain available.
+
+For a local build, install the platform's Tauri 2 prerequisites and stable Rust. On macOS run `rustup target add aarch64-apple-darwin x86_64-apple-darwin`. From the repository root run
+
+```sh
+npm ci --prefix experiments/wasm --ignore-scripts
+experiments/wasm/build-board.sh
+python3 experiments/wasm/desktop.py
+```
+
+On Windows use Git Bash for the board build or transfer the staged .local/wasm-board directory from Linux. Use a graphical session or Xvfb on Linux. Packages and SHA-256 files are written to experiments/wasm/dist/desktop. Each package is extracted or mounted and the executable runs with `--self-test` on a temporary origin. This checks Blazor rendering, worker startup, game creation and a reload from IndexedDB. CI also checks both Mach-O architectures and runs the same DMG on Intel. The macOS app is ad hoc signed and has no Apple notarization. Windows builds require the WebView2 runtime.
+
+The shell serves embedded files only on 127.0.0.1 port 43871. Keep this port free and run one instance at a time. The fixed origin preserves WebView storage between launches. Use Offline settings to import desktop saves and install the separate card ZIP. The self-test does not access the normal profile. These packages are for testing and do not replace the native releases.
