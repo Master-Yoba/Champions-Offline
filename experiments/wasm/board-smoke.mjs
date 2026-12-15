@@ -1,16 +1,35 @@
-import { chromium } from 'playwright';
+import { execFileSync } from 'node:child_process';
+import { chromium, _android } from 'playwright';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../.local/wasm-board/', import.meta.url));
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+const android = process.argv.includes('--android');
+const app = 'org.championsoffline.board';
+const adb = (...args) => execFileSync('adb', args, { encoding: 'utf8' });
+let browser, device, page;
+async function launch() {
+  if (android) {
+    adb('shell', 'am', 'start', '-W', '-n', app + '/.MainActivity');
+    [device] = await _android.devices({ omitDriverInstall: true });
+    const view = await device.webView({ pkg: app }, { timeout: 90000 });
+    page = await view.page();
+  } else {
+    browser = await chromium.launchPersistentContext('', process.argv.includes('--phone')
+      ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
+      : { viewport: { width: 1600, height: 1000 } });
+    page = await browser.newPage();
+  }
+  page.setDefaultTimeout(android ? 180000 : 30000);
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('websocket', socket => errors.push(socket.url()));
+  page.on('console', m => { if (/Unhandled exception|JSException|^crit:/.test(m.text())) errors.push(m.text()); });
+  if (android) page.on('console', m => { if (m.type() === 'error') console.error(m.text().slice(0, 400)); });
+}
 const errors = [];
-page.on('pageerror', e => errors.push(e.message));
-page.on('websocket', socket => errors.push(socket.url()));
-page.on('console', m => { if (/Unhandled exception|JSException|^crit:/.test(m.text())) errors.push(m.text()); });
-await page.route('**/*', route => {
+await launch();
+if (!android) await page.route('**/*', route => {
   const { origin, pathname } = new URL(route.request().url());
   if (origin !== 'https://board.test' || /^\/(api|gamehub|__local)\b/.test(pathname)) {
     errors.push(route.request().url());
@@ -24,8 +43,21 @@ await page.route('**/*', route => {
   return route.fulfill({ path });
 });
 try {
-  page.setDefaultTimeout(30000);
-  await page.goto('https://board.test/?ui=v2');
+  if (!android) await page.goto('https://board.test/?ui=v2');
+  if (process.env.BOARD_ART_ZIP) {
+    await page.setInputFiles('#card-zip', process.env.BOARD_ART_ZIP);
+    await page.waitForFunction(() => /Ready for offline play|failed|repair/.test(document.querySelector('#offline-settings output').value), null, { timeout: 240000 });
+    assert.match(await page.locator('#offline-settings output').innerText(), /Ready for offline play/);
+    await page.reload();
+    await page.waitForFunction(async () => {
+      const image = new Image();
+      image.src = '/images/cards/01001A.webp';
+      document.body.append(image);
+      return new Promise(resolve => {
+        image.onload = () => { if (image.src.startsWith('blob:')) { image.remove(); resolve(true); } };
+      });
+    });
+  }
   const button = name => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
   for (const name of ['Build one', 'Choose a precon', 'Spider-Man', 'Choose', 'Rhino', 'Start this scenario']) {
     // The landing page also has a quick-play picker above the custom scenario.
@@ -53,11 +85,51 @@ try {
   const challenges = await page.evaluate(async () =>
     (await (await fetch('/data/vt-challenges.json')).json()).challenges);
   assert.ok(challenges.length > 0 && challenges.every(item => !item.isCustomContent));
+  const game = before.gameId;
+  const journey = await page.evaluate(async () => (await fetch('/api/endeavor/create', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ starterHero: 'Spider-Man', startingBand: 0 })
+  })).json());
+  assert.ok(journey.hasProfile);
+  const checkProfile = async expected => {
+    await button('Build one').waitFor();
+    const saved = await page.evaluate(async id => {
+      const get = async path => (await fetch(path)).json();
+      const games = await get('/api/game/resumable');
+      return { journey: await get('/api/endeavor/state'), games,
+        revision: games.length ? (await get('/api/game/' + id + '/state')).localRevision : null };
+    }, game);
+    assert.equal(saved.journey.hasProfile, expected);
+    assert.equal(saved.games.length, expected ? 1 : 0);
+    if (expected) {
+      assert.equal(saved.revision, undo.localRevision);
+      assert.deepEqual(saved.journey.shopOffers, journey.shopOffers);
+    }
+  };
+  if (android) {
+    await device.close();
+    adb('shell', 'am', 'force-stop', app);
+    await launch();
+  } else await page.goto('https://board.test/?ui=v2');
+  await checkProfile(true);
+  await page.click('#offline-open');
+  await page.fill('#new-profile input', 'Second');
+  await Promise.all([page.waitForEvent('load'), page.click('#new-profile button')]);
+  await checkProfile(false);
+  await page.click('#offline-open');
+  await Promise.all([page.waitForEvent('load'), page.selectOption('#profiles', 'Default')]);
+  await checkProfile(true);
   assert.deepEqual(errors, []);
-  console.log('W2 board passed', before.localRevision, after.localRevision, undo.localRevision, challenges.length);
+  console.log('Persistent board passed', before.localRevision, after.localRevision, undo.localRevision, challenges.length);
 } catch (error) {
+  if (android) {
+    const { mkdirSync } = await import('node:fs');
+    mkdirSync('experiments/wasm/reports', { recursive: true });
+    await page.screenshot({ path: 'experiments/wasm/reports/board.png' });
+  }
   console.error(errors, (await page.locator('body').innerText()).slice(-1200));
   throw error;
 } finally {
-  await browser.close();
+  await device?.close();
+  await browser?.close();
 }

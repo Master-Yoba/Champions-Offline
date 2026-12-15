@@ -21,8 +21,20 @@ public static partial class Program
         }
     }
 
+    private const string DataRoot = "/saves";
+
     [JSExport]
-    public static void Load()
+    public static string Snapshot()
+    {
+        var root = DataRoot;
+        return JsonSerializer.Serialize(Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
+            .Where(file => !file.EndsWith(".lock", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)
+            .ToDictionary(file => Path.GetRelativePath(root, file), File.ReadAllText));
+    }
+
+    [JSExport]
+    public static void Load(string snapshot)
     {
         const string root = "/board";
         var assembly = typeof(Program).Assembly;
@@ -34,7 +46,15 @@ public static partial class Program
             using var file = File.Create(path);
             stream.CopyTo(file);
         }
-        adapter = new EngineAdapter(root, Events);
+        foreach (var (name, text) in JsonSerializer.Deserialize<Dictionary<string, string>>(snapshot)!)
+        {
+            var path = Path.GetFullPath(name, DataRoot);
+            if (!path.StartsWith(DataRoot + "/", StringComparison.Ordinal)) throw new InvalidDataException();
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, text);
+        }
+        adapter = new EngineAdapter(root, Events, store: new LocalSaveStore(DataRoot),
+            decksDirectory: DataRoot + "/decks", campaignsDirectory: DataRoot + "/campaigns");
     }
 
     // The worker serializes calls so each response carries exactly its own updates.
@@ -47,6 +67,30 @@ public static partial class Program
         string Reply(int status, object? body) =>
             JsonSerializer.Serialize(new { status, body, updates = Events.Updates }, JsonSerializerOptions.Web);
 
+        if (request.Path == "/__local/import-save")
+        {
+            var envelope = request.Body!.Value.Deserialize<SaveEnvelope>(JsonSerializerOptions.Web)!;
+            var saved = JsonSerializer.Deserialize<SavedGame>(envelope.Payload, JsonSerializerOptions.Web)!;
+            if (!Guid.TryParseExact(saved.GameId, "D", out _) || File.Exists($"{DataRoot}/{saved.GameId}.json"))
+                return Reply(409, "Invalid or duplicate game ID");
+            using var staging = new LocalSaveStore("/import");
+            var path = $"/import/{saved.GameId}.json";
+            File.WriteAllText(path, request.Body.Value.GetRawText());
+            try
+            {
+                var game = staging.Load().Single();
+                var engine = new MarvelChampions.Local.Engine.GameEngine(new MarvelChampions.Local.Engine.Catalog("/board"));
+                var state = engine.Restore(game.Session.Current);
+                if (state.GameId != game.GameId) throw new InvalidDataException("Game identity mismatch");
+                _ = new MarvelChampions.Local.Engine.SessionCoordinator(engine, state, saved: game.Session);
+                await staging.WriteAsync(game with { Owner = Owner });
+                File.Move(path, $"{DataRoot}/{game.GameId}.json");
+                return Reply(200, game.GameId);
+            }
+            finally { File.Delete(path); File.Delete(path + ".bak"); }
+        }
+        if (request.Path == "/__local/decks/import")
+            return Reply(200, await adapter.ImportDeckAsync(request.Body!.Value.GetString()!, "deck.txt", Owner, default));
         if (request.Path == "/data/vt-challenges.json")
         {
             var filtered = adapter.FilterVtChallenges(request.Body!.Value.GetRawText());

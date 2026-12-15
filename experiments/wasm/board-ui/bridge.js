@@ -1,6 +1,8 @@
 // Install before local-bootstrap so its revision and continuity hooks see local traffic.
 (() => {
+  if (location.pathname === '/' && !location.search) history.replaceState(null, '', '/?ui=v2');
   const worker = new Worker('/board-worker.js', { type: 'module' });
+  const profile = localStorage.getItem('board-profile') || 'Default';
   const pending = new Map(), sockets = new Set();
   let sequence = 0, failure;
   function call(request) {
@@ -8,7 +10,7 @@
       if (failure) return reject(failure);
       const id = ++sequence;
       pending.set(id, { resolve, reject });
-      worker.postMessage({ id, request });
+      worker.postMessage({ id, request, profile });
     });
   }
   worker.onerror = event => {
@@ -16,9 +18,10 @@
     for (const { reject } of pending.values()) reject(failure);
     pending.clear();
   };
-  worker.onmessage = ({ data: { id, reply, error } }) => {
+  worker.onmessage = ({ data: { id, reply, error, fatal } }) => {
     const { resolve, reject } = pending.get(id);
     pending.delete(id);
+    if (fatal) alert("Save failed. Reopen the app before continuing. " + error);
     if (error) return reject(new Error(error));
     for (const { gameId, snapshot } of reply.updates)
       for (const socket of sockets)
@@ -30,6 +33,12 @@
   window.fetch = async (input, init) => {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
     const path = url.pathname;
+    if (url.origin === location.origin && path === '/api/auth/me')
+      return Response.json({ success: true, message: '', user: { id: profile, displayName: profile, email: '', isAdmin: false } });
+    if (url.origin === location.origin && path === '/api/auth/logout') {
+      document.querySelector('#offline-settings').showModal();
+      return Response.json({ success: false });
+    }
     if (url.origin === location.origin && path === '/data/vt-challenges.json') {
       const file = await fetchStatic(input, init);
       if (!file.ok) return file;
@@ -37,7 +46,7 @@
       return Response.json(body);
     }
     if (path === '/__local/decks/import' && url.origin === location.origin)
-      return Response.json({ title: 'Deck import is unavailable in this build.' }, { status: 501 });
+      return Response.json((await call({ method: 'POST', path, body: await new Request(input, init).text() })).body);
     if (url.origin !== location.origin || !/^\/(api|__local|gamehub)\//.test(path))
       return fetchStatic(input, init);
     if (path === '/gamehub/negotiate') {
@@ -49,7 +58,7 @@
     const text = await request.text();
     const revision = request.headers.get('X-Local-Revision');
     if (revision !== null && !/^\d+$/.test(revision)) return Response.json({}, { status: 400 });
-    const { status, body } = await call({ method: request.method, path,
+    const { status, body } = await call({ method: request.method, path, ownerName: profile,
       query: Object.fromEntries(url.searchParams), expectedRevision: revision && Number(revision),
       body: text ? JSON.parse(text) : null });
     return new Response(status === 204 ? null : JSON.stringify(body), { status,

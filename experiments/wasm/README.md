@@ -30,9 +30,9 @@ The manually dispatched **WASM engine lab** workflow builds the browser assets a
 
 Keep the worker's .NET import before the message listener. The SDK distinguishes independent workers from runtime-owned workers during module initialization.
 
-## W2 · Existing Blazor board
+## W2–W5 · Offline Blazor board
 
-The separate W2 build runs the rebuilt Blazor client on the main thread and the .NET 10 compatibility adapter and rules engine in a module worker. The bridge handles same-origin API requests and the board's JSON SignalR join, leave, state and ping messages in memory. The desktop Host and launcher are unchanged.
+The separate board build runs the rebuilt Blazor client on the main thread and the .NET 10 compatibility adapter and rules engine in a module worker. The bridge handles same-origin API requests and the board's JSON SignalR join, leave, state and ping messages in memory. The desktop Host and launcher are unchanged.
 
 From the repository root with the pinned SDK, Python, Node, root npm dependencies and Playwright Chromium installed, run
 
@@ -44,4 +44,26 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory .local/wasm-board
 
 Open http://127.0.0.1:8080/?ui=v2 and use **Build one** with a preconstructed deck. Pass `--with-art` to the build to copy an existing local card collection into the static folder. Without it, card images can be missing. Each build replaces the staging folder.
 
-The Chromium test serves static files from disk, rejects escaped API and socket traffic, plays through the mulligan and form change, then checks that an independently issued Undo reaches the board. W2 games live in the current tab's worker. Reloading or closing the tab loses the game. Start at the root URL each time. Persistent saves, profiles, Endeavor progression, remote deck imports, asset installation and mobile packaging are outside this test. The W1 Android APK still uses the engine lab.
+The Chromium test serves static files from disk, rejects escaped API and socket traffic, plays through the mulligan and form change, then checks that an independently issued Undo reaches the board.
+
+### Profiles and recovery
+
+Open **Offline** in the lower left to add or switch local profiles. Each profile has its own games, decks, campaigns and Endeavor progress. These are local slots without passwords. The worker commits the desktop store files to IndexedDB before notifying the board. A second tab with an older revision must reload before writing. Use **Import a desktop game** to copy an individual desktop game JSON into the active profile. It checks the save checksum and game identity and rejects duplicates. It does not migrate desktop accounts or their progression. Removing app data or clearing site storage removes local saves.
+
+### Card images
+
+Use **Get ZIP** in Offline settings to download the original card-assets ZIP from the assets-v1 release. Select the downloaded ZIP under **Install or repair card art**. The app reads the uncompressed archive incrementally and checks the pinned SHA-256 for each image. Verified images are shared across profiles. After interruption or storage eviction, use **Verify images** and select the ZIP again to repair. Keep space free for saves. The optional build flag `--with-art` bundles verified local images instead. Test the installer with `BOARD_ART_ZIP=/path/to/archive.zip node experiments/wasm/board-smoke.mjs`.
+
+### Android
+
+Use the **Android offline board** workflow or run the following with JDK 21, Android SDK 36 and Node from the repository root.
+
+```sh
+npm ci --ignore-scripts
+npm ci --prefix experiments/wasm --ignore-scripts
+experiments/wasm/build-board.sh
+experiments/wasm/android-board.sh
+adb install -r experiments/wasm/dist/mobile/android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+The debug APK uses `org.championsoffline.board` and ships without card art by default. It runs separately from the W1 probe. The generated project is disposable. Rebuilds of the W1 lab replace the dist folder. Debug signing keys may vary between CI runs. Use a fresh emulator for `node experiments/wasm/board-smoke.mjs --android`. The test creates a game, starts Endeavor, force-stops the process and verifies profile recovery. The desktop alternative `--phone` exercises the touch layout.
