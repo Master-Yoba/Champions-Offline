@@ -16,9 +16,12 @@ namespace MarvelChampions.Offline.Launcher;
 
 internal sealed class MainWindow : Window
 {
+    private const string DefaultAssetsUrl = "https://github.com/Master-Yoba/Champions-Offline/releases/download/assets-v1/champions-offline-card-assets-v1.zip";
+
     private readonly string _packageRoot;
     private readonly string _saveDir;
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(2) };
+    private readonly HttpClient _downloadHttp = new() { Timeout = Timeout.InfiniteTimeSpan };
 
     private readonly TextBlock _statusText;
     private readonly TextBlock _urlText;
@@ -31,11 +34,13 @@ internal sealed class MainWindow : Window
     private readonly Button _openBrowserBtn;
     private readonly Button _copyUrlBtn;
     private readonly Button _verifyBtn;
+    private readonly Button _downloadBtn;
     private readonly Button _importZipBtn;
     private readonly TextBox _logBox;
 
     private Process? _hostProcess;
     private CancellationTokenSource? _startCts;
+    private CancellationTokenSource? _downloadCts;
     private bool _assetBusy;
 
     public MainWindow()
@@ -138,6 +143,9 @@ internal sealed class MainWindow : Window
         _verifyBtn = new Button { Content = "Verify Card Assets" };
         _verifyBtn.Click += async (_, _) => await VerifyAssetsAsync();
 
+        _downloadBtn = new Button { Content = "Download Card Assets" };
+        _downloadBtn.Click += async (_, _) => await DownloadAssetsAsync();
+
         _importZipBtn = new Button { Content = "Import Assets Zip..." };
         _importZipBtn.Click += async (_, _) => await ImportAssetsZipAsync();
 
@@ -222,7 +230,7 @@ internal sealed class MainWindow : Window
                 {
                     Orientation = Orientation.Horizontal,
                     Spacing = 10,
-                    Children = { _verifyBtn, _importZipBtn }
+                    Children = { _verifyBtn, _downloadBtn, _importZipBtn }
                 }
             }
         });
@@ -239,7 +247,11 @@ internal sealed class MainWindow : Window
             }
         };
 
-        Closing += (_, _) => StopHostProcess();
+        Closing += (_, _) =>
+        {
+            _downloadCts?.Cancel();
+            StopHostProcess();
+        };
         Opened += (_, _) =>
         {
             UpdateUrlPreview();
@@ -383,7 +395,7 @@ internal sealed class MainWindow : Window
             }
             else
             {
-                _assetStatusText.Text = $"Card assets incomplete: {present:N0} / {total:N0} present. Use 'Import Assets Zip...' to install card-assets.zip.";
+                _assetStatusText.Text = $"Card assets incomplete: {present:N0} / {total:N0} present. Click 'Download Card Assets' or 'Import Assets Zip...' to install.";
                 _assetStatusText.Foreground = Brushes.Gold;
             }
         }
@@ -394,14 +406,21 @@ internal sealed class MainWindow : Window
         }
     }
 
+    private void SetAssetControlsBusy(bool busy, bool downloading = false)
+    {
+        _assetBusy = busy;
+        _verifyBtn.IsEnabled = !busy;
+        _importZipBtn.IsEnabled = !busy;
+        _downloadBtn.IsEnabled = !busy || downloading;
+        _downloadBtn.Content = downloading ? "Cancel Download" : "Download Card Assets";
+        _assetProgress.IsVisible = busy;
+        if (!busy) _assetProgress.Value = 0;
+    }
+
     private async Task VerifyAssetsAsync()
     {
         if (_assetBusy) return;
-        _assetBusy = true;
-        _verifyBtn.IsEnabled = false;
-        _importZipBtn.IsEnabled = false;
-        _assetProgress.IsVisible = true;
-        _assetProgress.Value = 0;
+        SetAssetControlsBusy(true);
 
         try
         {
@@ -489,11 +508,137 @@ internal sealed class MainWindow : Window
         }
         finally
         {
-            _assetBusy = false;
-            _verifyBtn.IsEnabled = true;
-            _importZipBtn.IsEnabled = true;
-            _assetProgress.IsVisible = false;
+            SetAssetControlsBusy(false);
         }
+    }
+
+    private async Task DownloadAssetsAsync()
+    {
+        if (_downloadCts is not null)
+        {
+            _downloadCts.Cancel();
+            return;
+        }
+        if (_assetBusy) return;
+
+        var url = Environment.GetEnvironmentVariable("MC_ASSETS_URL") ?? DefaultAssetsUrl;
+        var tmpDir = Path.Combine(_packageRoot, ".local");
+        Directory.CreateDirectory(tmpDir);
+        var tmpZip = Path.Combine(tmpDir, "card-assets-download.zip.tmp");
+
+        _downloadCts = new CancellationTokenSource();
+        var ct = _downloadCts.Token;
+        SetAssetControlsBusy(true, downloading: true);
+        _assetStatusText.Text = "Connecting to GitHub Releases...";
+        _assetStatusText.Foreground = Brushes.LightGray;
+        AppendLog($"Downloading card assets from {url}");
+
+        try
+        {
+            using (var response = await _downloadHttp.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
+            {
+                response.EnsureSuccessStatusCode();
+                var totalBytes = response.Content.Headers.ContentLength ?? -1L;
+                await using var input = await response.Content.ReadAsStreamAsync(ct);
+                await using var output = new FileStream(tmpZip, FileMode.Create, FileAccess.Write, FileShare.None, 1024 * 128, useAsync: true);
+
+                var buffer = new byte[1024 * 128];
+                long received = 0;
+                var lastUi = Stopwatch.StartNew();
+                int read;
+                while ((read = await input.ReadAsync(buffer, ct)) > 0)
+                {
+                    await output.WriteAsync(buffer.AsMemory(0, read), ct);
+                    received += read;
+                    if (lastUi.ElapsedMilliseconds >= 150)
+                    {
+                        lastUi.Restart();
+                        var mb = received / (1024.0 * 1024.0);
+                        if (totalBytes > 0)
+                        {
+                            var totalMb = totalBytes / (1024.0 * 1024.0);
+                            var pct = Math.Clamp(received * 100.0 / totalBytes, 0, 100);
+                            _assetProgress.Value = pct;
+                            _assetStatusText.Text = $"Downloading card assets... {mb:F1} / {totalMb:F1} MB ({pct:F0}%)";
+                        }
+                        else
+                        {
+                            _assetStatusText.Text = $"Downloading card assets... {mb:F1} MB";
+                        }
+                    }
+                }
+            }
+
+            _downloadCts.Dispose();
+            _downloadCts = null;
+            _downloadBtn.IsEnabled = false;
+            _downloadBtn.Content = "Download Card Assets";
+            _assetProgress.Value = 0;
+            _assetStatusText.Text = "Download complete. Extracting card assets...";
+            AppendLog("Download complete. Extracting card assets...");
+
+            await ExtractAssetsZipCoreAsync(tmpZip);
+            AppendLog("Extraction complete. Running SHA-256 verification...");
+        }
+        catch (OperationCanceledException)
+        {
+            _assetStatusText.Text = "Card asset download cancelled.";
+            _assetStatusText.Foreground = Brushes.Gold;
+            AppendLog("Card asset download cancelled.");
+            return;
+        }
+        catch (Exception ex)
+        {
+            _assetStatusText.Text = $"Download failed: {ex.Message}";
+            _assetStatusText.Foreground = Brushes.OrangeRed;
+            AppendLog($"Card asset download failed: {ex.Message}");
+            return;
+        }
+        finally
+        {
+            _downloadCts?.Dispose();
+            _downloadCts = null;
+            try { if (File.Exists(tmpZip)) File.Delete(tmpZip); } catch { }
+            SetAssetControlsBusy(false);
+        }
+
+        await VerifyAssetsAsync();
+    }
+
+    private Task ExtractAssetsZipCoreAsync(string zipPath)
+    {
+        return Task.Run(() =>
+        {
+            var rootFull = Path.TrimEndingDirectorySeparator(Path.GetFullPath(_packageRoot)) + Path.DirectorySeparatorChar;
+            using var archive = ZipFile.OpenRead(zipPath);
+            var entries = archive.Entries.Where(e => !string.IsNullOrEmpty(e.Name)).ToList();
+            int total = entries.Count;
+            int done = 0;
+
+            foreach (var entry in entries)
+            {
+                var normalized = entry.FullName.Replace('\\', '/');
+                if (!normalized.StartsWith("assets/mvp/", StringComparison.Ordinal) || normalized.Contains(".."))
+                    throw new InvalidDataException($"Unexpected archive path: {entry.FullName}");
+                var dest = Path.GetFullPath(Path.Combine(_packageRoot, normalized));
+                if (!dest.StartsWith(rootFull, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                    throw new InvalidDataException($"Path escapes package root: {entry.FullName}");
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                entry.ExtractToFile(dest, overwrite: true);
+
+                done++;
+                if (done % 50 == 0 || done == total)
+                {
+                    var pct = total > 0 ? (double)done / total * 100.0 : 100.0;
+                    var cur = done;
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        _assetProgress.Value = pct;
+                        _assetStatusText.Text = $"Extracting card assets... {cur:N0} / {total:N0}";
+                    });
+                }
+            }
+        });
     }
 
     private async Task ImportAssetsZipAsync()
@@ -513,48 +658,13 @@ internal sealed class MainWindow : Window
         var zipPath = files[0].TryGetLocalPath();
         if (string.IsNullOrEmpty(zipPath)) return;
 
-        _assetBusy = true;
-        _verifyBtn.IsEnabled = false;
-        _importZipBtn.IsEnabled = false;
-        _assetProgress.IsVisible = true;
-        _assetProgress.Value = 0;
+        SetAssetControlsBusy(true);
         _assetStatusText.Text = $"Extracting {Path.GetFileName(zipPath)}...";
         _assetStatusText.Foreground = Brushes.LightGray;
 
         try
         {
-            await Task.Run(() =>
-            {
-                var rootFull = Path.TrimEndingDirectorySeparator(Path.GetFullPath(_packageRoot)) + Path.DirectorySeparatorChar;
-                using var archive = ZipFile.OpenRead(zipPath);
-                var entries = archive.Entries.Where(e => !string.IsNullOrEmpty(e.Name)).ToList();
-                int total = entries.Count;
-                int done = 0;
-
-                foreach (var entry in entries)
-                {
-                    var normalized = entry.FullName.Replace('\\', '/');
-                    if (!normalized.StartsWith("assets/mvp/", StringComparison.Ordinal) || normalized.Contains(".."))
-                        throw new InvalidDataException($"Unexpected archive path: {entry.FullName}");
-                    var dest = Path.GetFullPath(Path.Combine(_packageRoot, normalized));
-                    if (!dest.StartsWith(rootFull, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
-                        throw new InvalidDataException($"Path escapes package root: {entry.FullName}");
-                    Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-                    entry.ExtractToFile(dest, overwrite: true);
-
-                    done++;
-                    if (done % 50 == 0 || done == total)
-                    {
-                        var pct = total > 0 ? (double)done / total * 100.0 : 100.0;
-                        var cur = done;
-                        Dispatcher.UIThread.Post(() =>
-                        {
-                            _assetProgress.Value = pct;
-                            _assetStatusText.Text = $"Extracting card assets... {cur:N0} / {total:N0}";
-                        });
-                    }
-                }
-            });
+            await ExtractAssetsZipCoreAsync(zipPath);
             AppendLog($"Extracted {Path.GetFileName(zipPath)}. Running SHA-256 verification...");
         }
         catch (Exception ex)
@@ -562,14 +672,11 @@ internal sealed class MainWindow : Window
             _assetStatusText.Text = $"Import failed: {ex.Message}";
             _assetStatusText.Foreground = Brushes.OrangeRed;
             AppendLog($"Asset import failed: {ex.Message}");
-            _assetBusy = false;
-            _verifyBtn.IsEnabled = true;
-            _importZipBtn.IsEnabled = true;
-            _assetProgress.IsVisible = false;
+            SetAssetControlsBusy(false);
             return;
         }
 
-        _assetBusy = false;
+        SetAssetControlsBusy(false);
         await VerifyAssetsAsync();
     }
 

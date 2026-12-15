@@ -108,6 +108,8 @@ def main():
         '-c', 'Release',
         '-r', args.rid,
         '--self-contained', 'true',
+        '--source', 'https://api.nuget.org/v3/index.json',
+        '-p:RestorePackagesWithLockFile=false',
         '-p:PublishSingleFile=false',
         '--nologo',
         '-o', str(stage / 'app'),
