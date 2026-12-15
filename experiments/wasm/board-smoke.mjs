@@ -1,5 +1,6 @@
+import { webFixture } from './web-checks.mjs';
 import { execFileSync } from 'node:child_process';
-import { chromium, webkit, _android } from 'playwright';
+import { chromium, firefox, webkit, _android } from 'playwright';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,21 +17,23 @@ async function launch() {
     const view = await device.webView({ pkg: app }, { timeout: 90000 });
     page = await view.page();
   } else {
-    const engine = process.argv.includes('--webkit') ? webkit : chromium;
+    const engine = process.argv.includes('--webkit') ? webkit : process.argv.includes('--firefox') ? firefox : chromium;
     browser = await engine.launchPersistentContext('', process.argv.includes('--phone')
       ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
       : { viewport: { width: 1600, height: 1000 } });
     page = await browser.newPage();
   }
-  page.setDefaultTimeout(android ? 180000 : 30000);
+  page.setDefaultTimeout(android ? 180000 : web ? 60000 : 30000);
   page.on('pageerror', e => errors.push(e.message));
   page.on('websocket', socket => errors.push(socket.url()));
   page.on('console', m => { if (/Unhandled exception|JSException|^crit:/.test(m.text())) errors.push(m.text()); });
   if (android) page.on('console', m => { if (m.type() === 'error') console.error(m.text().slice(0, 400)); });
 }
 const errors = [];
+const web = process.argv.includes('--web') ? await webFixture(errors) : null;
+const url = web?.url ?? 'https://board.test/?ui=v2';
 await launch();
-if (!android) await page.route('**/*', route => {
+if (!android && !web) await page.route('**/*', route => {
   const { origin, pathname } = new URL(route.request().url());
   if (origin !== 'https://board.test' || /^\/(api|gamehub|__local)\b/.test(pathname)) {
     errors.push(route.request().url());
@@ -44,7 +47,8 @@ if (!android) await page.route('**/*', route => {
   return route.fulfill({ path });
 });
 try {
-  if (!android) await page.goto('https://board.test/?ui=v2');
+  if (!android) await page.goto(url);
+  if (web) await web.ready(page);
   if (process.env.BOARD_ART_ZIP) {
     const install = async () => {
       await page.setInputFiles('#card-zip', process.env.BOARD_ART_ZIP);
@@ -134,7 +138,7 @@ try {
     await device.close();
     adb('shell', 'am', 'force-stop', app);
     await launch();
-  } else await page.goto('https://board.test/?ui=v2');
+  } else await page.goto(url);
   await checkProfile(true);
   await page.click('#offline-open');
   await page.fill('#new-profile input', 'Second');
@@ -168,6 +172,11 @@ try {
   await page.click('#offline-open');
   await Promise.all([page.waitForEvent('load'), page.selectOption('#profiles', 'Default')]);
   await checkProfile(true);
+  if (web) {
+    const upgrade = !process.argv.includes('--webkit') && !process.argv.includes('--firefox');
+    if (upgrade) await web.exercise(page, game);
+    await web.offline(page, browser, game, upgrade);
+  }
   assert.deepEqual(errors, []);
   console.log('Persistent board passed', before.localRevision, after.localRevision, undo.localRevision, challenges.length);
 } catch (error) {
@@ -176,9 +185,10 @@ try {
     mkdirSync('experiments/wasm/reports', { recursive: true });
     await page.screenshot({ path: 'experiments/wasm/reports/board.png' });
   }
-  console.error(errors, (await page.locator('body').innerText()).slice(-1200));
+  console.error(errors, page.isClosed() ? '' : (await page.locator('body').innerText()).slice(-1200));
   throw error;
 } finally {
+  web?.close();
   await device?.close();
   await browser?.close();
 }

@@ -1,0 +1,72 @@
+name: Browser and PWA
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to an existing GitHub Pages site at the origin root
+        type: boolean
+        default: false
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Build static site
+        run: |
+          npm ci --ignore-scripts
+          npm ci --prefix experiments/wasm --ignore-scripts
+          experiments/wasm/build-web.sh
+          cd .local
+          sha256sum champions-web.zip > champions-web.zip.sha256
+          unzip -tq champions-web.zip
+      - name: Install browser engines
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Chromium gameplay, backup, update and offline recovery
+        run: node experiments/wasm/board-smoke.mjs --web
+      - name: Firefox gameplay and offline recovery
+        run: node experiments/wasm/board-smoke.mjs --web --firefox
+      - name: WebKit gameplay and offline recovery
+        run: node experiments/wasm/board-smoke.mjs --web --webkit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: champions-web
+          path: .local/champions-web.zip*
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        if: inputs.publish && github.ref == 'refs/heads/main'
+        with:
+          path: .local/wasm-web
+
+  deploy:
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency: champions-pages
+    steps:
+      - name: Require a dedicated HTTPS origin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
+          if [[ ! "$site" =~ ^https://[^/]+/?$ ]]; then
+            echo "Configure a dedicated HTTPS custom domain. The client uses root-relative paths."
+            exit 1
+          fi
+      - uses: actions/deploy-pages@v4
+        id: deployment

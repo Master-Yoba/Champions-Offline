@@ -1,6 +1,6 @@
 (() => {
   const manifest = fetch('/art.json').then(response => response.json());
-  const cache = caches.open('champions-art-v1');
+  const cache = window.caches?.open('champions-art-v1').catch(() => null);
   const key = card => '/art-by-hash/' + card.sha256;
   const index = manifest.then(({ cards }) => new Map(cards.map(card => [card.localUrl, card])));
   const digest = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
@@ -31,6 +31,7 @@
     const { cards, bundled } = await manifest;
     const store = await cache;
     status.value = file ? 'Reading archive…' : 'Checking images…';
+    if (!store) throw new Error('Card storage needs HTTPS or localhost and available browser storage.');
     const files = file && await entries(file);
     const space = await navigator.storage?.estimate?.();
     let remaining = space ? space.quota - space.usage : Infinity;
@@ -75,7 +76,7 @@
     requests.set(image, url);
     const card = (await index).get(url);
     if (!card || requests.get(image) !== url) return;
-    const saved = await (await cache).match(key(card));
+    const saved = await (await cache)?.match(key(card));
     const blob = saved && await saved.blob();
     if (requests.get(image) !== url) return;
     if (!blob) {

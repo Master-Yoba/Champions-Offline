@@ -83,3 +83,51 @@ python3 experiments/wasm/desktop.py
 On Windows use Git Bash for the board build or transfer the staged .local/wasm-board directory from Linux. Use a graphical session or Xvfb on Linux. Packages and SHA-256 files are written to experiments/wasm/dist/desktop. Run `node experiments/wasm/board-smoke.mjs --webkit` with the root npm dependencies and Playwright WebKit installed for the full gameplay and migration check. Each package is extracted or mounted and the executable runs with `--self-test` on a temporary origin. This checks Blazor rendering, worker startup, game creation and a reload from IndexedDB. CI also checks both Mach-O architectures and runs the same DMG on Intel. The macOS app is ad hoc signed and has no Apple notarization. Windows builds require the WebView2 runtime.
 
 The shell serves embedded files only on 127.0.0.1 port 43871. Keep this port free and run one instance at a time. The fixed origin preserves WebView storage between launches. Use Offline settings to import desktop saves and install the separate card ZIP. The self-test does not access the normal profile. These packages are for testing and do not replace the native releases.
+
+## W7 · Browser and installable PWA
+
+The browser edition runs both .NET runtimes on the player's device. A static server distributes the same files to every device. The native LAN Host remains available for centralized saves and profiles. The browser edition has separate storage on each device, browser profile and origin.
+
+### Build and play
+
+Use the repository's pinned Node and .NET SDK, Python 3 and Bash. From the repository root run
+
+```sh
+npm ci --ignore-scripts
+npm ci --prefix experiments/wasm --ignore-scripts
+experiments/wasm/build-web.sh
+node experiments/wasm/serve-web.mjs
+```
+
+Open http://127.0.0.1:8080/ and select **Offline** in the lower left. Keep the first session online until **Offline files ready** appears. Use **Install app** when offered, or your browser's install or add-to-home-screen command. The first download includes the interface, both runtimes and gameplay content. Install card images separately using **Get ZIP** and **Install or repair card art**. This optional download is much larger than the app.
+
+### LAN and static hosting
+
+For client-side games over LAN, use a dedicated HTTPS origin. Give the server a certificate trusted by each client for the hostname they will visit. For example, on a server with its own certificate and key outside the web directory, run
+
+```sh
+WEB_HOST=0.0.0.0 WEB_PORT=8443 WEB_CERT=/path/to/cert.pem WEB_KEY=/path/to/key.pem node experiments/wasm/serve-web.mjs
+```
+
+Use the server's hostname from each device. The default helper binds only to loopback. Plain HTTP over LAN lacks the secure context required for offline installation and backup controls. Keep the same scheme, hostname and port to keep access to saves. Use a different origin from the native LAN Host so neither application's service worker policy affects the other.
+
+Deploy the contents of `.local/champions-web.zip` or `.local/wasm-web/` at the root of a dedicated origin. The client uses absolute paths. Include the entire `_framework` directory, serve `.wasm` as `application/wasm`, and serve JavaScript with its proper MIME type. Route browser navigation to index.html for deep links. Allow sw.js to revalidate. Replace the build atomically or publish sw.js last. Do not mix in separately downloaded artwork, account files or keys.
+
+The manual **Browser and PWA** workflow builds the ZIP, tests it and uploads it with a SHA-256 file. Publishing is off by default. To deploy using GitHub Pages, first configure Actions as the Pages source and a dedicated HTTPS custom domain at the site root. Only dispatch on main with **Publish** selected when ready to deploy publicly. Ordinary GitHub project subpaths are unsupported.
+
+### Updates and save recovery
+
+The browser downloads and verifies new builds in the background. **Update ready** means the next build is waiting for all tabs and installed windows to close. Reopen to use it. If files are missing, reconnect and select **Check for updates and repair**. A failed install leaves the active release intact. App updates leave the art cache and IndexedDB profiles alone.
+
+Under **Offline**, check storage usage and request persistent storage. Browsers can deny the request or clear data. Use **Portable profile backup** to download one profile at a time before changing origins, clearing storage or moving devices. Backups are unencrypted. Store them privately. They include the saved games, decks, campaigns and Endeavor progress in the profile, excluding artwork and browser preferences. Restore the JSON file into a new profile name. The importer checks integrity and loads the snapshot in a separate worker before saving it. Keep the original file until you have checked the restored games. There is no automatic cloud sync.
+
+### Verify the web build
+
+```sh
+npx playwright install --with-deps chromium firefox webkit
+node experiments/wasm/board-smoke.mjs --web
+node experiments/wasm/board-smoke.mjs --web --firefox
+node experiments/wasm/board-smoke.mjs --web --webkit
+```
+
+Every browser test starts a temporary local server, plays a game, verifies profiles and Endeavor, stops the server and opens the saved game offline. Chromium also checks installation eligibility, backup integrity, cache repair and switching versions between sessions.
