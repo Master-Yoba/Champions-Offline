@@ -5,6 +5,13 @@
 [![Total downloads](https://img.shields.io/github/downloads/Master-Yoba/Champions-Offline/total?color=0d9488)](https://github.com/Master-Yoba/Champions-Offline/releases)
 [![GitHub stars](https://img.shields.io/github/stars/Master-Yoba/Champions-Offline?style=flat&color=eab308)](https://github.com/Master-Yoba/Champions-Offline/stargazers)
 
+[![Windows](https://img.shields.io/badge/Windows-0969da)](#choose-a-download)
+[![macOS](https://img.shields.io/badge/macOS-343a40)](#choose-a-download)
+[![Linux](https://img.shields.io/badge/Linux-985100)](#choose-a-download)
+[![Android](https://img.shields.io/badge/Android-147a50)](#choose-a-download)
+[![iOS + iPadOS](https://img.shields.io/badge/iOS%20%2B%20iPadOS-484f58)](#choose-a-download)
+[![Web / PWA](https://img.shields.io/badge/Web%20%2F%20PWA-6741b5)](#choose-a-download)
+
 A local, offline way to play *Marvel Champions: The Card Game* solo or multi-handed (2–4 heroes at one screen) in your browser. A C# rules engine runs locally on your machine with automatic saves, 32-step undo, local profiles, deck builder, game history, Classic and Arena table layouts, and villain-phase playback.
 
 **Playable content:** 37 heroes from Core through Mutant Genesis (2,238 supported cards), 33 scenarios (Standard & Expert I/II), 58 modular sets, and 5 full campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, and Mutant Genesis). See [docs/supported-content.md](docs/supported-content.md).
