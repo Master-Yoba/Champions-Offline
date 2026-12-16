@@ -402,5 +402,20 @@ static class MorlockChecks
             Kit.Check(missing.Count==0,"missing "+string.Join(", ",missing));
             return Task.CompletedTask;
         }));
+        tests.Add(("C17.10 Hidden in the Clutter triggers once with Retaliate, and I'll Take That skips Permanent upgrades", () =>
+        {
+            var s=k.Start(k.Setup("black-panther","on-the-run"),7,hero:true);
+            var clutter=k.Put(s,"40106",Zone.Attachments);
+            s.Cards[clutter].AttachedTo=s.Villain.CardId;
+            s=k.Settle(Run(s,new Effect(EffectKind.Damage,s.Player.IdentityId,s.Villain.CardId,3,Detail:"attack")));
+            Kit.Check(s.Cards[clutter].Zone==Zone.EncounterDiscard && s.Phase==Phase.Player,"Clutter resolves once without looping on Retaliate");
+
+            s=k.Start(k.Setup("spectrum","mister-sinister") with {Modules=["telepathy"]},7,hero:true);
+            var drop=k.Put(s,"01092",Zone.Upgrades);
+            var card=k.Put(s,"40158",Zone.EncounterDeck);
+            s=k.Settle(e.RevealEncounter(s,card));
+            Kit.Check(s.Cards[drop].Zone==Zone.PlayerDiscard,"I'll Take That skips 0-cost Permanent upgrades");
+            return Task.CompletedTask;
+        }));
     }
 }

@@ -187,7 +187,7 @@ Clash of the Titans) is decided by the player acting, at the same screen (decisi
 
 ## Not supported yet
 
-Other heroes and scenarios beyond MC40, modular sets beyond the 77 supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Standard III and Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the five supported boxes (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives and Mutant Genesis), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
+Other heroes and scenarios beyond MC40, modular sets beyond the 77 supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Standard III and Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the seven supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania and NeXt Evolution), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
 
 ## Known differences from the live game
 

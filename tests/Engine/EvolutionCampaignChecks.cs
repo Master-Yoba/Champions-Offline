@@ -145,5 +145,21 @@ static class EvolutionCampaignChecks
                 Kit.Check(result.Passed,$"{chapter.Scenario} {players} seats: {result.Failure}");
             }
         });
+        Test("Malice discards cross-seat upgrades attached to a possessed ally",()=>
+        {
+            var setup=k.Setup("spider-man","rhino") with {Seats=[new("cable","cable-leadership")]};
+            var s=e.Create("malice-multiplayer",5,setup:setup);
+            while (s.Phase==Phase.Mulligan) s=k.Settle(k.Apply(s,new(CommandKind.Mulligan,s.Player.Id,CardIds:[])));
+            s=k.Settle(k.Apply(s,new(CommandKind.ChangeForm,s.Player.Id)));
+            var ally=k.Put(s,"01002",Zone.Allies);
+            s.CurrentPlayer=1;
+            var sidearm=k.Put(s,"40030",Zone.Upgrades);
+            s.Cards[sidearm].AttachedTo=ally;
+            s.CurrentPlayer=0;
+            var malice=k.Put(s,"40199",Zone.Minions);
+            s.Cards[malice].Damage=3;
+            s=k.Settle(k.Apply(s,new(CommandKind.Attack,s.Player.Id,TargetId:malice)));
+            Kit.Check(s.Cards[ally].Zone==Zone.Minions && s.Cards[sidearm].Zone==Zone.PlayerDiscard,"cross-seat upgrade discarded");
+        });
     }
 }

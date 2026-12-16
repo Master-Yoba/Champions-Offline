@@ -29,7 +29,7 @@ internal sealed class PowerAttachment : CardScript
         if (s.Cards[id].DefinitionId!="40153" || s.Cards[id].AttachedTo!=target) return false;
         if (!s.Cards.ContainsKey(source)) return true;
         return !e.HasTrait(s,source,"Aerial") && !e.HasKeyword(s,source,Keyword.Ranged) &&
-            (e.Definition(s,source).Type!="event" || !e.HasTrait(s,s.Player.IdentityId,"Aerial"));
+            (e.Definition(s,source).Type=="ally" || !e.HasTrait(s,s.Player.IdentityId,"Aerial"));
     }
     public override int AttackDamageReduction(GameEngine e, GameState s, string id, string target) =>
         s.Cards[id].DefinitionId=="40156" && s.Cards[id].AttachedTo==target ? 1 : 0;
@@ -76,8 +76,8 @@ internal sealed class PowerTreachery : CardScript
                 break;
             case "40158":
                 int order = e.HasTrait(s,v,"Psionic") ? -1 : 1;
-                var options = s.Zones[Zone.Upgrades].Where(c=>Controls(s,c)).GroupBy(c=>e.Definition(s,c).Cost)
-                    .OrderBy(g=>order*g.Key).FirstOrDefault()?.Where(c=>e.CanLeavePlay(s,c))
+                var options = s.Zones[Zone.Upgrades].Where(c=>Controls(s,c)&&e.CanLeavePlay(s,c)).GroupBy(c=>e.Definition(s,c).Cost)
+                    .OrderBy(g=>order*g.Key).FirstOrDefault()?
                     .Select(c=>(c,e.TargetName(s,c),new List<Effect>{ new(EffectKind.Discard,id,c) })).ToList();
                 if (options is {Count:>0}) e.Pause(s,id,"Choose an upgrade to discard.",options);
                 else s.Cards[id].Counters["surge"]=1;

@@ -130,7 +130,7 @@ internal sealed class Disguise : CardScript
         if (ev.Kind==EventKind.DamageWouldBeDealt && ev.TargetId==s.Cards[id].AttachedTo && ev.Amount>0 &&
             ev.SourceId is {} source && s.Cards.TryGetValue(source,out var card) && card.OwnerId!="encounter")
             yield return new(id,AbilityType.ForcedInterrupt,Replaces:true,Resolve:()=>
-                e.Prepend(s,new Effect(EffectKind.Chosen,id,source,ev.Amount,Detail:"redirect")));
+                e.Prepend(s,new Effect(EffectKind.Chosen,id,source,ev.Amount,Detail:"redirect",Optional:ev.Attack)));
     }
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)
     {
@@ -152,7 +152,7 @@ internal sealed class Disguise : CardScript
             if (need<=0)
             {
                 e.Discard(s,id);
-                e.Prepend(s,new Effect(EffectKind.Damage,source,s.Villain.CardId,amount,Detail:"damage"));
+                e.DealResolvedVillainDamage(s,source,s.Villain,amount,effect.Optional);
                 return;
             }
         }

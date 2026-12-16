@@ -163,5 +163,46 @@ static class DominoChecks
             Kit.Check(again.Accepted && again.State.Random.State == first.State.Random.State &&
                 again.State.Zones[Zone.PlayerDeck].SequenceEqual(first.State.Zones[Zone.PlayerDeck]), "replay");
         }));
+
+        Test("Painted Lady does not self-trigger from discard, Lucky and Good defends, Good Workout respects Guard, and empty decks gate luck abilities", () =>
+        {
+            var s = Start(hero: true);
+            var lady = k.Top(s, Zone.PlayerDeck, "40045");
+            var ally = k.Put(s, "40038", Zone.Allies);
+            s = k.Settle(Use(s, ally));
+            Kit.Check(s.Cards[lady].Zone == Zone.PlayerDiscard && s.Cards[lady].AttachedTo is null, "Painted Lady stays in discard");
+
+            s = Start(hero: true);
+            var lucky = k.Put(s, "40047", Zone.Upgrades);
+            k.Top(s, Zone.EncounterDeck, "01105");
+            foreach (var c in s.Zones[Zone.Hand].ToArray()) Operations.Move(s, c, Zone.PlayerDeck);
+            s = k.Apply(s, new(CommandKind.EndTurn, s.Player.Id));
+            if (s.Phase == Phase.Discard) s = k.Apply(s, new(CommandKind.ConfirmDiscard, s.Player.Id, CardIds: []));
+            while (s.Phase == Phase.VillainBoundary || s.Acknowledgment is not null)
+                s = k.Apply(s, new(CommandKind.Acknowledge, s.Player.Id, DecisionId: s.Acknowledgment?.Id));
+            s = k.Apply(s, new(CommandKind.Defend, s.Player.Id, TargetId: "none", DecisionId: s.Activation!.Id));
+            Kit.Check(e.InterruptOptions(s).Contains(lucky), "Lucky and Good offered");
+            s = k.Apply(s, new(CommandKind.Interrupt, s.Player.Id, lucky, DecisionId: s.Window!.Id));
+            Kit.Check(s.Activation?.DefenderId == s.Player.IdentityId, "Lucky and Good marks Domino as defending");
+
+            s = Start(hero: true);
+            var guard = k.Put(s, "01101", Zone.Minions);
+            s.Cards[guard].Status.Tough = 1;
+            var workout = k.Put(s, "40040", Zone.Hand);
+            var pay = k.Put(s, "40043", Zone.Hand);
+            k.Top(s, Zone.PlayerDeck, "01088");
+            var villainHp = s.Villain.Health;
+            s = k.Apply(s, new(CommandKind.InitiatePlay, s.Player.Id, workout));
+            s = k.Settle(k.Apply(s, new(CommandKind.PlayCard, s.Player.Id, workout, guard, CardIds: [pay])));
+            Kit.Check(s.Zones[Zone.Minions].Contains(guard) && s.Cards[guard].Damage == 2 && s.Villain.Health == villainHp, "Good Workout bonus damage respects Guard");
+
+            s = Start(hero: true);
+            var field = k.Put(s, "40049", Zone.Upgrades);
+            var bear = k.Put(s, "40056", Zone.Allies);
+            foreach (var c in s.Zones[Zone.PlayerDeck].ToArray()) Operations.Move(s, c, Zone.PlayerDiscard);
+            Kit.Check(!e.CanUseAbility(s, bear), "Atlas Bear requires a non-empty deck");
+            s = k.Apply(s, new(CommandKind.Attack, s.Player.Id, TargetId: s.Villain.CardId));
+            Kit.Check(s.Window is null || !e.InterruptOptions(s).Contains(field), "Probability Field requires a non-empty deck");
+        });
     }
 }

@@ -477,6 +477,15 @@ public sealed partial class GameEngine
             DefeatMinion(s,target,source,identityDefeat,replacementChecked:true,attack:fromAttack);
         }
     }
+    internal void DealResolvedVillainDamage(GameState s, string source, EnemyState villain, int amount, bool fromAttack = false)
+    {
+        var target = villain.CardId;
+        var dealt = Damage(villain, amount);
+        if (dealt > 0) Script(s, target).TookDamage(this, s, target, dealt);
+        Emit(s, "Damage", $"{TargetName(s, target)} took {dealt} damage. {villain.Health} health remaining.", source, target, dealt);
+        if (dealt > 0) QueueTriggers(s, CollectTriggers(s, new(EventKind.EnemyDamaged, source, target, dealt, Attack: fromAttack, Dealt: amount, Against: fromAttack)), prepend: true);
+        if (villain.Health == 0) AdvanceVillain(s, villain, source, fromAttack);
+    }
     private bool ReplaceMinionDeparture(GameState s,string target)=>s.Zones[Zone.Attachments].ToArray()
         .Any(a=>s.Cards[a].AttachedTo==target && Script(s,a).ReplacesMinionDeparture(this,s,a,target));
     private bool MinionDefeatReplaced(GameState s,string target,string source)=>

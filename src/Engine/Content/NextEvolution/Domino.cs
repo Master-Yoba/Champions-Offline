@@ -95,7 +95,7 @@ internal sealed class PaintedLady : CardScript
     public override bool RespondsFromDiscard => true;
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
     {
-        if (ev.Kind == EventKind.DeckDiscard && ev.SourceId is {} card && s.Zones[Zone.PlayerDiscard].Contains(card) && Held(s, id).Count() < 3)
+        if (ev.Kind == EventKind.DeckDiscard && s.Zones[Zone.Supports].Contains(id) && ev.SourceId is {} card && s.Zones[Zone.PlayerDiscard].Contains(card) && Held(s, id).Count() < 3)
             yield return new(id, AbilityType.Response, Offer: ("The Painted Lady", "store", "Attach " + e.Definition(s, card).Name + " facedown"),
                 Effects: [new(EffectKind.Chosen, id, card, Detail: "store")]);
     }
@@ -153,7 +153,7 @@ internal sealed class GoodWorkout : CoreSet.AttackEvent
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)
     {
         foreach (var _ in Luck.Discard(e, s))
-            s.Queue.Add(new(EffectKind.Target, effect.SourceId, Amount: 1, Detail: "damage"));
+            s.Queue.Add(new(EffectKind.Target, effect.SourceId, Amount: 1, Detail: "attack"));
     }
 }
 
@@ -218,7 +218,7 @@ internal sealed class DominosPistol : CardScript
             if (Wasp.Sting.Stunned(s, effect.SourceId)) return;
             s.Queue.Add(new(EffectKind.Chosen, effect.SourceId, effect.TargetId, n, Detail: "attack"));
         }
-        else e.OpenAfterWindow(s, WindowKind.AbilityAttack, effect.SourceId, effect.TargetId!, amount: effect.Amount);
+        else UpgradeAttack.Attack(e, s, effect.SourceId, effect.TargetId!, effect.Amount);
     }
 }
 
@@ -231,6 +231,7 @@ internal sealed class LuckyAndGood : CardScript
     public override bool ResolveWindowAbility(GameEngine e, GameState s, string id, InterruptWindow w)
     {
         Exhaust(s, id);
+        if (s.Activation is { DefenderId: null } a) a.TargetId = a.DefenderId = s.Player.IdentityId;
         w.Amount = 0;
         s.Cards[w.SourceId].Counters["boost:cancelled"] = 1;
         s.Cards[w.SourceId].Counters["boost:ability-cancelled"] = 1;
@@ -260,7 +261,8 @@ internal sealed class LuckyBreak : CardScript
 internal sealed class ProbabilityField : CardScript
 {
     public override bool WindowAbilityEligible(GameEngine e, GameState s, string id, InterruptWindow w) =>
-        w.Kind == WindowKind.BasicPower || w.Kind == WindowKind.HeroDefending && s.Activation?.DefenderId == s.Player.IdentityId;
+        s.Zones[Zone.PlayerDeck].Count > 0 &&
+        (w.Kind == WindowKind.BasicPower || w.Kind == WindowKind.HeroDefending && s.Activation?.DefenderId == s.Player.IdentityId);
     public override bool ResolveWindowAbility(GameEngine e, GameState s, string id, InterruptWindow w)
     {
         var n = Luck.Discard(e, s).Count;

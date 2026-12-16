@@ -166,7 +166,7 @@ internal sealed class Hide : CardScript
     public override void WhenRevealed(GameEngine e, GameState s, string id) => Tough(e, s, id);
     public override void OnBoostRevealed(GameEngine e, GameState s, string id, Activation a)
     {
-        if (e.TakeEncounter(s, Zone.Boost) is {} next) a.BoostIds.Add(next);
+        if (a.EnemyId == s.Villain.CardId && e.TakeEncounter(s, Zone.Boost) is {} next) a.BoostIds.Add(next);
         e.Prepend(s, new Effect(EffectKind.Chosen, id));
     }
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)

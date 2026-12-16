@@ -88,13 +88,19 @@ internal sealed class PowerOfTheMind : CardScript
 // An upgrade in play attacks an enemy without acquiring an attachment target when played.
 internal static class UpgradeAttack
 {
+    internal static void Attack(GameEngine e, GameState s, string id, string target, int damage)
+    {
+        e.OpenAfterWindow(s, WindowKind.AbilityAttack, id, target, amount: damage);
+        if (s.Window is null) e.Prepend(s, new Effect(EffectKind.Damage, id, target, damage, Detail: "attack"));
+    }
     internal static void Resolve(GameEngine e, GameState s, string id, int damage)
     {
         if (Wasp.Sting.Stunned(s, id)) return;
         var targets = e.EnemyTargets(s, true);
-        if (targets.Count == 1) e.QueueTarget(s, id, EffectKind.Damage, damage, "attack", targets[0]);
+        if (targets.Count == 0) return;
+        if (targets.Count == 1) Attack(e, s, id, targets[0], damage);
         else e.Pause(s, id, e.TargetName(s, id) + ": choose a target.", targets.Select(target =>
-            (target, e.TargetName(s, target), new List<Effect> { new(EffectKind.Damage, id, target, damage, Detail: "attack") })).ToList());
+            (target, e.TargetName(s, target), new List<Effect> { new(EffectKind.Chosen, id, target, damage, Detail: "ability-attack") })).ToList());
     }
 }
 
@@ -111,6 +117,7 @@ internal sealed class Psimitar : CardScript
     }
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)
     {
+        if (effect.Detail == "ability-attack") { UpgradeAttack.Attack(e, s, effect.SourceId, effect.TargetId!, effect.Amount); return; }
         Exhaust(s, effect.SourceId);
         UpgradeAttack.Resolve(e, s, effect.SourceId, 2);
     }

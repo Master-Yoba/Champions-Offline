@@ -76,7 +76,8 @@ internal sealed class TeamInvestigation : CardScript
 internal sealed class AtlasBear : CardScript
 {
     public override bool CanUseAbility(GameEngine e, GameState s, string id) =>
-        s.Zones[Zone.Allies].Contains(id) && s.Cards[id].Ready;
+        s.Zones[Zone.Allies].Contains(id) && s.Cards[id].Ready &&
+        GameEngine.AreaPlayers(s).Any(p => s.ZonesOf(s.Players.IndexOf(p))[Zone.PlayerDeck].Count > 0);
     public override void UseAbility(GameEngine e, GameState s, string id, string? target) =>
         e.Pause(s, id, "Atlas Bear: choose a player deck.", GameEngine.AreaPlayers(s)
             .Where(p => s.ZonesOf(s.Players.IndexOf(p))[Zone.PlayerDeck].Count > 0)

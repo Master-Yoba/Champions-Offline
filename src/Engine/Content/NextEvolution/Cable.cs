@@ -227,6 +227,10 @@ internal sealed class PlasmaRifle : CardScript
         Exhaust(s, id);
         UpgradeAttack.Resolve(e, s, id, Math.Min(4, e.VictorySchemes(s)));
     }
+    public override void HandleEffect(GameEngine e, GameState s, Effect effect)
+    {
+        if (effect.Detail == "ability-attack") UpgradeAttack.Attack(e, s, effect.SourceId, effect.TargetId!, effect.Amount);
+    }
 }
 
 [Card("40012")]

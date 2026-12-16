@@ -9,7 +9,7 @@ internal sealed class ExtremeMeasures : CardScript
         stat==Stat.HandSize && target==s.Player.IdentityId && s.Cards[source].DefinitionId=="40181" && GameEngine.EngagedWithYou(s,source) ? 1 : 0;
     public override int ReduceAttackFrom(GameEngine e, GameState s, string id, string source) =>
         s.Cards[id].DefinitionId=="40182" && !e.HasTrait(s,source,"Tiny") &&
-            (e.Definition(s,source).Type!="event" || !e.HasTrait(s,s.Player.IdentityId,"Tiny")) ? 1 : 0;
+            (e.Definition(s,source).Type=="ally" || !e.HasTrait(s,s.Player.IdentityId,"Tiny")) ? 1 : 0;
     public override void OnMinionEntered(GameEngine e, GameState s, string id, bool deferQuickstrike)
     {
         switch (s.Cards[id].DefinitionId)

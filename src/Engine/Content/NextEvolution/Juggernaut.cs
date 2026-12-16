@@ -174,10 +174,10 @@ internal sealed class Rampage : CardScript
                 if (s.Cards[id].DefinitionId=="40126") choices.Add(("momentum","Place a momentum counter",[new(EffectKind.Chosen,id)]));
                 else
                 {
-                    var top = s.Zones[Zone.Supports].Concat(s.Zones[Zone.Upgrades]).Where(c=>Controls(s,c))
+                    var top = s.Zones[Zone.Supports].Concat(s.Zones[Zone.Upgrades]).Where(c=>Controls(s,c)&&e.CanLeavePlay(s,c))
                         .GroupBy(c=>e.Definition(s,c).Cost).OrderByDescending(g=>g.Key).FirstOrDefault();
                     if (top != null)
-                        foreach (var c in top.Where(c=>e.CanLeavePlay(s,c)))
+                        foreach (var c in top)
                             choices.Add((c,"Discard "+e.Definition(s,c).Name,[new(EffectKind.Discard,id,c)]));
                 }
                 break;

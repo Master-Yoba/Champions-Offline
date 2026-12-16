@@ -101,7 +101,7 @@ internal sealed class HiddenInTheClutter : CardScript
             yield return new(id,AbilityType.ForcedInterrupt,Replaces:true,Resolve:()=>
             {
                 s.Cards[id].Damage += ev.Amount;
-                if (s.Cards[id].Damage >= 3)
+                if (s.Cards[id].Damage >= 3 && s.Cards[id].Counters.TryAdd("triggered", 1))
                     e.Prepend(s,new Effect(EffectKind.Activate,ev.TargetId!,Detail:"attack"),new Effect(EffectKind.Chosen,id));
             });
     }

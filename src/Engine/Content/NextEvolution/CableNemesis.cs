@@ -20,15 +20,15 @@ internal sealed class BackToTheFuture : CardScript
     public override bool ThreatRemovalBlocked(GameEngine e, GameState s, string id) => !IsCable(s, s.Player);
     public override bool BlocksOtherSchemesThreatRemoval(GameEngine e, GameState s, string id, string other) => IsCable(s, s.Player);
 
-    static bool Restricted(GameState s, string target)
+    static bool Restricted(GameState s, PlayerState player, string target)
     {
         var engaged = s.Zones[Zone.Minions].Contains(target) && IsCable(s, GameEngine.EngagedPlayer(s, target));
-        return IsCable(s, s.Player) != engaged;
+        return IsCable(s, player) != engaged;
     }
-    public override bool PreventsAttack(GameEngine e, GameState s, string source, string target) => Restricted(s, target);
+    public override bool PreventsAttack(GameEngine e, GameState s, string source, string target) => Restricted(s, s.Player, target);
     public override bool BlocksDamageFrom(GameEngine e, GameState s, string id, string source, string target) =>
         (GameEngine.IsVillain(s, target) || s.Zones[Zone.Minions].Contains(target)) &&
-        s.Cards.TryGetValue(source, out var c) && (c.ControllerId ?? c.OwnerId) == s.Player.Id && Restricted(s, target);
+        s.Cards.TryGetValue(source, out var c) && PlayerIndex(s, c.ControllerId ?? c.OwnerId) is {} seat && Restricted(s, s.Players[seat], target);
 }
 
 [Card("40034")]

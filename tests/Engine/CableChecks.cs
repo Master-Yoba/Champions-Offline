@@ -183,5 +183,21 @@ static class CableChecks
             s = k.Settle(k.Apply(s, new(CommandKind.PlayCard, s.Player.Id, scan, s.MainScheme.CardId, CardIds: [resource])));
             Kit.Check(s.MainScheme.Threat == 3 && s.Cards[stryfe].Damage == 1, "canceled Psionic event");
         });
+
+        Test("Plasma Rifle opens AbilityAttack so Sharpshooter can boost its ranged attack", () =>
+        {
+            var s = k.Start(k.Setup("cable", "rhino"), 7, hero: true);
+            k.Put(s, "40006", Zone.VictoryDisplay);
+            var rifle = k.Put(s, "40011", Zone.Upgrades);
+            var sharp = k.Put(s, "40064", Zone.Upgrades);
+            var energy = k.Put(s, "01088", Zone.Hand);
+            k.Top(s, Zone.PlayerDeck, "40028");
+            var before = s.Villain.Health;
+            s = k.Apply(s, new(CommandKind.UseAbility, s.Player.Id, rifle));
+            s = k.Apply(s, new(CommandKind.PlayCard, s.Player.Id, rifle, CardIds: [energy]));
+            Kit.Check(s.Window?.Kind == WindowKind.AbilityAttack && e.InterruptOptions(s).Contains(sharp), "Sharpshooter offered on Plasma Rifle");
+            s = k.Settle(k.Apply(s, new(CommandKind.Interrupt, s.Player.Id, sharp, DecisionId: s.Window!.Id)));
+            Kit.Check(s.Villain.Health == before - 2, "Plasma Rifle base 1 + Sharpshooter 1");
+        });
     }
 }
