@@ -187,6 +187,7 @@ public sealed partial class EngineProjection(GameEngine engine)
             WindowKind.PreparationResolved=>$"Resolved {Name(w.SourceId)}.",
             WindowKind.Surge=>$"{Name(w.SourceId)} surges.",
             WindowKind.AllyPlayed=>$"Played {Name(w.SourceId)}.",
+            WindowKind.BasicPower when w.Detail=="recovery"=>$"{Name(w.SourceId)} recovers {w.Amount} hit points.",
             WindowKind.BasicPower=>$"{Name(s.Player.IdentityId)} {(w.Detail=="attack"?"attacks":"thwarts")} {Name(w.TargetId)} for {w.Amount}.",
             WindowKind.BoostCounted=>$"Counting the boost icons on {Name(w.SourceId)}: {w.Amount}.",
             WindowKind.SchemeCleared=>$"All threat removed from {Name(w.TargetId)}.",

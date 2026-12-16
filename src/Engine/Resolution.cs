@@ -248,8 +248,17 @@ public sealed partial class GameEngine
                     if(e.Detail=="surveillance")SpendCounter(s,e.SourceId,"snoop");
                     RemoveSchemeThreat(s,e.TargetId!,e.Amount+s.Cards[e.SourceId].Counters.GetValueOrDefault("event:threat"),e.SourceId,thwart:e.Detail==Thwarting);break;
                 case EffectKind.BasicRecovery:
-                    if(e.Cards!.All(c=>s.Zones[Zone.Attachments].Contains(c)))Heal(s,e.SourceId,Value(s,e.SourceId,Stat.Recovery));
-                    QueueTriggers(s,CollectTriggers(s,new(EventKind.Recovered,e.SourceId)),prepend:true);break;
+                    // An accepted replacement may already have removed the attachment instead of healing.
+                    if (e.Cards!.Any(c => !s.Zones[Zone.Attachments].Contains(c)))
+                    {
+                        QueueTriggers(s, CollectTriggers(s, new(EventKind.Recovered, e.SourceId)), prepend: true);
+                        break;
+                    }
+                    var recovery = new InterruptWindow { Kind = WindowKind.BasicPower, Detail = "recovery",
+                        SourceId = e.SourceId, TargetId = e.SourceId, Amount = Value(s, e.SourceId, Stat.Recovery) };
+                    if (Options(s, recovery).Count > 0) { recovery.Id = NextId(s); s.Window = recovery; }
+                    else FinishRecovery(s, recovery);
+                    break;
                 case EffectKind.Heal:Heal(s,e.TargetId!,e.Amount);break;
                 case EffectKind.Stun:
                     Require(EnemyTargets(s).Contains(e.TargetId!),"Enemy is no longer in play");

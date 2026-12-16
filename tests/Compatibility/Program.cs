@@ -56,6 +56,18 @@ JsonElement Player(JsonElement wire)=>wire.GetProperty("players").EnumerateObjec
         ChoiceId: pending.Options.Single(o => o.Value == purge).Id));
     Assert(Check().GetProperty("sideSchemes")[0].GetProperty("uniqueId").GetString() == guards &&
         Check().GetProperty("victoryDisplayCount").GetInt32() == 0, "Excess scheme granted Victory");
+
+    state = engine.Create("contract-recovery", 7, setup: engine.Catalog.FirstSetup((identity, _) => identity == "domino", "rhino")!);
+    Apply(new(CommandKind.Mulligan, state.Player.Id, CardIds: []));
+    state.Player.Health = 1;
+    var field = Put("40049", Zone.Upgrades);
+    Apply(new(CommandKind.Recover, state.Player.Id));
+    state = engine.Restore(engine.Checkpoint(state));
+    var recovery = Check().GetProperty("pendingDecision");
+    Assert(recovery.GetProperty("prompt").GetString()!.Contains("recovers") &&
+        recovery.GetProperty("interruptOptions")[0].GetProperty("sourceCardUniqueId").GetString() == field,
+        "Recovery interrupt must identify the basic power and Probability Field");
+    Apply(new(CommandKind.Interrupt, state.Player.Id, field, DecisionId: state.Window!.Id));
 }
 Reset("01008");var heli=Put("01092",Zone.Supports);Apply(new(CommandKind.UseAbility,state.Player.Id,heli,AbilityIndex:0));
 var shooter=state.Zones[Zone.Hand][0];Apply(new(CommandKind.InitiatePlay,state.Player.Id,shooter));

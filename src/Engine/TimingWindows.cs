@@ -173,6 +173,12 @@ public sealed partial class GameEngine
     {
         if(s.Window is {} w&&(w.Cancelled||(w.Kind is WindowKind.VillainScheme or WindowKind.ThreatPlacement)&&w.Amount==0&&!w.AllowZeroThreat||InterruptOptions(s).Count==0&&!AskNextSeat(s)))FinishWindow(s);
     }
+    private void FinishRecovery(GameState s, InterruptWindow w)
+    {
+        Heal(s, w.SourceId, w.Amount);
+        QueueTriggers(s, CollectTriggers(s, new(EventKind.Recovered, w.SourceId)), prepend: true);
+    }
+
     internal void FinishWindow(GameState s)
     {
         var w=s.Window!;s.Window=null;
@@ -202,6 +208,7 @@ public sealed partial class GameEngine
                 if(EnemyTargets(s,true).Contains(w.TargetId))
                     Prepend(s,new Effect(EffectKind.Damage,w.SourceId,w.TargetId,w.Amount,Detail:w.Overkill?"attack-overkill":"attack"));
                 break;
+            case WindowKind.BasicPower when w.Detail == "recovery": FinishRecovery(s, w); break;
             case WindowKind.BasicPower:s.Queue.InsertRange(0,BasicPowerEffects(s,w).Concat(w.After));break;
             case WindowKind.BoostCounted:s.Queue.InsertRange(0,w.After);break;
             case WindowKind.EnemyActivating:s.Queue.InsertRange(0,w.After);break;

@@ -154,6 +154,23 @@ static class CableChecks
             }
         });
 
+        Test("Psimitar attacks a chosen enemy after a Psionic event", () =>
+        {
+            var s = k.Start(k.Setup("cable", "rhino"), 7, hero: true);
+            var weapon = k.Put(s, "40029", Zone.Upgrades);
+            var minion = k.Put(s, "01103", Zone.Minions);
+            var scan = k.Put(s, "40003", Zone.Hand);
+            var resource = k.Put(s, "40028", Zone.Hand);
+            s.MainScheme.Threat = 3;
+            var before = s.Villain.Health;
+            s = k.Apply(s, new(CommandKind.InitiatePlay, s.Player.Id, scan));
+            s = k.Apply(s, new(CommandKind.PlayCard, s.Player.Id, scan, s.MainScheme.CardId, CardIds: [resource]));
+            s = k.Choose(s, "attack");
+            Kit.Check(s.Decision?.Options.Count == 2 && s.Decision.Options.Any(o => o.Value == minion), "enemy choices");
+            s = k.Settle(k.Choose(e.Restore(e.Checkpoint(s)), s.Villain.CardId));
+            Kit.Check(s.Villain.Health == before - 2 && !s.Cards[weapon].Ready, "chosen enemy takes damage");
+        });
+
         Test("Psionic resources double for Mind Scan, and Stryfe cancels its effect", () =>
         {
             var s = k.Start(k.Setup("cable", "rhino"), 7, hero: true);

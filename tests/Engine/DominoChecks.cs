@@ -92,6 +92,46 @@ static class DominoChecks
             Kit.Check(s.Cards[side].Counters["threat"] == 2 && s.Cards[theirs].Zone == Zone.PlayerDiscard, "shared cost and scaled removal");
         });
 
+        Test("A paid Plasma Rifle triggers Feedback only on resolution", () =>
+        {
+            var s = k.Start(k.Setup("cable", "rhino"), 7, hero: true);
+            var rifle = k.Put(s, "40011", Zone.Upgrades);
+            var feedback = k.Put(s, "40069", Zone.Attachments);
+            s.Cards[feedback].AttachedTo = s.Player.IdentityId;
+            k.Put(s, "40054", Zone.VictoryDisplay);
+            var energy = k.Put(s, "01088", Zone.Hand);
+            var before = s.Player.Health;
+            var villain = s.Villain.Health;
+            s = Use(s, rifle);
+            Kit.Check(s.Payment != null && s.Player.Health == before, "opening payment");
+            s = k.Apply(s, new(CommandKind.CancelPayment, s.Player.Id));
+            Kit.Check(s.Player.Health == before && s.Cards[rifle].Ready, "cancelled payment");
+            s = e.Restore(e.Checkpoint(Use(s, rifle)));
+            s = k.Apply(s, new(CommandKind.PlayCard, s.Player.Id, rifle, CardIds: [energy]));
+            if (s.Decision != null) Kit.Check(s.Player.Health == before, "target still pending");
+            s = k.Settle(s);
+            Kit.Check(s.Villain.Health == villain - 1 && !s.Cards[rifle].Ready, "paid attack");
+            Kit.Check(s.Player.Health == before - 1, "Feedback damages Cable exactly once");
+        });
+
+        Test("Probability Field boosts Neena's recovery only when used", () =>
+        {
+            var s = Start(false);
+            s.Player.Health = 1;
+            var rec = e.Value(s, s.Player.IdentityId, Stat.Recovery);
+            var field = k.Put(s, "40049", Zone.Upgrades);
+            var top = k.Top(s, Zone.PlayerDeck, "01088");
+            s = k.Apply(s, new(CommandKind.Recover, s.Player.Id));
+            Kit.Check(e.InterruptOptions(s).Contains(field) && s.Player.Health == 1, "recovery interrupt");
+            var checkpoint = e.Checkpoint(s);
+            var pass = k.Settle(e.Restore(checkpoint));
+            Kit.Check(pass.Player.Health == 1 + rec && pass.Zones[Zone.PlayerDeck][0] == top, "pass without discard");
+            GameState Boost(GameState g) => k.Settle(k.Apply(g, new(CommandKind.Interrupt, g.Player.Id, field, DecisionId: g.Window!.Id)));
+            var boosted = Boost(s);
+            Kit.Check(boosted.Player.Health == 1 + rec + 2 && boosted.Zones[Zone.PlayerDiscard].Contains(top), "two printed icons");
+            Kit.Check(e.Checkpoint(boosted) == e.Checkpoint(Boost(e.Restore(checkpoint))), "replay recovery");
+        });
+
         Test("Topaz attaches Feedback and it damages Domino only after her swap", () =>
         {
             var s = Start();

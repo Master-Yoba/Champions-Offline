@@ -225,7 +225,7 @@ internal sealed class PlasmaRifle : CardScript
     public override void ResolvePaidAbility(GameEngine e, GameState s, string id)
     {
         Exhaust(s, id);
-        if (!Wasp.Sting.Stunned(s, id)) e.QueueTarget(s, id, EffectKind.Damage, Math.Min(4, e.VictorySchemes(s)), "attack");
+        UpgradeAttack.Resolve(e, s, id, Math.Min(4, e.VictorySchemes(s)));
     }
 }
 

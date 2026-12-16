@@ -85,6 +85,19 @@ internal sealed class PowerOfTheMind : CardScript
         e.HasTrait(s, payingFor, "Psionic") ? 2 : 1;
 }
 
+// An upgrade in play attacks an enemy without acquiring an attachment target when played.
+internal static class UpgradeAttack
+{
+    internal static void Resolve(GameEngine e, GameState s, string id, int damage)
+    {
+        if (Wasp.Sting.Stunned(s, id)) return;
+        var targets = e.EnemyTargets(s, true);
+        if (targets.Count == 1) e.QueueTarget(s, id, EffectKind.Damage, damage, "attack", targets[0]);
+        else e.Pause(s, id, e.TargetName(s, id) + ": choose a target.", targets.Select(target =>
+            (target, e.TargetName(s, target), new List<Effect> { new(EffectKind.Damage, id, target, damage, Detail: "attack") })).ToList());
+    }
+}
+
 [Card("40029")]
 internal sealed class Psimitar : CardScript
 {
@@ -99,7 +112,7 @@ internal sealed class Psimitar : CardScript
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)
     {
         Exhaust(s, effect.SourceId);
-        if (!Wasp.Sting.Stunned(s, effect.SourceId)) e.QueueTarget(s, effect.SourceId, EffectKind.Damage, 2, "attack");
+        UpgradeAttack.Resolve(e, s, effect.SourceId, 2);
     }
 }
 
