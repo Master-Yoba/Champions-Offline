@@ -394,7 +394,7 @@ static class OpenQuestionsChecks
         });
         Test("Excess: Moment of Triumph heals the excess damage dealt, counted before a reduction (FFG ruling, August 3, 2026; user's decision, 2026-10-22)",()=>
         {
-            var s=k.Start(k.Setup("ant-man","rhino"),7,true);k.ClearHand(s);s.Player.Health=s.Player.MaxHealth-5;s.Cards[s.Player.IdentityId].Ready=true;
+            var s=k.Start(k.Setup("captain-america","rhino"),7,true);k.ClearHand(s);s.Player.Health=s.Player.MaxHealth-5;s.Cards[s.Player.IdentityId].Ready=true;
             var minion=New(s,"01103",Zone.Minions);s.Cards[minion].Status=new();var shield=New(s,"14027",Zone.Attachments);s.Cards[shield].AttachedTo=minion;
             var atk=e.Value(s,s.Player.IdentityId,Stat.Attack);s.Cards[minion].Damage=e.HitPoints(s,minion)-1;New(s,"12030",Zone.Hand);
             s=k.Settle(k.Apply(Fresh(s),new(CommandKind.Attack,s.Player.Id,TargetId:minion)),useInterrupt:true);

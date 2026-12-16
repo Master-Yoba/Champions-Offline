@@ -81,7 +81,7 @@ static class MsMarvelChecks
         });
         Test("Preemptive Strike cancels icons but resolves the boost star and survives an event response",()=>
         {
-            var s=Start();var card=k.Put(s,"05014",Zone.Hand);var energy=Pay(s,1);var boost=k.Top(s,Zone.EncounterDeck,"01158");s=Run(s,new Effect(EffectKind.Activate,s.Villain.CardId,Detail:"attack"));s=Apply(s,new(CommandKind.Defend,s.Player.Id,TargetId:"none",DecisionId:s.Activation!.Id));
+            var s=Start();var card=k.Put(s,"05014",Zone.Hand);var energy=Pay(s,1);var boost=k.Top(s,Zone.EncounterDeck,"16120");s=Run(s,new Effect(EffectKind.Activate,s.Villain.CardId,Detail:"attack"));s=Apply(s,new(CommandKind.Defend,s.Player.Id,TargetId:"none",DecisionId:s.Activation!.Id));
             Check(s.Window?.Kind==WindowKind.BoostRevealed,"Per-boost interrupt");var icons=e.Definition(s,boost).Boost;s=Interrupt(s,card,energy);s=Settle(s);Check(s.Villain.Health==14-icons&&s.Cards[boost].Zone!=Zone.Boost&&s.Villain.Status.Tough==1,"Icons reflected; boost completed");
         });
         Test("Energy Barrier prevents one, targets damage, uses one counter per instance, and discards at zero",()=>
@@ -211,7 +211,7 @@ static class MsMarvelChecks
         Test("Defense events defend without exhausting or applying basic DEF, preserving ally defense",()=>
         {
             foreach(var allyDefends in new[]{false,true}){
-                var s=Start();var strike=k.Put(s,"05014",Zone.Hand);var counter=k.Put(s,"01077",Zone.Hand);var energy=Pay(s,1,"05019");var ally=allyDefends?k.Put(s,"05002",Zone.Allies):null;k.Top(s,Zone.EncounterDeck,"01158");s=e.ActivateEnemy(s,s.Villain.CardId,true);s=Apply(s,new(CommandKind.Defend,s.Player.Id,TargetId:ally??"none",DecisionId:s.Activation!.Id));s=Interrupt(s,strike,energy);s=Interrupt(s,null);
+                var s=Start();var strike=k.Put(s,"05014",Zone.Hand);var counter=k.Put(s,"01077",Zone.Hand);var energy=Pay(s,1,"05019");var ally=allyDefends?k.Put(s,"05002",Zone.Allies):null;k.Top(s,Zone.EncounterDeck,"16120");s=e.ActivateEnemy(s,s.Villain.CardId,true);s=Apply(s,new(CommandKind.Defend,s.Player.Id,TargetId:ally??"none",DecisionId:s.Activation!.Id));s=Interrupt(s,strike,energy);s=Interrupt(s,null);
                 Check(s.Activation!.DefenderId==(ally??s.Player.IdentityId)&&s.Activation.Defense==0&&s.Cards[s.Player.IdentityId].Ready,"Event defense does not exhaust or add DEF");
                 while(s.Acknowledgment is not null)s=k.Ack(s);
                 Check(allyDefends?s.Window is null:s.Window?.Kind==WindowKind.HeroDefended&&e.WindowOptions(s).Any(o=>o.CardId==counter),"Only hero defense offers Counter-Punch");
@@ -219,7 +219,7 @@ static class MsMarvelChecks
         });
         Test("Event defense offers Expert Defense without applying basic DEF to an undefended attack",()=>
         {
-            var s=Start();var strike=k.Put(s,"05014",Zone.Hand);var expert=k.Put(s,"03033",Zone.Hand);var energy=Pay(s,1,"05019");k.Top(s,Zone.EncounterDeck,"01158");s=e.ActivateEnemy(s,s.Villain.CardId,true);s=Apply(s,new(CommandKind.Defend,s.Player.Id,TargetId:"none",DecisionId:s.Activation!.Id));s=Interrupt(s,strike,energy);
+            var s=Start();var strike=k.Put(s,"05014",Zone.Hand);var expert=k.Put(s,"03033",Zone.Hand);var energy=Pay(s,1,"05019");k.Top(s,Zone.EncounterDeck,"16120");s=e.ActivateEnemy(s,s.Villain.CardId,true);s=Apply(s,new(CommandKind.Defend,s.Player.Id,TargetId:"none",DecisionId:s.Activation!.Id));s=Interrupt(s,strike,energy);
             Check(s.Window?.Kind==WindowKind.HeroDefending&&s.Villain.Health==14,"Defend interrupt precedes event effect");s=Interrupt(s,expert);Check(e.Value(s,s.Player.IdentityId,Stat.Defense)==4&&s.Activation!.Defense==0,"DEF increases without a basic defense");s=Settle(s);Check(s.Player.Health==8&&e.Value(s,s.Player.IdentityId,Stat.Defense)==1,"Attack uses no basic DEF and bonus expires");
         });
         Test("Harvest counts only Personas actually exhausted and surges if none",()=>

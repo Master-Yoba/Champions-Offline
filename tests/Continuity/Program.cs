@@ -310,7 +310,7 @@ Test("C5.3 event modifier, event response and discard payment survive durable re
 });
 Test("C5.3 boost interruption and facedown storage survive durable restart and undo",async()=>{
  foreach(var storage in new[]{false,true}){
-  var s=engine.CreateSandbox("c5.3-extra",new("c5.3-extra","C5.3","",new("ms-marvel","rhino"),Form:storage?"alter-ego":"hero",Hand:storage?["05003"]:["05014","05019"],Supports:storage?["05007"]:[],EncounterTop:["01158"]));
+  var s=engine.CreateSandbox("c5.3-extra",new("c5.3-extra","C5.3","",new("ms-marvel","rhino"),Form:storage?"alter-ego":"hero",Hand:storage?["05003"]:["05014","05019"],Supports:storage?["05007"]:[],EncounterTop:["16120"]));
   if(storage)s=engine.Apply(s,new(CommandKind.UseAbility,s.Player.Id,s.Zones[Zone.Supports][0],AbilityIndex:0)).State;
   else {s=engine.ActivateEnemy(s,s.Villain.CardId,true);s=engine.Apply(s,new(CommandKind.Defend,s.Player.Id,TargetId:"none",DecisionId:s.Activation!.Id)).State;}
   var initial=s;SessionCheckpoint? saved=null;Task Save(SessionCheckpoint checkpoint){saved=JsonSerializer.Deserialize<SessionCheckpoint>(JsonSerializer.Serialize(checkpoint));return Task.CompletedTask;}
