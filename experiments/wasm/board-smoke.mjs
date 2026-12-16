@@ -195,6 +195,37 @@ try {
     });
     assert.ok(cards.total > 0 && cards.visible === cards.total && cards.excluded === 0,
       'Cards tiles must all render visible and unexcluded: ' + JSON.stringify(cards));
+    // Regression guard: only the top Invocation spell renders faceup; the rest of the deck is hidden
+    // information and must show as facedown backs (the pile sheet once rendered all five faceup).
+    await page.goto(url);
+    for (const name of ['Build one', 'Choose a precon', 'Doctor Strange', 'Choose', 'Rhino', 'Start this scenario']) {
+      if (name === 'Choose a precon') await page.getByRole('button', { name, exact: true }).last().click();
+      else await button(name).click();
+    }
+    await button('Keep this hand').waitFor();
+    if (await button('Got it').isVisible()) await button('Got it').click();
+    await button('Keep this hand').click();
+    await button('Hero').click();
+    await button('Attack').waitFor();
+    const invocation = await page.evaluate(async () => {
+      const state = await (await fetch('/api/game/' + location.pathname.split('/').at(-1) + '/state')).json();
+      const seat = Object.values(state.players ?? {})[0];
+      return { count: seat.invocationDeckCount, top: seat.invocationDeck?.[0]?.name ?? null };
+    });
+    assert.ok(invocation.count > 1, 'Doctor Strange starts with a multi-card Invocation deck, got ' + invocation.count);
+    await page.locator('button.stacks__item--hero[title*="Invocation"]').first().click();
+    await page.waitForSelector('section.pile', { timeout: 60000 });
+    const groups = await page.evaluate(() => [...document.querySelectorAll('section.pile')].map(sec => ({
+      label: (sec.querySelector('h3')?.textContent ?? '').replace(/\d+\s*$/, '').trim(),
+      faceUp: sec.querySelectorAll('.card-obj:not(.card-back)').length,
+      faceDown: sec.querySelectorAll('.card-back').length,
+      named: sec.querySelectorAll('.card__name').length })));
+    const next = groups.find(g => g.label === 'Next spell');
+    const under = groups.find(g => g.label === 'Facedown under it');
+    assert.ok(next && next.faceUp === 1 && next.faceDown === 0 && next.named === 1,
+      'exactly the top spell renders faceup: ' + JSON.stringify(groups));
+    assert.ok(under && under.faceUp === 0 && under.faceDown === invocation.count - 1 && under.named === 0,
+      'the rest of the deck stays facedown and unnamed: ' + JSON.stringify(groups));
   }
   assert.deepEqual(errors, []);
   console.log('Persistent board passed', before.localRevision, after.localRevision, undo.localRevision, challenges.length);

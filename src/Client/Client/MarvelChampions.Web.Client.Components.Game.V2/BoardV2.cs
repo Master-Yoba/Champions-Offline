@@ -8184,7 +8184,6 @@ Picked = demand.IsPicked(o.ChoiceId),
 		}
 		(string, List<PileSheet.Group>) tuple;
 		List<PileSheet.Group> list;
-		string label;
 		List<CardDto> list2;
 		switch (which)
 		{
@@ -8223,19 +8222,20 @@ Picked = demand.IsPicked(o.ChoiceId),
 			break;
 		case "invocation":
 		{
+			// Only the top spell is faceup (rulesheet, "The Invocation Deck"); the rest of the deck is
+			// hidden information, so it shows as facedown card backs, never as its cards. The projection
+			// puts the top card at index 0 and sorts the remainder by name, so their order stays hidden.
 			list = new List<PileSheet.Group>();
-			int? num = Viewing?.InvocationDeckCount;
-			if (num.HasValue)
+			List<CardDto> invocation = Viewing?.InvocationDeck ?? new List<CardDto>();
+			list.Add(new PileSheet.Group("Next spell", invocation.Take(1).ToList()));
+			if (invocation.Count > 1)
 			{
-				int valueOrDefault = num.GetValueOrDefault();
-				if (valueOrDefault > 1)
-				{
-					label = $"Next spell, with {valueOrDefault - 1} more facedown under it";
-					goto IL_057e;
-				}
+				list.Add(new PileSheet.Group("Facedown under it", invocation.Skip(1).ToList(), Hidden: true));
 			}
-			label = "Next spell";
-			goto IL_057e;
+			list2 = Viewing?.InvocationDiscards;
+			list.Add(new PileSheet.Group("Discarded, most recent first", (list2 != null) ? Enumerable.Reverse(list2).ToList() : new List<CardDto>()));
+			tuple = ("Invocation", list);
+			break;
 		}
 		case "encounter-top":
 		{
@@ -8261,12 +8261,6 @@ Picked = demand.IsPicked(o.ChoiceId),
 				tuple = ("", new List<PileSheet.Group>());
 				break;
 			}
-			IL_057e:
-			list.Add(new PileSheet.Group(label, Viewing?.InvocationDeck ?? new List<CardDto>()));
-			list2 = Viewing?.InvocationDiscards;
-			list.Add(new PileSheet.Group("Discarded, most recent first", (list2 != null) ? Enumerable.Reverse(list2).ToList() : new List<CardDto>()));
-			tuple = ("Invocation", list);
-			break;
 		}
 		(_pileTitle, _pile) = tuple;
 	}
