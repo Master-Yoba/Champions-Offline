@@ -169,7 +169,8 @@ public sealed partial class EngineAdapter
                     if (string.IsNullOrEmpty(modId)) continue;
                     modId = NormalizeModuleId(modId);
                     if (modId is "Standard" or "Expert" || fixedIds.Contains(modId)) continue;
-                    if (!supportedModules.Contains(modId))
+                    if (catalog.OptionalEncounters.Keys.Select(ClientModule).Contains(modId)) continue;
+                    if (!supportedModules.Contains(modId) || catalog.SupportedScenarios[villainId].AllowedModules is {} allowed && !allowed.Select(ClientModule).Contains(modId))
                     {
                         allSupported = false;
                         break;

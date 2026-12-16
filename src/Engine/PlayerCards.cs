@@ -52,7 +52,7 @@ public sealed partial class GameEngine
             &&!(thwarting&&!Script(s,id).ThwartCostPayable(this,s,id))).ToList();
         // Either main scheme (Tower Defense): crisis and patrol apply to both. Venom Goblin's: only to the glider's.
         foreach(var main in MainSchemes(s).Reverse())
-            if(main.Threat>0 && !Script(s,main.CardId).ThreatRemovalBlocked(this,s,main.CardId) && !(thwarting&&!Gliderless(s,main)&&Patrolled(s)&&!(byIdentity&&IdentityIgnores(s,"patrol"))&&!(s.Cards.ContainsKey(source!)&&Script(s,source!).IgnoresPatrol)) && (source is not null&&s.Cards.ContainsKey(source)&&(Script(s,source).IgnoresCrisis||s.Cards[source].Counters.ContainsKey(IgnoreCrisis)||byIdentity&&IdentityIgnores(s,"crisis")) || Gliderless(s,main) || !s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments]).Any(id=>Definition(s,id).Crisis>0))) ids.Insert(0,main.CardId);
+            if(main.Threat>0 && !s.Zones[Zone.SideSchemes].Any(o=>Script(s,o).BlocksOtherSchemesThreatRemoval(this,s,o,main.CardId)) && !Script(s,main.CardId).ThreatRemovalBlocked(this,s,main.CardId) && !(thwarting&&!Gliderless(s,main)&&Patrolled(s)&&!(byIdentity&&IdentityIgnores(s,"patrol"))&&!(s.Cards.ContainsKey(source!)&&Script(s,source!).IgnoresPatrol)) && (source is not null&&s.Cards.ContainsKey(source)&&(Script(s,source).IgnoresCrisis||s.Cards[source].Counters.ContainsKey(IgnoreCrisis)||byIdentity&&IdentityIgnores(s,"crisis")) || Gliderless(s,main) || !s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments]).Any(id=>Definition(s,id).Crisis>0))) ids.Insert(0,main.CardId);
         return ids;
     }
     // The schemes your hero's basic thwart may target: only the most-threatened ones under a restriction (Retinal Display).
@@ -129,9 +129,18 @@ public sealed partial class GameEngine
     {
         reason="Card is not in your hand.";
         if(!s.Zones[Zone.Hand].Contains(id)&&!(s.Zones[Zone.PlayerDiscard].Contains(id)&&Script(s,id).PlayFromDiscard)&&!PlayableAttached(s,id)&&!PlayableSetAside(s,id))return false;
-        var d=Definition(s,id);var script=Script(s,id);
         reason="Resolve the pending operation first.";
         if(s.Phase!=Phase.Player||s.Decision is not null||s.Window is not null||s.Acknowledgment is not null||s.Activation is not null||(!ignorePayment&&s.Payment is not null))return false;
+        return MeetsPlayRequirements(s, id, out reason, ignorePayment, waiveResourceCost);
+    }
+    // A search effect supplies the zone and timing permission. All printed restrictions still apply.
+    internal bool CanPlayFromDeckWithoutResourceCost(GameState s, string id) =>
+        s.Cards[id].Zone == Zone.PlayerDeck && !Definition(s,id).Rules.Has(Keyword.Requirement) &&
+        MeetsPlayRequirements(s, id, out _, false, true) && Script(s,id).PaidRequirementMet(this,s,id);
+
+    private bool MeetsPlayRequirements(GameState s, string id, out string reason, bool ignorePayment, bool waiveResourceCost)
+    {
+        var d=Definition(s,id);var script=Script(s,id);
         reason="Spend resource cards during payment.";if(d.Type=="resource")return false;
         // An encounter card in hand (Mystique's Shapeshifter treacheries) is never played; only discarded.
         reason="An encounter card cannot be played.";if(s.Cards[id].OwnerId=="encounter"&&!script.PlayedAsAction)return false;
@@ -168,7 +177,11 @@ public sealed partial class GameEngine
     internal int PlayDiscount(GameState s,string id)=>s.Zones[Zone.Hand].Contains(id)&&s.Payment is null?Script(s,s.Player.IdentityId).PlayDiscountOffer(this,s,s.Player.IdentityId,id):0;
     internal void PlayWithoutResourceCost(GameState s,string id)
     {
-        CardPaid(s,id);PlayPaid(s,id,null,[]);
+        CardPaid(s,id);
+        var outside = s.PlayingOutsideHand;
+        s.PlayingOutsideHand = !s.Zones[Zone.Hand].Contains(id);
+        try { PlayPaid(s,id,null,[]); }
+        finally { s.PlayingOutsideHand = outside; }
     }
     private void PlayPaid(GameState s,string id,string? target,List<string> symbols,bool played=true,string? controller=null)
     {
@@ -373,7 +386,7 @@ public sealed partial class GameEngine
     // Overkill from the attack (Hand Cannon's window) or the ally's own keyword (Laser Blaster).
     private List<Effect> AllyAttackEffects(GameState s,string ally,string target,int amount,bool overkill=false)=>
         [new(EffectKind.Damage,ally,target,amount,Detail:overkill||HasKeyword(s,ally,Keyword.Overkill)?"ally-attack-overkill":"ally-attack"),new(EffectKind.Consequence,ally,Amount:Math.Max(0,Value(s,ally,Stat.AttackConsequence)+Script(s,ally).ExtraAttackConsequence(s,ally,target)
-            -s.Zones[Zone.Upgrades].Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades])).Sum(u=>Script(s,u).AllyAttackConsequenceReduction(s,u,target))))];
+            -s.Zones[Zone.Environments].Concat(s.Zones[Zone.Upgrades]).Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades])).Sum(u=>Script(s,u).AllyAttackConsequenceReduction(s,u,target))))];
     public List<LegalAction> LegalActions(GameState s)
     {
         var actions=new List<LegalAction>();

@@ -53,7 +53,7 @@ internal sealed class TakeOneForTheTeam : SixAttachment
 [Card("27107")]
 internal sealed class BruteForceBarricade : CardScript
 {
-    public override bool BlocksOtherSchemesThreatRemoval(GameEngine e, GameState s, string id, string other) => true;
+    public override bool BlocksOtherSchemesThreatRemoval(GameEngine e, GameState s, string id, string other) => s.Cards[other].Zone == Zone.SideSchemes;
     public override void OnBoostRevealed(GameEngine e, GameState s, string id, Activation a) { if (GameEngine.IsVillain(s, a.EnemyId)) e.GiveBoostCard(s, a); }
 }
 // Frequent Flyers, High Fashion, Robotic Enhancements. In expert mode, incite 1 and cannot be canceled. When Revealed: put the

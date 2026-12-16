@@ -137,7 +137,7 @@
     });
     // The villain and module catalogs are compiled into the client: keep only supported entries.
     const name=b=>(b.querySelector('.picker__name')??b).textContent.trim();
-    document.querySelectorAll('[aria-label="Modular sets"] .picker__item').forEach(b=>b.toggleAttribute('data-mc-excluded',!supported.moduleNames.includes(name(b))));
+    document.querySelectorAll('[aria-label="Modular sets"] .picker__item').forEach(b=>b.toggleAttribute('data-mc-excluded',!moduleAllowed(name(b))));
     document.querySelectorAll('[aria-label="Modular sets"] .picker__toggle').forEach(exclude);
     document.querySelectorAll('.picker__items .picker__item').forEach(b=>{if(!b.closest('[aria-label="Modular sets"]'))b.toggleAttribute('data-mc-excluded',!supported.villains.includes(name(b)));});
     // Precon choices come from the host catalog already; hide any other hero entries the client lists.
@@ -243,16 +243,21 @@
     box.append(pick,file,status);entry.after(box);
   }
   new MutationObserver(update).observe(document.documentElement,{childList:true,subtree:true});
-  // A villain's scenario takes a fixed number of modular sets (/__local/supported moduleCounts; C6.1).
+  const optionalModule=name=>supported.optionalModules?.includes(name);
+  const moduleAllowed=name=>optionalModule(name)||(supported.modulePools?.[chosenVillain()]??supported.moduleNames).includes(name);
+  const requiredModules=villain=>(supported.moduleCounts?.[villain]??1)+
+    (supported.extraModulePerSeat?.includes(villain)?document.querySelectorAll('.build__seat').length:0);
   // With one, picking another replaces the current one; with several (Crossbones: three), picking
   // beyond the count is blocked with a note. The client preselects the recommended sets.
   const chosenVillain=()=>[...document.querySelectorAll('.build__row')].find(r=>r.querySelector('.build__label')?.textContent.trim()==='Villain')?.querySelector('.build__picked')?.textContent.trim();
   document.addEventListener('click',event=>{
     const item=event.target.closest?.('[aria-label="Modular sets"] .picker__item');
     if(!engine||!item||item.classList.contains('is-picked'))return;
-    const sheet=item.closest('[aria-label="Modular sets"]'),villain=chosenVillain(),count=supported.moduleCounts?.[villain]??1;
+    const sheet=item.closest('[aria-label="Modular sets"]'),villain=chosenVillain(),count=requiredModules(villain);
+    const optional=b=>optionalModule((b.querySelector('.picker__name')??b).textContent.trim());
+    if(optional(item))return;
     // Sets the client always adds (the Infinity Gauntlet for Thanos and Loki) are locked and do not count.
-    const picked=[...sheet.querySelectorAll('.picker__item.is-picked:not([disabled])')];
+    const picked=[...sheet.querySelectorAll('.picker__item.is-picked:not([disabled])')].filter(b=>!optional(b));
     if(count<=1){picked.forEach(other=>other.click());return;}
     if(picked.length<count)return;
     event.preventDefault();event.stopPropagation();

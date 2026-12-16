@@ -656,6 +656,67 @@
         "captives": "Captive allies rescued",
         "lost_allies": "Lost allies (banished)"
       }
+    },
+    {
+      "id": "mojomania",
+      "title": "MojoMania",
+      "pack": "mojo",
+      "blurb": "Three live broadcasts from the Mojoverse.",
+      "creator": "Fantasy Flight Games",
+      "origin": "Official campaign — MojoMania",
+      "boxName": "MojoMania",
+      "introduction": "Win the crowd, find Spiral and shut down Mojo’s broadcast.",
+      "campaignRules": [
+        "Keep your identity throughout the campaign. You may change decks between scenarios.",
+        "Use fresh genres before repeating any. A recorded support or upgrade costs its printed cost in main scheme threat to start in play.",
+        "In expert mode, carry remaining health forward. Take a facedown encounter card to restore full health or rejoin after defeat."
+      ],
+      "chapters": [
+        {
+          "id": "magog",
+          "title": "MaGog",
+          "scenario": "magog",
+          "prologue": "Win over the audience at the Mojo-seum.",
+          "setupInstructions": [
+            "Choose a genre and shuffle Longshot into the encounter deck."
+          ],
+          "victoryInstructions": [
+            "Record the genre and Longshot’s presence. Each survivor may record a support or upgrade costing at most 2, or 3 if The Champion is still Booing."
+          ]
+        },
+        {
+          "id": "spiral",
+          "title": "Spiral",
+          "scenario": "spiral",
+          "prologue": "Follow Spiral through three shows.",
+          "setupInstructions": [
+            "Choose three unused genres. You may start with your recorded card in play."
+          ],
+          "victoryInstructions": [
+            "Record these genres and Longshot’s presence. Each survivor may record another card costing at most 2, or 3 below 10 main scheme threat per player."
+          ]
+        },
+        {
+          "id": "mojo",
+          "title": "Mojo",
+          "scenario": "mojo",
+          "prologue": "End the broadcast before the Wheel runs out of genres.",
+          "setupInstructions": [
+            "Choose one genre plus one per player, using the remaining genres first. You may start with recorded cards in play."
+          ],
+          "victoryInstructions": [
+            "Defeat Mojo to win the campaign."
+          ]
+        }
+      ],
+      "logLabels": {
+        "identity": "Identity",
+        "hp": "Remaining hit points",
+        "genres": "Genres used",
+        "longshot": "Longshot in play",
+        "record1": "Arena reward",
+        "record2": "Spiral reward"
+      }
     }
   ]
 }

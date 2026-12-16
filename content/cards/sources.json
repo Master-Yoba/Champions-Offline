@@ -84,6 +84,12 @@
       "sha256": "5b49579a606211c8b44e2f77cb0151855c19656d930b0098cbbbd07987abc982",
       "url": "https://marvelcdb.com/api/public/cards/ironheart.json?encounter=1"
     },
+    "mojo": {
+      "cards": 81,
+      "fetchedAt": "2026-12-15T19:05:53Z",
+      "sha256": "cb01315310936297fbf785d751367237e16c52ba55c9a28e42ce0dd1d5b9a9e7",
+      "url": "https://marvelcdb.com/api/public/cards/mojo.json?encounter=1"
+    },
     "msm": {
       "cards": 34,
       "fetchedAt": "2026-10-03T12:32:47Z",

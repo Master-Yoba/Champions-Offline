@@ -6,6 +6,8 @@ static class RefactorChecks
     // Supported definitions whose printed text is handled outside a card script, and where.
     static readonly Dictionary<string, string> Unscripted = new()
     {
+        ["21100a"] = "Avengers Tower: TowerDefense.cs tracks damage, permits duplicate Towers and flips the stronghold",
+        ["27116b"] = "Skies Over New York: MainSchemes.cs and EncounterLoop.cs route threat and the glider counter",
         ["34025"]="Energy", ["34026"]="Genius", ["34027"]="Strength",
         ["35024"]="Energy", ["35025"]="Genius", ["35026"]="Strength",
         ["36027"]="Energy", ["36028"]="Genius", ["36029"]="Strength",

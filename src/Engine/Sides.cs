@@ -41,6 +41,7 @@ public sealed partial class GameEngine
     {
         var d = Definition(s, villain.CardId);
         if (VillainsInPlay(s).All(v => v == villain)) { EndGame(s, "Victory", $"{d.Name} {d.Stage} was defeated. You win!"); return; }
+        Script(s, s.MainScheme.CardId).CharacterLeavingOrFlipping(this, s, villain.CardId);
         villain.Defeated = true; villain.Health = 0;
         foreach (var attached in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c => s.Cards[c].AttachedTo == villain.CardId).ToArray()) Discard(s, attached);
         foreach (var boost in s.Zones[Zone.Boost].Where(c => s.Cards[c].AttachedTo == villain.CardId).ToArray()) { s.Cards[boost].AttachedTo = null; Move(s, boost, Zone.EncounterDiscard); }
@@ -201,6 +202,10 @@ public sealed partial class GameEngine
         var remaining = PlayerOrder(s).Where(p => p != player).ToList();
         if (remaining.Count == 0) { EndGame(s, "Defeat", Catalog.Definitions[Identity(s).HeroFace].Name + " was defeated."); return; }
         var next = PlayerOrder(s).SkipWhile(p => p != player).Skip(1).Concat(remaining).First();
+        var scheme = Script(s, s.MainScheme.CardId);
+        scheme.CharacterLeavingOrFlipping(this, s, player.IdentityId);
+        foreach (var ally in s.ZonesOf(s.Players.IndexOf(player))[Zone.Allies])
+            scheme.CharacterLeavingOrFlipping(this, s, ally);
         player.Eliminated = true;
         if (s.Players[s.FirstPlayer] == player) { s.FirstPlayer = s.Players.IndexOf(next); FollowFirstPlayer(s); }
         if (s.Player == player) s.CurrentPlayer = s.Players.IndexOf(next);

@@ -131,15 +131,15 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         {
             if(id is "Standard" or "Expert"||fixedIds.Contains(id))continue;
             if(catalog.AlternativeSets.FirstOrDefault(a=>AlternativeName(a)==id) is {} alternative){alternatives.Add(alternative.Set);continue;}
-            if(catalog.ModularSets.FirstOrDefault(m=>ClientModule(m)==id) is not {} set)return null;
+            if(catalog.ModularSets.Concat(catalog.OptionalEncounters.Keys).FirstOrDefault(m=>ClientModule(m)==id) is not {} set)return null;
             modules.Add(set);
         }
         // Scenarios with 0 modular sets (e.g. Wrecking Crew): ignore a randomizer-attached modular set.
-        if(catalog.ScenarioModules.TryGetValue(setup.VillainId??"",out var sc)&&sc.Count>0&&sc[0].Count==0)modules.Clear();
+        if(catalog.ScenarioModules.TryGetValue(setup.VillainId??"",out var sc)&&sc.Count>0&&sc[0].Count==0)modules.RemoveAll(m=>!catalog.OptionalEncounters.ContainsKey(m));
         return (modules,alternatives);
     }
     // The offered setup for a request's choices, starting from a listed setup of its deck, scenario and difficulty.
-    private GameSetup? Offered(GameSetup? listed,PresetRequest setup)=>listed is null||Choices(setup) is not {} choices?null:catalog.WithChoices(listed,choices.Modules,choices.Alternatives);
+    private GameSetup? Offered(GameSetup? listed,PresetRequest setup)=>listed is null||Choices(setup) is not {} choices?null:catalog.WithChoices(listed,choices.Modules,choices.Alternatives,setup.ExtraSeats?.Count);
     // The pinned VT data spells this ID differently from the frozen module picker.
     // Keep the picker ID on output and accept either spelling on input.
     private static string NormalizeModuleId(string id) => id == "guerrilla-tactics" ? "guerilla-tactics" : id;
@@ -147,7 +147,11 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
     private IEnumerable<string> FixedModules(string scenario)=>catalog.Scenarios.TryGetValue(scenario,out var definition)?definition.ClientFixedModules??[]:[];
     private string VillainLabel(string scenario)=>catalog.Scenarios[scenario].ClientName??catalog.Scenarios[scenario].Name??catalog.Definitions[catalog.Scenarios[scenario].VillainList[0].Stages.Values.First()[0]].Name;
     // What the setup screen may offer (read by client-patches/board-demo.js).
+    private string ModuleLabel(string m) => catalog.ClientModuleNames.GetValueOrDefault(m) ?? catalog.SetNames.GetValueOrDefault(m,m);
     public object Supported()=>new{
+        optionalModules=catalog.OptionalEncounters.Keys.Select(ModuleLabel).ToArray(),
+        modulePools=OfferedScenarios.Where(sc=>sc.AllowedModules!=null).ToDictionary(sc=>VillainLabel(sc.Scenario),sc=>catalog.ModulePool(sc).Select(ModuleLabel).ToArray()),
+        extraModulePerSeat=OfferedScenarios.Where(sc=>sc.ExtraModulePerSeat).Select(sc=>VillainLabel(sc.Scenario)).ToArray(),
         heroes=SupportedIdentities.Select(HeroName).Distinct().ToArray(),
         difficulties=OfferedScenarios.SelectMany(x=>x.Difficulties).Select(Title).Distinct().ToArray(),
         villains=OfferedScenarios.SelectMany(x=>x.Difficulties.Select(d=>catalog.Scenarios[x.Scenario].ClientName??catalog.Scenarios[x.Scenario].Name??catalog.Definitions[catalog.Scenarios[x.Scenario].VillainList[0].Stages[d][0]].Name)).Distinct().ToArray(),
@@ -157,7 +161,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         // The alternative difficulty sets any scenario requiring Standard or Expert may use (the "II" buttons, C11.3).
         editions=catalog.AlternativeSets.Select(AlternativeName).ToArray(),
         // Names as the client's module picker shows them; every supported setup uses exactly one.
-        moduleNames=OfferedModules.Distinct().Select(m=>catalog.ClientModuleNames.GetValueOrDefault(m)??catalog.SetNames.GetValueOrDefault(m,m)).ToArray()};
+        moduleNames=OfferedModules.Concat(catalog.OptionalEncounters.Keys).Distinct().Select(ModuleLabel).ToArray()};
     // Every modular set some offered setup uses, in the order the setups list them.
     private IEnumerable<string> OfferedModules=>OfferedScenarios.SelectMany(x=>x.Difficulties.SelectMany(_=>catalog.ScenarioModules[x.Scenario])).SelectMany(m=>m);
     // Why a requested setup is not offered, in the player's terms (the full list is tens of thousands long).
@@ -171,7 +175,8 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         if(setup.MainSchemeStage1 is not null||setup.MainSchemeStage2 is not null)return "Custom main-scheme stages are not supported locally.";
         if(!catalog.ScenarioModules.TryGetValue(setup.VillainId??"",out var choices))return "That villain is not supported locally yet.";
         var fixedIds=FixedModules(setup.VillainId!).Select(ClientModule).ToHashSet();
-        var count=choices[0].Count;var picked=(setup.ModuleIds??[]).Select(NormalizeModuleId).Count(m=>m is not ("Standard" or "Expert")&&!fixedIds.Contains(m)&&catalog.AlternativeSets.All(a=>AlternativeName(a)!=m));
+        var count=choices[0].Count+(catalog.SupportedScenarios[setup.VillainId!].ExtraModulePerSeat ? setup.ExtraSeats?.Count??0 : 0);
+        var picked=(setup.ModuleIds??[]).Select(NormalizeModuleId).Count(m=>m is not ("Standard" or "Expert")&&!fixedIds.Contains(m)&&!catalog.OptionalEncounters.Keys.Select(ClientModule).Contains(m)&&catalog.AlternativeSets.All(a=>AlternativeName(a)!=m));
         if(picked!=count)return $"{VillainLabel(setup.VillainId!)} uses exactly {count} modular set{(count==1?"":"s")}; {picked} {(picked==1?"is":"are")} chosen.";
         return "That combination of deck, villain, difficulty and modular sets is not supported locally.";
     }
@@ -180,7 +185,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
     {
         var request=setup with {HeroId=seat.HeroId,Aspect=seat.Aspect??"",DeckId=seat.DeckId??0,ExtraSeats=null};
         var found=FirstSetup(request.HeroId,d=>d.Answers(request.DeckId)&&(request.Aspect.Length==0||d.Aspect==request.Aspect),request.VillainId)
-            ?? ImportedSetup(request,owner);
+            ?? ImportedSetup(request with {ExtraSeats=setup.ExtraSeats},owner);
         return found is null?null:new(found.Identity,found.Deck,found.DeckList);
     }
     private static string Title(string value)=>value.Length==0?"":char.ToUpperInvariant(value[0])+value[1..];

@@ -91,6 +91,13 @@ static class DeckChecks
             Check(new[] { "01099", "05013", "05025", "12024" }.All(code => c.Definitions[code].Traits.Length == 0), "Charge, Get Behind Me!, Home by Dawn and Team-Building Exercise print no trait");
             Check(c.Definitions["09021"].Traits.Length == 0, "Warning has no Defense trait (RR v1.8 errata)");
         });
+        Test("C16.7 MojoMania supports every encounter face without enabling player imports", () =>
+        {
+            var pack = c.Definitions.Values.Where(d => d.PackCode == "mojo").ToArray();
+            Check(pack.Length == 81 && !c.Packs["mojo"].PlayerCards, "MC39 encounter-only snapshot");
+            Check(pack.All(d => c.Supported.Contains(d.Id)), "Missing faces: " + string.Join(",", pack.Where(d => !c.Supported.Contains(d.Id)).Select(d => d.Id)));
+            Check(c.Definitions["39071"] is { Type: "ally", Aspect: "encounter" }, "Longshot is an encounter ally");
+        });
         Test("Every player card of a loaded pack is supported, so deck import can reach it", () =>
         {
             var heroSets = c.Setups.Select(s => c.Definitions[c.Identities[s.Identity].HeroFace].SetCode).ToHashSet();
@@ -120,7 +127,7 @@ static class DeckChecks
             // The cycle 5 hero packs loaded encounter-only until their steps: Nova's since C13.1, Ironheart's since C13.2,
             // Spider-Ham's since C13.3, SP//dr's since C13.4.
             // Mutant Genesis loaded encounter-only until its first hero step (C14.6, Colossus).
-            Check(encounterOnly.SetEquals(["toafk", "hood"]), "Encounter-only packs: " + string.Join(", ", encounterOnly));
+            Check(encounterOnly.SetEquals(["toafk", "hood", "mojo"]), "Encounter-only packs: " + string.Join(", ", encounterOnly));
             // SP//dr's Peni Parker is hidden from MarvelCDB's pack list on both faces; fetch-cards takes her from the full list.
             Check(c.Definitions["31002a"] is { Name: "Peni Parker", Type: "alter_ego" } && c.Definitions["31002b"] is { Name: "SP//dr", Type: "upgrade" }, "Peni Parker and her SP//dr upgrade side are pinned");
             // Vision's mass form: MarvelCDB lists one row (26002) with the Dense side in its back fields; fetch-cards adds both faces.

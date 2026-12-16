@@ -148,12 +148,19 @@ internal abstract class CardScript
     public virtual void AfterPhaseThreat(GameEngine e, GameState s, string id) { }
     public virtual int ActivationAttackBonus(GameEngine e, GameState s, string id) => 0;
     public virtual void PlayerSetup(GameEngine e, GameState s, string id) { }
+    public virtual void CharacterLeavingOrFlipping(GameEngine e, GameState s, string character) { }
+    public virtual void EncounterDeckReset(GameEngine e, GameState s) { }
+    public virtual bool BeforeDealing(GameEngine e, GameState s) => false;
+    public virtual bool ChooseDamageReplacement(GameEngine e, GameState s, Effect packet) => false;
+    public virtual bool SchemesInsteadOfAttacking(GameState s, string id) => false;
+    public virtual bool SetAsideOnDiscard(GameEngine e, GameState s, string source, string card) => false;
     public virtual bool PreventsDamage(GameEngine e, GameState s, string id, string source) => false;
     // A card in play (`id`) preventing damage to another card (The Red House: "Red Skull cannot take damage").
     public virtual bool BlocksDamageTo(GameEngine e, GameState s, string id, string target) => false;
     // A card in play (`id`) preventing damage from some sources only (Sanctuary: "Thanos cannot take damage from player cards").
     public virtual bool BlocksDamageFrom(GameEngine e, GameState s, string id, string source, string target) => false;
     // A card in play (`id`) reducing any damage an enemy would take, attack or not (Thanos's Armor: "reduce that amount by 1").
+    public virtual int ModifyDamageTaken(GameEngine e, GameState s, string id, string source, int amount, bool piercing) => amount;
     public virtual int EnemyDamageReduction(GameEngine e, GameState s, string id, string target) => 0;
     // A card in play increasing any amount of damage an enemy takes ("Increase all damage Venom takes by 1": the Ringing Bell
     // Tower), never an amount of 0.
@@ -514,6 +521,7 @@ internal abstract class CardScript
     // follows, unless the attacking ally has left play.
     public virtual bool AttacksAttackerFirst => false;
     // On an environment: its When Revealed, after it enters play (Streets of Mayhem's Settings).
+    public virtual bool SurgesFromEncounterDeck => false;
     public virtual void OnEnvironmentRevealed(GameEngine e, GameState s, string id) { }
     // On an environment or a side scheme: acceleration icons it adds in step one of the villain phase (Secret Lair, Coordinated
     // Effort: one per enemy).

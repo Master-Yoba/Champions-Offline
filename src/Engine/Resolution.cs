@@ -328,6 +328,7 @@ public sealed partial class GameEngine
     private void DealDamage(GameState s,string source,string target,int amount,string? detail=null)
     {
         Require(EnemyTargets(s).Contains(target),$"Invalid damage target for {Definition(s,source).Name} on {Definition(s,target).Name}");
+        if(amount>0 && Script(s,target).ChooseDamageReplacement(this,s,new(EffectKind.Damage,source,target,amount,Detail:detail)))return;
         // The answer to a card's offer to replace this damage ("|offer:<card>:yes|no", the Bell Tower), carried by the resumed damage.
         string? offerer=null;var accepted=false;
         if(detail?.IndexOf(OfferSuffix,StringComparison.Ordinal) is int at and >=0){var answer=detail[(at+OfferSuffix.Length)..].Split(':');offerer=answer[0];accepted=answer[1]=="yes";detail=detail[..at];}
@@ -395,6 +396,7 @@ public sealed partial class GameEngine
         {
             if(raw>remaining)QueueTriggers(s,CollectTriggers(s,new(EventKind.ExcessDamageDealt,source,target,ExcessDamage(s,raw,remaining,attack is "basic" or "event"))),prepend:true);
         }
+        if (amount > 0) amount = Script(s,target).ModifyDamageTaken(this,s,target,source,amount,piercing);
         if(fromAttack)amount=Math.Max(0,amount-ModifierSources(s).Sum(m=>Script(s,m).AttackDamageReduction(this,s,m,target)));
         amount=Math.Max(0,amount-ModifierSources(s).Sum(m=>Script(s,m).EnemyDamageReduction(this,s,m,target)));
         // "Increase all damage [this enemy] takes by 1" (the Ringing Bell Tower): not an amount of 0 (FFG ruling 195).
@@ -616,6 +618,7 @@ public sealed partial class GameEngine
         if(Definition(s,id).Rules.Has(Keyword.Permanent)&&s.Cards[id].Zone is Zone.Upgrades or Zone.Supports or Zone.Allies or Zone.Attachments&&s.Phase!=Phase.GameOver)return;
         s.Cards[id].Counters["internal:leaving-play"]=1;
         var leavingAlly=s.Cards[id].Zone==Zone.Allies;
+        if(leavingAlly || s.Cards[id].Zone==Zone.Minions)Script(s,s.MainScheme.CardId).CharacterLeavingOrFlipping(this,s,id);
         if(leavingAlly)Script(s,id).BeforeLeavingPlay(this,s,id);
         if(!Script(s,id).KeepCapturedOnLeave)foreach(var held in s.Zones[Zone.Captured].Where(c=>s.Cards[c].AttachedTo==id).ToArray())
         if(IsInvocationCard(s,held))ReturnInvocation(s,held);else
@@ -637,12 +640,15 @@ public sealed partial class GameEngine
         // game entering any out-of-play area but the victory display (RR Double-Sided Card): defeated with Victory X, it goes
         // there (Jubilee; the Magneto ally, FFG ruling 259).
         var destination=into??(defeated&&HasKeyword(s,id,Keyword.Victory)?Zone.VictoryDisplay:Script(s,id).LeavesPlayRemoved?Zone.Removed:collector is not null?Zone.Collection:encounter?Zone.EncounterDiscard:Zone.PlayerDiscard);
+        if (destination == Zone.EncounterDiscard && card.Zone == Zone.Environments && Script(s,s.MainScheme.CardId).SetAsideOnDiscard(this,s,s.MainScheme.CardId,id)) destination = Zone.SetAside;
         // "When a player card would be placed into a discard pile from play, … shuffle that card into its owner's deck
         // instead" (Pinpoint): the current player's own cards.
         var reshuffled=destination==Zone.PlayerDiscard&&card.OwnerId==s.Player.Id&&ModifierSources(s).FirstOrDefault(m=>m!=id&&Script(s,m).ReplacesDiscardFromPlay(this,s,m,id)) is not null;
         if(reshuffled)destination=Zone.PlayerDeck;
         if(card.Zone is Zone.Attachments or Zone.Upgrades && card.AttachedTo is {} host)Script(s,id).OnDetached(this,s,id,host);
         Move(s,id,destination);
+        if(destination==Zone.EncounterDiscard && Definition(s,id).Type=="obligation")
+            QueueTriggers(s,CollectTriggers(s,new(EventKind.ObligationDiscarded,id)),prepend:true);
         if(reshuffled){Shuffle(s,Zone.PlayerDeck,random);Emit(s,"Shuffle",Definition(s,id).Name+" is shuffled into its owner's deck instead of discarded.",id);}
         s.Cards[id].AttachedTo=null;s.Cards[id].Counters.Clear();s.Cards[id].Damage=0;s.Cards[id].Status=new();
         Emit(s,destination==Zone.Collection?"Collection":destination==Zone.VictoryDisplay?"Victory":"Discard",

@@ -91,7 +91,7 @@ identities ={i['id']: i for i in load('content/identities.json')['identities']}
 scenarios = {x['id']: x for x in load('content/scenarios.json')['scenarios']}
 decks = {d['id']: d for d in load('content/decks.json')['decks']}
 encounter_types = {'attachment', 'minion', 'treachery', 'side_scheme', 'environment', 'obligation'}
-reachable = set()
+reachable = set(supported['optionalEncounters'].values())
 for entry in supported['identities']:
     identity = identities[entry['identity']]
     # A progressing identity's later versions (Ironheart) are its identity cards too.
@@ -143,7 +143,7 @@ for entry in supported['identities']:
 def module_pool(entry):
     scenario = scenarios[entry['scenario']]
     own = set(scenario['encounterSets']) | {s for sets in scenario['difficultySets'].values() for s in sets} | {s for v in scenario.get('villains', []) for s in v.get('encounterSets', [])} | set(scenario.get('setAsideSets', []))
-    return [m for m in supported.get('modularSets', []) if m not in own and m not in entry.get('excludedModules', [])]
+    return [m for m in supported.get('modularSets', []) if m not in own and m in entry.get('allowedModules', supported['modularSets']) and m not in entry.get('excludedModules', [])]
 def module_choices(entry):
     if 'moduleCount' not in entry: return entry['modules']
     scenario = scenarios[entry['scenario']]

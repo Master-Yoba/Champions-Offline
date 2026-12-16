@@ -287,6 +287,7 @@ MansionAttackChecks.Register(engine,tests);
 MagnetoChecks.Register(engine,tests);
 ColossusChecks.Register(engine,tests);
 CycleSixChecks.Register(engine,tests);
+MojoManiaChecks.Register(engine,tests);
 ShadowcatChecks.Register(engine,tests);
 MutantGenesisCampaignChecks.Register(engine,tests);
 VenomScenarioChecks.Register(engine,tests);
