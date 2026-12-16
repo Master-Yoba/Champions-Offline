@@ -656,7 +656,7 @@ public class SideSchemes : ComponentBase
 
 	private static bool IsSpell(CardDto c)
 	{
-		return c.Keywords?.Contains("Spell") ?? false;
+		return (c.Keywords?.Contains("Spell") ?? false) || (c.Traits?.Contains("Spell") ?? false);
 	}
 
 	private static string ExtraLabel(CardDto c)

@@ -899,6 +899,36 @@ async Task CampaignContracts()
     Console.WriteLine("G2 + Endeavor/Cards/Records/Achievements/Nameplates/Challenges/Tutorial frozen DTO checks passed.");
 }
 
+// C10.1: Ebony Maw's Spell environments belong in the shared Environment list beside the side schemes (as live does),
+// not in a player's supports. Stage 1B puts one in each player's play area at setup.
+{
+    state=engine.Create("ebony-env",7,setup:new("spider-man","spider-man-justice-core","ebony-maw","standard",["black_order"]));
+    Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));
+    var spell=state.Zones[Zone.Environments].Single(id=>state.Cards[id].AssignedTo==state.Player.Id);
+    var envWire=Check();
+    Assert(envWire.GetProperty("environments").EnumerateArray().Any(e=>e.GetProperty("uniqueId").GetString()==spell),
+        "Ebony Maw's Spell renders in the Environment list beside the side schemes");
+    Assert(!Player(envWire).GetProperty("supports").EnumerateArray().Any(c=>c.GetProperty("uniqueId").GetString()==spell),
+        "The Spell environment is diverted into the player's supports");
+    Console.WriteLine("C10.1 frozen DTO checks passed: Ebony Maw's Spell environment shows beside the side schemes, not in supports.");
+}
+// Multiplayer: each player's Spell stays in the shared Environment list and carries its owner's name for "Applies to".
+{
+    state=engine.Create("ebony-env-mp",7,setup:new("spider-man","spider-man-justice-core","ebony-maw","standard",["black_order"],Seats:[new SeatSetup("she-hulk","she-hulk-aggression-core")]));
+    for(var i=0;i<4&&state.Phase==Phase.Mulligan;i++)Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));
+    var mpOwned=state.Zones[Zone.Environments].Where(id=>state.Cards[id].AssignedTo is not null).ToList();
+    Assert(mpOwned.Count==2,"Two-player Ebony Maw: one Spell in each player's area");
+    var mpListed=Check().GetProperty("environments").EnumerateArray().ToList();
+    foreach(var mpId in mpOwned)
+    {
+        var mpEnv=mpListed.Single(e=>e.GetProperty("uniqueId").GetString()==mpId);
+        var mpOwner=state.Players.First(p=>p.Id==state.Cards[mpId].AssignedTo);
+        Assert(mpEnv.TryGetProperty("ownerName",out var mpOwnerName)&&mpOwnerName.GetString()==engine.Definition(state,mpOwner.IdentityId).Name,
+            "Each Spell environment carries its owner's name for the Applies-to label");
+    }
+    Console.WriteLine("C10.1 frozen DTO checks passed: multiplayer Spell environments are listed with their owners.");
+}
+
 // Optional full reviewed replay check: npm run test:compare creates these computed checkpoints.
 if(Array.IndexOf(args,"--validation-replay") is var replayArgument&&replayArgument>=0){
     using var replay=JsonDocument.Parse(File.ReadAllText(args[replayArgument+1]));

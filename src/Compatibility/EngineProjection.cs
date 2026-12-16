@@ -274,9 +274,8 @@ public sealed partial class EngineProjection(GameEngine engine)
             invocationDeckCount=s.Zones[Zone.InvocationDeck].Count,invocationDiscardCount=s.Zones[Zone.InvocationDiscard].Count,senseDeckCount=0,weatherDeckCount=s.Zones[Zone.WeatherDeck].Count,revealedTopCardPlayable=false,availableResourceAbilities=System.Array.Empty<object>()
         });
         foreach(var (key,zone) in new[]{("hand",Zone.Hand),("discardPile",Zone.PlayerDiscard),("allies",Zone.Allies),("supports",Zone.Supports),("upgrades",Zone.Upgrades)})player[key]=Cards(s,zone);
-        // Encounter environments in this player's own play area (Ebony Maw's Spells, C10.1): the client has no such list, so
-        // they show with the player's supports.
-        foreach(var id in s.Zones[Zone.Environments].Where(id=>s.Cards[id].AssignedTo==s.Player.Id))((JsonArray)player["supports"]!).Add(Card(s,id));
+        // Encounter environments (Ebony Maw's Spells, C10.1 included) are not supports: they belong in the shared
+        // Environment list beside the side schemes, which Board projects at root["environments"] with the owner's name.
         // The I9 client lists what is left in the deck ("in name order, not draw order"); the order would give away the
         // next draws, so the deck goes by name, then by card code and ID.
         // Encounter cards in the deck (Mysterio) are listed first, masked, so their place in the name order names none of them.
@@ -390,7 +389,9 @@ public sealed partial class EngineProjection(GameEngine engine)
                 engagedWithPlayerId=WireId(s,s.Players.IndexOf(GameEngine.EngagedPlayer(s,id))),imageUrl=Art(s,id),keywords=d.Rules.Keywords.Select(k=>k.Kind.ToString()).ToArray(),activeKeywords=new[]{Keyword.Guard,Keyword.Patrol}.Where(k=>engine.HasKeyword(s,id,k)).Select(k=>k.ToString()).ToArray(),tokens=System.Array.Empty<object>()});
             minion["hasActionAbility"]=engine.CanUseAbility(s,id);minion["attachments"]=AttachedCards(s,id);return (JsonNode)minion;
         }).ToArray());
-        root["environments"]=new JsonArray(s.Zones[Zone.Environments].Where(id=>s.Cards[id].AttachedTo is null&&s.Cards[id].AssignedTo is null).Select(id=>(JsonNode)Card(s,id)).ToArray());
+        // Environments render in the client's Environment list beside the side schemes (as live does). A Spell that enters a
+        // player's play area (Ebony Maw, C10.1) is assigned to that player, so in multiplayer it carries the owner's name.
+        root["environments"]=new JsonArray(s.Zones[Zone.Environments].Where(id=>s.Cards[id].AttachedTo is null).Select(id=>{var card=Card(s,id);if(s.Players.Count>1&&s.Cards[id].AssignedTo is {} assigned&&s.Players.FindIndex(p=>p.Id==assigned) is var owner and >=0)card["ownerName"]=engine.Definition(s,s.Players[owner].IdentityId).Name;return (JsonNode)card;}).ToArray());
         // The Collection and the victory display (C8.2): out-of-play areas shared by all players, faceup.
         root["collection"]=Cards(s,Zone.Collection);root["victoryDisplay"]=Cards(s,Zone.VictoryDisplay);
         root["sideSchemes"]=SideSchemesDto(s);
