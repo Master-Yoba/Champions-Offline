@@ -424,6 +424,7 @@ public sealed partial class GameEngine
         QueueTriggers(s,defeat.Where(t=>t.Type==AbilityType.ForcedInterrupt).ToList(),prepend:true);
         var next=s.Zones[Zone.SetAside].First(id=>s.Cards[id].DefinitionId==stages[villain.Stage]);
         s.Cards[next]=s.Cards[next] with {DefinitionId=Script(s,old).NextStageFace(this,s,current.Id,s.Cards[next].DefinitionId)};
+        Script(s,s.MainScheme.CardId).CharacterLeavingOrFlipping(this,s,old);
         var keep=Script(s,old).KeepsStateOnStageChange;
         if(!keep)
         {

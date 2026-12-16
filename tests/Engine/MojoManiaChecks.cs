@@ -252,6 +252,17 @@ static class MojoManiaChecks
             Kit.Check(GameEngine.TextBlanked(s, support) && e.Cost(s, upgrade) == cost + 2 &&
                 e.Value(s, s.Player.IdentityId, Stat.AllyLimit) == 1, "obligations");
         });
+        Test("The Breakup shares peril but other Sitcom penalties stay local", () =>
+        {
+            var s = k.Start(GameSetup.Default with { Modules = ["sitcom"],
+                Seats = [new("she-hulk", "she-hulk-aggression-core")] }, 7);
+            var encounter = s.Zones[Zone.EncounterDeck].First(c => !e.HasKeyword(s, c, Keyword.Peril));
+            foreach (var code in new[] { "39062", "39063", "39064" })
+                Move(s, k.Find(s, code), Zone.Supports);
+            s.CurrentPlayer = 1 - s.CurrentPlayer;
+            Kit.Check(e.HasKeyword(s, encounter, Keyword.Peril), "other seat gains peril");
+            Kit.Check(e.Value(s, s.Player.IdentityId, Stat.AllyLimit) == 3, "other seat keeps ally limit");
+        });
         Test("Wild Wild Mojo increases positive damage without creating a consequence", () =>
         {
             var s = Reveal(Start("western"), "39066", Zone.SetAside);
@@ -354,6 +365,32 @@ static class MojoManiaChecks
                 Kit.Check(s.Zones[Zone.Environments].Count == 2 && s.Zones[Zone.SetAside].Count(c =>
                     e.Definition(s, c).Type == "environment") == n + 1, "one active show");
             }
+        });
+        Test("Mojo transfers threat on stage change and player elimination", () =>
+        {
+            var s = k.Start(GameSetup.Default with { Scenario = "mojo",
+                Modules = ["crime","western","sitcom"], Seats = [new("she-hulk","she-hulk-aggression-core")] }, 7);
+            s = k.Settle(k.Apply(s, new(CommandKind.Mulligan, s.Player.Id, CardIds: [])));
+            s.MainScheme.Limit = 100;
+            var initial = s.MainScheme.Threat;
+            var old = s.Villain.CardId;
+            s.Cards[old].Counters["threat"] = 4;
+            s.Villain.Health = 1;
+            s.Queue.Insert(0, new Effect(EffectKind.Damage, s.Player.IdentityId, old, 1));
+            s.Acknowledgment = new(NextId(s), "Test", "Stage defeat", []);
+            s = k.Settle(k.Ack(s));
+            Kit.Check(s.Villain.CardId != old && !s.Cards[s.Villain.CardId].Counters.ContainsKey("threat") &&
+                s.MainScheme.Threat == initial + 4, "stage transfer");
+            var id = s.Player.IdentityId;
+            s.Cards[id].Counters["threat"] = 3;
+            var ally = k.Put(s, "01002", Zone.Allies);
+            s.Cards[ally].Counters["threat"] = 2;
+            s.Queue.Insert(0, new Effect(EffectKind.DamageFriendly, s.Villain.CardId, id, 100));
+            s.Acknowledgment = new(NextId(s), "Test", "Player defeat", []);
+            s = k.Settle(k.Ack(s));
+            Kit.Check(s.Cards[id].Zone == Zone.Removed && !s.Cards[id].Counters.ContainsKey("threat") &&
+                s.Cards[ally].Zone == Zone.Removed && !s.Cards[ally].Counters.ContainsKey("threat") &&
+                s.MainScheme.Threat == initial + 9, "identity and ally transfer");
         });
         Test("Mojo moves threat from a flipping identity and resets the wheel", () =>
         {

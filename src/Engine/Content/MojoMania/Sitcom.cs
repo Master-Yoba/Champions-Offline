@@ -14,7 +14,7 @@ internal sealed class MojoInTheMiddle : Show
     }
 }
 
-[Card("39062","39063","39064")]
+[Card("39062","39063")]
 internal class SitcomObligation : CardScript
 {
     public override bool AbilityExhausts => false;
@@ -27,9 +27,6 @@ internal class SitcomObligation : CardScript
         s.Cards[source].DefinitionId == "39062" && e.Definition(s, card).Type == "upgrade" ? 2 : 0;
     public override int ModifyStat(GameEngine e, GameState s, string source, string target, Stat stat) =>
         s.Cards[source].DefinitionId == "39063" && stat == Stat.AllyLimit ? -2 : 0;
-    public override int GrantedKeyword(GameEngine e, GameState s, string source, string target, Keyword keyword) =>
-        keyword == Keyword.Peril && s.Cards[source].DefinitionId == "39064" && s.Cards[target].OwnerId == "encounter" ? 1 : 0;
-
     static IEnumerable<string> ReadyCharacters(GameState s) =>
         s.Zones[Zone.Allies].Prepend(s.Player.IdentityId).Where(c => s.Cards[c].Ready);
     static IEnumerable<string> Supports(GameEngine e, GameState s) =>
@@ -104,6 +101,14 @@ internal class SitcomObligation : CardScript
         }
         e.Discard(s, id);
     }
+}
+
+[Card("39064")]
+internal sealed class TheBreakup : SitcomObligation
+{
+    public override bool SharedSupportModifiers => true;
+    public override int GrantedKeyword(GameEngine e, GameState s, string source, string target, Keyword keyword) =>
+        keyword == Keyword.Peril && s.Cards[target].OwnerId == "encounter" ? 1 : 0;
 }
 
 [Card("39061")]
