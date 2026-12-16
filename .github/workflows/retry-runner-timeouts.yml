@@ -1,0 +1,75 @@
+name: Retry Runner Timeouts
+
+on:
+  workflow_run:
+    workflows: ["CI", "Release"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry-if-runner-shortage:
+    if: >-
+      (github.event.workflow_run.conclusion == 'failure' ||
+       github.event.workflow_run.conclusion == 'cancelled' ||
+       github.event.workflow_run.conclusion == 'timed_out') &&
+      github.event.workflow_run.run_attempt < 4
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check failed jobs and retry runner-shortage timeouts
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const { owner, repo } = context.repo;
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRunAttempt, {
+              owner,
+              repo,
+              run_id: run.id,
+              attempt_number: run.run_attempt,
+              per_page: 100
+            });
+
+            const failed = jobs.filter(j =>
+              j.conclusion && !['success', 'skipped', 'neutral'].includes(j.conclusion)
+            );
+            if (failed.length === 0) {
+              core.info(`Run ${run.id} attempt ${run.run_attempt}: no failed/cancelled jobs found.`);
+              return;
+            }
+
+            const isRunnerShortage = j => {
+              const steps = j.steps || [];
+              if (steps.length === 0) return true;
+              const started = steps.some(s => s.status === 'completed' || s.status === 'in_progress');
+              return !started;
+            };
+
+            const runnerStarved = failed.filter(isRunnerShortage);
+            const realFailures = failed.filter(j => !isRunnerShortage(j));
+
+            if (realFailures.length > 0) {
+              core.info(
+                `Not retrying run ${run.id} (${run.name}): real job failure(s) detected: ` +
+                realFailures.map(j => `${j.name} (${j.conclusion})`).join(', ')
+              );
+              return;
+            }
+
+            if (runnerStarved.length === 0) {
+              core.info(`Run ${run.id}: no runner-shortage jobs to retry.`);
+              return;
+            }
+
+            core.info(
+              `Retrying failed jobs for run ${run.id} (${run.name}, attempt ${run.run_attempt}/3) ` +
+              `due to runner-shortage timeout/cancellation on: ` +
+              runnerStarved.map(j => `${j.name} (${j.conclusion})`).join(', ')
+            );
+            await github.rest.actions.reRunWorkflowFailedJobs({
+              owner,
+              repo,
+              run_id: run.id
+            });
