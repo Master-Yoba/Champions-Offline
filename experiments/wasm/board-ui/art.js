@@ -94,8 +94,13 @@
     source.set.call(image, objectUrl);
   }
   function cardImage(image, value) {
-    requests.delete(image);
     const url = new URL(value, location.href);
+    // mcUpright swaps portrait scans for a rotated data: URL on load. That happens
+    // while display() is still resolving (the placeholder itself is portrait), so a
+    // data: assignment is part of the resolution, not a new card request: let it
+    // through without cancelling the pending lookup, or the image keeps the placeholder.
+    if (url.protocol === 'data:') return false;
+    requests.delete(image);
     if (url.origin !== location.origin || !/^\/images\/cards\/[^/]+\.(jpg|webp)$/i.test(url.pathname)) return false;
     source.set.call(image, '/card-back.svg');
     display(image, url.pathname.toLowerCase().replace(/\.webp$/, '.jpg'));
