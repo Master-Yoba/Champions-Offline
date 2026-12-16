@@ -81,7 +81,9 @@
     // Campaigns (G2, engine modes): the campaign pages, sign-in on the way to them, and a chapter game from its run.
     const campaignLink=href=>engine&&(/^\/campaigns(\/|$)/.test(href)||href.startsWith('/login?')||location.pathname.startsWith('/campaigns/run/')&&/^\/game\/[\w-]+$/.test(href));
     // Decks, Cards and History (G4, engine modes): deck builder, card library detail routes, and game history.
-    const libraryLink=href=>engine&&(/^\/decks(\/new|\/edit\/[\w-]+)?(\?.*)?$/.test(href)||/^\/cards(\/|$)/.test(href)||href==='/history');
+    // Card library detail routes are query-based (/cards?hero=…, ?villain=…, ?set=…), so the cards
+    // match must allow "?" like the decks one; otherwise every /cards tile is excluded and hidden.
+    const libraryLink=href=>engine&&(/^\/decks(\/new|\/edit\/[\w-]+)?(\?.*)?$/.test(href)||/^\/cards(\/|\?|$)/.test(href)||href==='/history');
     document.querySelectorAll('#app a[href]').forEach(a=>{const href=a.getAttribute('href');if(!allowed.includes(href)&&!campaignLink(href)&&!libraryLink(href))exclude(a);});
     // The home page's journeys keep Endeavor, Learn to play, Campaigns, and Your decks; the others lead to online-only features.
     if(engine)document.querySelectorAll('.journeys').forEach(section=>{

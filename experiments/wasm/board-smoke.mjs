@@ -40,11 +40,11 @@ if (!android && !web) await page.route('**/*', route => {
     return route.abort();
   }
   const path = root + (pathname === '/' ? 'index.html' : pathname.slice(1));
-  if (!existsSync(path)) {
-    if (!pathname.startsWith('/images/')) errors.push(pathname);
-    return route.fulfill({ status: 404 });
-  }
-  return route.fulfill({ path });
+  if (existsSync(path)) return route.fulfill({ path });
+  // Client-side routes (e.g. /cards) have no file on disk; serve the app shell like the host does.
+  if (!/\.[a-z0-9]+$/i.test(pathname)) return route.fulfill({ path: root + 'index.html' });
+  if (!pathname.startsWith('/images/')) errors.push(pathname);
+  return route.fulfill({ status: 404 });
 });
 try {
   if (!android) await page.goto(url);
@@ -176,6 +176,25 @@ try {
     const upgrade = !process.argv.includes('--webkit') && !process.argv.includes('--firefox');
     if (upgrade) await web.exercise(page, game);
     await web.offline(page, browser, game, upgrade);
+  }
+  if (!android && !web) {
+    // Regression guard: the offline presentation patch must not hide the card library. Every tile
+    // links to a query route (/cards?hero=…); if the allowlist regex misses the "?", board-demo.js
+    // marks them data-mc-excluded and the whole grid renders empty beneath the counters.
+    await page.goto(new URL('/cards', page.url()).href);
+    try {
+      await page.waitForSelector('.clx-tile', { timeout: 60000 });
+    } catch {
+      assert.fail('Cards library tiles never became visible');
+    }
+    const cards = await page.evaluate(() => {
+      const tiles = [...document.querySelectorAll('.clx-tile')];
+      return { total: tiles.length,
+        visible: tiles.filter(t => t.getBoundingClientRect().height > 0 && getComputedStyle(t).display !== 'none').length,
+        excluded: tiles.filter(t => t.hasAttribute('data-mc-excluded')).length };
+    });
+    assert.ok(cards.total > 0 && cards.visible === cards.total && cards.excluded === 0,
+      'Cards tiles must all render visible and unexcluded: ' + JSON.stringify(cards));
   }
   assert.deepEqual(errors, []);
   console.log('Persistent board passed', before.localRevision, after.localRevision, undo.localRevision, challenges.length);
