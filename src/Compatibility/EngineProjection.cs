@@ -30,7 +30,7 @@ public sealed partial class EngineProjection(GameEngine engine)
         var instance = s.Cards[id]; var d = engine.Definition(s, id); var presentation = engine.Presentation(d.Id);
         var playable = engine.CanPlay(s, id, out var reason);
         var projected = Obj(new {
-            uniqueId=id, cardId=d.Id, name=d.Name, type=d.Type=="side_scheme"?"SideScheme":Title(d.Type), cardType="", aspect=d.Aspect=="hero"?null:Title(d.Aspect), cost=Math.Max(0,d.Cost),
+            uniqueId=id, cardId=d.Id, name=d.Name, type=d.Type switch { "side_scheme"=>"SideScheme", "player_side_scheme"=>"PlayerSideScheme", _=>Title(d.Type) }, cardType="", aspect=d.Aspect=="hero"?null:Title(d.Aspect), cost=Math.Max(0,d.Cost),
             traits=engine.Traits(s,id), text=d.Text, hitPoints=d.Health>0?(int?)MaxHp(s,id):null, unique=d.Unique, maxPerDeck=3,
             resources=engine.ShownResources(s,id).Select(r=>new{symbol=r.Symbol,amount=r.Amount}), keywords=System.Array.Empty<string>(), set="Core", imageUrl=Art(s,id), abilityText=d.Text,
             released=true, tags=System.Array.Empty<string>(), attack=d.Type=="ally"?engine.Value(s,id,Stat.Attack):d.Attack, thwart=d.Type=="ally"?engine.AllyThwart(s,id):d.Thwart, defense=d.Defense,
@@ -41,6 +41,11 @@ public sealed partial class EngineProjection(GameEngine engine)
             canPlay=playable,cannotPlayReason=playable?null:reason,variableCost=presentation.VariableCost,canOverpay=presentation.CanOverpay,isPhantom=false,canUseAbility=engine.CanUseAbility(s,id),
             forOther=presentation.ResourceBonusAspect is {} bonus?Title(bonus):null,otherAmount=presentation.ResourceBonusMultiplier,doubleResourcesWhenPaying=engine.DoubledResourceSymbols(s,id),extraResourcePotential=0,attachedCards=System.Array.Empty<object>()
         });
+        if (d.Type == "player_side_scheme")
+        {
+            projected["baseThreat"] = d.BaseThreat;
+            projected["maxPerDeck"] = d.DeckLimit;
+        }
         // Multi-handed (I9 client): whose card it is, for a team-mate defending ("She-Hulk steps in") and for cards attached
         // in another player's play area. The owner is named by their identity's current face.
         if(s.Players.Count>1&&s.Players.FindIndex(p=>p.Id==instance.OwnerId) is var owner and >=0)projected["ownerName"]=engine.Definition(s,s.Players[owner].IdentityId).Name;
@@ -510,7 +515,7 @@ public sealed partial class EngineProjection(GameEngine engine)
             var cards=played.Where(Mine).Select(e=>engine.Definition(s,e.SourceId!)).ToList();
             return new{playerNumber=i+1,heroName=hero,displayName=hero,aspectName=aspects[0],aspectNames=aspects,finalHeroHealth=p.Health,maxHeroHealth=p.MaxHealth,
                 damageToVillains=damage.Where(e=>Type(e.TargetId)=="villain").Sum(e=>e.Amount),damageToMinions=damage.Where(e=>Type(e.TargetId)=="minion").Sum(e=>e.Amount),
-                threatFromMainSchemes=thwart.Where(e=>Type(e.TargetId)=="main_scheme").Sum(e=>e.Amount),threatFromSideSchemes=thwart.Where(e=>Type(e.TargetId)=="side_scheme").Sum(e=>e.Amount),
+                threatFromMainSchemes=thwart.Where(e=>Type(e.TargetId)=="main_scheme").Sum(e=>e.Amount),threatFromSideSchemes=thwart.Where(e=>Type(e.TargetId) is "side_scheme" or "player_side_scheme").Sum(e=>e.Amount),
                 damagePrevented=0,attacksDefended=s.Stats?.GetValueOrDefault("attacksDefended:"+p.Id)??0,cardsPlayed=cards.Count,
                 mostPlayedCards=cards.GroupBy(d=>d.Name).OrderByDescending(g=>g.Count()).ThenBy(g=>g.Key,StringComparer.Ordinal).Take(3).Select(g=>new{cardName=g.Key,count=g.Count(),cardType=Title(g.First().Type)}).ToArray()};
         }).ToList();

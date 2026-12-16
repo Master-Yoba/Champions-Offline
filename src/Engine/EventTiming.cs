@@ -87,12 +87,19 @@ public sealed partial class GameEngine
         s.Cards[id].Pile=s.Villain.Pile;ShufflePile(s,s.Villain.Pile);
         Emit(s,"Shuffle",Definition(s,id).Name+" is shuffled into the encounter deck.",id);
     }
+    internal void AfterPlayerAbility(GameState s, string source)
+    {
+        foreach (var id in s.Zones[Zone.Attachments].ToArray())
+            Script(s, id).AfterPlayerAbility(this, s, id, source);
+    }
+
     private void FinishEvent(GameState s,string id)
     {
         PlaceEvent(s,id,Script(s,id).EventDestination(this,s,id));
         s.Cards[id].Counters.Remove("event:damage");s.Cards[id].Counters.Remove("event:threat");
         s.Cards[id].Counters.Remove("event:pierce-first");
         s.Cards[id].Counters.Remove("event:charges");
+        AfterPlayerAbility(s,id);
         OpenAfterWindow(s,WindowKind.EventPlayed,id,s.Player.IdentityId);
     }
     // Counterspell: an attachment on your hero cancels an event you play, then is discarded. Status
@@ -103,6 +110,7 @@ public sealed partial class GameEngine
         var d=Definition(s,id);
         if(d.Type!="event"||d.Text.Contains("(attack)",StringComparison.Ordinal)&&s.Player.Status.Stunned>0||d.Text.Contains("(thwart)",StringComparison.Ordinal)&&s.Player.Status.Confused>0)return false;
         if(d.Text.Contains("(attack)",StringComparison.Ordinal)&&HeroAttackWebbed(s))return true;
+        if(!Script(s,id).CannotBeCanceled && s.Zones[Zone.Minions].Any(m=>Script(s,m).CounterPlayedEvent(this,s,m,id)))return true;
         if(s.Zones[Zone.Attachments].FirstOrDefault(a=>s.Cards[a].AttachedTo==s.Player.IdentityId&&Script(s,a).CancelsPlayedEvents) is not {} counter)return false;
         Emit(s,"Cancel",Definition(s,counter).Name+" cancelled "+d.Name+".",counter,id);
         Discard(s,counter);
@@ -186,7 +194,7 @@ public sealed partial class GameEngine
         if(s.Cards[id].Zone!=Zone.Boost)return;
         var icons=s.Cards[id].Counters.Remove("boost:cancelled")?0:CountedBoostIcons(s,id)+AmplifyIcons(s)+a.ExtraBoostIcons;
         // A cancelled boost ability (Target Acquired) keeps the card's icons.
-        a.Amount+=icons;if(!s.Cards[id].Counters.Remove("boost:ability-cancelled"))Script(s,id).OnBoostRevealed(this,s,id,a);
+        a.Amount+=icons;if(!s.Cards[id].Counters.Remove("boost:ability-cancelled"))ResolveBoostAbility(s,id,a);
         if(s.Phase!=Phase.GameOver&&s.Cards[id].Zone==Zone.Boost&&s.Cards.ContainsKey(a.EnemyId))Script(s,a.EnemyId).AfterBoostResolved(this,s,a.EnemyId,id,a);
         Emit(s,"Boost",$"{d.Name}: {icons} boost icon(s)"+(d.BoostStar?" and a boost ability.":"."),id);
     }

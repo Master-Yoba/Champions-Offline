@@ -137,6 +137,24 @@ public sealed partial class GameEngine
         var status=EnemyStatus(s,e.SourceId);
         if(attack&&status.Stunned>0){status.Stunned--;Emit(s,"Status","Stunned replaced the attack.",e.SourceId);if(IsVillain(s,e.SourceId))Notify(s,"ActivationPrevented",TargetName(s,e.SourceId)+" is stunned. Attack skipped.");return;}
         if(!attack&&status.Confused>0){status.Confused--;Emit(s,"Status","Confused replaced the scheme.",e.SourceId);return;}
+        if (attack && e.Cards is not {Count: > 0})
+        {
+            if (Script(s,s.MainScheme.CardId).ForcedAttackTarget(this,s,s.MainScheme.CardId,e.SourceId) is {} ally)
+            {
+                s.Cards[e.SourceId].Counters[ActivatingOffered] = 1;
+                Prepend(s,[..AsCharacterPlayer(s,ally,e with {Cards=[ally]})]);
+                return;
+            }
+            var interceptors = s.Zones[Zone.Allies].Where(c => Script(s,c).InterceptsDirectAttacks).ToList();
+            if (interceptors.Count > 1)
+            {
+                s.Cards[e.SourceId].Counters[ActivatingOffered] = 1;
+                Pause(s, e.SourceId, "Choose the ally attacked instead.", interceptors.Select(c =>
+                    (c, TargetName(s,c), new List<Effect> { e with {Cards = [c]} })).ToList());
+                return;
+            }
+            if (interceptors.Count == 1) e = e with { Cards = interceptors };
+        }
         // A card-directed attack can target an ally even when that ally does not defend.
         var atAlly=attack&&e.Cards is {Count:>0}&&e.Cards[0]!=s.Player.IdentityId;
         // An attack aimed at an ally is an attack against its controller: "attacks you" abilities resolve against that player
@@ -146,7 +164,7 @@ public sealed partial class GameEngine
         var villain=IsVillain(s,e.SourceId);
         var a=new Activation{Id=NextId(s),EnemyId=e.SourceId,EncounterCardId=e.TargetId,Attack=attack,TargetId=s.Player.IdentityId,
             Amount=Value(s,e.SourceId,attack?Stat.Attack:Stat.Scheme)+e.Amount,SkipBaseBoost=e.Optional||e.Detail=="attack-noboost",NoBoostCards=e.Detail=="attack-noboost",StunDamaged=e.Detail=="stampede"};
-        if(atAlly){a.TargetId=e.Cards![0];a.AtAlly=true;}
+        if(atAlly){a.TargetId=e.Cards![0];a.AttackedAllyId=a.TargetId;a.AtAlly=true;}
         if(attack)a.Amount=Math.Max(0,a.Amount-s.LastingEffects.Where(l=>l.Kind==LastingKind.Ability && l.CardType=="attack-reduction" && l.TargetId==s.Player.IdentityId && (villain || EngagedPlayer(s,e.SourceId)==s.Player)).Sum(l=>l.Amount));
         if(attack)a.Overkill=HasKeyword(s,e.SourceId,Keyword.Overkill)||e.Detail=="attack-overkill";
         // A treachery that makes the enemy attack stays in Resolving until its reveal finishes, after the attack, so a deck
@@ -168,10 +186,10 @@ public sealed partial class GameEngine
         else QueueTriggers(s,triggers,prepend:true);
     }
     // RR Defense: the attacked player's hero or a ready ally; in local multiplayer (M1.3) another player's ready hero or
-    // ally may defend instead. An attack directed at an ally (Clash of the Titans) stays the attacked player's.
+    // ally may defend instead. The original ally remains the target if the defender leaves play.
     public List<string> Defenders(GameState s)
     {
-        var others=s.Activation is {AtAlly:true}?[]:OtherPlayers(s).Select(p=>AsPlayer(s,p,()=>(Hero:s.Player.Form==Form.Hero&&s.Cards[s.Player.IdentityId].Ready&&!IdentityCannotDefend(s)?s.Player.IdentityId:null,Allies:s.Zones[Zone.Allies].Where(id=>s.Cards[id].Ready).ToList()))).ToList();
+        var others=OtherPlayers(s).Select(p=>AsPlayer(s,p,()=>(Hero:s.Player.Form==Form.Hero&&s.Cards[s.Player.IdentityId].Ready&&!IdentityCannotDefend(s)?s.Player.IdentityId:null,Allies:s.Zones[Zone.Allies].Where(id=>s.Cards[id].Ready).ToList()))).ToList();
         if(s.Activation is {} tracked&&s.Zones[Zone.Attachments].Any(c=>s.Cards[c].AttachedTo==tracked.EnemyId&&Script(s,c).PreventsDefenseOf(this,s,c)))return ["none"];
         var own=s.Zones[Zone.Allies].Where(id=>s.Cards[id].Ready).ToList();
         var ids=own.Concat(others.SelectMany(o=>o.Allies)).ToList();
@@ -207,6 +225,14 @@ public sealed partial class GameEngine
         // "When [this ally] defends" interrupts (Spider-UK), as it is declared the defender.
         else if(a.DefenderId is {} ally)QueueTriggers(s,CollectTriggers(s,new(EventKind.CharacterDefending,a.EnemyId,ally)),prepend:true);
     }
+    private void ResolveBoostAbility(GameState s, string id, Activation a)
+    {
+        // RR Attacks Against Allies. A defender from another seat takes damage, but
+        // "you" on a boost still refers to the attacked ally's controller.
+        if (a.AtAlly && a.Home is {} player) AsPlayerFor(s, player, id, () => Script(s,id).OnBoostRevealed(this,s,id,a));
+        else Script(s,id).OnBoostRevealed(this,s,id,a);
+    }
+
     private void RevealBoost(GameState s)
     {
         // Boost cards are turned faceup one at a time when one of them can be interrupted
@@ -227,7 +253,7 @@ public sealed partial class GameEngine
             if(Script(s,id).BoostRevealsCard)
             { s.Queue.Insert(s.Queue.Count-queuedBefore,new Effect(EffectKind.BoostCard,a.EnemyId,Amount:i)); return; }
             var d=Definition(s,id);var icons=CountedBoostIcons(s,id)+AmplifyIcons(s)+a.ExtraBoostIcons;a.Amount+=icons;
-            Script(s,id).OnBoostRevealed(this,s,id,a);
+            ResolveBoostAbility(s,id,a);
             if(s.Phase==Phase.GameOver)return;
             if(s.Cards[id].Zone==Zone.Boost&&s.Cards.ContainsKey(a.EnemyId))Script(s,a.EnemyId).AfterBoostResolved(this,s,a.EnemyId,id,a);
             Emit(s,"Boost",$"{d.Name}: {icons} boost icon(s)"+(d.BoostStar?" and a boost ability.":"."),id);
@@ -241,7 +267,8 @@ public sealed partial class GameEngine
     private void RefreshActivationAttack(GameState s)
     {
         if(s.Activation is not {Attack:true} a)return;
-        var bonus=Script(s,a.EnemyId).ActivationAttackBonus(this,s,a.EnemyId);
+        var bonus=Script(s,a.EnemyId).ActivationAttackBonus(this,s,a.EnemyId)
+            +s.Zones[Zone.Attachments].Where(c=>s.Cards[c].AttachedTo==a.EnemyId).Sum(c=>Script(s,c).AttachedAttackBonus(this,s,c,a));
         a.Amount+=bonus-a.DynamicAttackBonus;a.DynamicAttackBonus=bonus;
     }
     private void ResolveActivation(GameState s)
@@ -250,7 +277,7 @@ public sealed partial class GameEngine
         var a=s.Activation!;
         // RR Defense: an ally defeated by a boost leaves the attack undefended (against the attacked player).
         if(a.Attack && a.TargetId!=s.Player.IdentityId && !s.Zones[Zone.Allies].Contains(a.TargetId))
-        {if(a.Home is {} home){s.CurrentPlayer=home;a.Home=null;}a.TargetId=s.Player.IdentityId;a.DefenderId=null;a.Defense=0;}
+        {if(a.Home is {} home){s.CurrentPlayer=home;a.Home=null;}a.TargetId=a.AttackedAllyId is {} original && s.Zones[Zone.Allies].Contains(original) ? original : s.Player.IdentityId;a.DefenderId=null;a.Defense=0;}
         if(!a.Attack&&a.EncounterCardId is {} encounter&&s.Cards[encounter].Zone==Zone.Resolving)Discard(s,encounter);
         if(a.Attack)foreach(var id in a.BoostIds.Where(id=>s.Cards[id].Zone==Zone.Boost).ToArray())DiscardBoost(s,id);
         // Discarding a boost can lower the attacked hero's hit points to 0: that player is eliminated and the attack ends.
@@ -274,6 +301,7 @@ public sealed partial class GameEngine
         var a=s.Activation;if(!a.Attack)foreach(var id in a.BoostIds.Where(id=>s.Cards[id].Zone==Zone.Boost).ToArray())DiscardBoost(s,id);var message=TargetName(s,a.EnemyId)+(a.Attack?" attack resolved.":" scheme resolved.");
         if(a.EncounterCardId is {} encounter&&!a.Attack)
             for(var i=0;i<s.Queue.Count;i++)if(s.Queue[i].Kind==EffectKind.FinishReveal&&s.Queue[i].SourceId==encounter)s.Queue[i]=s.Queue[i] with {Detail="scheme",Cards=a.BoostIds.ToList()};
+        if (a.Attack && HasKeyword(s,a.EnemyId,Keyword.Ranged)) a.Ranged=true;
         s.Activation=null;
         // "After this attack" effects run once everything the activation triggered has resolved.
         if(a.Then.Count>0)Prepend(s,a.Then.ToArray());

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "player-scheme-limit",
+  "name": "Player side scheme limit",
+  "group": "NeXt Evolution",
+  "description": "Play both free schemes. Discard Technovirus Purge when asked, then thwart Take Out the Guards.",
+  "setup": { "identity": "spider-man", "scenario": "rhino" },
+  "hand": ["40006", "40054"]
+}

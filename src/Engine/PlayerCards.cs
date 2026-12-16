@@ -43,7 +43,8 @@ public sealed partial class GameEngine
         var thwarting=!ignoreThwart&&source is not null&&Thwarts(s,source);
         // The identity, or a card of the player's other than an ally (its events and upgrades), thwarting as the identity.
         var byIdentity=source is not null&&s.Cards.ContainsKey(source)&&(source==s.Player.IdentityId||Definition(s,source).Type!="ally"&&s.Cards[source].OwnerId==s.Player.Id);
-        var ids=s.Zones[Zone.SideSchemes].Where(id=>s.Cards[id].Counters.GetValueOrDefault("threat")>0&&!Script(s,id).ThreatRemovalBlocked(this,s,id)&&!(thwarting&&ThwartBlocked(s,id))
+        var ids=s.Zones[Zone.SideSchemes].Where(id=>s.Cards[id].Counters.GetValueOrDefault("threat")>0&&!Script(s,id).ThreatRemovalBlocked(this,s,id)
+            &&(source is null || Script(s,id).AllowsThreatRemovalFrom(this,s,source))&&!(thwarting&&ThwartBlocked(s,id))
             // A side scheme stopping threat removal from the others (Brute Force Barricade).
             &&!s.Zones[Zone.SideSchemes].Any(o=>o!=id&&Script(s,o).BlocksOtherSchemesThreatRemoval(this,s,o,id))
             // "The engaged player cannot thwart side schemes" (Life-Size Decoy), as patrol does for the main scheme.
@@ -53,6 +54,7 @@ public sealed partial class GameEngine
         // Either main scheme (Tower Defense): crisis and patrol apply to both. Venom Goblin's: only to the glider's.
         foreach(var main in MainSchemes(s).Reverse())
             if(main.Threat>0 && !s.Zones[Zone.SideSchemes].Any(o=>Script(s,o).BlocksOtherSchemesThreatRemoval(this,s,o,main.CardId)) && !Script(s,main.CardId).ThreatRemovalBlocked(this,s,main.CardId) && !(thwarting&&!Gliderless(s,main)&&Patrolled(s)&&!(byIdentity&&IdentityIgnores(s,"patrol"))&&!(s.Cards.ContainsKey(source!)&&Script(s,source!).IgnoresPatrol)) && (source is not null&&s.Cards.ContainsKey(source)&&(Script(s,source).IgnoresCrisis||s.Cards[source].Counters.ContainsKey(IgnoreCrisis)||byIdentity&&IdentityIgnores(s,"crisis")) || Gliderless(s,main) || !s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments]).Any(id=>Definition(s,id).Crisis>0))) ids.Insert(0,main.CardId);
+        if (source != null && s.Cards.ContainsKey(source)) ids.RemoveAll(target=>!Script(s,source).CanThwartTarget(this,s,source,target));
         return ids;
     }
     // The schemes your hero's basic thwart may target: only the most-threatened ones under a restriction (Retinal Display).
@@ -141,6 +143,11 @@ public sealed partial class GameEngine
     private bool MeetsPlayRequirements(GameState s, string id, out string reason, bool ignorePayment, bool waiveResourceCost)
     {
         var d=Definition(s,id);var script=Script(s,id);
+        if (d.Type == "player_side_scheme" && (s.Phase != Phase.Player || s.Perspectives is { Count: > 0 } && s.Perspectives[0] != s.CurrentPlayer))
+        {
+            reason = "Play a player side scheme only on your turn.";
+            return false;
+        }
         reason="Spend resource cards during payment.";if(d.Type=="resource")return false;
         // An encounter card in hand (Mystique's Shapeshifter treacheries) is never played; only discarded.
         reason="An encounter card cannot be played.";if(s.Cards[id].OwnerId=="encounter"&&!script.PlayedAsAction)return false;
@@ -187,8 +194,10 @@ public sealed partial class GameEngine
     {
         var d=Definition(s,id);
         var exhausted=s.Cards[id].Zone==Zone.Captured && s.Cards[id].AttachedTo is {} holder && Script(s,holder).AttachedAllyEntersExhausted;
-        var zone=d.Type switch {"ally"=>Zone.Allies,"support"=>Zone.Supports,"upgrade"=>Zone.Upgrades,_=>Zone.PlayerDiscard};
-        Move(s,id,zone);if(controller is not null)GiveControl(s,id,controller);s.Cards[id].Ready=!exhausted;s.Cards[id].Damage=0;s.Cards[id].Status=new();s.Cards[id].AttachedTo=null;
+        var zone=d.Type switch {"ally"=>Zone.Allies,"support"=>Zone.Supports,"upgrade"=>Zone.Upgrades,"player_side_scheme"=>Zone.SideSchemes,_=>Zone.PlayerDiscard};
+        if (zone == Zone.SideSchemes) PutSideSchemeIntoPlay(s,id);
+        else Move(s,id,zone);
+        if(controller is not null)GiveControl(s,id,controller);s.Cards[id].Ready=!exhausted;s.Cards[id].Damage=0;s.Cards[id].Status=new();s.Cards[id].AttachedTo=null;
         Emit(s,"PlayCard","Played "+d.Name+".",id);
         if(played)CardPlaying(s,id);
         if(played&&d.Type=="ally")s.RoundUses["allies-played"]=s.RoundUses.GetValueOrDefault("allies-played")+1;
@@ -217,8 +226,12 @@ public sealed partial class GameEngine
         var d=Definition(s,id);
         if(s.Players.Count==1||s.Cards[id].Zone is not (Zone.Upgrades or Zone.Supports)||!d.Text.Contains("under any player's control",StringComparison.OrdinalIgnoreCase))return;
         var single=d.Text.Contains("Max 1 per player",StringComparison.OrdinalIgnoreCase);
-        var players=PlayerOrder(s).Where(p=>p==s.Player||!single||!AsPlayer(s,s.Players.IndexOf(p),()=>s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Supports]).Any(c=>Definition(s,c).Name==d.Name))).ToList();
-        if(players.Count<=1)return;
+        var players=PlayerOrder(s).Where(p=>AsPlayer(s,s.Players.IndexOf(p),()=>Script(s,id).CanControl(this,s,id))).Where(p=>p==s.Player||!single||!AsPlayer(s,s.Players.IndexOf(p),()=>s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Supports]).Any(c=>Definition(s,c).Name==d.Name))).ToList();
+        if(players.Count<=1)
+        {
+            if(players.Count==1 && players[0]!=s.Player)GiveControl(s,id,players[0].Id);
+            return;
+        }
         Pause(s,id,d.Name+": choose the player who controls it.",players.Select(p=>("player:"+(s.Players.IndexOf(p)+1),$"{DisplayName(s,p.IdentityId)} (Player {s.Players.IndexOf(p)+1})",new List<Effect>{new(EffectKind.GiveControl,id,p.Id)})).ToList());
     }
     // Put a card in play under a player's control: it moves to their play area, its owner unchanged.
@@ -237,6 +250,20 @@ public sealed partial class GameEngine
         DeckRules.MatchesUnique(Definition(s,id),Catalog.Definitions[Identity(s).HeroFace],rightAlterEgo:Catalog.Definitions[Identity(s).AlterEgoFace].Name);
     internal bool CanPutAlly(GameState s,string id)=>Definition(s,id).Type=="ally"&&(!Definition(s,id).Unique||!UniqueInPlay(s,id));
     internal void PutAlly(GameState s,string id){Require(CanPutAlly(s,id),"Ally is not eligible");PlayPaid(s,id,null,[],played:false);}
+    internal bool CanPutPermanent(GameState s, string id)
+    {
+        var d = Definition(s, id);
+        if (d.Type == "ally") return CanPutAlly(s, id);
+        if (d.Type is not ("support" or "upgrade") || d.Unique && UniqueInPlay(s, id)) return false;
+        if (d.Rules.MaxPerPlayer > 0 && InPlay(s).Count(c => Definition(s, c).Name == d.Name) >= d.Rules.MaxPerPlayer) return false;
+        return Script(s,id).CanControl(this,s,id) && (!Script(s, id).RequiresPlayTarget || PlayTargets(s, id).Count > 0);
+    }
+
+    internal void PutPlayerCard(GameState s, string id, string? target = null)
+    {
+        Require(CanPutPermanent(s, id), "Card cannot enter play");
+        PlayPaid(s, id, target, [], played: false);
+    }
     // "While [this minion] is engaged with you, you cannot thwart" (Baron Zemo): only its engaged player (Q3.4 a).
     internal bool IdentityThwartBlocked(GameState s)=>s.Zones[Zone.Minions].Any(id=>Script(s,id).BlocksIdentityThwart&&EngagedPlayer(s,id)==s.Player)
         ||IdentityCards(s).Any(c=>Script(s,c).PreventsIdentityThwarting(s,c));
@@ -289,6 +316,7 @@ public sealed partial class GameEngine
         if(script.AbilityResourceCost(this,s,id) is {} cost) {s.Payment=new(NextId(s),s.Player.Id,id,cost,Ability:true,Required:script.AbilityRequiredSymbolFor(this,s,id),Variable:script.VariableAbilityCost);return;}
         if(script.AbilityExhausts)Exhaust(s,id);
         script.UseAbility(this,s,id,target);
+        AfterPlayerAbility(s,id);
     }
     // An additional cost for each basic attack (Mother's Orders): the card that imposes it.
     internal string? BasicAttackCostSource(GameState s)=>ModifierSources(s).FirstOrDefault(source=>Script(s,source).BasicAttackCost(this,s,source)>0);
@@ -315,7 +343,7 @@ public sealed partial class GameEngine
         {
             // "When you use your basic attack/thwart power" interrupts (Mean Swing, Teamwork) change
             // the power's amount; the window opens only when one can be used.
-            var w=new InterruptWindow{Kind=WindowKind.BasicPower,SourceId=s.Player.IdentityId,TargetId=c.TargetId!,Amount=attack?AttackValue(s,s.Player.IdentityId,c.TargetId):Script(s,c.TargetId!).BasicThwartMayUseAttack?Math.Max(Value(s,s.Player.IdentityId,Stat.Thwart),Value(s,s.Player.IdentityId,Stat.Attack)):Value(s,s.Player.IdentityId,Stat.Thwart),Detail=attack?"attack":"thwart"};
+            var w=new InterruptWindow{Kind=WindowKind.BasicPower,SourceId=s.Player.IdentityId,TargetId=c.TargetId!,Amount=attack?AttackValue(s,s.Player.IdentityId,c.TargetId):HasKeyword(s,c.TargetId!,Keyword.Assault)?Value(s,s.Player.IdentityId,Stat.Attack):Script(s,c.TargetId!).BasicThwartMayUseAttack?Math.Max(Value(s,s.Player.IdentityId,Stat.Thwart),Value(s,s.Player.IdentityId,Stat.Attack)):Value(s,s.Player.IdentityId,Stat.Thwart),Detail=attack?"attack":"thwart"};
             if(Options(s,w).Count>0){w.Id=NextId(s);s.Window=w;}
             else s.Queue.AddRange(BasicPowerEffects(s,w));
             // "After you use a basic hero power" (Weakened), after the power resolves.
@@ -359,7 +387,7 @@ public sealed partial class GameEngine
             return;
         }
         var bonus=Script(s,id!).AllyPowerBonus(this,s,id!,attack);
-        var amount=Value(s,id!,attack?Stat.Attack:Stat.Thwart)+bonus;
+        var amount=Value(s,id!,attack || HasKeyword(s,c.TargetId!,Keyword.Assault) ? Stat.Attack : Stat.Thwart)+bonus;
         s.LastingEffects.RemoveAll(l=>l.TargetId==id && l.Kind==LastingKind.StatModifier && l.CardType=="next-ally-power");
         if(attack)
         {
@@ -379,8 +407,16 @@ public sealed partial class GameEngine
     {
         var id=w.SourceId;
         Script(s,id).QueueThwartInterrupt(this,s,id);
-        s.Queue.Add(new(EffectKind.RemoveThreat,id,w.TargetId,w.Amount,Detail:Thwarting));
+        var bonus = s.Zones[Zone.SideSchemes].Contains(w.TargetId)
+            ? ModifierSources(s).Sum(c => Script(s,c).AllySideSchemeBonus(this,s,c,id)) : 0;
+        s.Queue.Add(new(EffectKind.RemoveThreat,id,w.TargetId,w.Amount + bonus,Detail:Thwarting));
+        var start = s.Queue.Count;
         Script(s,id).QueueThwartConsequence(this,s,id,Definition(s,id));
+        var assault = HasKeyword(s, w.TargetId, Keyword.Assault);
+        if (bonus > 0 || assault)
+            for (var index = start; index < s.Queue.Count; index++)
+                if (s.Queue[index] is {Kind:EffectKind.Consequence} cost && cost.SourceId == id)
+                    s.Queue[index] = cost with {Amount = Math.Max(0, (assault ? Value(s, id, Stat.AttackConsequence) : cost.Amount) - bonus)};
         QueueTriggers(s,CollectTriggers(s,new(EventKind.AllyThwarted,id,w.TargetId)),prepend:false);
     }
     // Overkill from the attack (Hand Cannon's window) or the ally's own keyword (Laser Blaster).

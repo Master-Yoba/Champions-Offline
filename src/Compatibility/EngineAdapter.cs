@@ -369,6 +369,12 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
                 command=await session.Coordinator.ReadAsync(s=>command with {SourceId=command.SourceId==s.Cards[s.Player.IdentityId].DefinitionId?s.Player.IdentityId:command.SourceId,ExpectedRevision=s.Revision},cancellationToken);
             if(command.Kind is CommandKind.Acknowledge or CommandKind.Defend or CommandKind.Interrupt || command.Kind==CommandKind.Choose&&command.DecisionId is null)
                 command=await session.Coordinator.ReadAsync(s=>{
+                    if(command.Kind==CommandKind.Choose&&command.ChoiceId=="")
+                    {
+                        if(s.Decision is not {MinSelections:0,IndirectAmount:null,Continuation:EffectKind.Chosen} optional)
+                            throw new RuleViolation("This decision does not accept an empty selection");
+                        return command with {DecisionId=optional.Id,ExpectedRevision=s.Revision};
+                    }
                     if(command.Kind==CommandKind.Interrupt&&EngineProjection.IsOfferedAbility(s))
                     {
                         var d=s.Decision!;
@@ -448,6 +454,9 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         {
             var request=body.Deserialize<ChoiceRequest>(WireJson.Requests)??throw new RuleViolation("Missing choice request");
             if(request.PlayerId is not null&&request.PlayerId!=playerId)throw new RuleViolation("Choice belongs to another player");
+            // The hand picker joins an empty selection as "", while PromptHost uses "none".
+            // Bind the decision and revision under the coordinator lock, as for indirect damage.
+            if(request.ChoiceId is "" or "none")return new(CommandKind.Choose,playerId,ChoiceId:"");
             // A multi-select arrives as comma-joined option ids ("decision:0,decision:3"); all must name one decision.
             var picks=(request.ChoiceId??"").Split(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries).Select(x=>x.Split(':')).ToList();
             if(picks.Count==0||picks.Any(p=>p.Length!=2||!Guid.TryParse(p[0],out _))||picks.Select(p=>p[0]).Distinct().Count()!=1)throw new RuleViolation("Missing decision identity");

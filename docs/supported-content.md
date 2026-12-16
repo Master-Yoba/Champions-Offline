@@ -5,10 +5,10 @@ The playable setups are exactly those in [`content/supported.json`](../content/s
 ## Setups
 
 Every hero deck can play every scenario in Standard or Expert, with Standard II or Expert II instead of Standard I or Expert I
-where the scenario uses them. Most scenarios take any one of the sixty-eight modular sets that are not their own,
-Crossbones any three, Red Skull, Ebony Maw, Thanos, Hela, Loki and Sabretooth any two, The Hood any seven, and The Wrecking Crew and The Sinister Six none:
-5,425,826 listed setups with 43 decks, and 224,385,514,712 with The Hood's seven-set choices and the alternative difficulty
-sets, which the host checks by rule instead of listing (C11.3–C14.8):
+where the scenario uses them. Most scenarios take any one of the 77 modular sets that are not their own,
+Crossbones any three, Red Skull, Ebony Maw, Thanos, Hela, Loki, Sabretooth, Morlock Siege, On the Run and Stryfe any two, The Hood any seven, and The Wrecking Crew and The Sinister Six none:
+8,858,250 listed setups with 45 decks, and 590,297,712,300 with The Hood's seven-set choices and the alternative difficulty
+sets, which the host checks by rule instead of listing:
 
 | Hero | Deck |
 | --- | --- |
@@ -55,6 +55,8 @@ sets, which the host checks by rule instead of listing (C11.3–C14.8):
 | Storm | Leadership starter, 40 cards (`storm-leadership`, deck ID 28756) |
 | Gambit | Justice starter, 40 cards (`gambit-justice`, deck ID 28755) |
 | Rogue | Protection starter, 41 cards (`rogue-protection`, deck ID 49725) |
+| Cable | Leadership starter, 40 cards (`cable-leadership`, deck ID 31301) |
+| Domino | Justice starter, 40 cards (`domino-justice`, deck ID 31303) |
 
 | Scenario | Villain stages | Main scheme | Difficulty | Modular sets |
 | --- | --- | --- | --- | --- |
@@ -94,8 +96,19 @@ sets, which the host checks by rule instead of listing (C11.3–C14.8):
 | MaGog | A / B | Defeating MaGog and completing the main scheme reset their tracks. Win the ratings race to ten per player. |
 | Spiral | I → II / II → III | Choose three different genres. Clear The Search for Spiral to reveal shows until Spiral is Cornered. |
 | Mojo | I → II / II → III | Choose one genre plus one per player. Threat follows characters to the main scheme when they flip or leave play. The Wheel adds genres as the deck runs out. |
+| Morlock Siege | Standard / Expert | Rout three Marauders while protecting the Morlocks. |
+| On the Run | Standard / Expert | Defeat the Captor twice to rescue Hope. |
+| Juggernaut | I → II / II → III | Remove the Helmet and manage momentum to protect Hope. |
+| Mister Sinister | I → II / II → III | Two experiments determine which powers he gains and in what order. |
+| Stryfe | I → II / II → III | Manage your hand during activations and clear Living Bomb before defeating Stryfe. |
 
 Longshot is an optional encounter ally and takes no modular slot. The setup counts exclude this optional addition and cover solo genre choices. In Sitcom, use the action on Watch Me Play to report a rule lookup.
+
+### NeXt Evolution
+
+The first player chooses which player side scheme to discard when the group exceeds its limit. One or two starting players can keep one scheme in play. Three or four can keep two. A discard gives no victory points or defeat rewards.
+
+The five-chapter campaign tracks routed Marauders, rescued Morlocks, Hope’s damage and campaign scheme rewards. A retry keeps the chapter choice. Expert campaigns also track each hero’s health. Leave the basic Hope Summers ally out of campaign decks. The encounter version follows the first player and is required against Juggernaut, Mister Sinister and Stryfe. Where optional, she uses no modular slot.
 
 ### MojoMania campaign
 
@@ -110,7 +123,7 @@ Shadow Black Order, Armies of Titan, Children of Thanos, the Infinity Gauntlet, 
 Enchantress, and from The Hood Beasty Boys, Brothers Grimm, Crossfire's Crew, Mister Hyde, Ransacked Armory, Sinister
 Syndicate, State of Emergency, Streets of Mayhem and Wrecking Crew (its modular set, labelled "Wrecking Crew (modular)"),
 and from Sinister Motives City in Chaos, Down to Earth, Symbiotic Strength, Personal Nightmare, Whispers of Paranoia,
-Guerrilla Tactics, Sinister Assault, Goblin Gear and Osborn Tech, from the Nova pack Armadillo, from the Ironheart pack Zzzax, from the Spider-Ham pack The Inheritors, from the SP//dr pack Iron Spider's Sinister Six, and from Mutant Genesis Brotherhood, Mystique, Zero Tolerance, Sentinels, Acolytes and Future Past. Cycle 6 adds Lady Deathstrike, Shadow King, Exodus and Reavers. MojoMania adds Crime, Fantasy, Horror, Sci-Fi, Sitcom and Western. With the five Core modules these make sixty-eight interchangeable sets. The Infinity Gauntlet needs exactly one villain from the start, so Tower Defense does not
+Guerrilla Tactics, Sinister Assault, Goblin Gear and Osborn Tech, from the Nova pack Armadillo, from the Ironheart pack Zzzax, from the Spider-Ham pack The Inheritors, from the SP//dr pack Iron Spider's Sinister Six, and from Mutant Genesis Brotherhood, Mystique, Zero Tolerance, Sentinels, Acolytes and Future Past. Cycle 6 adds Lady Deathstrike, Shadow King, Exodus and Reavers. MojoMania adds Crime, Fantasy, Horror, Sci-Fi, Sitcom and Western. NeXt Evolution adds Military Grade, Mutant Slayers, Nasty Boys, Black Tom Cassidy, Flight, Super Strength, Telepathy, Extreme Measures and Mutant Insurrection. With the five Core modules these make 77 interchangeable sets. The Infinity Gauntlet needs exactly one villain from the start, so Tower Defense does not
 offer it, and FFG advises against it with Kang, which does not either.
 
 The villain preselects its recommended modular sets; change them in **Modular sets** on the setup screen. For a
@@ -174,7 +187,7 @@ Clash of the Titans) is decided by the player acting, at the same screen (decisi
 
 ## Not supported yet
 
-Other heroes and scenarios beyond MC39, modular sets beyond the sixty-eight supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Standard III and Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the five supported boxes (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives and Mutant Genesis), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
+Other heroes and scenarios beyond MC40, modular sets beyond the 77 supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Standard III and Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the five supported boxes (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives and Mutant Genesis), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
 
 ## Known differences from the live game
 

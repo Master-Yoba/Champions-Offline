@@ -1515,6 +1515,240 @@
         "sitcom"
       ],
       "modulesSetAside": true
+    },
+    {
+      "id": "morlock-siege",
+      "name": "Morlock Siege",
+      "villainStages": {
+        "standard": [
+          "40070a"
+        ],
+        "expert": [
+          "40070b"
+        ]
+      },
+      "mainSchemeStages": [
+        "40077b",
+        "40078b"
+      ],
+      "encounterSets": [
+        "morlock_siege"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "military_grade",
+        "mutant_slayers"
+      ],
+      "setAside": [
+        "40071a",
+        "40072a",
+        "40073a",
+        "40074a",
+        "40075a",
+        "40076a",
+        "40079",
+        "40079",
+        "40079",
+        "40079",
+        "40081a"
+      ],
+      "encounterCardQuantities": {
+        "40081a": 0,
+        "40081b": 0
+      }
+    },
+    {
+      "id": "on-the-run",
+      "villainStages": {
+        "standard": [
+          "40070a"
+        ],
+        "expert": [
+          "40070b"
+        ]
+      },
+      "mainSchemeStages": [
+        "40103b",
+        "40104b"
+      ],
+      "encounterSets": [
+        "on_the_run",
+        "mutant_slayers"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "military_grade",
+        "nasty_boys"
+      ],
+      "name": "On the Run",
+      "clientFixedModules": [
+        "mutant_slayers"
+      ],
+      "setAside": [
+        "40071a",
+        "40072a",
+        "40073a",
+        "40074a",
+        "40075a",
+        "40076a",
+        "40105a",
+        "40105b"
+      ],
+      "encounterCardQuantities": {
+        "40105a": 0,
+        "40105b": 0
+      }
+    },
+    {
+      "id": "juggernaut",
+      "villainStages": {
+        "standard": [
+          "40118",
+          "40119"
+        ],
+        "expert": [
+          "40119",
+          "40120"
+        ]
+      },
+      "mainSchemeStages": [
+        "40121b"
+      ],
+      "encounterSets": [
+        "juggernaut",
+        "hope_summers"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "black_tom_cassidy"
+      ],
+      "name": "Juggernaut",
+      "clientFixedModules": [
+        "hope_summers"
+      ],
+      "setAside": [
+        "40122a",
+        "40122b"
+      ],
+      "encounterCardQuantities": {
+        "40122a": 0,
+        "40122b": 0
+      }
+    },
+    {
+      "id": "mister-sinister",
+      "villainStages": {
+        "standard": [
+          "40136",
+          "40137"
+        ],
+        "expert": [
+          "40137",
+          "40138"
+        ]
+      },
+      "mainSchemeStages": [
+        "40139b",
+        "40140b",
+        "40141b",
+        "40142b",
+        "40143b"
+      ],
+      "encounterSets": [
+        "mister_sinister",
+        "hope_summers"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "nasty_boys"
+      ],
+      "name": "Mister Sinister",
+      "clientFixedModules": [
+        "hope_summers"
+      ],
+      "setAsideSets": [
+        "flight",
+        "super_strength",
+        "telepathy"
+      ]
+    },
+    {
+      "id": "stryfe",
+      "villainStages": {
+        "standard": [
+          "40163",
+          "40164"
+        ],
+        "expert": [
+          "40164",
+          "40165"
+        ]
+      },
+      "mainSchemeStages": [
+        "40166b",
+        "40167b"
+      ],
+      "encounterSets": [
+        "stryfe",
+        "hope_summers"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "extreme_measures",
+        "mutant_insurrection"
+      ],
+      "name": "Stryfe",
+      "clientFixedModules": [
+        "hope_summers"
+      ],
+      "setAside": [
+        "40168a",
+        "40168b"
+      ],
+      "encounterCardQuantities": {
+        "40168a": 0,
+        "40168b": 0
+      }
     }
   ]
 }

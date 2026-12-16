@@ -130,7 +130,7 @@ internal sealed class LaserBlaster : CardScript
 [Card("17020", "22020")]
 internal sealed class Cosmo : CardScript
 {
-    static readonly string[] Types = ["ally", "event", "resource", "support", "upgrade", "minion", "treachery", "attachment", "side_scheme", "environment", "obligation"];
+    static readonly string[] Types = ["ally", "event", "resource", "support", "upgrade", "player_side_scheme", "minion", "treachery", "attachment", "side_scheme", "environment", "obligation"];
     public override bool WindowAbilityEligible(GameEngine e, GameState s, string id, InterruptWindow w) => w.Kind == WindowKind.AllyAttacking && w.SourceId == id;
     public override bool ResolveWindowAbility(GameEngine e, GameState s, string id, InterruptWindow w) { Name(e, s, id, optional: false); return false; }
     public override CardPresentation Presentation => new(OfferDescription: "Name a card type and discard a deck's top card: on a match, no consequential damage.");

@@ -8,6 +8,12 @@ public sealed partial class GameEngine
         // A defeated ally may remain in play while its interrupt resolves. Removing an
         // unrelated HP modifier must not open the same defeat a second time.
         if(s.Window is {Kind:WindowKind.CharacterDefeat} current&&current.TargetId==id||s.Queue.Any(e=>e.Resume is {Kind:WindowKind.CharacterDefeat} pending&&pending.TargetId==id))return;
+        if (s.Cards[id].Counters.ContainsKey("internal:lethal-consequence") && Script(s,id).ReplaceConsequentialDefeat(this,s,id))
+        {
+            s.Cards[id].Counters.Remove("internal:lethal-consequence");
+            s.Cards[id].Counters.Remove(ExcessConsequentialDamage);
+            return;
+        }
         var w=new InterruptWindow{Kind=WindowKind.CharacterDefeat,SourceId=id,TargetId=id};
         if(Options(s,w).Count==0){FinishCharacterDefeat(s,id);return;}
         w.Id=NextId(s);s.Window=w;

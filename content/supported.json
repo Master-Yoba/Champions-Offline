@@ -173,6 +173,11 @@
       "code": "mojo",
       "name": "Mojo Mania",
       "playerCards": false
+    },
+    {
+      "code": "next_evol",
+      "name": "NeXt Evolution",
+      "playerCards": true
     }
   ],
   "modularSets": [
@@ -243,7 +248,16 @@
     "horror",
     "sci-fi",
     "sitcom",
-    "western"
+    "western",
+    "military_grade",
+    "mutant_slayers",
+    "nasty_boys",
+    "black_tom_cassidy",
+    "flight",
+    "super_strength",
+    "telepathy",
+    "extreme_measures",
+    "mutant_insurrection"
   ],
   "identities": [
     {
@@ -502,6 +516,18 @@
       "identity": "rogue",
       "decks": [
         "rogue-protection"
+      ]
+    },
+    {
+      "identity": "cable",
+      "decks": [
+        "cable-leadership"
+      ]
+    },
+    {
+      "identity": "domino",
+      "decks": [
+        "domino-justice"
       ]
     }
   ],
@@ -820,6 +846,46 @@
         "western"
       ],
       "extraModulePerSeat": true
+    },
+    {
+      "scenario": "morlock-siege",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "on-the-run",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "juggernaut",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "mister-sinister",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "stryfe",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
     }
   ],
   "clientModuleIds": {
@@ -891,7 +957,17 @@
     "sci-fi": "sci-fi",
     "sitcom": "sitcom",
     "western": "western",
-    "longshot": "longshot"
+    "longshot": "longshot",
+    "military_grade": "military-grade",
+    "mutant_slayers": "mutant-slayers",
+    "nasty_boys": "nasty-boys",
+    "hope_summers": "hope-summers",
+    "black_tom_cassidy": "black-tom-cassidy",
+    "flight": "flight",
+    "super_strength": "super-strength",
+    "telepathy": "telepathy",
+    "extreme_measures": "extreme-measures",
+    "mutant_insurrection": "mutant-insurrection"
   },
   "clientModuleNames": {
     "enchantress": "Enchantress (modular)",
@@ -918,6 +994,7 @@
     }
   ],
   "optionalEncounters": {
-    "longshot": "39071"
+    "longshot": "39071",
+    "hope_summers": "40130"
   }
 }

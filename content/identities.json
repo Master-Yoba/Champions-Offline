@@ -324,6 +324,24 @@
       "alterEgoFace": "38001b",
       "obligation": "38024",
       "nemesisSet": "rogue_nemesis"
+    },
+    {
+      "id": "cable",
+      "heroFace": "40001a",
+      "alterEgoFace": "40001b",
+      "obligation": "40031",
+      "nemesisSet": "cable_nemesis",
+      "offAspectCards": {
+        "type": "player_side_scheme",
+        "traits": []
+      }
+    },
+    {
+      "id": "domino",
+      "heroFace": "40037a",
+      "alterEgoFace": "40037b",
+      "obligation": "40065",
+      "nemesisSet": "domino_nemesis"
     }
   ]
 }

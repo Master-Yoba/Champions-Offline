@@ -114,7 +114,7 @@ for entry in supported['identities']:
         by_title = {}
         # Some identities allow extra cards from other aspects by type and trait.
         off = identity.get('offAspectCards', {})
-        def off_aspect(card): return card['type_code'] == off.get('type') and any(t.strip() in off['traits'] for t in (card.get('traits') or '').split('.'))
+        def off_aspect(card): return card['type_code'] == off.get('type') and (not off["traits"] or any(t.strip() in off['traits'] for t in (card.get('traits') or '').split('.')))
         others = sum(q for c, q in cards.items() if c not in signature and pool[c].get('faction_code') not in (deck['aspect'], deck.get('aspect2'), 'basic') and off_aspect(pool[c]))
         require(off.get("count") is None or others <= off["count"], f'{others} off-aspect cards exceed limit: {deck_id}')
         for code, quantity in cards.items():

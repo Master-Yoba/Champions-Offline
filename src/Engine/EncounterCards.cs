@@ -280,6 +280,7 @@ public sealed partial class GameEngine
         var d=Definition(s,id);
         Move(s,id,Zone.SideSchemes);s.Cards[id].Counters["threat"]=SideSchemeStartingThreat(s,id);
         Emit(s,"SideScheme",d.Name+" enters play.",id);
+        if (d.Type == "player_side_scheme") CheckPlayerSchemeLimit(s,id);
         RefreshVillainHitPoints(s);
     }
     // RR Unique Icon: a non-villain card matches a unique card in play when both share a title
@@ -329,6 +330,9 @@ public sealed partial class GameEngine
         {
             case "attachment":AttachEncounterCard(s,id,Script(s,id).AttachmentTarget(this,s,id)??s.Villain.CardId);break;
             case "environment":PutEnvironmentIntoPlay(s,id);break;
+            case "ally":
+                s.Cards[id] = s.Cards[id] with { ControllerId = s.Players[s.FirstPlayer].Id };
+                Move(s,id,Zone.Allies); s.Cards[id].Ready = true; EntersPlay(s,id); break;
             default:PutEncounterSupportIntoPlay(s,id);break;
         }
     }

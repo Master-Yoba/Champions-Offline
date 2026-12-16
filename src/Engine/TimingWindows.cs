@@ -86,7 +86,7 @@ public sealed partial class GameEngine
         s.Zones[Zone.Hand].Concat(DiscardPlayCards(s)).Where(id=>!w.UsedCards.Contains(id)&&!PlayPrevented(s,id)&&CanAfford(s,id)&&RequirementAvailable(s,id)&&Script(s,id).InterruptEligible(this,s,id,w))
             // An ally put into play by its own interrupt (Pip the Troll) pays that interrupt's symbols, not its cost.
             .Select(id=>Definition(s,id).Type=="ally"&&Script(s,id).WindowAbilityRequiredSymbol is {} required?new WindowOption(id,true,required.Split(',').Length,required):new WindowOption(id,true,Cost(s,id)))
-        .Concat(sources.Where(id=>!w.UsedCards.Contains(id)&&!HeroTriggersBlocked(s,id)&&Script(s,id).WindowAbilityEligible(this,s,id,w)&&!AbilityLabelPrevented(s,id)).Select(id=>new WindowOption(id,false,Script(s,id).WindowAbilityCost,Script(s,id).WindowAbilityRequiredSymbol)));
+        .Concat(sources.Where(id=>!w.UsedCards.Contains(id)&&!HeroTriggersBlocked(s,id)&&Script(s,id).WindowAbilityEligible(this,s,id,w)&&!AbilityLabelPrevented(s,id)).Select(id=>new WindowOption(id,false,Script(s,id).WindowCost(this,s,id,w),Script(s,id).WindowAbilityRequiredSymbol)));
     // After windows open only when something can respond, so no identifier is consumed otherwise.
     // The FormChanged window's detail when an energy form changes, followed by the form's card id.
     public const string EnergyFormDetail = "EnergyForm:";
@@ -138,7 +138,9 @@ public sealed partial class GameEngine
             if(option.Cost>0)Spend(s,id,option.Cost,c,Script(s,id).WindowAbilityRequiredSymbol,option.Cost);
             else Require((c.CardIds?.Count??0)==0&&(c.ResourceAbilityIds?.Count??0)==0,"This ability has no resource cost");
             w.UsedCards.Add(id);Emit(s,"Interrupt","Used "+Definition(s,id).Name+".",id);
-            if(Script(s,id).ResolveWindowAbility(this,s,id,w))return;
+            var resolved = Script(s,id).ResolveWindowAbility(this,s,id,w);
+            AfterPlayerAbility(s,id);
+            if(resolved)return;
             ResumeAfterEffects(s,w,queueBefore);return;
         }
         // An ally whose interrupt puts it into play from hand (Pip the Troll): it pays its symbols and enters play under the
@@ -184,7 +186,7 @@ public sealed partial class GameEngine
             case WindowKind.VillainScheme:
                 s.Window=new(){Id=NextId(s),Kind=WindowKind.ThreatPlacement,SourceId=w.SourceId,TargetId=w.TargetId,Amount=w.Amount};RefreshWindow(s);break;
             case WindowKind.ThreatPlacement:
-                if(MainSchemeOf(s,w.TargetId) is {} placedOn){PlaceThreat(placedOn,w.Amount);if(placedOn.Threat>=MainSchemeLimit(s,placedOn))CompleteMainSchemeStage(s,placedOn);}
+                if(MainSchemeOf(s,w.TargetId) is {} placedOn){PlaceThreat(placedOn,w.Amount);if(placedOn.Threat>=MainSchemeLimit(s,placedOn))CheckSchemeCompletion(s,placedOn);}
                 else s.Cards[w.TargetId].Counters["threat"]=s.Cards[w.TargetId].Counters.GetValueOrDefault("threat")+w.Amount;
                 Emit(s,"Threat",$"Placed {w.Amount} threat.",w.SourceId,w.TargetId,w.Amount);
                 // On a main scheme too (Night of the Sentinels: "after threat is placed here"), unless it was just completed.

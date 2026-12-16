@@ -26,6 +26,37 @@ void Assert(bool value,string description){if(!value)throw new Exception(descrip
 string Put(string code,Zone zone){var id=state.Cards.Values.First(c=>c.DefinitionId==code&&c.Zone is Zone.PlayerDeck or Zone.Hand or Zone.EncounterDeck).Id;Operations.Move(state,id,zone);return id;}
 void Reset(params string[] hand){state=engine.Create("contract-m5",2);Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));foreach(var id in state.Zones[Zone.Hand].ToArray())Operations.Move(state,id,Zone.PlayerDeck);foreach(var code in hand)Put(code,Zone.Hand);}
 JsonElement Player(JsonElement wire)=>wire.GetProperty("players").EnumerateObject().Single().Value;
+// C17.1 uses the ordinary hand, payment, player choice and shared scheme DTOs.
+{
+    Reset();
+    string AddScheme(string code)
+    {
+        var id = Operations.NextId(state);
+        state.Cards[id] = new(id, code, state.Player.Id, Zone.Hand);
+        state.Zones[Zone.Hand].Add(id);
+        return id;
+    }
+    var purge = AddScheme("40006");
+    var handCard = Player(Check()).GetProperty("hand")[0];
+    Assert(handCard.GetProperty("type").GetString() == "PlayerSideScheme" &&
+        handCard.GetProperty("maxPerDeck").GetInt32() == 1 && handCard.GetProperty("baseThreat").GetInt32() == 5,
+        "Player side scheme hand fields lost");
+    Apply(new(CommandKind.PlayCard, state.Player.Id, purge, CardIds: []));
+    var shared = Check().GetProperty("sideSchemes")[0];
+    Assert(shared.GetProperty("uniqueId").GetString() == purge && shared.GetProperty("threat").GetInt32() == 5,
+        "Shared scheme ID or starting threat lost");
+    var guards = AddScheme("40054");
+    Apply(new(CommandKind.PlayCard, state.Player.Id, guards, CardIds: []));
+    state = engine.Restore(engine.Checkpoint(state));
+    var overflow = Check().GetProperty("pendingDecision");
+    Assert(overflow.GetProperty("ownerPlayerNumber").GetInt32() == 1 &&
+        state.Decision is { AllowPass: false, Options.Count: 2 }, "Scheme limit choice lost");
+    var pending = state.Decision!;
+    Apply(new(CommandKind.Choose, state.Player.Id, DecisionId: pending.Id,
+        ChoiceId: pending.Options.Single(o => o.Value == purge).Id));
+    Assert(Check().GetProperty("sideSchemes")[0].GetProperty("uniqueId").GetString() == guards &&
+        Check().GetProperty("victoryDisplayCount").GetInt32() == 0, "Excess scheme granted Victory");
+}
 Reset("01008");var heli=Put("01092",Zone.Supports);Apply(new(CommandKind.UseAbility,state.Player.Id,heli,AbilityIndex:0));
 var shooter=state.Zones[Zone.Hand][0];Apply(new(CommandKind.InitiatePlay,state.Player.Id,shooter));
 Assert(Check().GetProperty("pendingCardPayment").GetProperty("currentCost").GetInt32()==0,"Discount cost lost in pinned DTO");
@@ -669,9 +700,10 @@ async Task CampaignContracts()
             Assert(reply.StatusCode==200,path+": "+reply.Payload);return reply.Payload;
         }
         T Decode<T>(JsonElement e)=>e.Deserialize<T>(strict)??throw new Exception("Missing "+typeof(T).Name);
-        Assert(Decode<List<MarvelChampions.Web.Shared.Contracts.CampaignSummaryDto>>(await Call("GET","/api/campaigns")) is {Count:6} summaries&&summaries.Count(x=>x.ChapterCount==5)==5&&summaries.Count(x=>x.ChapterCount==3)==1,"Campaign summaries");
+        Assert(Decode<List<MarvelChampions.Web.Shared.Contracts.CampaignSummaryDto>>(await Call("GET","/api/campaigns")) is {Count:7} summaries&&summaries.Count(x=>x.ChapterCount==5)==6&&summaries.Count(x=>x.ChapterCount==3)==1,"Campaign summaries");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/mutant-genesis")).Chapters.Count==5,"Mutant Genesis campaign detail");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/mojomania")).Chapters.Count==3,"MojoMania campaign detail");
+        Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/next-evolution")).Chapters.Count==5,"NeXt Evolution campaign detail");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/mad-titans-shadow")).Chapters.Count==5,"The Mad Titan's Shadow campaign detail");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/rise-of-red-skull")).Chapters.Count==5,"Campaign detail");
         var started=Decode<MarvelChampions.Web.Shared.Contracts.CampaignRunDto>(await Call("POST","/api/campaigns/start",new{campaignId="rise-of-red-skull",expert=false,deckRestrictions=false,name=(string?)null,standardTier=1,expertTier=0,anotherRun=true}));
