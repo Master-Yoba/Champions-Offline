@@ -47,7 +47,7 @@ self.addEventListener('fetch', event => {
   if (!Object.hasOwn(assets, path)) return;
   event.respondWith((async () => {
     const cache = await caches.open(current);
-    return await cache.match(path) || download(cache, path);
+    return await cache.match(path, { ignoreSearch: true }) || download(cache, path);
   })());
 });
 

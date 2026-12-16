@@ -40,7 +40,7 @@
       return Response.json({ success: false });
     }
     if (url.origin === location.origin && path === '/data/vt-challenges.json') {
-      const file = await fetchStatic(input, init);
+      const file = await fetchStatic(path, init);
       if (!file.ok) return file;
       const { body } = await call({ method: 'GET', path, body: await file.json() });
       return Response.json(body);

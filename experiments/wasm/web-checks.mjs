@@ -29,10 +29,12 @@ export async function webFixture(errors) {
       console.log('Offline cache installed');
     },
     async offline(page, browser, game, upgraded) {
-      // Cold-open the saved game with no static file server.
+      // Close the live tab before tearing down the HTTP server so in-flight
+      // background fetches (e.g. vt-challenges.json) aren't aborted mid-flight
+      // and reported as WebKit pageerrors.
+      await page.close();
       server.close();
       server.closeAllConnections();
-      await page.close();
       const cold = await browser.newPage();
       cold.setDefaultTimeout(60000);
       cold.on('pageerror', e => errors.push(e.message));
