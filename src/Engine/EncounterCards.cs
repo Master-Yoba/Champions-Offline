@@ -77,6 +77,7 @@ public sealed partial class GameEngine
             case EffectKind.ResolveActivation:ResolveActivation(s);break;
             case EffectKind.FinishActivation:FinishActivation(s,e.Detail=="prevented");break;
             case EffectKind.DealEncounters:
+                if(e.Detail == null && Script(s,s.MainScheme.CardId).BeforeDealing(this,s))break;
                 SettleEncounterDebt(s);
                 // One card to each player in player order, then one per hazard icon, continuing in player order.
                 var order=PlayerOrder(s).ToList();var acting=s.CurrentPlayer;
@@ -96,6 +97,10 @@ public sealed partial class GameEngine
                 {Prepend(s,e);break;}
                 foreach(var asked in s.Cards[e.SourceId].Counters.Keys.Where(k=>k.StartsWith(RevealAsked,StringComparison.Ordinal)).ToList())s.Cards[e.SourceId].Counters.Remove(asked);
                 s.EncounterReveals.Add(e.SourceId);
+                // Remember the origin before the card moves into the common resolving zone.
+                if (Script(s,e.SourceId).SurgesFromEncounterDeck &&
+                    s.Cards[e.SourceId].Zone is Zone.EncounterDeck or Zone.DealtEncounter or Zone.Resolving)
+                    s.Cards[e.SourceId].Counters["internal:deck-reveal"] = 1;
                 if(e.Detail is "dealt" or "surge-dealt")s.Cards[e.SourceId].Counters["dealt-reveal"]=1;
                 Move(s,e.SourceId,Zone.Resolving);
                 foreach(var source in ModifierSources(s).ToList())Script(s,source).OnEncounterRevealed(this,s,source,e.SourceId);
@@ -109,7 +114,7 @@ public sealed partial class GameEngine
                 {
                     s.Window=new(){Id=NextId(s),Kind=WindowKind.EncounterReveal,SourceId=e.SourceId,TargetId=s.Player.IdentityId,After=[e with {Detail="after-reveal"}]};RefreshWindow(s);
                 }
-                else if(e.Detail is "open" or "after-reveal"&&Definition(s,e.SourceId).Type=="treachery")
+                else if(e.Detail is "open" or "after-reveal"&&Definition(s,e.SourceId).Type=="treachery"&&!Script(s,e.SourceId).CannotBeCanceled)
                 {
                     s.Window=new(){Id=NextId(s),Kind=WindowKind.Treachery,SourceId=e.SourceId,TargetId=s.Player.IdentityId,After=[e with {Detail="resolve"}]};RefreshWindow(s);
                 }
@@ -124,6 +129,7 @@ public sealed partial class GameEngine
                     Prepend(s,AsPerspective(recipient,e.SourceId),e,EndPerspective(e.SourceId));
                     break;
                 }
+                s.Cards[e.SourceId].Counters.Remove("internal:deck-reveal");
                 var wasDealt=s.Cards[e.SourceId].Counters.Remove("dealt-reveal");
                 var surge=s.Cards[e.SourceId].Counters.Remove("surge")|Definition(s,e.SourceId).Rules.Has(Keyword.Surge)|GrantedKeyword(s,e.SourceId,Keyword.Surge)>0;
                 if(s.Cards[e.SourceId].Counters.Remove(WhenRevealedCancelled))surge=false;
@@ -420,6 +426,7 @@ public sealed partial class GameEngine
     internal void SetForm(GameState s,Form form,bool responses=true)
     {
         if(!CanChangeFormByEffect(s))return;
+        Script(s,s.MainScheme.CardId).CharacterLeavingOrFlipping(this,s,s.Player.IdentityId);
         s.Player.Form=form;s.Cards[s.Player.IdentityId]=s.Cards[s.Player.IdentityId] with {DefinitionId=Identity(s).FaceFor(form)};
         Script(s,s.Player.IdentityId).FaceEntered(this,s,s.Player.IdentityId);
         Emit(s,"ChangeForm","Changed to "+form+".",s.Player.IdentityId);
@@ -431,6 +438,7 @@ public sealed partial class GameEngine
     // face), so "after you change to this form" responds through the new face's script.
     internal void ChangeFace(GameState s,string face,bool responses=true)
     {
+        Script(s,s.MainScheme.CardId).CharacterLeavingOrFlipping(this,s,s.Player.IdentityId);
         s.Player.Form=face==Identity(s).AlterEgoFace?Form.AlterEgo:Form.Hero;
         s.Cards[s.Player.IdentityId]=s.Cards[s.Player.IdentityId] with {DefinitionId=face};
         Script(s,s.Player.IdentityId).FaceEntered(this,s,s.Player.IdentityId);
@@ -509,8 +517,8 @@ public sealed partial class GameEngine
         if(cancelled)incited=true;
         // Incite X is "When Revealed: place X threat on the main scheme" (RR Incite X), printed first,
         // so it resolves before the card's other text and even if that text fails (FFG ruling, Twisted Reality).
-        if(!incited&&d.Rules.Get(Keyword.Incite) is {Value:>0} incite)
-        {Prepend(s,new Effect(EffectKind.AddThreat,id,s.MainScheme.CardId,incite.Value),new Effect(EffectKind.WhenRevealed,id,Detail:"incited",Optional:deferQuickstrike));return;}
+        if(!incited && KeywordValue(s,id,Keyword.Incite) is var incite && incite>0)
+        {Prepend(s,new Effect(EffectKind.AddThreat,id,s.MainScheme.CardId,incite),new Effect(EffectKind.WhenRevealed,id,Detail:"incited",Optional:deferQuickstrike));return;}
         // "When Revealed abilities that you reveal" (Media Coverage): only the revealing player's own attachment (Q3.4 a).
         var repeats=s.Zones[Zone.Attachments].Where(a=>s.Cards[a].AttachedTo==s.Player.IdentityId).Sum(a=>Script(s,a).ExtraWhenRevealed);
         for(var i=0;i<repeats;i++)Prepend(s,new Effect(EffectKind.RepeatReveal,id));

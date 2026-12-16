@@ -85,7 +85,7 @@ public sealed record SupportedIdentity(string Identity, List<string> Decks);
 // ModulesByRule: the ModuleCount choices are too many to list (The Hood: 7 of the pool, millions); Setups lists the
 // default choice only, and Offers checks any other by rule (C11.3).
 public sealed record SupportedScenario(string Scenario, List<string> Difficulties, List<List<string>>? Modules = null, int? ModuleCount = null, List<string>? ExcludedModules = null,
-    bool ModulesByRule = false);
+    bool ModulesByRule = false, List<string>? AllowedModules = null, bool ExtraModulePerSeat = false);
 // An alternative encounter set used instead of another in any scenario requiring that one (The Hood insert: Standard II
 // for Standard, Expert II for Expert). CardQuantities per difficulty override its card counts (Formidable Foe: the
 // Standard side in standard mode, the Expert side in expert). A choice checked by rule, not listed in Setups.
@@ -150,6 +150,8 @@ public sealed class Catalog
     public IReadOnlyList<SupportedScenario> SupportedScenarioList { get; }
     // The modular sets a scenario may choose from (content/supported.json modularSets) and each
     // supported scenario's module combinations, its default first.
+    public Dictionary<string, string> OptionalEncounters { get; }
+    public HashSet<string> PrintedCosts { get; } = [];
     public IReadOnlyList<string> ModularSets { get; }
     public IReadOnlyDictionary<string, IReadOnlyList<List<string>>> ScenarioModules { get; }
     public IReadOnlyDictionary<string, SupportedScenario> SupportedScenarios { get; }
@@ -183,6 +185,7 @@ public sealed class Catalog
             var identities = doc.RootElement.GetProperty("identities").Deserialize<List<SupportedIdentity>>(ContentJson)!;
             supportedIdentitiesList = identities;
             supportedScenarios = doc.RootElement.GetProperty("scenarios").Deserialize<List<SupportedScenario>>(ContentJson)!;
+            OptionalEncounters = doc.RootElement.GetProperty("optionalEncounters").Deserialize<Dictionary<string,string>>(ContentJson)!;
             ModularSets = doc.RootElement.TryGetProperty("modularSets", out var pool) ? pool.Deserialize<List<string>>(ContentJson)! : [];
             ClientModuleIds = doc.RootElement.GetProperty("clientModuleIds").Deserialize<Dictionary<string, string>>(ContentJson)!;
             if (doc.RootElement.TryGetProperty("clientModuleNames", out var labels)) ClientModuleNames = labels.Deserialize<Dictionary<string, string>>(ContentJson)!;
@@ -205,6 +208,7 @@ public sealed class Catalog
                 var resources = new[] { "energy", "mental", "physical", "wild" }
                     .Where(r => Number(c, "resource_" + r) > 0)
                     .Select(r => new Resource(char.ToUpperInvariant(r[0]) + r[1..], Number(c, "resource_" + r))).ToArray();
+                if (c.TryGetProperty("cost", out var cost) && cost.ValueKind == JsonValueKind.Number) PrintedCosts.Add(id);
                 Definitions[id] = new(id, Text(c, "name"), Text(c, "type_code"), Text(c, "faction_code"), Number(c, "cost"),
                     c.TryGetProperty("is_unique", out var unique) && unique.ValueKind == JsonValueKind.True,
                     Number(c, "health"), Number(c, "attack"), Number(c, "thwart"), Number(c, "defense"), Number(c, "recover"), Number(c, "hand_size"),
@@ -277,8 +281,10 @@ public sealed class Catalog
         var campaignPacks = campaigns.Select(c => c.Pack).ToHashSet();
         set.UnionWith(Definitions.Values.Where(d => d.Aspect == "campaign" && campaignPacks.Contains(d.PackCode)).Select(d => d.Id));
         set.UnionWith(campaigns.SelectMany(c => c.EncounterSets ?? []).SelectMany(EncounterSetCards).Select(x => x.Code));
+        set.UnionWith(Scenarios.Values.SelectMany(sc => sc.SetAside ?? []));
         foreach(var code in set.ToArray())
             if(Definitions[code].Type is "villain" or "environment" && code.EndsWith('a') && Definitions.ContainsKey(code[..^1]+"b"))set.Add(code[..^1]+"b");
+        set.UnionWith(OptionalEncounters.Values);
         Supported = set;
         foreach (var d in Supported.Select(id => Definitions[id]))
             foreach (var k in d.Rules.Keywords.Where(k => !KeywordParser.Implemented.Contains(k.Kind)))
@@ -327,7 +333,7 @@ public sealed class Catalog
     {
         var scenario = Scenarios[sc.Scenario];
         var own = scenario.EncounterSets.Concat(scenario.DifficultySets.Values.SelectMany(x => x)).Concat(scenario.VillainList.SelectMany(v => v.EncounterSets ?? [])).Concat(scenario.SetAsideSets ?? []).ToHashSet();
-        return ModularSets.Where(m => !own.Contains(m) && !(sc.ExcludedModules?.Contains(m) ?? false)).ToList();
+        return ModularSets.Where(m => !own.Contains(m) && (sc.AllowedModules?.Contains(m) ?? true) && !(sc.ExcludedModules?.Contains(m) ?? false)).ToList();
     }
     private bool ModulesFit(SupportedScenario sc, IReadOnlyCollection<string> modules) =>
         sc.ModuleCount is { } count && modules.Count == count && modules.Distinct().Count() == count && modules.All(ModulePool(sc).Contains);
@@ -341,7 +347,8 @@ public sealed class Catalog
     // Why the catalog does not offer a setup, or null when it does: a supported identity's deck (or an imported deck list),
     // a supported scenario and difficulty, a module choice that is listed or fits the scenario's rule, alternative sets
     // the difficulty may use; each seat the same.
-    public string? Refuses(GameSetup setup)
+    public string? Refuses(GameSetup setup) => Refuses(setup, setup.Seats?.Count ?? 0);
+    private string? Refuses(GameSetup setup, int extraSeats)
     {
         if (!SupportedScenarios.TryGetValue(setup.Scenario, out var sc) || !sc.Difficulties.Contains(setup.Difficulty)) return "That scenario and difficulty are not supported.";
         string? Seat(string identity, string deck, PlayerDeckList? list) =>
@@ -349,24 +356,30 @@ public sealed class Catalog
             : list is null && !decks.Contains(deck) ? "That deck is not supported." : null;
         if (Seat(setup.Identity, setup.Deck, setup.DeckList) is { } problem) return problem;
         foreach (var seat in setup.Seats ?? []) if (Seat(seat.Identity, seat.Deck, seat.DeckList) is { } seatProblem) return seatProblem;
-        var listed = ScenarioModules[setup.Scenario].Any(m => m.Order(StringComparer.Ordinal).SequenceEqual(setup.Modules.Order(StringComparer.Ordinal)));
-        if (!listed && !(sc.ModulesByRule && ModulesFit(sc, setup.Modules))) return "That choice of modular sets is not offered.";
+        if (setup.Modules.Count != setup.Modules.Distinct().Count()) return "Duplicate modular set.";
+        var required = setup.Modules.Where(m => !OptionalEncounters.ContainsKey(m)).ToList();
+        if (sc.ExtraModulePerSeat)
+            sc = sc with { ModuleCount = sc.ModuleCount + extraSeats, ModulesByRule = true };
+        var listed = !sc.ExtraModulePerSeat && ScenarioModules[setup.Scenario].Any(m => m.Order(StringComparer.Ordinal).SequenceEqual(required.Order(StringComparer.Ordinal)));
+        if (!listed && !(sc.ModulesByRule && ModulesFit(sc, required))) return "That choice of modular sets is not offered.";
         if (setup.AlternativeSets is { } alternatives && !AlternativeChoices(setup.Scenario, setup.Difficulty).Any(a => a.Count > 0 && a.SequenceEqual(alternatives))) return "Those alternative encounter sets are not offered.";
         return null;
     }
     public bool Offers(GameSetup setup) => Refuses(setup) is null;
     // A setup with these module and alternative-set choices when offered, else null. A listed module choice keeps its
     // listed form (the scenario's default its written order); one checked by rule takes pool order.
-    public GameSetup? WithChoices(GameSetup setup, IReadOnlyCollection<string> modules, IReadOnlyCollection<string> alternatives)
+    public GameSetup? WithChoices(GameSetup setup, IReadOnlyCollection<string> modules, IReadOnlyCollection<string> alternatives, int? extraSeats = null)
     {
         if (!SupportedScenarios.TryGetValue(setup.Scenario, out var sc)) return null;
-        var key = modules.Order(StringComparer.Ordinal).ToList();
+        if (modules.Count != modules.Distinct().Count()) return null;
+        var key = modules.Where(m => !OptionalEncounters.ContainsKey(m)).Order(StringComparer.Ordinal).ToList();
         var chosen = ScenarioModules[sc.Scenario].FirstOrDefault(m => m.Order(StringComparer.Ordinal).SequenceEqual(key))
-            ?? (sc.ModulesByRule ? ModulePool(sc).Where(modules.Contains).ToList() : null);
-        if (chosen is null) return null;
+            ?? (sc.ModulesByRule || sc.ExtraModulePerSeat ? ModulePool(sc).Where(modules.Contains).ToList() : null);
+        if (chosen is null || chosen.Count != key.Count) return null;
+        chosen = chosen.Concat(modules.Where(OptionalEncounters.ContainsKey)).ToList();
         var alternative = AlternativeSets.Select(a => a.Set).Where(alternatives.Contains).ToList();
         var result = setup with { Modules = chosen, AlternativeSets = alternative.Count == 0 ? null : alternative };
-        return alternative.Count != alternatives.Distinct().Count() || !Offers(result) ? null : result;
+        return alternative.Count != alternatives.Distinct().Count() || Refuses(result, extraSeats ?? result.Seats?.Count ?? 0) != null ? null : result;
     }
     public (Dictionary<string, int> Player, Dictionary<string, int> Encounter, Dictionary<string, int> Nemesis) Recipes(GameSetup setup)
     {
@@ -396,6 +409,8 @@ public sealed class Catalog
             if (!encounter.ContainsKey(code) || quantity < 0) throw new InvalidDataException("Invalid scenario encounter quantity override: " + code);
             if (quantity == 0) encounter.Remove(code); else encounter[code] = quantity;
         }
+        foreach (var m in setup.Modules)
+            if (OptionalEncounters.TryGetValue(m, out var extra)) encounter[extra] = 1;
         // The Wrecking Crew insert: "Nemesis cards and obligations are not used when playing this scenario."
         if (scenario.PlayerEncounterCards) encounter[identity.Obligation] = 1;
         var nemesis = scenario.PlayerEncounterCards ? Definitions.Values.Where(d => d.SetCode == identity.NemesisSet).ToDictionary(d => d.Id, d => d.Quantity) : [];

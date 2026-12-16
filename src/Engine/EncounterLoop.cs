@@ -18,7 +18,8 @@ public sealed partial class GameEngine
     public const string SchemeAcceleration="internal:acceleration";
     public int Acceleration(GameState s)=>s.Counters.GetValueOrDefault("acceleration")+AccelerationSources(s).Sum(x=>x.Count);
     public IEnumerable<(string Id,int Count)> AccelerationSources(GameState s)=>
-        s.Zones[Zone.SideSchemes].Select(id=>(id,Definition(s,id).Acceleration))
+        s.Zones[Zone.SideSchemes].Concat(AreaPlayers(s).SelectMany(p => s.ZonesOf(s.Players.IndexOf(p))[Zone.Supports])
+            .Where(id => Definition(s,id).Type == "obligation")).Select(id=>(id,Definition(s,id).Acceleration))
         .Concat(s.Zones[Zone.Environments].Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Minions])
             .Select(id=>(id,Script(s,id).AccelerationIcons(this,s,id)))).Where(x=>x.Item2>0);
     internal void Prepend(GameState s,params Effect[] effects)=>s.Queue.InsertRange(0,effects);
@@ -79,6 +80,7 @@ public sealed partial class GameEngine
         if(discard.Length==0)return false;
         foreach(var id in discard)Move(s,id,Zone.EncounterDeck);
         ShufflePile(s,pile);PlaceAccelerationToken(s);
+        Script(s,s.MainScheme.CardId).EncounterDeckReset(this,s);
         Emit(s,"EncounterDeckReset","Reshuffled the encounter discard; added an acceleration token.");return true;
     }
     // An acceleration token placed next to (or on) the main scheme, unless its card sends tokens elsewhere (Q3.3 E9).
@@ -131,6 +133,7 @@ public sealed partial class GameEngine
         // "attack-noboost": an attack dealt no boost cards at all (Hydra Jet-Trooper's boost).
         // "attack-overkill": a card makes the enemy attack, and that attack gains overkill (Total Annihilation, Calvin Zabo).
         var attack=e.Detail is "attack" or "stampede" or "quickstrike" or "attack-noboost" or "attack-overkill"||(e.Detail=="normal"&&s.Player.Form==Form.Hero);
+        if (attack && Script(s,e.SourceId).SchemesInsteadOfAttacking(s,e.SourceId)) attack = false;
         var status=EnemyStatus(s,e.SourceId);
         if(attack&&status.Stunned>0){status.Stunned--;Emit(s,"Status","Stunned replaced the attack.",e.SourceId);if(IsVillain(s,e.SourceId))Notify(s,"ActivationPrevented",TargetName(s,e.SourceId)+" is stunned. Attack skipped.");return;}
         if(!attack&&status.Confused>0){status.Confused--;Emit(s,"Status","Confused replaced the scheme.",e.SourceId);return;}
@@ -385,6 +388,8 @@ public sealed partial class GameEngine
             foreach(var u in AreaPlayers(s).SelectMany(p=>s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades]).ToArray())
                 if(s.Cards[u].AttachedTo==w.TargetId && Script(s,u).ReplacesAttackDamage(this,s,u,w.TargetId,w.Amount)){w.Amount=0;break;}
         var health=w.TargetId==s.Player.IdentityId?s.Player.Health:HitPoints(s,w.TargetId)-s.Cards[w.TargetId].Damage;
+        if (a is {Overkill:true} && w.TargetId != s.Player.IdentityId && tough == 0 && w.Amount > 0)
+            health -= ModifierSources(s).Sum(m => Script(s,m).FriendlyDamageIncrease(this,s,m,w.TargetId));
         var overflow=a is {Overkill:true}&&w.TargetId!=s.Player.IdentityId&&tough==0?Math.Max(0,w.Amount-health):0;
         DamageCharacter(s,w.TargetId,w.Amount,resolved:true);
         if(s.Phase==Phase.GameOver)return;

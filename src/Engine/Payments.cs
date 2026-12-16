@@ -135,6 +135,8 @@ public sealed partial class GameEngine
     internal List<(string Id,string Label)> SingleResourceSources(GameState s,string payingFor,string symbol)=>
         s.Zones[Zone.Hand].Where(id=>CanSpendFromHand(s,id)&&HandResources(s,id).Any(r=>r.Amount>0&&(r.Symbol==symbol||r.Symbol=="Wild"))).Select(id=>(id,TargetName(s,id)))
             .Concat(ResourceAbilities(s,payingFor).Where(a=>a.Symbol==symbol||a.Symbol=="Wild").Select(a=>a.Id).Distinct().Select(id=>(id,TargetName(s,id)+"'s resource"))).ToList();
+    internal void SpendDifferent(GameState s, string source, List<string> cards) =>
+        Spend(s, source, 2, new Command(CommandKind.PlayCard, s.Player.Id, CardIds: cards), "Different");
     internal void SpendOne(GameState s,string payingFor,string source,string symbol)=>Spend(s,payingFor,1,new Command(CommandKind.PlayCard,s.Player.Id,CardIds:[source]),symbol);
     // A card played by another card's ability (Team-Building Exercise), its cost reduced by `discount`.
     internal void OpenPayment(GameState s,string id,int discount)

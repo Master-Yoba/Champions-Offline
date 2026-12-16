@@ -107,6 +107,8 @@ internal sealed class CampaignRulesAttribute(string id) : Attribute { public str
 internal abstract class CampaignRules
 {
     // The next chapter's setup for a seat (added and removed cards come from the seat).
+    public virtual List<string> Modules(Catalog catalog, CampaignRun run, ScenarioDefinition scenario, Random random) => scenario.DefaultModules;
+    public virtual IEnumerable<CampaignChoice> InitialChoices(Catalog catalog, CampaignRun run) => [];
     public abstract CampaignSetup ChapterSetup(Catalog catalog, CampaignRun run, CampaignSeat seat, Random random);
     // The victory instructions: log entries, deck changes and choices. Runs before the chapter index advances.
     public abstract void Victory(Catalog catalog, CampaignRun run, GameState game, CampaignResult result);
@@ -159,6 +161,7 @@ public static class CampaignPlay
     {
         var run = new CampaignRun { Id = id, CampaignId = campaign.Id, Name = string.IsNullOrWhiteSpace(name) ? null : name.Trim(), Expert = expert,
             StandardTier = Math.Max(1, standardTier), ExpertTier = Math.Max(0, expertTier), CreatedAt = now };
+        run.Choices.AddRange(RulesFor(campaign.Id).InitialChoices(catalog, run));
         return run;
     }
 
@@ -186,7 +189,6 @@ public static class CampaignPlay
             throw new RuleViolation("This run's heroes are fixed: play the same identities, in the same seats, for the whole campaign.");
         if (fixedSeats.Count == 0) run.Seats = launched.Select((_, i) => run.Seats.ElementAtOrDefault(i) is { } kept ? kept : new CampaignSeat { Number = i + 1 }).ToList();
         var scenario = catalog.Scenarios[chapter.Scenario];
-        var modules = scenario.DefaultModules;
         var difficulty = run.Difficulty;
         if (!scenario.Offers(difficulty)) throw new RuleViolation("This chapter is not offered in " + difficulty + ".");
         var rules = RulesFor(campaign.Id);
@@ -222,6 +224,7 @@ public static class CampaignPlay
                 Log(run, null, "identity", identity, catalog.Definitions[catalog.Identities[identity].HeroFace].Name, seat.Number);
         }
         var (first, firstSetup) = setups[0];
+        var modules = rules.Modules(catalog, run, scenario, random);
         return new GameSetup(first.Identity, first.DeckId, chapter.Scenario, difficulty, [.. modules], first.DeckList, firstSetup,
             setups.Count > 1 ? setups.Skip(1).Select(x => new SeatSetup(x.Launch.Identity, x.Launch.DeckId, x.Launch.DeckList, x.Setup)).ToList() : null);
     }

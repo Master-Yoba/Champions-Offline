@@ -1408,6 +1408,113 @@
         "32144a",
         "32145a"
       ]
+    },
+    {
+      "id": "magog",
+      "clientName": "Magog",
+      "villainStages": {
+        "standard": [
+          "39001a"
+        ],
+        "expert": [
+          "39001b"
+        ]
+      },
+      "mainSchemeStages": [
+        "39002b"
+      ],
+      "encounterSets": [
+        "magog"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "crime"
+      ],
+      "encounterCardQuantities": {
+        "39003a": 0,
+        "39003b": 0,
+        "39004b": 0,
+        "39004a": 0
+      },
+      "setAside": [
+        "39003a",
+        "39004a"
+      ]
+    },
+    {
+      "id": "spiral",
+      "villainStages": {
+        "standard": [
+          "39012a",
+          "39013a"
+        ],
+        "expert": [
+          "39013a",
+          "39014a"
+        ]
+      },
+      "mainSchemeStages": [
+        "39015b"
+      ],
+      "encounterSets": [
+        "spiral"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "crime",
+        "fantasy",
+        "horror"
+      ]
+    },
+    {
+      "id": "mojo",
+      "encounterCardQuantities": {"39026b": 0},
+      "villainStages": {
+        "standard": [
+          "39022",
+          "39023"
+        ],
+        "expert": [
+          "39023",
+          "39024"
+        ]
+      },
+      "mainSchemeStages": [
+        "39025b"
+      ],
+      "encounterSets": [
+        "mojo"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "sci-fi",
+        "sitcom"
+      ],
+      "modulesSetAside": true
     }
   ]
 }

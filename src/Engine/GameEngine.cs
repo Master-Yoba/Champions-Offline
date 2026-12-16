@@ -19,6 +19,8 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
     // blanked in the process.
     // A card's ability can also blank one card until the end of the round (Vivian: BlankedThisRound).
     public static bool TextBlanked(GameState s, string id) => s.RoundUses.ContainsKey(BlankedThisRound + id) ||
+        s.Cards[id].Zone == Zone.Supports && definitions.TryGetValue(s.Cards[id].DefinitionId, out var support) &&
+        s.Zones[Zone.Supports].Contains(id) && s.Zones[Zone.Supports].Any(x => x != id && CardRegistry.For(s.Cards[x].DefinitionId).BlanksPrintedText(support)) ||
         (s.Zones[Zone.SideSchemes].Count > 0 || s.Zones[Zone.Attachments].Count > 0) && definitions.TryGetValue(s.Cards[id].DefinitionId, out var card) &&
         s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments]).Any(x => CardRegistry.For(s.Cards[x].DefinitionId).BlanksPrintedText(card));
     internal const string BlankedThisRound = "blanked:";
@@ -342,6 +344,10 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
     {
         // Campaign setup first (the same ruling), then the deferred villain reveals.
         if (s.Setup.Campaign is { } campaign && CampaignGame.For(campaign.CampaignId) is { } game) s.Queue.AddRange(game.AfterMulligan(this, s, campaign));
+        // A setup minion can have an entry response that asks its engaged player for input.
+        foreach (var id in s.Zones[Zone.Minions].Where(id => s.Cards[id].Counters.Remove(RevealAfterMulligan)).ToList())
+            s.Queue.AddRange(EachPlayerEffects(s, id, () => EngagedWithYou(s, id)
+                ? [new Effect(EffectKind.Chosen, id, Detail: RevealAfterMulligan)] : []));
         foreach (var villain in VillainsInPlay(s).Where(v => s.Cards[v.CardId].Counters.Remove(RevealAfterMulligan)).ToList())
             s.Queue.Add(new(EffectKind.StageSetup, villain.CardId));
         // The same for a main scheme's setup step (The Armies of Thanos 2A: each player's Black Order Besieger asks them).

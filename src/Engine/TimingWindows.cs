@@ -62,7 +62,7 @@ public sealed partial class GameEngine
     private bool ToughFirst(GameState s,InterruptWindow w)=>w.Kind==WindowKind.AttackDamage&&w.Amount>0&&s.Activation is {} a&&!Piercing(s,a)
         &&(GameEngine.CharacterPlayer(s,w.TargetId)>=0?GameEngine.CharacterStatus(s,w.TargetId).Tough>0:false);
     // RR Peril: while a player resolves a peril card, other players cannot play cards or trigger abilities.
-    public bool PerilActive(GameState s)=>s.Zones[Zone.Resolving].Any(id=>Definition(s,id).Rules.Has(Keyword.Peril));
+    public bool PerilActive(GameState s)=>s.Zones[Zone.Resolving].Any(id=>HasKeyword(s,id,Keyword.Peril));
     private int? NextSeat(GameState s,InterruptWindow w)=>PlayersOwnWindow(w.Kind)||PerilActive(s)?null:OtherPlayers(s).Where(p=>w.Passed?.Contains(p)!=true).Cast<int?>().FirstOrDefault(p=>AsSeat(s,w,p!.Value,()=>SeatOptions(s,w).Count>0));
     private static T AsSeat<T>(GameState s,InterruptWindow w,int player,Func<T> read)
     {

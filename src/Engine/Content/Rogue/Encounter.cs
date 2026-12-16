@@ -40,9 +40,13 @@ internal sealed class Misled : MutantGenesis.ShapeshifterTreachery
 [Card("38029","38030","38031")]
 internal sealed class Reaver : CardScript
 {
+    public override void InitializeInPlay(GameEngine e, GameState s, string id)
+    {
+        if (s.Phase == Phase.Mulligan) s.Cards[id].Counters[GameEngine.RevealAfterMulligan] = 1;
+    }
     public override IEnumerable<Trigger> Triggers(GameEngine e,GameState s,string id,GameEvent ev)
     {
-        if(ev.Kind==EventKind.CardEnteredPlay && ev.SourceId==id)
+        if(s.Phase!=Phase.Mulligan && ev.Kind==EventKind.CardEnteredPlay && ev.SourceId==id)
             yield return new(id,AbilityType.ForcedResponse,Effects:[new(EffectKind.Chosen,id)]);
     }
     public override void HandleEffect(GameEngine e,GameState s,Effect x)

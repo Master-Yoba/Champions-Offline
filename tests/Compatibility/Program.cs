@@ -669,8 +669,9 @@ async Task CampaignContracts()
             Assert(reply.StatusCode==200,path+": "+reply.Payload);return reply.Payload;
         }
         T Decode<T>(JsonElement e)=>e.Deserialize<T>(strict)??throw new Exception("Missing "+typeof(T).Name);
-        Assert(Decode<List<MarvelChampions.Web.Shared.Contracts.CampaignSummaryDto>>(await Call("GET","/api/campaigns")) is {Count:5} summaries&&summaries.All(x=>x.ChapterCount==5),"Campaign summaries");
+        Assert(Decode<List<MarvelChampions.Web.Shared.Contracts.CampaignSummaryDto>>(await Call("GET","/api/campaigns")) is {Count:6} summaries&&summaries.Count(x=>x.ChapterCount==5)==5&&summaries.Count(x=>x.ChapterCount==3)==1,"Campaign summaries");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/mutant-genesis")).Chapters.Count==5,"Mutant Genesis campaign detail");
+        Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/mojomania")).Chapters.Count==3,"MojoMania campaign detail");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/mad-titans-shadow")).Chapters.Count==5,"The Mad Titan's Shadow campaign detail");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/rise-of-red-skull")).Chapters.Count==5,"Campaign detail");
         var started=Decode<MarvelChampions.Web.Shared.Contracts.CampaignRunDto>(await Call("POST","/api/campaigns/start",new{campaignId="rise-of-red-skull",expert=false,deckRestrictions=false,name=(string?)null,standardTier=1,expertTier=0,anotherRun=true}));
@@ -696,7 +697,7 @@ async Task CampaignContracts()
 
         // Offline Edition client pages: Cards library, Records, Achievements, Nameplates.
         var libIndex=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryIndexDto>(await Call("GET","/api/library"));
-        Assert(libIndex.Heroes.Count==engine.Catalog.SupportedIdentityList.Count&&libIndex.Villains.Count==33&&libIndex.Sets.Count>=60,$"Library index counts: {libIndex.Heroes.Count}/{libIndex.Villains.Count}/{libIndex.Sets.Count}");
+        Assert(libIndex.Heroes.Count==engine.Catalog.SupportedIdentityList.Count&&libIndex.Villains.Count==engine.Catalog.SupportedScenarioList.Count&&libIndex.Sets.Count>=60,$"Library index counts: {libIndex.Heroes.Count}/{libIndex.Villains.Count}/{libIndex.Sets.Count}");
         var heroDetail=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryDetailDto>((await adapter.HandleAsync(new("GET","/api/library/hero",null,"profile:contract"){Query=new Dictionary<string,string>{["name"]="Spider-Man"}},default)).Payload);
         Assert(heroDetail.Kind=="heroes"&&heroDetail.Sections.Count>=3,"Hero library detail");
         var villainDetail=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryDetailDto>(await Call("GET","/api/library/villain/rhino"));
@@ -714,7 +715,7 @@ async Task CampaignContracts()
         var achProgress=await Call("GET","/api/achievements/progress");
         Assert(achProgress.GetProperty("first_win").GetProperty("isUnlocked").GetBoolean(),"Achievement unlock persisted");
         var nameplates=Decode<MarvelChampions.Web.Shared.Contracts.MyNameplatesDto>(await Call("GET","/api/nameplates/me"));
-        Assert(nameplates.Heroes.Count==engine.Catalog.SupportedIdentityList.Count&&nameplates.Villains.Count==33&&nameplates.Available==(engine.Catalog.SupportedIdentityList.Count+33)*3,"Nameplates subjects");
+        Assert(nameplates.Heroes.Count==engine.Catalog.SupportedIdentityList.Count&&nameplates.Villains.Count==engine.Catalog.SupportedScenarioList.Count&&nameplates.Available==(engine.Catalog.SupportedIdentityList.Count+engine.Catalog.SupportedScenarioList.Count)*3,"Nameplates subjects");
         var updatedNp=Decode<MarvelChampions.Web.Shared.Contracts.MyNameplatesDto>(await Call("PUT","/api/nameplates/me",new{wornTitleId="hero:spider-man:t1",hidden=true,dynamic=1}));
         Assert(updatedNp.WornTitleId=="hero:spider-man:t1"&&updatedNp.Hidden&&updatedNp.Dynamic==MarvelChampions.Web.Shared.Contracts.NameplateDynamic.Hero,"Nameplate preferences updated");
         var reportReply=await Call("POST","/api/feedback",new{gameSessionId=launched.GameId,turnNumber=1,phase="Player",category="Bug",text="Local diagnostic test",heroName="Spider-Man",villainName="Crossbones",contextJson="{\"test\":true}"});

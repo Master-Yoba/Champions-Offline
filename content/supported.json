@@ -168,6 +168,11 @@
       "code": "rogue",
       "name": "Rogue",
       "playerCards": true
+    },
+    {
+      "code": "mojo",
+      "name": "Mojo Mania",
+      "playerCards": false
     }
   ],
   "modularSets": [
@@ -232,7 +237,13 @@
     "deathstrike",
     "shadow_king",
     "exodus",
-    "reavers"
+    "reavers",
+    "crime",
+    "fantasy",
+    "horror",
+    "sci-fi",
+    "sitcom",
+    "western"
   ],
   "identities": [
     {
@@ -768,6 +779,47 @@
         "expert"
       ],
       "moduleCount": 1
+    },
+    {
+      "scenario": "magog",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "spiral",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 3,
+      "allowedModules": [
+        "crime",
+        "fantasy",
+        "horror",
+        "sci-fi",
+        "sitcom",
+        "western"
+      ]
+    },
+    {
+      "scenario": "mojo",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2,
+      "allowedModules": [
+        "crime",
+        "fantasy",
+        "horror",
+        "sci-fi",
+        "sitcom",
+        "western"
+      ],
+      "extraModulePerSeat": true
     }
   ],
   "clientModuleIds": {
@@ -832,7 +884,14 @@
     "deathstrike": "deathstrike",
     "shadow_king": "shadow-king",
     "exodus": "exodus",
-    "reavers": "reavers"
+    "reavers": "reavers",
+    "crime": "crime",
+    "fantasy": "fantasy",
+    "horror": "horror",
+    "sci-fi": "sci-fi",
+    "sitcom": "sitcom",
+    "western": "western",
+    "longshot": "longshot"
   },
   "clientModuleNames": {
     "enchantress": "Enchantress (modular)",
@@ -857,5 +916,8 @@
       "set": "expert_ii",
       "replaces": "expert"
     }
-  ]
+  ],
+  "optionalEncounters": {
+    "longshot": "39071"
+  }
 }

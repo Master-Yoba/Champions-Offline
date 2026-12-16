@@ -694,6 +694,23 @@ static class CycleSixChecks
             s=k.Settle(k.Apply(s,new(CommandKind.UseAbility,s.Player.Id,draw)));
             Kit.Check(s.Zones[Zone.Hand].Contains(card) && s.MainScheme.Threat==3,"Misled remains");
         });
+        Rogue("Klaw setup defers Reaver responses until after mulligan",()=>{
+            var setup=GameSetup.Default with {Scenario="klaw", Modules=["reavers"]};
+            var seen=new HashSet<string>();
+            for(uint seed=1;seed<=100 && seen.Count<2;seed++)
+            {
+                var s=e.Create("setup",seed,setup:setup);
+                var minion=s.Zones[Zone.Minions].FirstOrDefault();
+                if(minion is null || s.Cards[minion].DefinitionId is not ("38030" or "38031")) continue;
+                var code=s.Cards[minion].DefinitionId;
+                var threat=s.MainScheme.Threat;
+                var health=s.Player.Health;
+                s=k.Settle(k.Apply(e.Restore(e.Checkpoint(s)),new(CommandKind.Mulligan,s.Player.Id,CardIds:[])));
+                Kit.Check(code=="38030" ? s.MainScheme.Threat==threat+1 : s.Player.Health==health-1,"response resolves once");
+                seen.Add(code);
+            }
+            Kit.Check(seen.Count==2,"both Reavers entered during setup");
+        });
         Rogue("Reavers find enhancements, block damage and discard after an attack",()=>{
             var s=Anna();var m=k.Put(s,"38032",Zone.EncounterDeck);s=k.Settle(e.RevealEncounter(s,m));
             var a=s.Zones[Zone.Attachments].Single(c=>s.Cards[c].AttachedTo==m);
