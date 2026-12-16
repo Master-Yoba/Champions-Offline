@@ -35,8 +35,17 @@ internal sealed class MainWindow : Window
     private readonly Button _verifyBtn;
     private readonly Button _downloadBtn;
     private readonly Button _importZipBtn;
+    private readonly Button _openSavesBtn;
+    private readonly TextBlock _headerTitle;
+    private readonly TextBlock _headerSubtitle;
+    private readonly TextBlock _statusLabel;
+    private readonly TextBlock _portLabel;
+    private readonly TextBlock _langLabel;
+    private readonly ComboBox _langCombo;
     private readonly TextBox _logBox;
 
+    private string _uiLang = "en";
+    private Dictionary<string, string> _i18n = new(StringComparer.Ordinal);
     private Process? _hostProcess;
     private CancellationTokenSource? _startCts;
     private CancellationTokenSource? _downloadCts;
@@ -124,8 +133,8 @@ internal sealed class MainWindow : Window
         };
         _copyUrlBtn.Click += async (_, _) => await CopyUrlAsync();
 
-        var openSavesBtn = new Button { Content = "Open Saves Folder" };
-        openSavesBtn.Click += (_, _) =>
+        _openSavesBtn = new Button { Content = "Open Saves Folder" };
+        _openSavesBtn.Click += (_, _) =>
         {
             Directory.CreateDirectory(_saveDir);
             OpenPath(_saveDir);
@@ -165,22 +174,56 @@ internal sealed class MainWindow : Window
             Height = 160
         };
 
-        var header = new StackPanel
+        _headerTitle = new TextBlock
         {
-            Spacing = 2,
+            Text = "Marvel Champions: Offline Edition",
+            FontSize = 20,
+            FontWeight = FontWeight.Bold
+        };
+        _headerSubtitle = new TextBlock
+        {
+            Text = "Local server launcher, card asset verifier, and LAN sharing",
+            Opacity = 0.72,
+            FontSize = 12
+        };
+        _langLabel = new TextBlock
+        {
+            Text = "Language:",
+            Opacity = 0.72,
+            FontSize = 12,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        _langCombo = new ComboBox
+        {
+            ItemsSource = new[] { "English", "Русский" },
+            SelectedIndex = 0,
+            MinWidth = 105,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        _langCombo.SelectionChanged += (_, _) =>
+        {
+            var next = _langCombo.SelectedIndex == 1 ? "ru" : "en";
+            if (next != _uiLang) ApplyLanguage(next, persist: true);
+        };
+        _statusLabel = new TextBlock { Text = "Status:", Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center };
+        _portLabel = new TextBlock { Text = "Port:", VerticalAlignment = VerticalAlignment.Center };
+
+        var header = new DockPanel
+        {
+            LastChildFill = true,
             Children =
             {
-                new TextBlock
+                DockRight(new StackPanel
                 {
-                    Text = "Marvel Champions: Offline Edition",
-                    FontSize = 20,
-                    FontWeight = FontWeight.Bold
-                },
-                new TextBlock
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 6,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Children = { _langLabel, _langCombo }
+                }),
+                new StackPanel
                 {
-                    Text = "Local server launcher, card asset verifier, and LAN sharing",
-                    Opacity = 0.72,
-                    FontSize = 12
+                    Spacing = 2,
+                    Children = { _headerTitle, _headerSubtitle }
                 }
             }
         };
@@ -194,7 +237,7 @@ internal sealed class MainWindow : Window
                 {
                     Orientation = Orientation.Horizontal,
                     Spacing = 10,
-                    Children = { _startStopBtn, _openBrowserBtn, new TextBlock { Text = "Status:", Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center }, _statusText }
+                    Children = { _startStopBtn, _openBrowserBtn, _statusLabel, _statusText }
                 },
                 new StackPanel
                 {
@@ -202,7 +245,7 @@ internal sealed class MainWindow : Window
                     Spacing = 12,
                     Children =
                     {
-                        new TextBlock { Text = "Port:", VerticalAlignment = VerticalAlignment.Center },
+                        _portLabel,
                         _portBox,
                         _lanCheck
                     }
@@ -217,7 +260,7 @@ internal sealed class MainWindow : Window
                         {
                             Orientation = Orientation.Horizontal,
                             Spacing = 8,
-                            Children = { _copyUrlBtn, openSavesBtn }
+                            Children = { _copyUrlBtn, _openSavesBtn }
                         }),
                         _urlText
                     }
@@ -260,9 +303,84 @@ internal sealed class MainWindow : Window
         };
         Opened += (_, _) =>
         {
+            LoadSavedLanguage();
             UpdateUrlPreview();
             QuickCheckAssets();
         };
+    }
+
+    private string Tr(string key, string fallback) => _i18n.TryGetValue(key, out var val) && !string.IsNullOrEmpty(val) ? val : fallback;
+
+    private void LoadSavedLanguage()
+    {
+        try
+        {
+            var langFile = Path.Combine(_saveDir, "launcher-lang.txt");
+            var saved = File.Exists(langFile) ? File.ReadAllText(langFile).Trim().ToLowerInvariant() : "en";
+            if (saved != "ru") saved = "en";
+            _langCombo.SelectedIndex = saved == "ru" ? 1 : 0;
+            ApplyLanguage(saved, persist: false);
+        }
+        catch { }
+    }
+
+    private void ApplyLanguage(string lang, bool persist)
+    {
+        _uiLang = lang == "ru" ? "ru" : "en";
+        _i18n = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (_uiLang != "en")
+        {
+            try
+            {
+                var path = Path.Combine(_packageRoot, "content", "i18n", _uiLang, "ui.json");
+                if (File.Exists(path))
+                {
+                    using var doc = JsonDocument.Parse(File.ReadAllBytes(path));
+                    if (doc.RootElement.TryGetProperty("launcher", out var section) && section.ValueKind == JsonValueKind.Object)
+                    {
+                        foreach (var prop in section.EnumerateObject())
+                        {
+                            if (prop.Value.ValueKind == JsonValueKind.String)
+                                _i18n[prop.Name] = prop.Value.GetString()!;
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+        if (persist)
+        {
+            try
+            {
+                Directory.CreateDirectory(_saveDir);
+                File.WriteAllText(Path.Combine(_saveDir, "launcher-lang.txt"), _uiLang);
+            }
+            catch { }
+        }
+
+        Title = Tr("title", "Marvel Champions: Offline Edition");
+        _headerTitle.Text = Tr("title", "Marvel Champions: Offline Edition");
+        _headerSubtitle.Text = Tr("subtitle", "Local server launcher, card asset verifier, and LAN sharing");
+        _langLabel.Text = Tr("language", "Language:");
+        _statusLabel.Text = Tr("status", "Status:");
+        _portLabel.Text = Tr("port", "Port:");
+        _lanCheck.Content = Tr("lanAccess", "Allow LAN access (serve on 0.0.0.0)");
+        _autoOpenCheck.Content = Tr("autoOpen", "Open browser automatically when started");
+        if (_hostProcess is null)
+        {
+            _statusText.Text = Tr("stopped", "Stopped");
+            _startStopBtn.Content = Tr("startServer", "Start Game");
+        }
+        else
+        {
+            _startStopBtn.Content = Tr("stopServer", "Stop Server");
+        }
+        _openBrowserBtn.Content = Tr("openBrowser", "Open in Browser");
+        _copyUrlBtn.Content = Tr("copyUrl", "Copy URL");
+        _openSavesBtn.Content = Tr("openSaves", "Open Saves Folder");
+        _verifyBtn.Content = Tr("verifyAssets", "Verify Card Assets");
+        _downloadBtn.Content = Tr("downloadAssets", "Download Card Assets");
+        _importZipBtn.Content = Tr("importZip", "Import Assets Zip...");
     }
 
     private static Control DockRight(Control c)

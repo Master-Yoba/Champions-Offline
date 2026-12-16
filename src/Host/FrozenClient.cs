@@ -6,6 +6,7 @@ namespace MarvelChampions.Local.Host;
 
 internal sealed class FrozenClient
 {
+    private readonly string rootDir;
     private readonly Dictionary<string, string> files = new(StringComparer.Ordinal);
     private readonly FileExtensionContentTypeProvider types = new();
     public string SnapshotId { get; }
@@ -15,6 +16,7 @@ internal sealed class FrozenClient
 
     public FrozenClient(string root, bool rebuilt = false)
     {
+        rootDir = root;
         using var current = Read(root, "vendor/client/current.json");
         SnapshotId = current.RootElement.GetProperty("snapshotId").GetString()!;
         var snapshotPath = $"vendor/client/{SnapshotId}/snapshot.json";
@@ -34,6 +36,7 @@ internal sealed class FrozenClient
         Verify(root, "client-patches/board-demo.js", preparation.GetProperty("demoPatchSha256").GetString()!);
         Verify(root, ".local/host-client/demo-bootstrap.js", preparation.GetProperty("demoBootstrapSha256").GetString()!);
         Verify(root, "client-patches/continuity.js", preparation.GetProperty("continuityPatchSha256").GetString()!);
+        Verify(root, "client-patches/i18n.js", preparation.GetProperty("i18nPatchSha256").GetString()!);
         Verify(root, ".local/host-client/engine-bootstrap.js", preparation.GetProperty("engineBootstrapSha256").GetString()!);
         foreach (var row in snapshot.RootElement.GetProperty("resources").EnumerateArray())
         {
@@ -77,6 +80,15 @@ internal sealed class FrozenClient
         files["/index.html"] = IndexFile;
         files["/local-bootstrap.js"] = Within(root, ".local/host-client/local-bootstrap.js");
         files.Remove("/service-worker.js");
+        var i18nRoot = Within(root, "content/i18n");
+        if (Directory.Exists(i18nRoot))
+        {
+            foreach (var file in Directory.EnumerateFiles(i18nRoot, "*.json", SearchOption.AllDirectories))
+            {
+                var rel = Path.GetRelativePath(i18nRoot, file).Replace('\\', '/');
+                files["/i18n/" + rel] = Within(root, "content/i18n/" + rel);
+            }
+        }
         types.Mappings[".wasm"] = "application/wasm";
         types.Mappings[".dll"] = types.Mappings[".dat"] = types.Mappings[".pdb"] = "application/octet-stream";
         types.Mappings[".webmanifest"] = "application/manifest+json";
@@ -88,6 +100,34 @@ internal sealed class FrozenClient
     {
         if (!files.TryGetValue(path, out var physical)) return null;
         return Results.File(physical, types.TryGetContentType(physical, out var type) ? type : "application/octet-stream");
+    }
+
+    // Localized card art: /images/cards/<lang>/<code>.<ext> serves assets/mvp/cards-<lang>/<code>.<ext>
+    // when installed locally, falling back transparently to the pinned English card art.
+    public IResult? LocalizedCardArt(string path)
+    {
+        const string prefix = "/images/cards/";
+        if (!path.StartsWith(prefix, StringComparison.Ordinal)) return null;
+        var rest = path[prefix.Length..];
+        var slash = rest.IndexOf('/');
+        if (slash <= 0 || slash != rest.LastIndexOf('/')) return null;
+        var lang = rest[..slash].ToLowerInvariant();
+        var file = rest[(slash + 1)..];
+        if (lang == "alt" || lang == "en" || lang.Length < 2 || lang.Length > 8 || !lang.All(c => (c >= 'a' && c <= 'z') || c == '-'))
+            return null;
+        var dot = file.LastIndexOf('.');
+        if (dot <= 0) return null;
+        var code = file[..dot].ToLowerInvariant();
+        if (code.Length == 0 || code.Length > 24 || !code.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z')))
+            return null;
+
+        foreach (var ext in new[] { ".jpg", ".webp", ".png" })
+        {
+            var physical = Within(rootDir, $"assets/mvp/cards-{lang}/{code}{ext}");
+            if (File.Exists(physical))
+                return Results.File(physical, types.TryGetContentType(physical, out var type) ? type : "image/jpeg");
+        }
+        return FileResult($"/images/cards/{code}.jpg");
     }
 
     // VillainArt requests /images/cards/<CODE>.webp (uppercase); local card art is stored as lowercase .jpg.

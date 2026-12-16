@@ -95,22 +95,23 @@
     // only the first Standard set and Expert set.
     // Decks page: a deck file imports offline beside the client's import button ("Import a deck" since I9, which also
     // takes a pasted card list; "Import from MarvelCDB" before). The saved deck joins the list.
-    if(engine&&location.pathname==='/decks')document.querySelectorAll('#app button').forEach(b=>{if(['import a deck','import from marvelcdb'].includes(b.textContent.trim().toLowerCase()))deckListFileImport(b);});
+    const enText=el=>(el?.dataset?.mcEnText??el?.textContent??'').trim();
+    if(engine&&location.pathname==='/decks')document.querySelectorAll('#app button').forEach(b=>{if(['import a deck','import from marvelcdb'].includes(enText(b).toLowerCase()))deckListFileImport(b);});
     // The deck builder offers no Pool aspect locally (no card has it).
-    if(engine)document.querySelectorAll('.db__aspect').forEach(b=>{if(b.textContent.trim()==='Pool')exclude(b);});
+    if(engine)document.querySelectorAll('.db__aspect').forEach(b=>{if(enText(b)==='Pool')exclude(b);});
     if(engine&&location.pathname.startsWith('/campaigns')){
-      document.querySelectorAll('section.panel').forEach(panel=>{if(panel.querySelector('.panel__head h2')?.textContent.trim()==='Friends')exclude(panel);});
+      document.querySelectorAll('section.panel').forEach(panel=>{if(enText(panel.querySelector('.panel__head h2'))==='Friends')exclude(panel);});
       document.querySelectorAll('.rnd__diff label').forEach(label=>{
-        const keep=/Standard set/.test(label.textContent)?['1']:/Expert set/.test(label.textContent)?['0','1']:null;
+        const keep=/Standard set/.test(enText(label))?['1']:/Expert set/.test(enText(label))?['0','1']:null;
         if(keep)label.querySelectorAll('option').forEach(o=>o.toggleAttribute('data-mc-excluded',!keep.includes(o.value)));
       });
     }
     if(engine)profilePages();
-    // Language-specific art and the online table finder depend on remote services.
-    document.querySelectorAll('.set__row').forEach(row=>{if(/^(Card language|Show open online tables)/.test(row.querySelector('.set__name')?.textContent.trim()??''))exclude(row);});
-    document.querySelectorAll('section.set__group').forEach(group=>{if(group.querySelector(':scope > h3')?.textContent.trim()==='Card language')exclude(group);});
+    // Language-specific remote art and the online table finder depend on remote services; local i18n controls stay visible.
+    document.querySelectorAll('.set__row').forEach(row=>{if(!row.dataset.mcI18nRow&&/^(Card language|Show open online tables)/.test(enText(row.querySelector('.set__name'))))exclude(row);});
+    document.querySelectorAll('section.set__group').forEach(group=>{if(!group.dataset.mcI18nProfile&&enText(group.querySelector(':scope > h3'))==='Card language')exclude(group);});
     document.querySelectorAll('#app button').forEach(b=>{
-      const text=b.textContent.trim().toLowerCase(), label=b.getAttribute('aria-label');
+      const text=enText(b).toLowerCase(), label=b.getAttribute('data-mc-i18n-orig-aria-label')||b.getAttribute('aria-label');
       if(engine&&(text.startsWith('next up')&&!text.includes('back to the campaign')&&!text.includes('endeavor')||['share','share as a challenge','export log','make private','copy link'].includes(text)))exclude(b);
       if(engine&&text.startsWith('end turn'))b.toggleAttribute('data-mc-excluded',!canEndTurn);
       if(['invite a friend','invite viewers','chat','use the old design'].includes(text)||text==='sign in'&&!(engine&&location.pathname==='/login')||(!engine&&['end turn','undo'].includes(text))||label==='Report something')exclude(b);
@@ -118,16 +119,16 @@
       // preselected its set, or once a villain taking sets without a preselection (The Hood: seven) is chosen. Before a
       // villain its button would also read "Choose", like the villain's; a villain without sets (The Wrecking Crew)
       // keeps it hidden.
-      const moduleRow=b.closest('.build__row')?.querySelector('.build__label')?.textContent.trim()==='Modular sets';
+      const moduleRow=enText(b.closest('.build__row')?.querySelector('.build__label'))==='Modular sets';
       if(moduleRow){
-        const villain=[...document.querySelectorAll('.build__row')].find(r=>r.querySelector('.build__label')?.textContent.trim()==='Villain')?.querySelector('.build__picked')?.textContent.trim();
-        const none=b.closest('.build__row').querySelector('.build__picked')?.textContent.trim()==='None chosen';
+        const villain=enText([...document.querySelectorAll('.build__row')].find(r=>enText(r.querySelector('.build__label'))==='Villain')?.querySelector('.build__picked'));
+        const none=enText(b.closest('.build__row').querySelector('.build__picked'))==='None chosen';
         b.toggleAttribute('data-mc-excluded',!engine||none&&!(supported.moduleCounts?.[villain]>0));
       }
     });
     // The custom builder's Modes (Heroic, Escalation, Skirmish, Unseen sets, Team-Up swaps) and "More setup options"
     // (starting environments) are live variants the local engine does not play.
-    document.querySelectorAll('.build__row').forEach(row=>{if(row.querySelector(':scope > .build__label')?.textContent.trim()==='Modes')exclude(row);});
+    document.querySelectorAll('.build__row').forEach(row=>{if(enText(row.querySelector(':scope > .build__label'))==='Modes')exclude(row);});
     document.querySelectorAll('details.build__more').forEach(exclude);
     // The preserved difficulty controls already send Standard + Expert sets correctly.
     // The first edition of each set, and the alternative ones the host lists (/__local/supported editions: Standard II,

@@ -43,6 +43,52 @@ internal static class AssetArchive
         }
     }
 
+    public static int ExtractLocalized(string zipPath, string packageRoot, string lang, Action<int, int>? onProgress = null)
+    {
+        var codeLang = (lang ?? "").Trim().ToLowerInvariant();
+        if (codeLang.Length < 2 || codeLang.Length > 8 || codeLang == "en" || codeLang == "alt"
+            || !codeLang.All(c => (c >= 'a' && c <= 'z') || c == '-'))
+            throw new InvalidDataException($"Invalid card language code: {lang}");
+
+        var targetDir = Path.GetFullPath(Path.Combine(packageRoot, "assets", "mvp", "cards-" + codeLang));
+        var targetRoot = Path.TrimEndingDirectorySeparator(targetDir) + Path.DirectorySeparatorChar;
+        Directory.CreateDirectory(targetDir);
+
+        using var archive = ZipFile.OpenRead(zipPath);
+        var entries = archive.Entries.Where(e => !string.IsNullOrEmpty(e.Name)).ToList();
+        int total = entries.Count;
+        int done = 0;
+        int extracted = 0;
+        var cmp = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
+        foreach (var entry in entries)
+        {
+            var normalized = entry.FullName.Replace('\\', '/');
+            if (normalized.Contains("..") || normalized.StartsWith('/'))
+                throw new InvalidDataException($"Unexpected localized archive path: {entry.FullName}");
+
+            var ext = Path.GetExtension(entry.Name).ToLowerInvariant();
+            if (ext is ".jpg" or ".jpeg" or ".webp" or ".png")
+            {
+                var stem = Path.GetFileNameWithoutExtension(entry.Name).ToLowerInvariant();
+                if (stem.Length > 0 && stem.Length <= 24 && stem.All(c => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z')))
+                {
+                    var dest = Path.GetFullPath(Path.Combine(targetDir, stem + (ext == ".jpeg" ? ".jpg" : ext)));
+                    if (!dest.StartsWith(targetRoot, cmp))
+                        throw new InvalidDataException($"Path escapes localized card folder: {entry.FullName}");
+                    entry.ExtractToFile(dest, overwrite: true);
+                    extracted++;
+                }
+            }
+
+            done++;
+            if (done % 50 == 0 || done == total)
+                onProgress?.Invoke(done, total);
+        }
+
+        return extracted;
+    }
+
     public static int RunSelfTest()
     {
         var tmp = Path.Combine(Path.GetTempPath(), "champions-offline-launcher-test-" + Guid.NewGuid().ToString("N"));
@@ -93,7 +139,23 @@ internal static class AssetArchive
             if (!rejected)
                 throw new Exception("FAIL: outside-assets archive was not rejected!");
 
-            Console.WriteLine("Launcher self-test passed (asset-map preservation + archive safety).");
+            // 4. Localized partial card-art ZIP extracts into assets/mvp/cards-ru/ without touching English art or asset-map.json
+            var ruZip = Path.Combine(tmp, "cards-ru.zip");
+            using (var zf = ZipFile.Open(ruZip, ZipArchiveMode.Create))
+            {
+                var cardEntry = zf.CreateEntry("cards-ru/01001A.jpg");
+                using (var w = new StreamWriter(cardEntry.Open())) w.Write("RU-FAKE-JPG");
+            }
+            var ruCount = ExtractLocalized(ruZip, root, "ru");
+            if (ruCount != 1)
+                throw new Exception($"FAIL: expected 1 localized card extracted, got {ruCount}");
+            var ruDest = Path.Combine(root, "assets", "mvp", "cards-ru", "01001a.jpg");
+            if (!File.Exists(ruDest) || File.ReadAllText(ruDest) != "RU-FAKE-JPG")
+                throw new Exception("FAIL: localized card asset was not extracted to lowercase path!");
+            if (File.ReadAllText(mapPath) != pinnedMap)
+                throw new Exception("FAIL: localized extraction altered pinned asset-map.json!");
+
+            Console.WriteLine("Launcher self-test passed (asset-map preservation + archive safety + localized art).");
             return 0;
         }
         catch (Exception ex)

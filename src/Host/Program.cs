@@ -209,8 +209,8 @@ app.MapFallback("/{**path}", async context =>
     var result = client.FileResult(path);
     // VillainArt on the daily/weekly/random cards asks for /images/cards/<CODE>.webp; serve local .jpg art when available.
     if (result is null && path.StartsWith("/images/cards/", StringComparison.Ordinal))
-        result = client.CardArtWebpFallback(path) ?? client.FileResult("/images/player-card-back.svg");
-    var staticPrefix = new[] { "/_framework", "/images", "/css", "/js", "/fonts", "/sounds", "/_content", "/data" }
+        result = client.LocalizedCardArt(path) ?? client.CardArtWebpFallback(path) ?? client.FileResult("/images/player-card-back.svg");
+    var staticPrefix = new[] { "/_framework", "/images", "/css", "/js", "/fonts", "/sounds", "/_content", "/data", "/i18n" }
         .Any(prefix => path == prefix || path.StartsWith(prefix + '/', StringComparison.Ordinal));
     if (result is null && (path == "/" || (!Path.HasExtension(path) && !staticPrefix && context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.Ordinal))))
         result = Results.File(client.IndexFile, "text/html; charset=utf-8");

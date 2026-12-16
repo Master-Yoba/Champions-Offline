@@ -9,6 +9,7 @@ cpSync('vendor/client/' + snapshotId, out, { recursive: true,
   filter: path => !/\/(service-worker.js|snapshot.json)$/.test(path) });
 cpSync('.local/rebuilt-client/_framework', out + '/_framework', { recursive: true });
 cpSync('.local/host-client/engine-bootstrap.js', out + '/local-bootstrap.js');
+cpSync('content/i18n', out + '/i18n', { recursive: true });
 cpSync('experiments/wasm/board-ui', out, { recursive: true });
 cpSync('experiments/wasm/Board/bin/Release/net10.0/publish/wwwroot/_framework', out + '/runtime', {
   recursive: true, filter: path => !/\.(br|gz|map)$/.test(path)

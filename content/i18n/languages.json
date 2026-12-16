@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "default": "en",
+  "languages": [
+    {
+      "code": "en",
+      "name": "English",
+      "nativeName": "English",
+      "bundled": true
+    },
+    {
+      "code": "ru",
+      "name": "Russian",
+      "nativeName": "Русский",
+      "bundled": true,
+      "files": {
+        "glossary": "/i18n/ru/glossary.json",
+        "ui": "/i18n/ru/ui.json",
+        "catalog": "/i18n/ru/catalog.json",
+        "cards": "/i18n/ru/cards.json"
+      }
+    }
+  ]
+}

@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using System.Globalization;
+using System.Text.Json;
 using MarvelChampions.Local.Engine;
 
 namespace MarvelChampions.Local.Compatibility;
@@ -34,6 +36,14 @@ public sealed partial class EngineAdapter
 
         if (request.Path == "/api/library")
             return Reply(200, BuildLibraryIndex());
+
+        if (request.Path == "/api/library/search")
+        {
+            var query = (request.Query.GetValueOrDefault("q") ?? "").Trim();
+            var lang = (request.Query.GetValueOrDefault("lang") ?? "en").Trim().ToLowerInvariant();
+            var limit = int.TryParse(request.Query.GetValueOrDefault("limit"), out var parsed) ? Math.Clamp(parsed, 1, 100) : 25;
+            return Reply(200, SearchLibraryCards(query, lang, limit));
+        }
 
         if (request.Path == "/api/library/hero")
         {
@@ -318,6 +328,92 @@ public sealed partial class EngineAdapter
             sections = new[] { new { title = "Cards", fixedOrder = false, cards = setCards } },
             related = Array.Empty<object>(),
             rules = Array.Empty<object>(),
+        };
+    }
+
+    private sealed record LocalizedCardEntry(string? Name, string? Subname, string? Traits);
+    private readonly ConcurrentDictionary<string, IReadOnlyDictionary<string, LocalizedCardEntry>> localizedCardCache = new(StringComparer.Ordinal);
+
+    private IReadOnlyDictionary<string, LocalizedCardEntry> LoadLocalizedCards(string lang)
+    {
+        if (string.IsNullOrEmpty(lang) || lang == "en" || lang.Length > 8 || !lang.All(c => (c >= 'a' && c <= 'z') || c == '-'))
+            return new Dictionary<string, LocalizedCardEntry>(StringComparer.OrdinalIgnoreCase);
+
+        return localizedCardCache.GetOrAdd(lang, code =>
+        {
+            var map = new Dictionary<string, LocalizedCardEntry>(StringComparer.OrdinalIgnoreCase);
+            var file = Path.Combine(root, "content", "i18n", code, "cards.json");
+            if (!File.Exists(file)) return map;
+            try
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllBytes(file));
+                if (!doc.RootElement.TryGetProperty("cards", out var cards) || cards.ValueKind != JsonValueKind.Object)
+                    return map;
+                foreach (var prop in cards.EnumerateObject())
+                {
+                    if (prop.Value.ValueKind != JsonValueKind.Object) continue;
+                    var name = prop.Value.TryGetProperty("name", out var n) && n.ValueKind == JsonValueKind.String ? n.GetString() : null;
+                    var subname = prop.Value.TryGetProperty("subname", out var s) && s.ValueKind == JsonValueKind.String ? s.GetString() : null;
+                    string? traits = null;
+                    if (prop.Value.TryGetProperty("traits", out var tr))
+                    {
+                        if (tr.ValueKind == JsonValueKind.String) traits = tr.GetString();
+                        else if (tr.ValueKind == JsonValueKind.Array)
+                            traits = string.Join(" ", tr.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()));
+                    }
+                    map[prop.Name] = new LocalizedCardEntry(name, subname, traits);
+                }
+            }
+            catch { }
+            return map;
+        });
+    }
+
+    private object SearchLibraryCards(string query, string lang, int limit)
+    {
+        var localized = LoadLocalizedCards(lang);
+        if (string.IsNullOrEmpty(query))
+            return new { query, lang, total = 0, cards = Array.Empty<object>() };
+
+        var matches = new List<(int Rank, CardDefinition Card, LocalizedCardEntry? Loc)>();
+        foreach (var d in catalog.Definitions.Values)
+        {
+            if (!catalog.Supported.Contains(d.Id)) continue;
+            localized.TryGetValue(d.Id, out var loc);
+            var enNameHit = d.Name.Contains(query, StringComparison.OrdinalIgnoreCase);
+            var locNameHit = loc?.Name is not null && loc.Name.Contains(query, StringComparison.OrdinalIgnoreCase);
+            var locSubHit = loc?.Subname is not null && loc.Subname.Contains(query, StringComparison.OrdinalIgnoreCase);
+            var enTraitHit = d.Traits.Any(t => t.Contains(query, StringComparison.OrdinalIgnoreCase));
+            var locTraitHit = loc?.Traits is not null && loc.Traits.Contains(query, StringComparison.OrdinalIgnoreCase);
+            var codeHit = d.Id.Equals(query, StringComparison.OrdinalIgnoreCase);
+            if (!enNameHit && !locNameHit && !locSubHit && !enTraitHit && !locTraitHit && !codeHit) continue;
+            var rank = (locNameHit || enNameHit) ? 0 : codeHit ? 1 : 2;
+            matches.Add((rank, d, loc));
+        }
+
+        var ordered = matches
+            .OrderBy(m => m.Rank)
+            .ThenBy(m => m.Loc?.Name ?? m.Card.Name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(m => m.Card.Id, StringComparer.Ordinal)
+            .ToList();
+
+        return new
+        {
+            query,
+            lang,
+            total = ordered.Count,
+            cards = ordered.Take(limit).Select(m => new
+            {
+                id = m.Card.Id,
+                name = m.Card.Name,
+                localizedName = m.Loc?.Name,
+                subname = m.Loc?.Subname,
+                type = CardTypeLabel(m.Card.Type),
+                aspect = string.IsNullOrEmpty(m.Card.Aspect) ? null : Title(m.Card.Aspect),
+                traits = m.Card.Traits,
+                localizedTraits = m.Loc?.Traits,
+                imageUrl = CardArtUrl(m.Card.Id),
+            }).ToArray(),
         };
     }
 }

@@ -10,7 +10,8 @@ const assetsBytes = await readFile(path.join(root, 'assets/mvp/asset-map.json'))
 const snapshotBytes = await readFile(path.join(folder, 'snapshot.json'));
 const patchBytes = await readFile(path.join(root, 'client-patches/bootstrap.mjs'));
 const index = patchIndex(await readFile(path.join(folder, 'index.html'), 'utf8'));
-const script = bootstrap(JSON.parse(assetsBytes).resources);
+const i18nPatch = await readFile(path.join(root, 'client-patches/i18n.js'));
+const script = bootstrap(JSON.parse(assetsBytes).resources) + '\n' + i18nPatch.toString();
 const demoPatch = await readFile(path.join(root, 'client-patches/board-demo.js'));
 const demoScript = script + '\n' + demoPatch.toString();
 const continuityPatch = await readFile(path.join(root, 'client-patches/continuity.js'));
@@ -48,5 +49,5 @@ await writeFile(path.join(destination, 'client-catalog.json'), JSON.stringify({
 }, null, 2) + '\n');
 await writeFile(path.join(destination, 'prepared.json'), JSON.stringify({ schemaVersion: 1, snapshotId: current.snapshotId,
   snapshotManifestSha256: hash(snapshotBytes), assetMapSha256: hash(assetsBytes), patchSourceSha256: hash(patchBytes),
-  indexSha256: hash(index), bootstrapSha256: hash(script), demoPatchSha256: hash(demoPatch), demoBootstrapSha256: hash(demoScript), continuityPatchSha256: hash(continuityPatch), engineBootstrapSha256: hash(engineScript) }, null, 2) + '\n');
+  indexSha256: hash(index), bootstrapSha256: hash(script), demoPatchSha256: hash(demoPatch), demoBootstrapSha256: hash(demoScript), continuityPatchSha256: hash(continuityPatch), i18nPatchSha256: hash(i18nPatch), engineBootstrapSha256: hash(engineScript) }, null, 2) + '\n');
 console.log(`Prepared unchanged client + bootstrap overlays for ${current.snapshotId}`);

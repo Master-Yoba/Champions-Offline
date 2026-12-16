@@ -67,20 +67,67 @@
     }
   }
 
+  // Localized card art lives in a separate per-language Cache Storage bucket (partial packs allowed).
+  const localizedCaches = new Map();
+  const localizedCache = lang => {
+    if (!localizedCaches.has(lang)) {
+      localizedCaches.set(lang, window.caches?.open('champions-art-' + lang + '-v1').catch(() => null));
+    }
+    return localizedCaches.get(lang);
+  };
+  const localizedKey = code => '/art-by-code/' + code;
+
+  async function installLocalized(file, lang, status) {
+    const store = await localizedCache(lang);
+    if (!store) throw new Error('Card storage needs HTTPS or localhost and available browser storage.');
+    status.value = `Reading ${lang.toUpperCase()} art archive…`;
+    const files = await entries(file);
+    let savedCount = 0;
+    const cardNameRe = /(?:^|\/)(\d{5}[a-z]?)\.(jpg|jpeg|webp|png)$/i;
+    for (const [name, item] of files) {
+      const m = cardNameRe.exec(name);
+      if (!m) continue;
+      const code = m[1].toLowerCase();
+      const ext = m[2].toLowerCase();
+      const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+      const image = file.slice(item.offset, item.offset + item.size, mime);
+      await store.put(localizedKey(code), new Response(image, { headers: { 'Content-Type': mime } }));
+      savedCount++;
+      if (savedCount % 25 === 0) status.value = `Installed ${savedCount} ${lang.toUpperCase()} card images…`;
+    }
+    status.value = savedCount > 0
+      ? `Installed ${savedCount} ${lang.toUpperCase()} card images. Missing cards fall back to English.`
+      : `No card images found in archive (expected <code>.jpg).`;
+    await navigator.storage?.persist?.();
+    for (const image of document.images) {
+      const req = requests.get(image);
+      if (req) display(image, req.url, req.lang, req.code);
+    }
+  }
+
   // Resolve card aliases before the client initiates a request. Keep the original
   // image element and its event handlers when a verified cached image is available.
   const source = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   const attribute = Element.prototype.setAttribute;
   const requests = new WeakMap();
-  async function display(image, url) {
-    requests.set(image, url);
+  async function display(image, url, lang, code) {
+    const req = { url, lang, code };
+    requests.set(image, req);
+    let blob = null;
+    if (lang && code) {
+      const locSaved = await (await localizedCache(lang))?.match(localizedKey(code));
+      blob = locSaved && await locSaved.blob();
+      if (requests.get(image) !== req) return;
+    }
     const card = (await index).get(url);
-    if (!card || requests.get(image) !== url) return;
-    const saved = await (await cache)?.match(key(card));
-    const blob = saved && await saved.blob();
-    if (requests.get(image) !== url) return;
     if (!blob) {
-      if ((await manifest).bundled) source.set.call(image, card.localUrl);
+      if (!card || requests.get(image) !== req) return;
+      const saved = await (await cache)?.match(key(card));
+      blob = saved && await saved.blob();
+      if (requests.get(image) !== req) return;
+    }
+    if (!blob) {
+      if (card && (await manifest).bundled) source.set.call(image, card.localUrl);
       return;
     }
     const objectUrl = URL.createObjectURL(blob);
@@ -101,9 +148,18 @@
     // through without cancelling the pending lookup, or the image keeps the placeholder.
     if (url.protocol === 'data:') return false;
     requests.delete(image);
-    if (url.origin !== location.origin || !/^\/images\/cards\/[^/]+\.(jpg|webp)$/i.test(url.pathname)) return false;
+    if (url.origin !== location.origin) return false;
+    const locMatch = /^\/images\/cards\/([a-z]{2}(?:-[a-z]{2})?)\/([^/]+)\.(jpg|jpeg|webp|png)$/i.exec(url.pathname);
+    if (locMatch && locMatch[1].toLowerCase() !== 'alt' && locMatch[1].toLowerCase() !== 'en') {
+      const lang = locMatch[1].toLowerCase();
+      const code = locMatch[2].toLowerCase();
+      source.set.call(image, '/card-back.svg');
+      display(image, `/images/cards/${code}.jpg`, lang, code);
+      return true;
+    }
+    if (!/^\/images\/cards\/[^/]+\.(jpg|webp)$/i.test(url.pathname)) return false;
     source.set.call(image, '/card-back.svg');
-    display(image, url.pathname.toLowerCase().replace(/\.webp$/, '.jpg'));
+    display(image, url.pathname.toLowerCase().replace(/\.webp$/, '.jpg'), null, null);
     return true;
   }
   Object.defineProperty(HTMLImageElement.prototype, 'src', { ...source, set(value) {
@@ -116,18 +172,23 @@
   document.addEventListener('DOMContentLoaded', () => {
     const panel = document.querySelector('#art-panel');
     panel.innerHTML = `<label>Install or repair card art<input type="file" accept=".zip" id="card-zip"></label>
+      <label>Localized art ZIP (RU)<input type="file" accept=".zip" id="card-zip-ru"></label>
       <button>Verify images</button> <a style="color:#9edbff" target="_blank" rel="noopener"
       href="https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1">Get ZIP</a>`;
-    const input = panel.querySelector('input'), check = panel.querySelector('button');
-    async function run(file) {
+    const input = panel.querySelector('#card-zip'), ruInput = panel.querySelector('#card-zip-ru'), check = panel.querySelector('button');
+    async function run(file, lang) {
       const status = panel.parentNode.querySelector('output');
-      input.disabled = check.disabled = true;
-      try { await install(file, status); }
+      input.disabled = ruInput.disabled = check.disabled = true;
+      try {
+        if (lang) await installLocalized(file, lang, status);
+        else await install(file, status);
+      }
       catch (error) { status.value = 'Card art check failed. ' + (error.name === 'QuotaExceededError'
         ? 'Free storage and reselect the ZIP to resume.' : error.message); }
-      finally { input.value = ''; input.disabled = check.disabled = false; }
+      finally { input.value = ''; ruInput.value = ''; input.disabled = ruInput.disabled = check.disabled = false; }
     }
     input.onchange = () => input.files.length && run(input.files[0]);
+    ruInput.onchange = () => ruInput.files.length && run(ruInput.files[0], 'ru');
     check.onclick = () => run();
   });
 })();

@@ -27,7 +27,7 @@ from pathlib import Path
 import re
 gradle = Path('app/build.gradle')
 text = gradle.read_text()
-for field, value in [('versionCode', '4'), ('versionName', '"0.3.1"')]:
+for field, value in [('versionCode', '5'), ('versionName', '"0.3.2"')]:
     text, count = re.subn(r'(?m)^([ \t]*' + field + r')[ \t]+.*$', r'\g<1> ' + value, text)
     if count != 1:
         raise SystemExit('Unexpected Android template for ' + field)

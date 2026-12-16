@@ -2,7 +2,7 @@
 export function patchIndex(source) {
   let html = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, block => {
     if (/googletagmanager|gtag\(|var kofi =|kofiWidgetOverlay/.test(block)) return '';
-    if (/src="js\/(?:account-settings|pwa)\.js"/.test(block)) return '';
+    if (/src="js\/(?:account-settings|pwa|card-language)\.js"/.test(block)) return '';
     return block;
   });
   // Set classic before the first-visit script chooses Arena.
