@@ -13,8 +13,13 @@ internal sealed class HeldHostage : CardScript
     public override bool AbilityExhausts => false;
     // Hero Action: the villain corresponding to the attached side scheme attacks you, then discard this card.
     public override bool CanUseAbility(GameEngine e, GameState s, string id) => s.Player.Form == Form.Hero && s.Cards[id].AttachedTo is { } scheme && Crew.Owner(e, s, scheme) is not null;
-    public override void UseAbility(GameEngine e, GameState s, string id, string? target) =>
-        e.Prepend(s, Crew.Activate(Crew.Owner(e, s, s.Cards[id].AttachedTo!)!.CardId, id, attack: true), new Effect(EffectKind.Discard, id, id));
+    public override void UseAbility(GameEngine e, GameState s, string id, string? target)
+    {
+        var owner = Crew.Owner(e, s, s.Cards[id].AttachedTo!)!;
+        // RR v1.8 "Then", "Stun", "Resolve": if a stun replaces the attack, the pre-"Then" text did not resolve.
+        if (owner.Status.Stunned > 0) e.Prepend(s, Crew.Activate(owner.CardId, id, attack: true));
+        else e.Prepend(s, Crew.Activate(owner.CardId, id, attack: true), new Effect(EffectKind.Discard, id, id));
+    }
 }
 
 [Card("07008", "07023", "07037", "07052")]

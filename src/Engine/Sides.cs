@@ -187,7 +187,8 @@ public sealed partial class GameEngine
     // restored (a teamwork attack eliminating the hero defending the villain's attack: three-player fuzz, C14.5).
     internal void EndActivationAgainst(GameState s, PlayerState player)
     {
-        if (s.Activation is not { } a || !(a.TargetId == player.IdentityId || s.Cards.TryGetValue(a.TargetId, out var target) && target.OwnerId == player.Id)) return;
+        if (s.Activation is not { } a || !(a.TargetId == player.IdentityId || s.Cards.TryGetValue(a.TargetId, out var target) && target.OwnerId == player.Id || a.Home is { } attacked && s.Players[attacked] == player)) return;
+        foreach (var id in a.BoostIds.Where(id => s.Cards[id].Zone == Zone.Boost).ToArray()) DiscardBoost(s, id);
         s.Queue.RemoveAll(e => e.SourceId == a.EnemyId && (e.Kind is EffectKind.SelectDefender or EffectKind.RevealBoost or EffectKind.BoostCard or EffectKind.FinishBoostCard or EffectKind.FinishBoosts or EffectKind.ResolveActivation or EffectKind.FinishActivation
             // Its damage window, waiting while an event resolved inside it (Forcefield Projection).
             || e.Kind == EffectKind.ResumeWindow && e.Resume?.TargetId == a.TargetId));

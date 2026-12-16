@@ -26,7 +26,7 @@ public sealed partial class GameEngine
             value += s.Zones[Zone.Attachments].Where(a => s.Cards[a].AttachedTo == id).Sum(a => stat == Stat.Attack ? Definition(s, a).Attack : Definition(s, a).Scheme);
         foreach (var source in ModifierSources(s)) value += Script(s, source).ModifyStat(this, s, source, id, stat);
         // The upgrade may still be controlled by the teammate who attached it.
-        if (s.Players.Count>1 && s.Cards[id].Zone is Zone.Allies or Zone.Minions or Zone.Villain)
+        if (s.Players.Count>1 && s.Cards[id].Zone is Zone.Identity or Zone.Allies or Zone.Minions or Zone.Villain)
             foreach (var p in OtherPlayers(s))
                 foreach (var upgrade in s.ZonesOf(p)[Zone.Upgrades])
                     if (s.Cards[upgrade].AttachedTo==id)
@@ -74,6 +74,9 @@ public sealed partial class GameEngine
 
     public IEnumerable<string> Traits(GameState s, string id) => Definition(s, id).Traits
         .Concat(ModifierSources(s).SelectMany(source => Script(s, source).GrantedTraits(this, s, source, id)))
+        .Concat(s.Players.Count > 1
+            ? OtherPlayers(s).SelectMany(p => s.ZonesOf(p)[Zone.Upgrades]).Where(u => s.Cards[u].AttachedTo == id).SelectMany(u => Script(s, u).GrantedTraits(this, s, u, id))
+            : [])
         .Concat(s.LastingEffects.Where(l => l.Kind == LastingKind.Trait && l.TargetId == id && l.Trait is not null).Select(l => l.Trait!)).Distinct();
     public bool HasTrait(GameState s, string id, string trait) => Traits(s, id).Contains(trait);
     public int AllyLimit(GameState s) => Value(s, s.Player.IdentityId, Stat.AllyLimit);
@@ -83,7 +86,11 @@ public sealed partial class GameEngine
     internal void RefreshPlayerHitPoints(GameState s)
     {
         if (s.Phase == Phase.GameOver) return;
-        var bonus = ModifierSources(s).Sum(source => Script(s, source).ModifyStat(this, s, source, s.Player.IdentityId, Stat.HitPoints));
+        var bonus = ModifierSources(s).Sum(source => Script(s, source).ModifyStat(this, s, source, s.Player.IdentityId, Stat.HitPoints))
+            + (s.Players.Count > 1
+                ? OtherPlayers(s).SelectMany(p => s.ZonesOf(p)[Zone.Upgrades]).Where(u => s.Cards[u].AttachedTo == s.Player.IdentityId)
+                    .Sum(u => Script(s, u).ModifyStat(this, s, u, s.Player.IdentityId, Stat.HitPoints))
+                : 0);
         var key = HitPointBonusKey(s);
         var delta = bonus - s.Counters.GetValueOrDefault(key);
         if (delta == 0) return;

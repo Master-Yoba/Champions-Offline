@@ -102,6 +102,7 @@ public sealed partial class GameEngine
                     s.Cards[e.SourceId].Zone is Zone.EncounterDeck or Zone.DealtEncounter or Zone.Resolving)
                     s.Cards[e.SourceId].Counters["internal:deck-reveal"] = 1;
                 if(e.Detail is "dealt" or "surge-dealt")s.Cards[e.SourceId].Counters["dealt-reveal"]=1;
+                s.Cards[e.SourceId].Counters.Remove("internal:reveal-cancelled");
                 Move(s,e.SourceId,Zone.Resolving);
                 foreach(var source in ModifierSources(s).ToList())Script(s,source).OnEncounterRevealed(this,s,source,e.SourceId);
                 Prepend(s,new Effect(EffectKind.WhenRevealed,e.SourceId,Detail:"open"),new(EffectKind.FinishReveal,e.SourceId,Detail:e.Detail=="surge-obligation"?"without-art":null,Cards:(e.Cards??[]).Append(e.SourceId).ToList()));
@@ -288,19 +289,25 @@ public sealed partial class GameEngine
     internal bool MatchesUniqueInPlay(GameState s,string id)
     {
         var d=Definition(s,id);if(!d.Unique)return false;
-        bool Match(CardDefinition o)=>o.Unique&&(o.Name==d.Name&&o.Subname==""&&d.Subname==""||d.Subname!=""&&(d.Subname==o.Name||d.Subname==o.Subname)||o.Subname!=""&&o.Subname==d.Name);
-        var characters=Enumerable.Range(0,s.Players.Count).SelectMany(p=>s.ZonesOf(p)[Zone.Allies].Concat(s.ZonesOf(p)[Zone.Identity]));
-        return s.Zones[Zone.Villain].Concat(s.Zones[Zone.Minions]).Concat(characters).Where(c=>c!=id).Any(c=>Match(Definition(s,c)));
+        var shared=s.Zones[Zone.Villain].Concat(s.Zones[Zone.Minions]).Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Environments]);
+        var playerCards=Enumerable.Range(0,s.Players.Count).Where(p=>!s.Players[p].Eliminated)
+            .SelectMany(p=>s.ZonesOf(p)[Zone.Allies].Concat(s.ZonesOf(p)[Zone.Upgrades]).Concat(s.ZonesOf(p)[Zone.Supports]));
+        if(shared.Concat(playerCards).Where(c=>c!=id).Any(c=>DeckRules.MatchesUnique(d,Definition(s,c))))return true;
+        return Enumerable.Range(0,s.Players.Count).Where(p=>!s.Players[p].Eliminated)
+            .Any(p=>AsPlayer(s,p,()=>DeckRules.MatchesUnique(d,Catalog.Definitions[Identity(s).HeroFace],rightAlterEgo:Catalog.Definitions[Identity(s).AlterEgoFace].Name)));
     }
-    // FFG ruling (December 2025, ahead of a Rules Reference update): a unique non-villain card that would be revealed or
-    // enter play while another unique card with its name is in play is discarded instead, and the player revealing it is
-    // dealt a facedown encounter card (Sinister Syndicate's Shocker beside a scenario's own Shocker; Crossfire beside Hawkeye's nemesis).
-    internal bool UniqueClash(GameState s,string id)
+    // FFG ruling (December 2025, ahead of a Rules Reference update): a unique non-villain card that would be revealed
+    // while another unique card with its name is in play is discarded instead, and the player revealing it is dealt a
+    // facedown encounter card; when put into play (not revealed), it is discarded without dealing a replacement card.
+    internal bool UniqueClash(GameState s,string id,bool dealReplacement=true)
     {
         if(!MatchesUniqueInPlay(s,id))return false;
         s.Cards[id].Counters.Remove("dealt-reveal");
-        Discard(s,id);DealEncounter(s);
-        Emit(s,"Unique",$"{Definition(s,id).Name} is unique and already in play: it is discarded, and {DisplayName(s,s.Player.IdentityId)} is dealt a facedown encounter card.",id);
+        Discard(s,id);
+        if(dealReplacement)DealEncounter(s);
+        Emit(s,"Unique",dealReplacement
+            ? $"{Definition(s,id).Name} is unique and already in play: it is discarded, and {DisplayName(s,s.Player.IdentityId)} is dealt a facedown encounter card."
+            : $"{Definition(s,id).Name} is unique and already in play: it is discarded.",id);
         return true;
     }
     // A revealed attachment's legal hosts: its own targets, without a character that cannot have encounter cards attached.
@@ -364,7 +371,7 @@ public sealed partial class GameEngine
     internal void PutMinionIntoPlay(GameState s,string id)
     {
         Script(s,id).BeforeEnteringPlay(this,s,id);
-        if(UniqueClash(s,id))return;
+        if(UniqueClash(s,id,dealReplacement:false))return;
         Move(s,id,Zone.Minions);s.Cards[id].Damage=0;s.Cards[id].Status=new();s.Cards[id].Counters.Clear();s.Cards[id].AttachedTo=null;
         EntersPlay(s,id);
         Emit(s,"Minion",Definition(s,id).Name+" enters play engaged with you.",id);
@@ -397,7 +404,7 @@ public sealed partial class GameEngine
     // … abilities on those minions, then any Response abilities").
     internal void PutMinionsIntoPlay(GameState s,string source,List<(string Minion,int Player)> minions)
     {
-        minions=minions.Where(x=>!AsPlayer(s,x.Player,()=>{Script(s,x.Minion).BeforeEnteringPlay(this,s,x.Minion);return UniqueClash(s,x.Minion);})).ToList();
+        minions=minions.Where(x=>!AsPlayer(s,x.Player,()=>{Script(s,x.Minion).BeforeEnteringPlay(this,s,x.Minion);return UniqueClash(s,x.Minion,dealReplacement:false);})).ToList();
         foreach(var (m,p) in minions)AsPlayer(s,p,()=>
         {
             Move(s,m,Zone.Minions);s.Cards[m].Damage=0;s.Cards[m].Status=new();s.Cards[m].Counters.Clear();s.Cards[m].AttachedTo=null;
@@ -470,6 +477,7 @@ public sealed partial class GameEngine
         if(s.Cards[id].Zone==Zone.Minions && ReplaceMinionDeparture(s,id))return;
         var leavingAlly=s.Cards[id].Zone==Zone.Allies;
         if(leavingAlly)Script(s,id).BeforeLeavingPlay(this,s,id);
+        if(s.Phase!=Phase.GameOver&&CardRegistry.For(s.Cards[id].DefinitionId).LossMessageOnLeave is {} loss){EndGame(s,"Defeat",loss);return;}
         s.Cards[id].Counters["internal:leaving-play"]=1;
         foreach(var attached in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c=>s.Cards[c].AttachedTo==id).ToArray())Discard(s,attached);
         s.LastingEffects.RemoveAll(l=>l.TargetId==id);
@@ -534,6 +542,7 @@ public sealed partial class GameEngine
         {
             // A card in play reacting to an attachment's reveal (Nebula: the first Technique revealed each round surges).
             foreach(var watcher in s.Zones[Zone.Villain].ToList())Script(s,watcher).OnAttachmentRevealed(this,s,watcher,id);
+            if(UniqueClash(s,id))return;
             // Attachments choose their own target (the villain unless the card says otherwise);
             // with no legal target the card gains surge and is discarded after it resolves.
             if(Script(s,id).RevealsOwnHost){if(!cancelled)Script(s,id).WhenRevealed(this,s,id);return;}

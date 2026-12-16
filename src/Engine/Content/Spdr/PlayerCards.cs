@@ -190,7 +190,8 @@ internal sealed class SpiderManBasicAlly : CardScript
 [Card("31023")]
 internal sealed class LimitlessStamina : CardScript
 {
-    public override bool CanPlayExtra(GameEngine e, GameState s, string id) => Pack.Sturdy(e, s);
+    public override bool CanPlayExtra(GameEngine e, GameState s, string id) =>
+        Pack.Sturdy(e, s) && !s.Cards[s.Player.IdentityId].Ready && CanReady(s, s.Player.IdentityId);
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)
     {
         if (!s.Cards[s.Player.IdentityId].Ready && CanReady(s, s.Player.IdentityId)) { Ready(s, s.Player.IdentityId); Emit(s, "Ready", "Limitless Stamina readies your hero.", id); }

@@ -194,7 +194,9 @@ public sealed partial class GameEngine
                     else if(e.TargetId is not null&&e.Detail=="attach")
                     {
                         Require(PlayTargets(s,e.SourceId).Contains(e.TargetId),"Attachment target is no longer legal");
-                        s.Cards[e.SourceId].AttachedTo=e.TargetId;Script(s,e.SourceId).OnUpgradeAttached(this,s,e.SourceId,e.TargetId);RefreshPlayerHitPoints(s);Emit(s,"Attach",$"Attached {Definition(s,e.SourceId).Name} to {TargetName(s,e.TargetId)}.",e.SourceId,e.TargetId);
+                        s.Cards[e.SourceId].AttachedTo=e.TargetId;Script(s,e.SourceId).OnUpgradeAttached(this,s,e.SourceId,e.TargetId);
+                        for(var p=0;p<s.Players.Count;p++)AsPlayer(s,p,()=>RefreshPlayerHitPoints(s));
+                        Emit(s,"Attach",$"Attached {Definition(s,e.SourceId).Name} to {TargetName(s,e.TargetId)}.",e.SourceId,e.TargetId);
                     }
                     else TargetDecision(s,e);break;
                 case EffectKind.OfferAttackInitiation:
@@ -411,8 +413,7 @@ public sealed partial class GameEngine
         if(!CanDamage(s,source,target)){AfterAttack(false);return;}
         // "Reduce the damage attached enemy takes from each attack by 1" (Vibration Resistance).
         var raw=amount;
-        // Damage dealt to an enemy, whatever it then takes ("deals 3 or more damage": Power Stone, Challenge Accepted).
-        if(raw>0)QueueTriggers(s,CollectTriggers(s,new(EventKind.EnemyDealtDamage,source,target,raw,Attack:fromAttack)),prepend:true);
+        var dealtRaw=raw;
         // Excess damage dealt, counted before tough and reductions ("Murdered You!": FFG rulings June 2023, January 2026).
         // Queued before the attack's after window and retaliate, so its responses follow the attack (ruling August 2022).
         void ExcessDealt(int remaining)
@@ -423,10 +424,15 @@ public sealed partial class GameEngine
         if(fromAttack)amount=Math.Max(0,amount-Script(s,target).ReduceAttackFrom(this,s,target,source)-ModifierSources(s).Sum(m=>Script(s,m).AttackDamageReduction(this,s,m,target)));
         amount=Math.Max(0,amount-ModifierSources(s).Sum(m=>Script(s,m).EnemyDamageReduction(this,s,m,target)));
         // "Increase all damage [this enemy] takes by 1" (the Ringing Bell Tower): not an amount of 0 (FFG ruling 195).
-        if(amount>0)amount+=ModifierSources(s).Sum(m=>Script(s,m).EnemyDamageIncrease(this,s,m,target)+Script(s,m).DamageIncreaseFromCard(this,s,m,target,source));
+        var increase=0;
+        if(amount>0)increase+=ModifierSources(s).Sum(m=>Script(s,m).EnemyDamageIncrease(this,s,m,target)+Script(s,m).DamageIncreaseFromCard(this,s,m,target,source));
         if(fromAttack && amount>0)
-            amount+=s.Zones[Zone.Upgrades].Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades]))
+            increase+=s.Zones[Zone.Upgrades].Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades]))
                 .Sum(u=>Script(s,u).AttackDamageBonusAgainst(s,u,target));
+        amount+=increase;
+        dealtRaw+=increase;
+        // Damage dealt to an enemy, after increases and before tough/prevention ("deals N or more damage": RR v1.8 Prevent).
+        void EmitDealtDamage(){if(dealtRaw>0)QueueTriggers(s,CollectTriggers(s,new(EventKind.EnemyDealtDamage,source,target,dealtRaw,Attack:fromAttack)),prepend:true);}
         var marked=attack is not null && (HasKeyword(s,source,Keyword.Overkill) || s.Zones[Zone.Upgrades].Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades]))
             .Any(u=>Script(s,u).GrantsOverkillAgainst(s,u,target)));
         // Interrupt reductions come after the constant ones (FFG ruling 2024, Jetpack), and only when no tough card takes the hit.
@@ -444,6 +450,7 @@ public sealed partial class GameEngine
         if(VillainOf(s,target) is {} villain)
         {
             if(DamageReplaced(s,source,target,amount,ignoresTough?new Statuses():villain.Status,fromAttack)){AfterAttack(false);return;}
+            EmitDealtDamage();
             var tough=villain.Status.Tough;if(ignoresTough)villain.Status.Tough=0;var before=villain.Health;
             var dealt=Damage(villain,amount);if(ignoresTough)villain.Status.Tough=tough;if(dealt>0)Script(s,target).TookDamage(this,s,target,dealt);Emit(s,"Damage",$"{TargetName(s,target)} took {dealt} damage. {villain.Health} health remaining.",source,target,dealt);
             ExcessDealt(before);
@@ -454,6 +461,7 @@ public sealed partial class GameEngine
         }
         var card=s.Cards[target];
         if(DamageReplaced(s,source,target,amount,ignoresTough?new Statuses():card.Status,fromAttack)){AfterAttack(false);return;}
+        EmitDealtDamage();
         var remaining=HitPoints(s,target)-card.Damage;
         if(card.Status.Tough>0&&amount>0&&!ignoresTough){card.Status.Tough--;ExcessDealt(remaining);AfterAttack(false);return;}
         card.Damage+=amount;Emit(s,"Damage",$"{Definition(s,target).Name} took {amount} damage.",source,target,amount);
@@ -652,6 +660,7 @@ public sealed partial class GameEngine
         var leavingAlly=s.Cards[id].Zone==Zone.Allies;
         if(leavingAlly || s.Cards[id].Zone==Zone.Minions)Script(s,s.MainScheme.CardId).CharacterLeavingOrFlipping(this,s,id);
         if(leavingAlly)Script(s,id).BeforeLeavingPlay(this,s,id);
+        if(s.Phase!=Phase.GameOver&&CardRegistry.For(s.Cards[id].DefinitionId).LossMessageOnLeave is {} loss){EndGame(s,"Defeat",loss);return;}
         if(!Script(s,id).KeepCapturedOnLeave)foreach(var held in s.Zones[Zone.Captured].Where(c=>s.Cards[c].AttachedTo==id).ToArray())
         if(IsInvocationCard(s,held))ReturnInvocation(s,held);else
         // An encounter card held facedown (the treacheries Noir holds) goes to the encounter discard pile.

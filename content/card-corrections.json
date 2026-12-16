@@ -8,6 +8,18 @@
       },
       "reason": "Concussion Blasters prints a +1 ATK modifier that MarvelCDB does not carry."
     },
+    "01158": {
+      "fields": {
+        "boost": 0
+      },
+      "reason": "Heart-Shaped Herb prints only the boost star with 0 boost icons; MarvelCDB lists 1 (checked against printed scan 01158.jpg, Q5.4)."
+    },
+    "01172": {
+      "fields": {
+        "traits": "Criminal."
+      },
+      "reason": "Whiplash prints the CRIMINAL trait; MarvelCDB omits it (checked against printed scan 01172.jpg, Q5.4)."
+    },
     "02002b": {
       "fields": {
         "text": "<b>When Revealed</b>: Deal 4 indirect damage to each player.\n[star] <b>Forced Interrupt</b>: When Green Goblin would scheme, remove 1 madness counter from State of Madness instead."
@@ -19,6 +31,20 @@
         "name": "The Infinity Stone"
       },
       "reason": "MarvelCDB's name has a stray trailing period; the card prints \"The Infinity Stone\"."
+    },
+    "12001a": {
+      "fields": {
+        "attack": 1
+      },
+      "reason": "Ant-Man's Tiny hero face prints 2 THW, 1 ATK, 2 DEF; MarvelCDB lists ATK 2 (checked against printed scan 12001a.jpg, Q5.4)."
+    },
+    "12028": {
+      "fields": {
+        "traits": "Condition.",
+        "boost": 1,
+        "text": "Attach to Yellowjacket, if able. If you cannot, attach to the villain.\nUses (3 size counters).\n[star] <b>Forced Response:</b> After attached enemy activates, remove 1 size counter from here."
+      },
+      "reason": "Size Increase prints CONDITION., 1 boost icon, and \"Uses (3 size counters).\"; MarvelCDB omits traits/boost and prints \"Uses (3 counters).\" (checked against printed scan 12028.jpg, Q5.4)."
     },
     "16056": {
       "fields": {

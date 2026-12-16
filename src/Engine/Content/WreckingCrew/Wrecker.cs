@@ -51,8 +51,16 @@ internal sealed class WreckersCommand : RemoveAttachment
 [Card("07012")]
 internal sealed class CrowbarToss : CardScript
 {
-    public override void WhenRevealed(GameEngine e, GameState s, string id) =>
-        e.Prepend(s, new[] { Crew.ActivateByForm(s, "wrecker", id) }.OfType<Effect>().Append(new Effect(EffectKind.Chosen, id, Detail: "least")).ToArray());
+    public override void WhenRevealed(GameEngine e, GameState s, string id)
+    {
+        var wrecker = Crew.Villain(s, "wrecker");
+        if (wrecker is null) return;
+        var activate = Crew.Activate(wrecker.CardId, id, s.Player.Form == Form.Hero);
+        var blocked = s.Player.Form == Form.Hero ? wrecker.Status.Stunned > 0 : wrecker.Status.Confused > 0;
+        // RR v1.8 "Then": move the active villain counter only if Wrecker's activation resolves.
+        if (blocked) e.Prepend(s, activate);
+        else e.Prepend(s, activate, new Effect(EffectKind.Chosen, id, Detail: "least"));
+    }
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)
     {
         if (effect.Detail == "least") Crew.ChooseVillain(e, s, effect.SourceId, false, "move", "Crowbar Toss: choose the villain whose side scheme has the least threat.");

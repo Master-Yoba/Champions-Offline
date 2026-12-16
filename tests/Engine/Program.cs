@@ -253,6 +253,7 @@ R7Checks.Register(engine,tests);
 WreckingCrewChecks.Register(engine,tests);
 DeckChecks.Register(engine,tests,root);
 LiveCaseChecks.Register(engine,tests);
+Q5Checks.Register(engine,tests);
 DrangChecks.Register(engine,tests);
 CollectorChecks.Register(engine,tests);
 EscapeChecks.Register(engine,tests);

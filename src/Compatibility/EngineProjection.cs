@@ -25,6 +25,19 @@ public sealed partial class EngineProjection(GameEngine engine)
     // The code the player may see: a facedown card shows its in-play role, not the physical card.
     private string Code(GameState s,string id) => engine.Definition(s,id).Id;
     private static string Title(string value) => value.Length == 0 ? "" : char.ToUpperInvariant(value[0]) + value[1..];
+    private static bool IsHiddenCounter(string key) =>
+        key.Contains(':') || key.StartsWith("mg_", StringComparison.Ordinal) || key is
+            "dealt-reveal" or "searched" or "triggered" or "revealed" or "statuses" or "dealt" or
+            "attacked" or "thwarted" or "knock" or "damage-order" or "genres-exhausted" or "surge" or
+            "encounter-cards-owed";
+    private string[] CharacterActiveKeywords(GameState s, string id)
+    {
+        var list = new List<string>();
+        foreach (var k in new[] { Keyword.Guard, Keyword.Patrol, Keyword.Stalwart, Keyword.Steady, Keyword.Piercing, Keyword.Overkill, Keyword.Ranged, Keyword.Villainous })
+            if (engine.HasKeyword(s, id, k)) list.Add(k.ToString());
+        if (engine.KeywordValue(s, id, Keyword.Retaliate) is var ret and > 0) list.Add($"Retaliate {ret}");
+        return list.ToArray();
+    }
     public JsonObject Card(GameState s, string id)
     {
         var instance = s.Cards[id]; var d = engine.Definition(s, id); var presentation = engine.Presentation(d.Id);
@@ -36,8 +49,8 @@ public sealed partial class EngineProjection(GameEngine engine)
             released=true, tags=System.Array.Empty<string>(), attack=d.Type=="ally"?engine.Value(s,id,Stat.Attack):d.Attack, thwart=d.Type=="ally"?engine.AllyThwart(s,id):d.Thwart, defense=d.Defense,
             health=d.Health>0?(int?)(MaxHp(s,id)-instance.Damage):null,maxHealth=d.Health>0?(int?)MaxHp(s,id):null,recovery=d.Recovery,handSize=d.HandSize,
             ready=instance.Ready||(instance.Zone==Zone.Allies&&s.Activation?.DefenderId==id&&s.Acknowledgment?.Kind=="BoostReveal"), faceUp=instance.FacedownSourceId is null,stunned=instance.Status.Stunned>0,confused=instance.Status.Confused>0,tough=instance.Status.Tough>0,stunnedCount=instance.Status.StunCards,confusedCount=instance.Status.ConfuseCards,toughCount=instance.Status.Tough,
-            weakened=false,empowered=false,retaliate=0,activeKeywords=System.Array.Empty<string>(),
-            tokens=instance.Counters.Where(c=>c.Key!="dealt-reveal"&&!c.Key.StartsWith("internal:")).Select(c=>c.Key==d.Rules.Get(Keyword.Uses)?.Detail||d.Type=="support"&&c.Key=="threat"||c.Key is "arrow" or "energy" or "infamy" or "madness" or "time" or "glory" or "mystic" or "ammo" or "delay" or "test" or "barrage" or "evasion" or "poison" or "charge" or "power" or "invocation" or "sand" or "chime" or "shift"?(object)new{type=Title(c.Key),count=c.Value}:new{name=c.Key,count=c.Value}).Concat(instance.Damage>0&&d.Type is "attachment" or "environment"?instance.Counters.Any(c=>c.Key.StartsWith("internal:damage:"))?instance.Counters.Where(c=>c.Key.StartsWith("internal:damage:")).Select(c=>(object)new{type="Damage",count=c.Value}):new[]{new{type="Damage",count=instance.Damage}}:System.Array.Empty<object>()),accelerationIcons=0,hideFlipSide=false,hasThirdSide=false,
+            weakened=false,empowered=false,retaliate=engine.KeywordValue(s,id,Keyword.Retaliate),activeKeywords=d.Type=="ally"?CharacterActiveKeywords(s,id):System.Array.Empty<string>(),
+            tokens=instance.Counters.Where(c=>c.Value>0&&!IsHiddenCounter(c.Key)).Select(c=>c.Key==d.Rules.Get(Keyword.Uses)?.Detail||d.Type=="support"&&c.Key=="threat"||c.Key is "arrow" or "energy" or "infamy" or "madness" or "time" or "glory" or "mystic" or "ammo" or "delay" or "test" or "barrage" or "evasion" or "poison" or "charge" or "power" or "invocation" or "sand" or "chime" or "shift" or "momentum" or "ratings" or "teleport" or "stake" or "sword" or "fury" or "rage" or "speed" or "backup" or "snoop" or "medical" or "chi" or "command" or "assembly" or "safehouse" or "pouch" or "prep"?(object)new{type=Title(c.Key),count=c.Value}:new{name=c.Key,count=c.Value}).Concat(instance.Damage>0&&d.Type is "attachment" or "environment"?instance.Counters.Any(c=>c.Key.StartsWith("internal:damage:"))?instance.Counters.Where(c=>c.Key.StartsWith("internal:damage:")).Select(c=>(object)new{type="Damage",count=c.Value}):new[]{new{type="Damage",count=instance.Damage}}:System.Array.Empty<object>()),accelerationIcons=0,hideFlipSide=false,hasThirdSide=false,
             canPlay=playable,cannotPlayReason=playable?null:reason,variableCost=presentation.VariableCost,canOverpay=presentation.CanOverpay,isPhantom=false,canUseAbility=engine.CanUseAbility(s,id),
             forOther=presentation.ResourceBonusAspect is {} bonus?Title(bonus):null,otherAmount=presentation.ResourceBonusMultiplier,doubleResourcesWhenPaying=engine.DoubledResourceSymbols(s,id),extraResourcePotential=0,attachedCards=System.Array.Empty<object>()
         });
@@ -268,7 +281,7 @@ public sealed partial class EngineProjection(GameEngine engine)
             health=s.Player.Health,maxHealth=s.Player.MaxHealth,attack=hero?engine.Value(s,s.Player.IdentityId,Stat.Attack):0,thwart=hero?engine.ThwartValue(s):0,defense=hero?engine.Value(s,s.Player.IdentityId,Stat.Defense):0,recovery=engine.IdentityRecovery(s),handSize=engine.HandSize(s),
             ready=s.Cards[s.Player.IdentityId].Ready||s.Activation is {BoostIds.Count:0}&&s.Activation.DefenderId==s.Player.IdentityId&&s.Window?.Kind==WindowKind.AttackDamage,stunned=status.Stunned>0,confused=status.Confused>0,tough=status.Tough>0,
             stunnedCount=status.StunCards,confusedCount=status.ConfuseCards,toughCount=status.Tough,toughStacks=GameEngine.FriendlyToughLimit(s,s.Player.IdentityId)>1,weakened=false,empowered=false,retaliate=0,
-            activeKeywords=System.Array.Empty<string>(),threat=0,tokens=s.Cards[s.Player.IdentityId].Counters.Where(c=>c.Value>0&&c.Key is "growth" or "vengeance" or "ammo" or "progress" or "toon" or "charge").Select(c=>(object)new{type=Title(c.Key),count=c.Value}).ToArray(),isConnected=true,canChangeForm=GameEngine.CanChangeForm(s),
+            activeKeywords=CharacterActiveKeywords(s,s.Player.IdentityId),threat=0,tokens=s.Cards[s.Player.IdentityId].Counters.Where(c=>c.Value>0&&c.Key is "growth" or "vengeance" or "ammo" or "progress" or "toon" or "charge").Select(c=>(object)new{type=Title(c.Key),count=c.Value}).ToArray(),isConnected=true,canChangeForm=GameEngine.CanChangeForm(s),
             heroImageUrl=Art(hero?s.Cards[s.Player.IdentityId].DefinitionId:identity.HeroFace),alterEgoImageUrl=Art(identity.AlterEgoFace),identityHasThirdForm=identity.SecondHeroFace is not null,identityAttachments=System.Array.Empty<object>(),obligations=System.Array.Empty<object>(),
             deckCount=s.Zones[Zone.PlayerDeck].Count,discardCount=s.Zones[Zone.PlayerDiscard].Count,handCount=s.Zones[Zone.Hand].Count,dealtEncounterCount=s.Players.Count>1?s.Zones[Zone.DealtEncounter].Count(c=>s.Cards[c].AssignedTo==s.Player.Id):shownDealt,
             invocationDeckCount=s.Zones[Zone.InvocationDeck].Count,invocationDiscardCount=s.Zones[Zone.InvocationDiscard].Count,senseDeckCount=0,weatherDeckCount=s.Zones[Zone.WeatherDeck].Count,revealedTopCardPlayable=false,availableResourceAbilities=System.Array.Empty<object>()
@@ -386,7 +399,7 @@ public sealed partial class EngineProjection(GameEngine engine)
             var c=s.Cards[id];var d=engine.Definition(s,id);
             var minion=Obj(new {uniqueId=id,minionId=d.Id,name=d.Name,health=MaxHp(s,id)-c.Damage,maxHealth=MaxHp(s,id),attack=engine.Value(s,id,Stat.Attack),scheme=engine.Value(s,id,Stat.Scheme),
                 stunned=c.Status.Stunned>0,confused=c.Status.Confused>0,tough=c.Status.Tough>0,stunnedCount=c.Status.StunCards,confusedCount=c.Status.ConfuseCards,toughCount=c.Status.Tough,
-                engagedWithPlayerId=WireId(s,s.Players.IndexOf(GameEngine.EngagedPlayer(s,id))),imageUrl=Art(s,id),keywords=d.Rules.Keywords.Select(k=>k.Kind.ToString()).ToArray(),activeKeywords=new[]{Keyword.Guard,Keyword.Patrol}.Where(k=>engine.HasKeyword(s,id,k)).Select(k=>k.ToString()).ToArray(),tokens=System.Array.Empty<object>()});
+                engagedWithPlayerId=WireId(s,s.Players.IndexOf(GameEngine.EngagedPlayer(s,id))),imageUrl=Art(s,id),keywords=d.Rules.Keywords.Select(k=>k.Kind.ToString()).ToArray(),activeKeywords=CharacterActiveKeywords(s,id),retaliate=engine.KeywordValue(s,id,Keyword.Retaliate),tokens=s.Cards[id].Counters.Where(c=>c.Value>0&&!IsHiddenCounter(c.Key)).Select(c=>(object)new{type=Title(c.Key),count=c.Value}).ToArray()});
             minion["hasActionAbility"]=engine.CanUseAbility(s,id);minion["attachments"]=AttachedCards(s,id);return (JsonNode)minion;
         }).ToArray());
         // Environments render in the client's Environment list beside the side schemes (as live does). A Spell that enters a
@@ -443,7 +456,7 @@ public sealed partial class EngineProjection(GameEngine engine)
     // Every main scheme in play (two in Tower Defense, C10.2), in stage order.
     private JsonArray MainSchemesDto(GameState s)=>new(GameEngine.MainSchemes(s).OrderBy(m=>s.Cards[m.CardId].DefinitionId,StringComparer.Ordinal).Select(m=>(JsonNode)MainSchemeDto(s,m)).ToArray());
     private JsonObject MainSchemeDto(GameState s,SchemeState m)=>Obj(new {schemeId=m.CardId,uniqueId=m.CardId,name=SchemeName(s,m.CardId),type="Main",threat=m.Threat,threatLimit=engine.MainSchemeLimit(s,m),
-        canThwart=engine.SchemeTargets(s).Contains(m.CardId)&&(GameEngine.Gliderless(s,m)||!engine.Patrolled(s)),crisis=false,assault=false,accelerationIcons=0,amplifyIcons=engine.Definition(s,m.CardId).Amplify,imageUrl=Art(s.Cards[m.CardId].DefinitionId),attachedCards=AttachedCards(s,m.CardId),tokens=s.Cards[m.CardId].Counters.Where(c=>c.Value>0&&!c.Key.StartsWith("internal:")).Select(c=>new{type=Title(c.Key),count=c.Value}).Concat(GliderTokens(s,m)),canUseAbility=engine.CanUseAbility(s,m.CardId),stage=engine.Scenario(s).ShuffledMainSchemes?engine.Scenario(s).MainSchemeStages.Count-s.Zones[Zone.MainSchemeDeck].Count:engine.Scenario(s).MainSchemeStages.IndexOf(s.Cards[m.CardId].DefinitionId)+1,totalStages=engine.Scenario(s).MainSchemeStages.Count,isFinalStage=engine.CompletionLoses(s,m.CardId)});
+        canThwart=engine.SchemeTargets(s).Contains(m.CardId)&&(GameEngine.Gliderless(s,m)||!engine.Patrolled(s)),crisis=false,assault=false,accelerationIcons=0,amplifyIcons=engine.Definition(s,m.CardId).Amplify,imageUrl=Art(s.Cards[m.CardId].DefinitionId),attachedCards=AttachedCards(s,m.CardId),tokens=s.Cards[m.CardId].Counters.Where(c=>c.Value>0&&!IsHiddenCounter(c.Key)).Select(c=>new{type=Title(c.Key),count=c.Value}).Concat(GliderTokens(s,m)),canUseAbility=engine.CanUseAbility(s,m.CardId),stage=engine.Scenario(s).ShuffledMainSchemes?engine.Scenario(s).MainSchemeStages.Count-s.Zones[Zone.MainSchemeDeck].Count:engine.Scenario(s).MainSchemeStages.IndexOf(s.Cards[m.CardId].DefinitionId)+1,totalStages=engine.Scenario(s).MainSchemeStages.Count,isFinalStage=engine.CompletionLoses(s,m.CardId)});
     // Venom Goblin: the glider counter on its scheme, and each scheme's own acceleration tokens, as typed tokens.
     private static IEnumerable<object> GliderTokens(GameState s,SchemeState m)
     {
@@ -486,8 +499,8 @@ public sealed partial class EngineProjection(GameEngine engine)
             activationOrder=GameEngine.ActivationOrder(s,v),
             uniqueId=id,villainId=engine.DisplayName(s,id),name=engine.DisplayName(s,id),stage=engine.Definition(s,id).Stage switch { "I"=>1,"II"=>2,"III"=>3,_=>v.Stage },health=v.MaxHealth==GameEngine.InfiniteHitPoints?GameEngine.InfiniteHitPoints:v.Health,maxHealth=v.MaxHealth,attack=engine.VillainAttack(s,id),scheme=engine.Value(s,id,Stat.Scheme),
             stunned=v.Status.Stunned>0,confused=v.Status.Confused>0,tough=v.Status.Tough>0,
-            stunnedCount=v.Status.StunCards,confusedCount=v.Status.ConfuseCards,toughCount=v.Status.Tough,weakened=false,empowered=false,retaliate=0,
-            tokens=System.Array.Empty<object>(),attachments=System.Array.Empty<object>(),imageUrl=Art(s.Cards[id].DefinitionId),boostCardCount=s.Zones[Zone.Boost].Count(b=>s.Cards[b].AttachedTo==id),isActiveVillain=v==s.Villain,activeKeywords=System.Array.Empty<string>()
+            stunnedCount=v.Status.StunCards,confusedCount=v.Status.ConfuseCards,toughCount=v.Status.Tough,weakened=false,empowered=false,retaliate=engine.KeywordValue(s,id,Keyword.Retaliate),
+            tokens=s.Cards[id].Counters.Where(c=>c.Value>0&&!IsHiddenCounter(c.Key)).Select(c=>(object)new{type=Title(c.Key),count=c.Value}).ToArray(),attachments=System.Array.Empty<object>(),imageUrl=Art(s.Cards[id].DefinitionId),boostCardCount=s.Zones[Zone.Boost].Count(b=>s.Cards[b].AttachedTo==id),isActiveVillain=v==s.Villain,activeKeywords=CharacterActiveKeywords(s,id)
         });
         villain["attachments"]=AttachedCards(s,id);return villain;
     }

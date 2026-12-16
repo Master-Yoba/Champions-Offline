@@ -928,6 +928,29 @@ async Task CampaignContracts()
     }
     Console.WriteLine("C10.1 frozen DTO checks passed: multiplayer Spell environments are listed with their owners.");
 }
+// Client-wiring audit: villain tokens/retaliate/activeKeywords, identity activeKeywords, and hidden bookkeeping counter filtering.
+{
+    state=engine.Create("wiring-ronan",7,setup:new("black-panther","black-panther-protection-core","ronan","standard",["kree_militants"]));
+    Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));
+    while(state.Decision is {} pd)Apply(new(CommandKind.Choose,state.Player.Id,ChoiceId:pd.Options[0].Id,DecisionId:pd.Id));
+    while(state.Acknowledgment is {} pa)Apply(new(CommandKind.Acknowledge,state.Player.Id,DecisionId:pa.Id));
+    Apply(new(CommandKind.ChangeForm,state.Player.Id)); // Black Panther Hero has Retaliate 1
+    state.Cards[state.Villain.CardId].Counters["momentum"]=2;
+    state.Cards[state.Villain.CardId].Counters["triggered"]=1;
+    state.Cards[state.MainScheme.CardId].Counters["searched"]=1;
+    var wiringWire=Check();
+    var v=wiringWire.GetProperty("villain");
+    var vKw=v.GetProperty("activeKeywords").EnumerateArray().Select(x=>x.GetString()).ToHashSet();
+    Assert(vKw.Contains("Stalwart"),"Ronan activeKeywords include Stalwart");
+    var vTokens=v.GetProperty("tokens").EnumerateArray().ToList();
+    Assert(vTokens.Any(t=>t.GetProperty("type").GetString()=="Momentum"&&t.GetProperty("count").GetInt32()==2),"Villain tokens project real counters");
+    Assert(!vTokens.Any(t=>t.TryGetProperty("type",out var ty)&&ty.GetString()=="Triggered"),"Hidden bookkeeping counters do not leak onto villain tokens");
+    var msTokens=wiringWire.GetProperty("mainSchemes")[0].GetProperty("tokens").EnumerateArray().ToList();
+    Assert(!msTokens.Any(t=>t.TryGetProperty("type",out var ty)&&ty.GetString()=="Searched"),"Hidden bookkeeping counters do not leak onto main scheme tokens");
+    var pKw=Player(wiringWire).GetProperty("activeKeywords").EnumerateArray().Select(x=>x.GetString()).ToHashSet();
+    Assert(pKw.Contains("Retaliate 1"),"Black Panther hero activeKeywords include Retaliate 1");
+    Console.WriteLine("Client-wiring frozen DTO checks passed: villain/identity activeKeywords, villain tokens, and hidden counter suppression.");
+}
 
 // Optional full reviewed replay check: npm run test:compare creates these computed checkpoints.
 if(Array.IndexOf(args,"--validation-replay") is var replayArgument&&replayArgument>=0){

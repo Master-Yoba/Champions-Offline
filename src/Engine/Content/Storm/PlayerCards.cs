@@ -46,7 +46,8 @@ internal sealed class Arrival : CardScript
 [Card("36018")]
 internal sealed class Uncanny : CardScript
 {
-    public override bool CanPlayExtra(GameEngine e,GameState s,string id)=>!s.Zones[Zone.Supports].Any(c=>e.HasTrait(s,c,"Team"));
+    public override bool CanControl(GameEngine e,GameState s,string id)=>!s.Zones[Zone.Supports].Any(c=>c!=id&&e.HasTrait(s,c,"Team"));
+    public override bool CanPlayExtra(GameEngine e,GameState s,string id)=>CanControl(e,s,id);
     public override int ModifyStat(GameEngine e,GameState s,string source,string target,Stat stat)=>
         stat==Stat.HitPoints && s.Zones[Zone.Allies].Contains(target) && e.HasTrait(s,target,"X-Men")?1:0;
     public override int PlayCostModifier(GameEngine e,GameState s,string source,string card)=>

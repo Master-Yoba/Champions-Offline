@@ -131,7 +131,8 @@ internal sealed class EnergySpear : CardScript
 [Card("22033")]
 internal sealed class GuardiansOfTheGalaxy : CardScript
 {
-    public override bool CanPlayExtra(GameEngine e, GameState s, string id) => !s.Zones[Zone.Supports].Any(c => c != id && Controls(s, c) && e.HasTrait(s, c, "Team"));
+    public override bool CanControl(GameEngine e, GameState s, string id) => !s.Zones[Zone.Supports].Any(c => c != id && Controls(s, c) && e.HasTrait(s, c, "Team"));
+    public override bool CanPlayExtra(GameEngine e, GameState s, string id) => CanControl(e, s, id);
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
     {
         if (ev.Kind != EventKind.CardEnteredPlay || ev.Amount != 1 || ev.SourceId is not { } played || !s.Zones[Zone.Supports].Contains(id) || !Controls(s, id)) yield break;

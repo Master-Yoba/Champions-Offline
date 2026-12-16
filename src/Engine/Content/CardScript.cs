@@ -470,6 +470,8 @@ internal abstract class CardScript
     // On a card about to leave play: its "When [this card] leaves play" interrupt, while it is still in play (Hobie Brown's
     // Spider-Man, FFG ruling 130); what it queues resolves next.
     public virtual void BeforeLeavingPlay(GameEngine e, GameState s, string id) { }
+    // Alternate loss condition on leaving play (cannot be blanked: RR v1.8 Win/Loss Conditions, p. 48).
+    public virtual string? LossMessageOnLeave => null;
     // On a card in play: an undefended enemy attack against its controller deals its damage to this card instead (Robert
     // Kelly's Forced Interrupt; indirect damage too, up to his remaining hit points, the rest ignored: FFG rulings 41 and 221).
     // On a main scheme: it prints no threat limit ("—"), so threat never completes it (Stalked by Sabretooth).

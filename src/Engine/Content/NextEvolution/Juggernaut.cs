@@ -21,8 +21,7 @@ internal sealed class EncounterHope : CardScript
             return stat == Stat.Attack ? hero.Attack : hero.Thwart;
         });
     }
-    public override void BeforeLeavingPlay(GameEngine e, GameState s, string id) =>
-        e.EndGame(s,"Defeat","Hope Summers left play.");
+    public override string? LossMessageOnLeave => "Hope Summers left play.";
 }
 
 [Card("40131")]

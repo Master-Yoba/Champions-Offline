@@ -16,7 +16,7 @@ internal static class Rocket
     // Schadenfreude: until the end of the turn, heal 2 damage from Rocket Raccoon each time you deal damage to an enemy.
     public static IEnumerable<Trigger> Schadenfreude(GameEngine e, GameState s, string id, GameEvent ev)
     {
-        if (ev.Kind != EventKind.EnemyDamaged || id != s.Player.IdentityId || !Yours(e, s, ev.SourceId)) yield break;
+        if (ev.Kind != EventKind.EnemyDealtDamage || id != s.Player.IdentityId || !Yours(e, s, ev.SourceId)) yield break;
         var heal = s.LastingEffects.Where(l => l.Kind == LastingKind.Ability && l.TargetId == id && l.SourceId is { } source && s.Cards.TryGetValue(source, out var c) && c.DefinitionId == SchadenfreudeEvent.Code).Sum(l => l.Amount);
         if (heal > 0) yield return new(id, AbilityType.ForcedResponse, Resolve: () => { if (s.Player.Health < s.Player.MaxHealth) { e.Heal(s, id, heal); Emit(s, "Heal", $"Schadenfreude: Rocket Raccoon healed {heal} damage.", id); } });
     }

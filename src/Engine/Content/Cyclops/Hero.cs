@@ -146,6 +146,7 @@ internal sealed class RicochetBeam : CardScript
     public override List<string> PlayTargets(GameEngine e,GameState s,string id)=>e.EnemyTargets(s,true);
     public override void OnPlayed(GameEngine e,GameState s,string id,string? target,List<string> symbols)
     {
+        if(s.Player.Status.Stunned>0){s.Player.Status.Stunned--;Emit(s,"Status","Stunned: Ricochet Beam does not attack.",id);return;}
         e.QueueTarget(s,id,EffectKind.Damage,3,"attack",target);
         s.Queue.Add(new(EffectKind.Chosen,id,Detail:"next"));
     }

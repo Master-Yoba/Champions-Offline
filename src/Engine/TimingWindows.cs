@@ -183,7 +183,12 @@ public sealed partial class GameEngine
     {
         var w=s.Window!;s.Window=null;
         if(w.Home is {} home)s.CurrentPlayer=home;
-        if(w.Cancelled)return;
+        if(w.Cancelled)
+        {
+            if(w.Kind==WindowKind.EncounterReveal&&s.Cards.TryGetValue(w.SourceId,out var cancelledCard))
+                cancelledCard.Counters["internal:reveal-cancelled"]=1;
+            return;
+        }
         switch(w.Kind)
         {
             case WindowKind.AttackDamage:AttackDamage(s,w);break;

@@ -83,7 +83,7 @@
     // Decks, Cards and History (G4, engine modes): deck builder, card library detail routes, and game history.
     // Card library detail routes are query-based (/cards?hero=…, ?villain=…, ?set=…), so the cards
     // match must allow "?" like the decks one; otherwise every /cards tile is excluded and hidden.
-    const libraryLink=href=>engine&&(/^\/decks(\/new|\/edit\/[\w-]+)?(\?.*)?$/.test(href)||/^\/cards(\/|\?|$)/.test(href)||href==='/history');
+    const libraryLink=href=>engine&&(/^\/decks(\/new|\/edit\/[\w-]+)?(\?.*)?$/.test(href)||/^\/cards(\/|\?|$)/.test(href)||/^\/\?villain=/.test(href)||href==='/history');
     document.querySelectorAll('#app a[href]').forEach(a=>{const href=a.getAttribute('href');if(!allowed.includes(href)&&!campaignLink(href)&&!libraryLink(href))exclude(a);});
     // The home page's journeys keep Endeavor, Learn to play, Campaigns, and Your decks; the others lead to online-only features.
     if(engine)document.querySelectorAll('.journeys').forEach(section=>{

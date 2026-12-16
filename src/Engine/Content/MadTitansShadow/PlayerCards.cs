@@ -78,7 +78,8 @@ internal sealed class Kaluu : CardScript
 [Card("21015")]
 internal sealed class MightyAvengers : CardScript
 {
-    public override bool CanPlayExtra(GameEngine e, GameState s, string id) => !s.Zones[Zone.Supports].Any(c => c != id && Controls(s, c) && e.HasTrait(s, c, "Team"));
+    public override bool CanControl(GameEngine e, GameState s, string id) => !s.Zones[Zone.Supports].Any(c => c != id && Controls(s, c) && e.HasTrait(s, c, "Team"));
+    public override bool CanPlayExtra(GameEngine e, GameState s, string id) => CanControl(e, s, id);
     public override int ModifyStat(GameEngine e, GameState s, string source, string target, Stat stat)
     {
         if (stat is not (Stat.Attack or Stat.Thwart) || !s.Zones[Zone.Supports].Contains(source) || !s.Cards.TryGetValue(target, out var card) || card.Zone != Zone.Allies) return 0;

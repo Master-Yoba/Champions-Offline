@@ -315,6 +315,8 @@ internal sealed class HonorAmongThieves : CardScript
     }
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)
     {
+        // RR v1.8 "Then": if the Criminal minion's reveal was cancelled, skip both tough and the villain boost card.
+        if (effect.TargetId is { } m && (s.Cards[m].Counters.Remove("internal:reveal-cancelled") || s.Cards[m].Counters.ContainsKey("internal:effects-cancelled"))) return;
         if (effect.TargetId is { } minion && s.Zones[Zone.Minions].Contains(minion) && e.GiveTough(s, minion)) { Emit(s, "Status", e.Definition(s, minion).Name + " is tough.", minion); }
         e.GiveFacedownBoost(s);
     }
