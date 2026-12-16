@@ -1,16 +1,20 @@
 # Marvel Champions: Offline Edition
 
-[![Latest release](https://img.shields.io/github/v/release/Master-Yoba/Champions-Offline?logo=github&color=2563eb)](https://github.com/Master-Yoba/Champions-Offline/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/Master-Yoba/Champions-Offline/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/Master-Yoba/Champions-Offline/actions/workflows/ci.yml)
-[![Total downloads](https://img.shields.io/github/downloads/Master-Yoba/Champions-Offline/total?color=0d9488)](https://github.com/Master-Yoba/Champions-Offline/releases)
-[![GitHub stars](https://img.shields.io/github/stars/Master-Yoba/Champions-Offline?style=flat&color=eab308)](https://github.com/Master-Yoba/Champions-Offline/stargazers)
+<div align="center">
 
-[![Windows](https://img.shields.io/badge/Windows-0969da)](#choose-a-download)
-[![macOS](https://img.shields.io/badge/macOS-343a40)](#choose-a-download)
-[![Linux](https://img.shields.io/badge/Linux-985100)](#choose-a-download)
-[![Android](https://img.shields.io/badge/Android-147a50)](#choose-a-download)
-[![iOS + iPadOS](https://img.shields.io/badge/iOS%20%2B%20iPadOS-484f58)](#choose-a-download)
-[![Web / PWA](https://img.shields.io/badge/Web%20%2F%20PWA-6741b5)](#choose-a-download)
+[![Latest release](https://img.shields.io/github/v/release/Master-Yoba/Champions-Offline?style=flat-square&label=release)](https://github.com/Master-Yoba/Champions-Offline/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/Master-Yoba/Champions-Offline/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Master-Yoba/Champions-Offline/actions/workflows/ci.yml)
+[![Total downloads](https://img.shields.io/github/downloads/Master-Yoba/Champions-Offline/total?style=flat-square)](https://github.com/Master-Yoba/Champions-Offline/releases)
+[![GitHub stars](https://img.shields.io/github/stars/Master-Yoba/Champions-Offline?style=flat-square)](https://github.com/Master-Yoba/Champions-Offline/stargazers)
+
+[![Windows](https://img.shields.io/badge/Windows-0078D6?style=flat-square&logo=windows&logoColor=white)](#choose-a-download)
+[![macOS](https://img.shields.io/badge/macOS-000000?style=flat-square&logo=apple&logoColor=white)](#choose-a-download)
+[![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat-square&logo=linux&logoColor=black)](#choose-a-download)
+[![Android](https://img.shields.io/badge/Android-3DDC84?style=flat-square&logo=android&logoColor=white)](#choose-a-download)
+[![iOS + iPadOS](https://img.shields.io/badge/iOS%20%2B%20iPadOS-484f58?style=flat-square&logo=apple&logoColor=white)](#choose-a-download)
+[![Web / PWA](https://img.shields.io/badge/Web%20%2F%20PWA-6741b5?style=flat-square)](#choose-a-download)
+
+</div>
 
 A local, offline way to play *Marvel Champions: The Card Game* solo or multi-handed (2–4 heroes at one screen) in your browser. A C# rules engine runs locally on your machine with automatic saves, 32-step undo, local profiles, deck builder, game history, Classic and Arena table layouts, and villain-phase playback.
 
