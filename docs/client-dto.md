@@ -1116,3 +1116,18 @@ Power counters on cards. Storm's weatherDeckCount tracks her separate pile.
 After mulligan the projection includes its cards in alphabetical order. Weather
 stays outside the hand and draw deck. Existing choice and payment commands
 resolve the pack actions.
+
+## C17.1 — Player side schemes (contract review before implementation)
+
+The frozen types are in `src/Client/Shared/MarvelChampions.Web.Shared.Models`.
+Use the following existing snapshot fields in both the host and the WASM worker.
+The cases below describe the contract to test.
+
+| Point in play | Wire representation and assertion |
+| --- | --- |
+| Deck builder and library | Use the catalog type `Player Side Scheme`. The deck builder has a dedicated filter. The shared `HeroDeckRules` allowance for Cable recognizes both this spelling and `PlayerSideScheme`. Verify only player schemes get the off-aspect exception. |
+| In hand | `PlayerStateDto.Hand[]` uses `CardDto`. Preserve `uniqueId` for the copy, `cardId` for the definition, `type`, `ownerName` in multiplayer, `imageUrl`, `baseThreat`, `cost`, `canPlay` and `cannotPlayReason`. Check the inactive seat cannot initiate play. |
+| Paying | `GameStateSnapshot.PendingCardPayment` has `cardUniqueId`, `originalCost`, `currentCost`, `payerPlayerNumber`, `alliance`, `allianceSeats` and `contributed`. Use the same calculated cost as engine validation. Cancellation must leave the scheme in hand. |
+| In play | `GameStateSnapshot.SideSchemes[]` and `GameAreaDto.SideSchemes[]` use `SchemeStateDto`, with `schemeId`, `uniqueId`, `name`, `type`, `threat`, `canThwart`, `assault`, `basicThwartStat`, `imageUrl` and `canUseAbility`. Current threat starts at the calculated value. There is no owner field on this DTO. Preserve engine ownership across seat changes and expose owner names on card choices. |
+| Over limit | `PendingDecisionDto` supplies `decisionId`, `ownerPlayerNumber`, `decisionType`, `prompt`, `options`, `cardChoiceOptions`, `minSelections`, `maxSelections`, `allowPass` and `allowCancel`. Route the mandatory discard to the first player. Restore the acting seat after resolution. Verify saved and restored decisions retain copy IDs. |
+| Leaves play | Check `victoryDisplayCount` and `victoryDisplay[]` (`CardDto`) by copy ID, including Victory 0. An overflow discard goes to the owner's discard pile without firing defeat rewards. Check both the old and new state after undo. |

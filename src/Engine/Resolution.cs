@@ -248,8 +248,17 @@ public sealed partial class GameEngine
                     if(e.Detail=="surveillance")SpendCounter(s,e.SourceId,"snoop");
                     RemoveSchemeThreat(s,e.TargetId!,e.Amount+s.Cards[e.SourceId].Counters.GetValueOrDefault("event:threat"),e.SourceId,thwart:e.Detail==Thwarting);break;
                 case EffectKind.BasicRecovery:
-                    if(e.Cards!.All(c=>s.Zones[Zone.Attachments].Contains(c)))Heal(s,e.SourceId,Value(s,e.SourceId,Stat.Recovery));
-                    QueueTriggers(s,CollectTriggers(s,new(EventKind.Recovered,e.SourceId)),prepend:true);break;
+                    // An accepted replacement may already have removed the attachment instead of healing.
+                    if (e.Cards!.Any(c => !s.Zones[Zone.Attachments].Contains(c)))
+                    {
+                        QueueTriggers(s, CollectTriggers(s, new(EventKind.Recovered, e.SourceId)), prepend: true);
+                        break;
+                    }
+                    var recovery = new InterruptWindow { Kind = WindowKind.BasicPower, Detail = "recovery",
+                        SourceId = e.SourceId, TargetId = e.SourceId, Amount = Value(s, e.SourceId, Stat.Recovery) };
+                    if (Options(s, recovery).Count > 0) { recovery.Id = NextId(s); s.Window = recovery; }
+                    else FinishRecovery(s, recovery);
+                    break;
                 case EffectKind.Heal:Heal(s,e.TargetId!,e.Amount);break;
                 case EffectKind.Stun:
                     Require(EnemyTargets(s).Contains(e.TargetId!),"Enemy is no longer in play");
@@ -258,6 +267,7 @@ public sealed partial class GameEngine
                 case EffectKind.Consequence:
                     // "Does not take consequential damage for this use" (Cosmo): a one-use marker on the ally.
                     if(s.Cards[e.SourceId].Counters.Remove(NoConsequentialDamage))break;
+                    if (s.LastingEffects.Any(l => l.Kind == LastingKind.IgnoreAllyConsequence && l.TargetId == s.Player.IdentityId)) break;
                     if(s.Zones[Zone.Allies].Contains(e.SourceId)){
                         // Taken, not prevented by tough: "after [ally] takes consequential damage from performing an attack, if
                         // that attack defeated an enemy" (Martyr; FFG ruling February 2023).
@@ -278,6 +288,19 @@ public sealed partial class GameEngine
                         if(taken&&e.Detail==AfterDefeat)QueueTriggers(s,CollectTriggers(s,new(EventKind.ConsequentialDamage,e.SourceId,Amount:consequence)),prepend:true);
                     }break;
                 case EffectKind.Discard:if(InPlay(s).Contains(e.TargetId!))Discard(s,e.TargetId!);break;
+                case EffectKind.DeckDiscardResponses:
+                    if (s.Zones[Zone.PlayerDiscard].Contains(e.SourceId))
+                    {
+                        var ev = new GameEvent(EventKind.DeckDiscard, e.SourceId);
+                        var discardResponses = CollectTriggers(s, ev);
+                        discardResponses.AddRange(Script(s, e.SourceId).Triggers(this, s, e.SourceId, ev));
+                        QueueTriggers(s, discardResponses, prepend: true);
+                    }
+                    break;
+                case EffectKind.RecheckCompletion:
+                    if (MainSchemeOf(s, e.SourceId) is {} main && main.Threat >= MainSchemeLimit(s, main)) CompleteMainSchemeStage(s, main);
+                    break;
+                case EffectKind.PlayerSchemeLimit:ResolvePlayerSchemeLimit(s,e);break;
                 case EffectKind.AllyLimit:
                     if(CountedAllies(s)>AllyLimit(s))Pause(s,e.SourceId,$"Choose an ally to discard (limit {AllyLimit(s)}).",s.Zones[Zone.Allies].Select(id=>(id,TargetName(s,id),new List<Effect>{new(EffectKind.Discard,e.SourceId,id),new(EffectKind.AllyLimit,e.SourceId)})).ToList());break;
                 case EffectKind.BeginWindow:
@@ -397,10 +420,10 @@ public sealed partial class GameEngine
             if(raw>remaining)QueueTriggers(s,CollectTriggers(s,new(EventKind.ExcessDamageDealt,source,target,ExcessDamage(s,raw,remaining,attack is "basic" or "event"))),prepend:true);
         }
         if (amount > 0) amount = Script(s,target).ModifyDamageTaken(this,s,target,source,amount,piercing);
-        if(fromAttack)amount=Math.Max(0,amount-ModifierSources(s).Sum(m=>Script(s,m).AttackDamageReduction(this,s,m,target)));
+        if(fromAttack)amount=Math.Max(0,amount-Script(s,target).ReduceAttackFrom(this,s,target,source)-ModifierSources(s).Sum(m=>Script(s,m).AttackDamageReduction(this,s,m,target)));
         amount=Math.Max(0,amount-ModifierSources(s).Sum(m=>Script(s,m).EnemyDamageReduction(this,s,m,target)));
         // "Increase all damage [this enemy] takes by 1" (the Ringing Bell Tower): not an amount of 0 (FFG ruling 195).
-        if(amount>0)amount+=ModifierSources(s).Sum(m=>Script(s,m).EnemyDamageIncrease(this,s,m,target));
+        if(amount>0)amount+=ModifierSources(s).Sum(m=>Script(s,m).EnemyDamageIncrease(this,s,m,target)+Script(s,m).DamageIncreaseFromCard(this,s,m,target,source));
         if(fromAttack && amount>0)
             amount+=s.Zones[Zone.Upgrades].Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades]))
                 .Sum(u=>Script(s,u).AttackDamageBonusAgainst(s,u,target));
@@ -453,6 +476,15 @@ public sealed partial class GameEngine
             var identityDefeat=source==s.Player.IdentityId || Definition(s,source).Type is "event" or "upgrade";
             DefeatMinion(s,target,source,identityDefeat,replacementChecked:true,attack:fromAttack);
         }
+    }
+    internal void DealResolvedVillainDamage(GameState s, string source, EnemyState villain, int amount, bool fromAttack = false)
+    {
+        var target = villain.CardId;
+        var dealt = Damage(villain, amount);
+        if (dealt > 0) Script(s, target).TookDamage(this, s, target, dealt);
+        Emit(s, "Damage", $"{TargetName(s, target)} took {dealt} damage. {villain.Health} health remaining.", source, target, dealt);
+        if (dealt > 0) QueueTriggers(s, CollectTriggers(s, new(EventKind.EnemyDamaged, source, target, dealt, Attack: fromAttack, Dealt: amount, Against: fromAttack)), prepend: true);
+        if (villain.Health == 0) AdvanceVillain(s, villain, source, fromAttack);
     }
     private bool ReplaceMinionDeparture(GameState s,string target)=>s.Zones[Zone.Attachments].ToArray()
         .Any(a=>s.Cards[a].AttachedTo==target && Script(s,a).ReplacesMinionDeparture(this,s,a,target));
@@ -610,7 +642,7 @@ public sealed partial class GameEngine
         Emit(s,"Collection",Definition(s,id).Name+" goes into The Collection.",id);
     }
     // RR Permanent: a permanent card cannot leave play, so effects that would discard it cannot choose it.
-    internal bool CanLeavePlay(GameState s,string id)=>!Definition(s,id).Rules.Has(Keyword.Permanent);
+    internal bool CanLeavePlay(GameState s,string id)=>!Definition(s,id).Rules.Has(Keyword.Permanent)&&!Script(s,id).CannotBeRemovedByAbilities;
     private void LeavePlay(GameState s,string id,bool defeated,Zone? into)
     {
         if(!defeated && s.Cards[id].Zone==Zone.Minions && ReplaceMinionDeparture(s,id))return;
@@ -690,21 +722,32 @@ public sealed partial class GameEngine
         // The encounter cards dealt instead are replaced from the (reshuffled) deck once the discard is done (FFG ruling,
         // June 2022: Masterful Mirage).
         if(dealt>0)DrawCards(s,dealt);
+        DeckDiscardResponses(s, discarded);
         return discarded;
+    }
+    // A deck reset or a successful search can remove cards before the response window.
+    private void DeckDiscardResponses(GameState s, List<string> discarded)
+    {
+        if (discarded.Count == 0) return;
+        var listeners = s.Zones[Zone.Supports].Any(c => Script(s, c).RespondsFromDiscard);
+        var effects = discarded.Where(c => s.Cards[c].Zone == Zone.PlayerDiscard && (listeners || Script(s,c).RespondsFromDiscard))
+            .Select(c => new Effect(EffectKind.DeckDiscardResponses, c)).ToList();
+        if (effects.Count > 0) Prepend(s, [.. effects]);
     }
     // "Discard cards from the top of your deck until …, then add it to your hand": the match goes to hand; the discarding
     // stops when the deck empties, and it does not continue into the newly shuffled deck (RR Player Deck; Q3.3 P4).
     internal string? DigPlayerDeck(GameState s,Func<string,bool> match)
     {
-        var dealt=0;string? found=null;
+        var dealt=0;string? found=null;var discarded=new List<string>();
         while(s.Zones[Zone.PlayerDeck].FirstOrDefault() is {} card)
         {
             if(DealtFromDeck(s,card)){dealt++;if(s.Zones[Zone.PlayerDeck].Count==0){EnsurePlayerDeck(s);break;}continue;}
-            Move(s,card,Zone.PlayerDiscard);
+            Move(s,card,Zone.PlayerDiscard);discarded.Add(card);
             if(match(card)){Move(s,card,Zone.Hand);EnsurePlayerDeck(s);found=card;break;}
             if(s.Zones[Zone.PlayerDeck].Count==0){EnsurePlayerDeck(s);break;}
         }
         if(dealt>0)DrawCards(s,dealt);
+        DeckDiscardResponses(s, discarded);
         return found;
     }
     // Printed resources of one symbol on the given cards (Repulsor Blast, Electromagnetic Backlash).

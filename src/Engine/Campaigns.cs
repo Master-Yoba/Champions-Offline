@@ -123,6 +123,7 @@ internal abstract class CampaignRules
     // Expert campaign: a seat may pay 1 unit to heal its identity before the next chapter.
     public virtual bool HealOffered(CampaignRun run) => false;
     // Expert campaign: the aspect and basic cards are locked for the whole campaign (expertDeckLock "mandatory").
+    public virtual void ValidateDeck(IReadOnlyDictionary<string,int> cards) { }
     public virtual bool LocksExpertDecks => false;
 }
 
@@ -192,6 +193,7 @@ public static class CampaignPlay
         var difficulty = run.Difficulty;
         if (!scenario.Offers(difficulty)) throw new RuleViolation("This chapter is not offered in " + difficulty + ".");
         var rules = RulesFor(campaign.Id);
+        foreach (var launch in launched) rules.ValidateDeck(launch.DeckList?.Cards ?? catalog.Decks[launch.DeckId].Cards);
         var carried = new CampaignResult();
         foreach (var choice in run.Choices.Where(c => c.Decision is not (null or "none"))) rules.Decide(catalog, run, choice, carried, random);
         run.CarriedDeckChanges.AddRange(carried.DeckChanges);

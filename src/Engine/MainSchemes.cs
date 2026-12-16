@@ -62,6 +62,15 @@ public sealed partial class GameEngine
     }
     // A main scheme reached its threat limit. The other main scheme never advances (Tower Defense's stages take completion
     // over); the main scheme's stages go on as before.
+    private void CheckSchemeCompletion(GameState s, SchemeState scheme)
+    {
+        var interrupts = CollectTriggers(s, new(EventKind.MainSchemeWouldComplete, scheme.CardId, scheme.CardId))
+            .Where(t => t.Type is AbilityType.Interrupt or AbilityType.ForcedInterrupt).ToList();
+        if (interrupts.Count == 0) { CompleteMainSchemeStage(s, scheme); return; }
+        Prepend(s, new Effect(EffectKind.RecheckCompletion, scheme.CardId));
+        QueueTriggers(s, interrupts, prepend: true);
+    }
+
     private void CompleteMainSchemeStage(GameState s, SchemeState scheme)
     {
         if (scheme == s.MainScheme) { CompleteMainSchemeStage(s); return; }

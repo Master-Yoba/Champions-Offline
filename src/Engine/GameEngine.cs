@@ -22,7 +22,8 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         s.Cards[id].Zone == Zone.Supports && definitions.TryGetValue(s.Cards[id].DefinitionId, out var support) &&
         s.Zones[Zone.Supports].Contains(id) && s.Zones[Zone.Supports].Any(x => x != id && CardRegistry.For(s.Cards[x].DefinitionId).BlanksPrintedText(support)) ||
         (s.Zones[Zone.SideSchemes].Count > 0 || s.Zones[Zone.Attachments].Count > 0) && definitions.TryGetValue(s.Cards[id].DefinitionId, out var card) &&
-        s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments]).Any(x => CardRegistry.For(s.Cards[x].DefinitionId).BlanksPrintedText(card));
+        s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments]).Any(x => CardRegistry.For(s.Cards[x].DefinitionId).BlanksPrintedText(card) ||
+            s.Cards[x].AttachedTo == id && CardRegistry.For(s.Cards[x].DefinitionId).BlanksAttachedIdentity);
     internal const string BlankedThisRound = "blanked:";
     // "You may look at the top card of the encounter deck at any time" this round (Sector Scan), for any player.
     internal const string PeekEncounterThisRound = "peek-encounter:";
@@ -76,7 +77,7 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
                 }
         foreach (var card in scenario.SetAside ?? []) Add(card, Zone.SetAside);
         foreach (var set in scenario.SetAsideSets ?? []) foreach (var (code, quantity) in Catalog.EncounterSetCards(set)) for (var i = 0; i < quantity; i++) Add(code, Zone.SetAside);
-        if (scenario.ModulesSetAside) foreach (var set in setup.Modules) foreach (var (code, quantity) in Catalog.EncounterSetCards(set)) for (var i = 0; i < quantity; i++) Add(code, Zone.SetAside);
+        if (scenario.ModulesSetAside) foreach (var set in setup.Modules.Where(m => !Catalog.OptionalEncounters.ContainsKey(m))) foreach (var (code, quantity) in Catalog.EncounterSetCards(set)) for (var i = 0; i < quantity; i++) Add(code, Zone.SetAside);
         foreach (var card in setup.Campaign?.EncounterCards ?? []) Add(card, Zone.EncounterDeck);
         foreach (var card in Catalog.InvocationCards(identity)) Add(card, Zone.InvocationDeck);
         foreach (var card in Catalog.WeatherCards(identity)) Add(card, Zone.WeatherDeck);
@@ -398,7 +399,7 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         return at>=0&&at+1<order.Count?s.Players.IndexOf(order[at+1]):null;
     }
     public CardDefinition Definition(GameState s, string id) => s.Cards[id].AllySourceId is {} upgrade ? Script(s,upgrade).AllyDefinition(Catalog.Definitions[s.Cards[id].DefinitionId]) : s.Cards[id].FacedownSourceId is {} source ? Script(s, source).FacedownMinionDefinition!
-        : s.Cards[id].MinionSourceId is {} role ? Script(s, role).MinionDefinition(Catalog.Definitions[s.Cards[id].DefinitionId])! : Catalog.Definitions[s.Cards[id].DefinitionId];
+        : s.Cards[id].MinionSourceId is {} role ? Script(s, role).MinionDefinition(Catalog.Definitions[s.Cards[id].DefinitionId])! : s.Cards[id].Zone == Zone.SideSchemes ? Script(s,id).SchemeDefinition(this,s,Catalog.Definitions[s.Cards[id].DefinitionId]) : Catalog.Definitions[s.Cards[id].DefinitionId];
     internal static CardScript Script(GameState s, string id) => CardRegistry.For(s.Cards[id].AllySourceId is null && s.Cards[id].FacedownSourceId is null && s.Cards[id].MinionSourceId is null && !TextBlanked(s, id) ? s.Cards[id].DefinitionId : "");
     // The identity of the player acting now (the setup's own for the first player).
     // The current player's identity, as its current version (Ironheart's Level Up!).

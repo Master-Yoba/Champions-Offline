@@ -112,7 +112,7 @@ public static class DeckRules
         // from other aspects are allowed.
         if (offAspect is not null)
         {
-            bool Eligible(string c) => catalog.Definitions[c] is var d && d.Type == offAspect.Type && Aspects.Contains(d.Aspect) && offAspect.Traits.Any(d.Traits.Contains);
+            bool Eligible(string c) => catalog.Definitions[c] is var d && d.Type == offAspect.Type && Aspects.Contains(d.Aspect) && (offAspect.Traits.Count == 0 || offAspect.Traits.Any(d.Traits.Contains));
             var main = aspect is { Length: > 0 } ? aspect : known.Keys.Where(c => Aspects.Contains(catalog.Definitions[c].Aspect) && !Eligible(c)).Select(c => catalog.Definitions[c].Aspect).Distinct().Order().FirstOrDefault()
                 ?? known.Where(c => Eligible(c.Key)).GroupBy(c => catalog.Definitions[c.Key].Aspect).OrderByDescending(g => g.Sum(c => c.Value)).ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key).FirstOrDefault();
             var off = known.Where(c => Eligible(c.Key) && catalog.Definitions[c.Key].Aspect != main).ToList();

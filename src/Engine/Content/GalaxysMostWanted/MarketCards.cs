@@ -8,7 +8,7 @@ namespace MarvelChampions.Local.Engine.Content.GalaxysMostWanted;
 internal static class Market
 {
     public static bool ControlsMilano(GameState s) => s.Zones[Zone.Supports].Any(c => s.Cards[c].DefinitionId == Milano.Code);
-    public static readonly string[] CardTypes = ["ally", "event", "resource", "support", "upgrade"];
+    public static readonly string[] CardTypes = ["ally", "event", "resource", "support", "upgrade", "player_side_scheme"];
     public static List<string> Identities(GameState s) => s.Players.Where(p => !p.Eliminated && p.Area == s.Player.Area).Select(p => p.IdentityId).ToList();
     public static List<(string Value, string Label, List<Effect> Effects)> Choices(GameEngine e, GameState s, IEnumerable<string> ids, Func<string, List<Effect>> effects) =>
         ids.Select(c => (c, e.TargetName(s, c), effects(c))).ToList();
@@ -21,7 +21,7 @@ internal sealed class Brainstorm : CardScript
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)
     {
         if (Sting.Confused(s, id)) return;
-        e.Pause(s, id, "Brainstorm: name a card type.", Market.CardTypes.Select(t => (t, Title(t), new List<Effect> { new(EffectKind.Chosen, id, Detail: "type:" + t) })).ToList());
+        e.Pause(s, id, "Brainstorm: name a card type.", Market.CardTypes.Select(t => (t, Title(t).Replace('_', ' '), new List<Effect> { new(EffectKind.Chosen, id, Detail: "type:" + t) })).ToList());
     }
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)
     {

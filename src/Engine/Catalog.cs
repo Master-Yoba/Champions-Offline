@@ -409,8 +409,11 @@ public sealed class Catalog
             if (!encounter.ContainsKey(code) || quantity < 0) throw new InvalidDataException("Invalid scenario encounter quantity override: " + code);
             if (quantity == 0) encounter.Remove(code); else encounter[code] = quantity;
         }
-        foreach (var m in setup.Modules)
-            if (OptionalEncounters.TryGetValue(m, out var extra)) encounter[extra] = 1;
+        foreach (var m in setup.Modules.Concat(scenario.EncounterSets).Distinct())
+            if (OptionalEncounters.TryGetValue(m, out var extra)) {
+                encounter[extra] = 1;
+                foreach (var (card, count) in EncounterSetCards(m)) encounter[card] = count;
+            }
         // The Wrecking Crew insert: "Nemesis cards and obligations are not used when playing this scenario."
         if (scenario.PlayerEncounterCards) encounter[identity.Obligation] = 1;
         var nemesis = scenario.PlayerEncounterCards ? Definitions.Values.Where(d => d.SetCode == identity.NemesisSet).ToDictionary(d => d.Id, d => d.Quantity) : [];

@@ -254,6 +254,13 @@
         "text": "<b>When Defeated</b>: The defeating player searches the encounter deck and discard pile for a copy of the Misled treachery and shuffles it into their deck."
       },
       "reason": "Rules Reference v1.8, Rogue Hero Pack errata. Identify the defeating player."
+    },
+    "40154": {
+      "fields": {
+        "type_code": "treachery",
+        "type_name": "Treachery"
+      },
+      "reason": "NeXt Evolution 154, High Ground. The printed Flight card is a treachery."
     }
   }
 }

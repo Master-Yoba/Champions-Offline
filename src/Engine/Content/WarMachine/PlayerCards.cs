@@ -222,12 +222,12 @@ internal sealed class StandTogether : CardScript
     public override void HandleEffect(GameEngine e, GameState s, Effect effect) { if (effect.Detail == "pair") AvengerAndGuardian.Exhaust(s, effect.TargetId!, effect.Cards![0]); }
 }
 // Sidearm (basic). Attach to an ally. Max 1 per ally. Attached ally gets +1 ATK and its attacks gain ranged.
-[Card("23035")]
+[Card("23035", "40030")]
 internal sealed class Sidearm : CardScript
 {
     public override bool RequiresPlayTarget => true;
     public override List<string> PlayTargets(GameEngine e, GameState s, string id) =>
-        s.Zones[Zone.Allies].Where(a => !s.Zones[Zone.Upgrades].Any(u => s.Cards[u].AttachedTo == a && s.Cards[u].DefinitionId == s.Cards[id].DefinitionId)).ToList();
+        s.Zones[Zone.Allies].Where(a => !s.Zones[Zone.Upgrades].Any(u => s.Cards[u].AttachedTo == a && e.Definition(s, u).Name == e.Definition(s, id).Name)).ToList();
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols) => e.QueueTarget(s, id, EffectKind.Target, 0, "attach", target);
     public override int ModifyStat(GameEngine e, GameState s, string source, string target, Stat stat) => s.Cards[source].AttachedTo == target && stat == Stat.Attack ? 1 : 0;
     public override int GrantedKeyword(GameEngine e, GameState s, string source, string target, Keyword keyword) => keyword == Keyword.Ranged && s.Cards[source].AttachedTo == target ? 1 : 0;

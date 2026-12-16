@@ -13,6 +13,7 @@ static class RefactorChecks
         ["36027"]="Energy", ["36028"]="Genius", ["36029"]="Strength",
         ["37022"]="Energy", ["37023"]="Genius", ["37024"]="Strength",
         ["38021"]="Energy", ["38022"]="Genius", ["38023"]="Strength",
+        ["40061"]="Energy", ["40062"]="Genius", ["40063"]="Strength",
         ["33013"] = "Rockslide: printed Retaliate 1",
         ["33024"] = "Energy: deckbuilding limit only", ["33025"] = "Genius: deckbuilding limit only", ["33026"] = "Strength: deckbuilding limit only",
         ["01088"] = "Energy: deckbuilding limit only", ["01089"] = "Genius: deckbuilding limit only", ["01090"] = "Strength: deckbuilding limit only",

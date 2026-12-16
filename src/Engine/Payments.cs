@@ -162,7 +162,10 @@ public sealed partial class GameEngine
             Require(script.CanResolvePaidAbility(this,s,id),"Ability cannot resolve now");
             Require(c.TargetId is null||c.TargetId==p.TargetId,"Unexpected ability target");
             var paid=Spend(s,id,p.Cost,c,p.Required,p.Variable?int.MaxValue:p.Cost);s.Payment=null;
-            if(p.TargetId is {} named)script.ResolvePaidAbility(this,s,id,paid,named);else script.ResolvePaidAbility(this,s,id,paid);return;
+            if(p.TargetId is {} named)script.ResolvePaidAbility(this,s,id,paid,named);
+            else script.ResolvePaidAbility(this,s,id,paid);
+            AfterPlayerAbility(s,id);
+            return;
         }
         if(p.RecruitSource is not null)
         {

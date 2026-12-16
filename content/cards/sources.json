@@ -114,6 +114,12 @@
       "sha256": "88ca9801f8aec2a0a9ff702639faa6cbe9d246a4c0e7af7c074343dcc8c0fa1e",
       "url": "https://marvelcdb.com/api/public/cards/nebu.json?encounter=1"
     },
+    "next_evol": {
+      "cards": 247,
+      "fetchedAt": "2026-12-16T06:09:31Z",
+      "sha256": "8075a53744138d89b116728f2ea12c4b317a42ebd58099c3755aed9b3057d101",
+      "url": "https://marvelcdb.com/api/public/cards/next_evol.json?encounter=1"
+    },
     "nova": {
       "cards": 33,
       "fetchedAt": "2026-10-28T09:51:19Z",

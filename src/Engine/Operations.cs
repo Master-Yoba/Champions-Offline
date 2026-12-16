@@ -105,6 +105,7 @@ public static class Operations
     // A card in the player's own area can block it too (Weight of the World: Supernova Helmet cannot ready).
     public static bool CanReady(GameState s,string id,bool byRules=false) => !s.Zones[Zone.Attachments].Any(a=>s.Cards[a].AttachedTo==id&&CardRegistry.For(s.Cards[a].DefinitionId).PreventsReady||CardRegistry.For(s.Cards[a].DefinitionId).BlocksReadying(s,a,id))
         && !s.Zones[Zone.Supports].Any(c=>CardRegistry.For(s.Cards[c].DefinitionId).BlocksReadying(s,c,id))
+        && !s.Zones[Zone.SideSchemes].Any(c=>CardRegistry.For(s.Cards[c].DefinitionId).BlocksReadying(s,c,id))
         && !(id==s.Player.IdentityId&&GameEngine.ReadyLocked(s))
         && (byRules||!s.Zones[Zone.SideSchemes].Any(c=>CardRegistry.For(s.Cards[c].DefinitionId).BlocksReadyByEffects(s,id)));
     // What blocks an identity's change of form: an attachment that stops both (All Tied Up) or the ready lock, as

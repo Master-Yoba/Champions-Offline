@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "sinister-order",
+  "name": "Second experiment",
+  "group": "NeXt Evolution",
+  "description": "End the turn to advance the main scheme and reveal the second experiment.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "mister-sinister"
+  },
+  "mainSchemeThreat": 4,
+  "hand": []
+}

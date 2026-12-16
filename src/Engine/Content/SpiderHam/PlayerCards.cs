@@ -89,7 +89,7 @@ internal sealed class EvenTheOdds : CardScript
 // Overwatch. Attach to a scheme. Max 1 per scheme. Hero Interrupt: when any amount of threat is removed from attached scheme by
 // a thwart, discard this card → remove an equal amount of threat from a different scheme. One instance of removal at a time
 // (FFG ruling, November 2024); a confused hero's thwart is not one (FFG ruling, May 2023).
-[Card("30019")]
+[Card("30019", "40055")]
 internal sealed class Overwatch : CardScript
 {
     public override bool RequiresPlayTarget => true;

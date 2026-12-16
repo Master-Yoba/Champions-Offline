@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "morlock-rout",
+  "name": "Rout a Marauder",
+  "group": "NeXt Evolution",
+  "description": "Attack the wounded Marauder. Select a Morlock for the next Marauder’s attack.",
+  "setup": {
+    "identity": "spider-man",
+    "scenario": "morlock-siege"
+  },
+  "mainSchemeStage": 2,
+  "villainDamage": 12,
+  "hand": []
+}

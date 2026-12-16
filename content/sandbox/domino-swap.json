@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "domino-swap",
+  "name": "Domino swap",
+  "group": "NeXt Evolution",
+  "description": "Use Domino to exchange Outlaw for A Good Workout on top of the deck.",
+  "setup": {
+    "identity": "domino",
+    "scenario": "rhino"
+  },
+  "hand": [
+    "40039",
+    "40041"
+  ],
+  "playerDeckTop": [
+    "40040"
+  ]
+}

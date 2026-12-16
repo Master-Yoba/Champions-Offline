@@ -5,7 +5,7 @@ public enum Zone { Identity, Villain, MainScheme, PlayerDeck, Hand, PlayerDiscar
 public enum Form { AlterEgo, Hero }
 public enum Phase { Mulligan, Player, Discard, VillainBoundary, GameOver, Villain }
 public enum CommandKind { Mulligan, ChangeForm, Attack, Thwart, Recover, InitiatePlay, CancelPayment, PlayCard, Choose, UseAbility, AllyAttack, AllyThwart, EndTurn, DiscardCard, ConfirmDiscard, Interrupt, Defend, Acknowledge, Undo, Concede }
-public enum EffectKind { FuryResponse, FuryTarget, Damage, RemoveThreat, Draw, Heal, Stun, Target, BlackCat, Consequence, Discard, AllyLimit, Interrogation, ResolveWindow, BeginWindow, ReadyHero, AddThreat, Activate, SelectDefender, RevealBoost, ResolveActivation, FinishActivation, DealEncounters, RevealNext, RevealCard, WhenRevealed, FinishReveal, RoundEnd, StageSetup, DamageFriendly, ObligationChoice, ObligationResolve, ShuffleNemesis, AssignDamage, ResolveAssigned, RandomDiscard, Acknowledge, StartVillainPhase, AfterWindow, Chosen, DiscardFromHand, ResumeWindow, ActivateMinions, AttachEncounter, IndirectDamage, CompleteScheme, RepeatReveal, RestoreActivation, AllyAttackPaid, RestrictedLimit, DefeatScheme, OfferTriggers, ResolveEvent, FinishEvent, BoostCard, FinishBoostCard, FinishBoosts, CancelDefeatedAttack, OfferAttackInitiation, FinishInvocation, VillainPhaseStepOneEnded, Divide, CountBoost, SetPlayer, PlayerSetup, GiveControl, CampaignStep, DividedRetaliate, BasicRecovery }
+public enum EffectKind { FuryResponse, FuryTarget, Damage, RemoveThreat, Draw, Heal, Stun, Target, BlackCat, Consequence, Discard, AllyLimit, Interrogation, ResolveWindow, BeginWindow, ReadyHero, AddThreat, Activate, SelectDefender, RevealBoost, ResolveActivation, FinishActivation, DealEncounters, RevealNext, RevealCard, WhenRevealed, FinishReveal, RoundEnd, StageSetup, DamageFriendly, ObligationChoice, ObligationResolve, ShuffleNemesis, AssignDamage, ResolveAssigned, RandomDiscard, Acknowledge, StartVillainPhase, AfterWindow, Chosen, DiscardFromHand, ResumeWindow, ActivateMinions, AttachEncounter, IndirectDamage, CompleteScheme, RepeatReveal, RestoreActivation, AllyAttackPaid, RestrictedLimit, DefeatScheme, OfferTriggers, ResolveEvent, FinishEvent, BoostCard, FinishBoostCard, FinishBoosts, CancelDefeatedAttack, OfferAttackInitiation, FinishInvocation, VillainPhaseStepOneEnded, Divide, CountBoost, SetPlayer, PlayerSetup, GiveControl, CampaignStep, DividedRetaliate, BasicRecovery, PlayerSchemeLimit, RecheckCompletion, DeckDiscardResponses }
 public enum TimingWindow { Action, Response, Resolution }
 public sealed record Resource(string Symbol, int Amount);
 public sealed record CardDefinition(string Id, string Name, string Type, string Aspect, int Cost,
@@ -294,6 +294,7 @@ public sealed class Activation
     public int DamageDealt { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? IdentityDamageDealt { get; set; }
     // A card directed this attack at an ally, so it is not an attack against the player (Clash of the Titans).
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AttackedAllyId { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool AtAlly { get; set; }
     // Boost icons each boost card turned faceup during this activation gets (Biting Retort: +1).
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int ExtraBoostIcons { get; set; }
@@ -338,7 +339,7 @@ public sealed record Acknowledgment(string Id, string Kind, string Message, List
 // Printed values that constant abilities, attachments and lasting effects can modify.
 public enum Stat { Attack, Thwart, Defense, Recovery, Scheme, HandSize, HitPoints, AllyLimit, EscalationThreat, AttackConsequence, ThwartConsequence }
 // Ability: a lasting ability its source's script reads while it lasts (Schadenfreude: "until the end of the turn, each time…").
-public enum LastingKind { CostReduction, StatModifier, Trait, BlankText, Ability }
+public enum LastingKind { CostReduction, StatModifier, Trait, BlankText, Ability, IgnoreAllyConsequence }
 // NextPaidCard effects end when a card is paid for; other effects expire at their turn or phase boundary.
 // UntilUsed: kept until a matching card consumes it (ConsumeOnPlay; Physical Toll).
 public enum Expiry { NextPaidCard, EndOfTurn, EndOfPhase, EndOfRound, UntilUsed }

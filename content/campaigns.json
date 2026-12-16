@@ -717,6 +717,106 @@
         "record1": "Arena reward",
         "record2": "Spiral reward"
       }
+    },
+    {
+      "id": "next-evolution",
+      "title": "NeXt Evolution",
+      "pack": "next_evol",
+      "blurb": "Save the Morlocks and protect Hope Summers across five scenarios.",
+      "creator": "Fantasy Flight Games",
+      "origin": "Official campaign — NeXt Evolution",
+      "boxName": "NeXt Evolution",
+      "introduction": "The Marauders are hunting mutants. Gather a team and choose how to prepare for each confrontation.",
+      "campaignRules": [
+        "Keep the same identities throughout. Leave the basic Hope Summers ally out of player decks.",
+        "Choose a different scheme each chapter. Earn its environment by defeating it during a win. Retry losses with the same scheme.",
+        "In Expert, carry remaining health between wins. Heal fully by adding an acceleration token in chapters 2 and 4 or taking a facedown encounter card in chapters 3 and 5. Defeated players must pay to rejoin. Losing to Stryfe ends an Expert campaign."
+      ],
+      "chapters": [
+        {
+          "id": "morlock-siege",
+          "title": "Morlock Siege",
+          "scenario": "morlock-siege",
+          "prologue": "Protect the Morlocks from the Marauders.",
+          "setupInstructions": [
+            "Keep the surviving Morlocks in play.",
+            "Choose an unused campaign player side scheme. Include the encounter cards for all chosen schemes."
+          ],
+          "victoryInstructions": [
+            "Record the three routed villains and the number of Morlocks saved.",
+            "Keep the reward if the chosen side scheme was defeated."
+          ]
+        },
+        {
+          "id": "on-the-run",
+          "title": "On the Run",
+          "scenario": "on-the-run",
+          "prologue": "Track down the Marauder who captured Hope.",
+          "setupInstructions": [
+            "Exclude the routed villains. Search a player deck once per saved Morlock. If a reward was earned, give each enemy tough.",
+            "Choose an unused campaign player side scheme. Include the encounter cards for all chosen schemes."
+          ],
+          "victoryInstructions": [
+            "Defeat the same Marauder twice.",
+            "Keep the reward if the chosen side scheme was defeated."
+          ]
+        },
+        {
+          "id": "juggernaut",
+          "title": "Juggernaut",
+          "scenario": "juggernaut",
+          "prologue": "Escort Hope past Juggernaut and Black Tom Cassidy.",
+          "setupInstructions": [
+            "Add one momentum per reward. Deal a card to each seat from Black Tom and one Creeping Willow per player.",
+            "Choose an unused campaign player side scheme. Include the encounter cards for all chosen schemes."
+          ],
+          "victoryInstructions": [
+            "Record the damage on Hope.",
+            "Keep the reward if the chosen side scheme was defeated."
+          ]
+        },
+        {
+          "id": "mister-sinister",
+          "title": "Mister Sinister",
+          "scenario": "mister-sinister",
+          "prologue": "Stop the experiments and rescue Hope.",
+          "setupInstructions": [
+            "Put Teleported Away in play with one extra threat per player per reward. Carry Hope’s damage or put that much threat on the scheme.",
+            "Choose an unused campaign player side scheme. Include the encounter cards for all chosen schemes."
+          ],
+          "victoryInstructions": [
+            "Record the damage on Hope again.",
+            "Keep the reward if the chosen side scheme was defeated."
+          ]
+        },
+        {
+          "id": "stryfe",
+          "title": "Stryfe",
+          "scenario": "stryfe",
+          "prologue": "Break Stryfe’s hold on Hope before she becomes a living bomb.",
+          "setupInstructions": [
+            "Add one threat per player per reward to Stryfe’s Grasp. Carry Hope’s damage or add that much threat. Reveal a minion or Psionic attachment for each player.",
+            "Choose an unused campaign player side scheme. Include the encounter cards for all chosen schemes."
+          ],
+          "victoryInstructions": [
+            "Defeat Stryfe to win the campaign.",
+            "Keep the reward if the chosen side scheme was defeated."
+          ]
+        }
+      ],
+      "logLabels": {
+        "identity": "Identity",
+        "hp": "Remaining hit points",
+        "routed": "Marauders defeated",
+        "morlocks": "Morlocks saved",
+        "hope3": "Hope damage after Juggernaut",
+        "hope4": "Hope damage after Mister Sinister",
+        "scheme1": "Chapter 1 scheme",
+        "scheme2": "Chapter 2 scheme",
+        "scheme3": "Chapter 3 scheme",
+        "scheme4": "Chapter 4 scheme",
+        "scheme5": "Chapter 5 scheme"
+      }
     }
   ]
 }

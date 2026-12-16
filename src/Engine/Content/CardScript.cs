@@ -71,6 +71,8 @@ internal abstract class CardScript
     // "When a player card would be placed into a discard pile from play, exhaust [this card] → shuffle that card into its
     // owner's deck instead" (Pinpoint): pays its cost and returns true to replace the discard of `card`.
     public virtual bool ReplacesMinionDeparture(GameEngine e,GameState s,string source,string minion)=>false;
+    public virtual bool RespondsFromDiscard => false;
+    public virtual int DiscardedResourceCount(GameEngine e, GameState s, Resource resource) => resource.Amount;
     public virtual bool ReplacesDiscardFromPlay(GameEngine e, GameState s, string id, string card) => false;
     // On an attachment on your identity: the type each card in your hand's printed resource is treated as (Haywire: Energy).
     public virtual string? HandResourceSymbol(GameEngine e, GameState s, string id) => null;
@@ -87,6 +89,7 @@ internal abstract class CardScript
     public virtual string? SpendXSymbol=>null;
     public virtual bool CanAttack(GameEngine e,GameState s,string id)=>true;
     public virtual bool CanAttackTarget(GameEngine e,GameState s,string id,string target)=>true;
+    public virtual bool CanThwartTarget(GameEngine e, GameState s, string id, string target) => true;
     // A main scheme paired with a villain ("Proxima Midnight's Scheme", Tower Defense): that villain schemes on it, and is
     // the active villain while Focused Defense is attached to it.
     public virtual bool PairedWith(GameEngine e,GameState s,string scheme,string villain)=>false;
@@ -103,6 +106,8 @@ internal abstract class CardScript
     public virtual List<string> PlayTargets(GameEngine e, GameState s, string id) => [];
     public virtual CardDefinition? FacedownMinionDefinition => null;
     public virtual bool PreventsThreatRemoval => false;
+    public virtual bool IgnoresPlayerSchemeLimit => false;
+    public virtual bool AllowsThreatRemovalFrom(GameEngine e, GameState s, string source) => true;
     public virtual bool ThreatRemovalBlocked(GameEngine e,GameState s,string id)=>PreventsThreatRemoval;
     public virtual bool PreventsReadyAndFormChange => false;
     // An attachment on an identity in hero form stopping it from changing to alter-ego form (Targeted for Elimination, while
@@ -119,12 +124,14 @@ internal abstract class CardScript
     // A side scheme in play stopping card effects from readying a character (Unnatural Storm: heroes and allies).
     public virtual bool BlocksReadyByEffects(GameState s, string target) => false;
     // While this side scheme is in play: the printed text box of the given card counts as blank (GameEngine.TextBlanked).
+    public virtual bool BlanksAttachedIdentity => false;
     public virtual bool BlanksPrintedText(CardDefinition card) => false;
     public virtual int ExtraWhenRevealed => 0;
     public virtual void MainSchemeCompleted(GameEngine e, GameState s, string id) { }
     // On the main scheme: a losing condition of its own, checked as the queue advances (The Grand Collection); the message.
     public virtual bool SuppressAmplify(GameState s,string id)=>false;
     public virtual void OnUpgradeAttached(GameEngine e,GameState s,string id,string target){}
+    public virtual CardDefinition SchemeDefinition(GameEngine e, GameState s, CardDefinition card) => card;
     public virtual CardDefinition AllyDefinition(CardDefinition card)=>card;
     public virtual bool BlocksActivation(GameState s,string id,string enemy)=>false;
     public virtual bool ReplacesAttackDamage(GameEngine e,GameState s,string id,string target,int amount)=>false;
@@ -166,9 +173,12 @@ internal abstract class CardScript
     // Tower), never an amount of 0.
     public virtual bool TakesFirstTurn => false;
     public virtual int AttackDamageBonusAgainst(GameState s, string source, string target) => 0;
+    public virtual int AllySideSchemeBonus(GameEngine e, GameState s, string source, string ally) => 0;
+    public virtual bool CanControl(GameEngine e, GameState s, string id) => true;
     public virtual int AllyAttackConsequenceReduction(GameState s, string source, string target) => 0;
     public virtual bool GrantsOverkillAgainst(GameState s, string source, string target) => false;
     public virtual int EnemyDamageIncrease(GameEngine e, GameState s, string id, string target) => 0;
+    public virtual int DamageIncreaseFromCard(GameEngine e, GameState s, string id, string target, string source) => 0;
     // A card in play offering the attacking player to replace damage an attack would deal to `target` ("you may place that
     // many chime counters here instead": the Quiet Bell Tower): the choice's label, or null. Accepted, ReplaceAttackDamage
     // resolves in place of the damage (the target is still attacked: FFG ruling 34).
@@ -249,7 +259,7 @@ internal abstract class CardScript
     public virtual bool SpendsResourcesSeparately => false;
     // Multiplies this resource card's printed resources while paying for a card of an aspect.
     public virtual (string Aspect, int Multiplier)? ResourceBonus => null;
-    public int ResourceMultiplier(GameEngine e, GameState s, string id, string payingFor) =>
+    public virtual int ResourceMultiplier(GameEngine e, GameState s, string id, string payingFor) =>
         ResourceBonus is { } b && e.Definition(s, payingFor).Aspect == b.Aspect ? b.Multiplier : 1;
 
     // --- allies and identity modifiers ---------------------------------------------------
@@ -276,6 +286,7 @@ internal abstract class CardScript
 
     // --- abilities of the identity or a card in play, offered in a window ---------------------
     public virtual int WindowAbilityCost => 0;
+    public virtual int WindowCost(GameEngine e, GameState s, string id, InterruptWindow w) => WindowAbilityCost;
     // A "First Player Interrupt" on an encounter card in play: the first player is asked in another player's window too.
     public virtual bool FirstPlayerWindowAbility => false;
     public virtual string? WindowAbilityRequiredSymbol => null;
@@ -334,6 +345,8 @@ internal abstract class CardScript
     // An attachment on your identity: you cannot make basic attacks (Seduced).
     public virtual bool BlocksBasicAttack => false;
     // An attachment on your hero that cancels the next event you play, then leaves (Counterspell).
+    public virtual void AfterPlayerAbility(GameEngine e, GameState s, string id, string source) { }
+    public virtual bool CounterPlayedEvent(GameEngine e, GameState s, string source, string card) => false;
     public virtual bool CancelsPlayedEvents => false;
     // An attachment on your identity: you cannot resolve triggered abilities in your hero's printed text box (Induced Panic;
     // GameEngine.HeroTriggersBlocked).
@@ -411,6 +424,10 @@ internal abstract class CardScript
     // before the paid card or ability (FFG ruling, June 2022).
     public virtual void OnSpent(GameEngine e, GameState s, string id, string payingFor) { }
     // This ally does not count against your ally limit (Stinger).
+    public virtual string? ForcedAttackTarget(GameEngine e, GameState s, string source, string enemy) => null;
+    public virtual int AttachedAttackBonus(GameEngine e, GameState s, string source, Activation a) => 0;
+    public virtual bool InterceptsDirectAttacks => false;
+    public virtual bool CannotBeRemovedByAbilities => false;
     public virtual bool IgnoresAllyLimit => false;
     // "While in hero form, Nebula ignores the guard keyword, the patrol keyword, and the crisis icon" (Evasive Maneuvering):
     // "guard", "patrol" or "crisis", for the identity's own attacks and thwarts (and its events') while this card is a
@@ -427,6 +444,7 @@ internal abstract class CardScript
     public virtual bool HasPaidRequirement => false;
     public virtual bool PaidRequirementMet(GameEngine e, GameState s, string id) => true;
     // "Reduce all consequential damage [this ally] takes by N" (its own script).
+    public virtual bool ReplaceConsequentialDefeat(GameEngine e, GameState s, string id) => false;
     public virtual int ConsequentialDamageReduction(GameEngine e, GameState s, string id) => 0;
     // A card in play preventing consequential damage an ally (`ally`) would take, paying for it itself (Field Agent): the
     // amount prevented.
@@ -511,6 +529,7 @@ internal abstract class CardScript
     public virtual void TookDamage(GameEngine e, GameState s, string id, int amount) { }
     // Less damage the target takes from each attack (Vibration Resistance on its host).
     public virtual int AttackDamageReduction(GameEngine e, GameState s, string id, string target) => 0;
+    public virtual int ReduceAttackFrom(GameEngine e, GameState s, string id, string source) => 0;
     // On the attacking enemy: damage its attack deals the target beyond the attack's value (Controller: the target's ATK),
     // when the attack would deal any (FFG ruling, Nov 2022: not to an attack reduced to 0).
     public virtual int AttackDamageIncrease(GameEngine e, GameState s, string id, string target) => 0;

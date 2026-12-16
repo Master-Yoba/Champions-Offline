@@ -10,7 +10,6 @@ internal static class HelaScenario
     public const string Odin = "21139a", Gnipahellir = "21140", HallOfNastrond = "21141", Gjallerbru = "21142", Garm = "21143", Skurge = "21144", Nidhogg = "21145";
     public static string? OdinCard(GameState s) => s.Cards.Values.FirstOrDefault(c => c.DefinitionId == Odin)?.Id;
     public static bool OdinCaptive(GameState s) => OdinCard(s) is { } odin && s.Cards[odin].Zone == Zone.Attachments && s.Cards[odin].AttachedTo == s.MainScheme.CardId;
-    public static int VictorySchemes(GameEngine e, GameState s) => s.Zones[Zone.VictoryDisplay].Count(c => e.Definition(s, c).Type == "side_scheme");
     public static string? SetAside(GameState s, string code) => s.Zones[Zone.SetAside].FirstOrDefault(c => s.Cards[c].DefinitionId == code);
     // "The first player reveals X and Y, and puts them into play. Deal each other player 1 facedown encounter card."
     public static void RevealPair(GameEngine e, GameState s, string source, string scheme, string minion)
@@ -32,7 +31,7 @@ internal sealed class HelaMystic : CardScript
     public override int ModifyStat(GameEngine e, GameState s, string source, string target, Stat stat)
     {
         if (source != target || !s.Zones[Zone.Villain].Contains(source)) return 0;
-        var schemes = HelaScenario.VictorySchemes(e, s);
+        var schemes = e.VictorySchemes(s);
         return stat switch { Stat.Attack or Stat.Scheme => schemes, Stat.HitPoints => schemes * PerScheme(s, source) * GameEngine.PlayerCount(s), _ => 0 };
     }
     // (A side scheme leaving play refreshes her hit points, so they grow as one reaches the victory display.)
@@ -56,7 +55,7 @@ internal sealed class HelaWounded : CardScript
     public override bool ReplacesVillainDefeat(GameEngine e, GameState s, string id) => true;
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
     {
-        if (ev.Kind != EventKind.SchemeDefeated || !s.Zones[Zone.Villain].Contains(id) || ev.TargetId is not { } scheme || e.Definition(s, scheme).Type != "side_scheme") yield break;
+        if (ev.Kind != EventKind.SchemeDefeated || !s.Zones[Zone.Villain].Contains(id) || ev.TargetId is not { } scheme || e.Definition(s, scheme).Type is not ("side_scheme" or "player_side_scheme")) yield break;
         yield return new(id, AbilityType.ForcedResponse, Resolve: () =>
         {
             if (!s.Zones[Zone.Villain].Contains(id)) return;
@@ -205,7 +204,7 @@ internal sealed class HelasCloak : HelaAttachment
 [Card("21149")]
 internal sealed class HelasDomain : CardScript
 {
-    public override void WhenRevealed(GameEngine e, GameState s, string id) => e.Prepend(s, new Effect(EffectKind.AddThreat, id, s.MainScheme.CardId, 1 + HelaScenario.VictorySchemes(e, s)));
+    public override void WhenRevealed(GameEngine e, GameState s, string id) => e.Prepend(s, new Effect(EffectKind.AddThreat, id, s.MainScheme.CardId, 1 + e.VictorySchemes(s)));
     public override void AfterActivation(GameEngine e, GameState s, string id, Activation a, bool asBoost)
     {
         if (asBoost && a.Attack && a.Damaged.Any(c => e.Definition(s, c).Type == "ally" && s.Cards[c].Zone != Zone.Allies)) e.Prepend(s, new Effect(EffectKind.AddThreat, id, s.MainScheme.CardId, 2));
@@ -225,8 +224,8 @@ internal sealed class TheQueenOfHel : CardScript
 [Card("21151")]
 internal sealed class TheWastesOfNiffleheim : CardScript
 {
-    public override void WhenRevealed(GameEngine e, GameState s, string id) => e.Prepend(s, new Effect(EffectKind.IndirectDamage, id, Amount: 1 + HelaScenario.VictorySchemes(e, s)));
-    public override int BoostIconBonus(GameEngine e, GameState s, string id) => HelaScenario.VictorySchemes(e, s);
+    public override void WhenRevealed(GameEngine e, GameState s, string id) => e.Prepend(s, new Effect(EffectKind.IndirectDamage, id, Amount: 1 + e.VictorySchemes(s)));
+    public override int BoostIconBonus(GameEngine e, GameState s, string id) => e.VictorySchemes(s);
 }
 
 // The Legions of Hel modular set.
