@@ -62,9 +62,10 @@
       (valid === cards.length ? 'Ready for offline play.' : 'Select the original ZIP to repair missing images.');
     if (file) await navigator.storage?.persist?.();
     for (const image of document.images) {
-      const url = requests.get(image);
-      if (url) display(image, url);
+      const req = requests.get(image);
+      if (req) display(image, req.url, req.lang, req.code);
     }
+    document.querySelectorAll('[data-mc-art-bg]').forEach(el => displayBackground(el, el.dataset.mcArtBg));
   }
 
   // Localized card art lives in a separate per-language Cache Storage bucket (partial packs allowed).
@@ -103,6 +104,7 @@
       const req = requests.get(image);
       if (req) display(image, req.url, req.lang, req.code);
     }
+    document.querySelectorAll('[data-mc-art-bg]').forEach(el => displayBackground(el, el.dataset.mcArtBg));
   }
 
   // Resolve card aliases before the client initiates a request. Keep the original
@@ -110,22 +112,41 @@
   const source = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
   const attribute = Element.prototype.setAttribute;
   const requests = new WeakMap();
-  async function display(image, url, lang, code) {
-    const req = { url, lang, code };
-    requests.set(image, req);
+  const bgUrls = new WeakMap();
+  const BG_CARD_RE = /background-image\s*:\s*url\(\s*['"]?(\/images\/cards\/[^'")\s]+)['"]?\s*\)/i;
+
+  function parseCardPath(pathname) {
+    const locMatch = /^\/images\/cards\/([a-z]{2}(?:-[a-z]{2})?)\/([^/]+)\.(jpg|jpeg|webp|png)$/i.exec(pathname);
+    if (locMatch && locMatch[1].toLowerCase() !== 'alt' && locMatch[1].toLowerCase() !== 'en') {
+      const lang = locMatch[1].toLowerCase();
+      const code = locMatch[2].toLowerCase();
+      return { url: `/images/cards/${code}.jpg`, lang, code };
+    }
+    if (/^\/images\/cards\/[^/]+\.(jpg|webp)$/i.test(pathname)) {
+      return { url: pathname.toLowerCase().replace(/\.webp$/, '.jpg'), lang: null, code: null };
+    }
+    return null;
+  }
+
+  async function resolveBlob(url, lang, code) {
     let blob = null;
     if (lang && code) {
       const locSaved = await (await localizedCache(lang))?.match(localizedKey(code));
       blob = locSaved && await locSaved.blob();
-      if (requests.get(image) !== req) return;
     }
     const card = (await index).get(url);
-    if (!blob) {
-      if (!card || requests.get(image) !== req) return;
+    if (!blob && card) {
       const saved = await (await cache)?.match(key(card));
       blob = saved && await saved.blob();
-      if (requests.get(image) !== req) return;
     }
+    return { blob, card };
+  }
+
+  async function display(image, url, lang, code) {
+    const req = { url, lang, code };
+    requests.set(image, req);
+    const { blob, card } = await resolveBlob(url, lang, code);
+    if (requests.get(image) !== req) return;
     if (!blob) {
       if (card && (await manifest).bundled) source.set.call(image, card.localUrl);
       return;
@@ -140,6 +161,26 @@
     image.addEventListener('error', release);
     source.set.call(image, objectUrl);
   }
+
+  async function displayBackground(el, rawPath) {
+    const parsed = parseCardPath(rawPath);
+    if (!parsed) return;
+    const req = { ...parsed, rawPath };
+    requests.set(el, req);
+    el.dataset.mcArtBg = rawPath;
+    const { blob, card } = await resolveBlob(parsed.url, parsed.lang, parsed.code);
+    if (requests.get(el) !== req) return;
+    const prev = bgUrls.get(el);
+    if (prev) { URL.revokeObjectURL(prev); bgUrls.delete(el); }
+    if (!blob) {
+      if (card && (await manifest).bundled) el.style.backgroundImage = `url("${card.localUrl}")`;
+      return;
+    }
+    const objectUrl = URL.createObjectURL(blob);
+    bgUrls.set(el, objectUrl);
+    el.style.backgroundImage = `url("${objectUrl}")`;
+  }
+
   function cardImage(image, value) {
     const url = new URL(value, location.href);
     // mcUpright swaps portrait scans for a rotated data: URL on load. That happens
@@ -149,24 +190,32 @@
     if (url.protocol === 'data:') return false;
     requests.delete(image);
     if (url.origin !== location.origin) return false;
-    const locMatch = /^\/images\/cards\/([a-z]{2}(?:-[a-z]{2})?)\/([^/]+)\.(jpg|jpeg|webp|png)$/i.exec(url.pathname);
-    if (locMatch && locMatch[1].toLowerCase() !== 'alt' && locMatch[1].toLowerCase() !== 'en') {
-      const lang = locMatch[1].toLowerCase();
-      const code = locMatch[2].toLowerCase();
-      source.set.call(image, '/card-back.svg');
-      display(image, `/images/cards/${code}.jpg`, lang, code);
-      return true;
-    }
-    if (!/^\/images\/cards\/[^/]+\.(jpg|webp)$/i.test(url.pathname)) return false;
+    const parsed = parseCardPath(url.pathname);
+    if (!parsed) return false;
     source.set.call(image, '/card-back.svg');
-    display(image, url.pathname.toLowerCase().replace(/\.webp$/, '.jpg'), null, null);
+    display(image, parsed.url, parsed.lang, parsed.code);
     return true;
   }
+
+  function cardStyle(el, value) {
+    if (typeof value !== 'string') return false;
+    const match = BG_CARD_RE.exec(value);
+    if (!match) return false;
+    const rawPath = match[1];
+    if (!parseCardPath(rawPath)) return false;
+    const stripped = value.replace(BG_CARD_RE, 'background-image: none');
+    attribute.call(el, 'style', stripped);
+    displayBackground(el, rawPath);
+    return true;
+  }
+
   Object.defineProperty(HTMLImageElement.prototype, 'src', { ...source, set(value) {
     if (!cardImage(this, value)) source.set.call(this, value);
   } });
   Element.prototype.setAttribute = function(name, value) {
-    if (this instanceof HTMLImageElement && name.toLowerCase() === 'src' && cardImage(this, value)) return;
+    const lower = name.toLowerCase();
+    if (this instanceof HTMLImageElement && lower === 'src' && cardImage(this, value)) return;
+    if (lower === 'style' && cardStyle(this, value)) return;
     return attribute.call(this, name, value);
   };
   document.addEventListener('DOMContentLoaded', () => {

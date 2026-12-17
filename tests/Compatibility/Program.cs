@@ -743,13 +743,13 @@ async Task CampaignContracts()
         var libIndex=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryIndexDto>(await Call("GET","/api/library"));
         Assert(libIndex.Heroes.Count==engine.Catalog.SupportedIdentityList.Count&&libIndex.Villains.Count==engine.Catalog.SupportedScenarioList.Count&&libIndex.Sets.Count>=60,$"Library index counts: {libIndex.Heroes.Count}/{libIndex.Villains.Count}/{libIndex.Sets.Count}");
         var heroDetail=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryDetailDto>((await adapter.HandleAsync(new("GET","/api/library/hero",null,"profile:contract"){Query=new Dictionary<string,string>{["name"]="Spider-Man"}},default)).Payload);
-        Assert(heroDetail.Kind=="heroes"&&heroDetail.Sections.Count>=3,"Hero library detail");
+        Assert(heroDetail.Kind=="hero"&&heroDetail.Sections.Count>=3,"Hero library detail");
         var villainDetail=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryDetailDto>(await Call("GET","/api/library/villain/rhino"));
-        Assert(villainDetail.Kind=="villains"&&villainDetail.Sections.Count>=3&&villainDetail.Related.Count>=1,"Villain library detail");
+        Assert(villainDetail.Kind=="villain"&&villainDetail.Sections.Count>=3&&villainDetail.Related.Count>=1,"Villain library detail");
         var modDetail=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryDetailDto>(await Call("GET","/api/library/set/bomb_scare"));
-        Assert(modDetail.Kind=="sets"&&modDetail.Sections[0].Cards.Count>0,"Modular set library detail");
+        Assert(modDetail.Kind=="set"&&modDetail.Sections[0].Cards.Count>0,"Modular set library detail");
         var aspectDetail=Decode<MarvelChampions.Web.Shared.Contracts.CardLibraryDetailDto>(await Call("GET","/api/library/set/aspect:justice"));
-        Assert(aspectDetail.Kind=="sets"&&aspectDetail.Sections[0].Cards.Count>10,"Aspect set library detail");
+        Assert(aspectDetail.Kind=="set"&&aspectDetail.Sections[0].Cards.Count>10,"Aspect set library detail");
         var heroRecords=Decode<List<MarvelChampions.Web.Shared.Contracts.HeroRecordDto>>(await Call("GET","/api/records/heroes"));
         Assert(heroRecords.Any(r=>r.HeroName=="Spider-Man"&&r.Losses>=1),"Hero records from local history");
         var personalBests=Decode<List<MarvelChampions.Web.Shared.Contracts.PersonalBestDto>>(await Call("GET","/api/records/personal-bests"));

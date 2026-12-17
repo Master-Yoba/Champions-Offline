@@ -93,12 +93,12 @@ public sealed partial class EngineAdapter
         var villains = catalog.SupportedScenarioList.Select(entry =>
         {
             var scenario = catalog.Scenarios[entry.Scenario];
-            var firstStage = scenario.VillainList[0].Stages.Values.First()[0];
-            var scenarioName = catalog.Definitions[firstStage].Name;
-            var setCodes = scenario.EncounterSets.Concat(scenario.VillainList.SelectMany(v => v.EncounterSets ?? [])).ToHashSet(StringComparer.Ordinal);
-            var cardCount = scenario.VillainList.SelectMany(v => v.Stages.Values.SelectMany(s => s)).Distinct().Count()
+            var (villainCodes, schemeCodes, encounterCards) = ScenarioLibraryCards(scenario);
+            var firstStage = villainCodes[0];
+            var scenarioName = ScenarioDisplayName(scenario, firstStage);
+            var cardCount = villainCodes.Count
                 + scenario.MainSchemeStages.Count
-                + catalog.Definitions.Values.Where(d => catalog.Supported.Contains(d.Id) && setCodes.Contains(d.SetCode)).Sum(d => Math.Max(1, d.Quantity));
+                + encounterCards.Sum(d => Math.Max(1, d.Quantity));
             return new
             {
                 id = scenario.Id,
@@ -214,7 +214,7 @@ public sealed partial class EngineAdapter
 
         return new
         {
-            kind = "heroes",
+            kind = "hero",
             id = HeroName(entry.Identity),
             name = HeroName(entry.Identity),
             subtitle = alterCard.Name,
@@ -225,14 +225,13 @@ public sealed partial class EngineAdapter
         };
     }
 
-    private object? BuildVillainLibraryDetail(string scenarioId)
-    {
-        var entry = catalog.SupportedScenarioList.FirstOrDefault(e =>
-            string.Equals(e.Scenario, scenarioId, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(catalog.Definitions[catalog.Scenarios[e.Scenario].VillainList[0].Stages.Values.First()[0]].Name, scenarioId, StringComparison.OrdinalIgnoreCase));
-        if (entry is null) return null;
+    private string ScenarioDisplayName(Engine.ScenarioDefinition scenario, string firstStage) =>
+        !string.IsNullOrWhiteSpace(scenario.Name) ? scenario.Name
+        : !string.IsNullOrWhiteSpace(scenario.ClientName) ? scenario.ClientName
+        : catalog.Definitions[firstStage].Name;
 
-        var scenario = catalog.Scenarios[entry.Scenario];
+    private (List<string> VillainCodes, List<string> SchemeCodes, List<CardDefinition> EncounterCards) ScenarioLibraryCards(Engine.ScenarioDefinition scenario)
+    {
         var villainCodes = scenario.VillainList.SelectMany(v => v.Stages.Values.SelectMany(s => s)).Distinct().Where(catalog.Definitions.ContainsKey).ToList();
         var schemeCodes = new List<string>();
         foreach (var stage in scenario.MainSchemeStages)
@@ -247,8 +246,25 @@ public sealed partial class EngineAdapter
         var encounterCards = catalog.Definitions.Values
             .Where(d => catalog.Supported.Contains(d.Id) && !excluded.Contains(d.Id) && (setCodes.Contains(d.SetCode) || (scenario.SetAside?.Contains(d.Id) ?? false)))
             .OrderBy(d => d.Id, StringComparer.Ordinal)
-            .Select(d => LibraryCard(d))
-            .ToArray();
+            .ToList();
+        return (villainCodes, schemeCodes, encounterCards);
+    }
+
+    private object? BuildVillainLibraryDetail(string scenarioId)
+    {
+        var entry = catalog.SupportedScenarioList.FirstOrDefault(e =>
+        {
+            var sc = catalog.Scenarios[e.Scenario];
+            var first = sc.VillainList[0].Stages.Values.First()[0];
+            return string.Equals(e.Scenario, scenarioId, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(ScenarioDisplayName(sc, first), scenarioId, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(catalog.Definitions[first].Name, scenarioId, StringComparison.OrdinalIgnoreCase);
+        });
+        if (entry is null) return null;
+
+        var scenario = catalog.Scenarios[entry.Scenario];
+        var (villainCodes, schemeCodes, encounterDefs) = ScenarioLibraryCards(scenario);
+        var encounterCards = encounterDefs.Select(d => LibraryCard(d)).ToArray();
 
         var sections = new List<object>
         {
@@ -264,7 +280,7 @@ public sealed partial class EngineAdapter
                 var first = catalog.Definitions.Values.Where(d => catalog.Supported.Contains(d.Id) && d.SetCode == mod).OrderBy(d => d.Id, StringComparer.Ordinal).FirstOrDefault();
                 return new
                 {
-                    kind = "sets",
+                    kind = "set",
                     id = mod,
                     name = catalog.SetNames.GetValueOrDefault(mod, Title(mod.Replace('_', ' '))),
                     imageUrl = first is null ? null : CardArtUrl(first.Id),
@@ -275,9 +291,9 @@ public sealed partial class EngineAdapter
         var firstStage = villainCodes[0];
         return new
         {
-            kind = "villains",
+            kind = "villain",
             id = scenario.Id,
-            name = catalog.Definitions[firstStage].Name,
+            name = ScenarioDisplayName(scenario, firstStage),
             subtitle = string.Join(" · ", entry.Difficulties.Select(Title)),
             isCustom = false,
             sections,
@@ -300,7 +316,7 @@ public sealed partial class EngineAdapter
             if (cards.Length == 0) return null;
             return new
             {
-                kind = "sets",
+                kind = "set",
                 id = "aspect:" + faction,
                 name = Title(faction) + " cards",
                 subtitle = faction == "basic" ? "Basic player cards" : "Aspect player cards",
@@ -320,7 +336,7 @@ public sealed partial class EngineAdapter
 
         return new
         {
-            kind = "sets",
+            kind = "set",
             id = code,
             name = catalog.SetNames.GetValueOrDefault(code, Title(code.Replace('_', ' '))),
             subtitle = catalog.ModularSets.Contains(code) ? "Modular set" : "Difficulty set",

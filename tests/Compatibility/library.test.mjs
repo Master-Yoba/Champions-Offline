@@ -126,5 +126,23 @@ test('G4 decks and history: catalog, drafts, legality at use, import, edit, dele
   assert.deepEqual((await a.json('/api/deck-builder/decks')).map(d=>[d.name,d.isLegal]),[['Finished',true]]);
   page=await a.json('/api/games?page=1&pageSize=20&scope=mine');
   assert.deepEqual(page.games.map(g=>g.gameSessionId),[won,klaw,first]);assert.equal(page.games[0].username,'Librarian');
+
+  // Card Library scenarios use canonical scenario names (no duplicate "Arclight" or "Collector" entries)
+  // and match their detail page card counts.
+  const library=await a.json('/api/library');
+  const names=library.villains.map(v=>v.name);
+  assert.equal(new Set(names).size,names.length,'all scenario names in /api/library must be unique');
+  const morlock=library.villains.find(v=>v.id==='morlock-siege');
+  const onTheRun=library.villains.find(v=>v.id==='on-the-run');
+  assert.equal(morlock?.name,'Morlock Siege');
+  assert.equal(onTheRun?.name,'On the Run');
+  assert.equal(library.villains.find(v=>v.id==='collector-infiltrate')?.name,'Infiltrate the Museum');
+  assert.equal(library.villains.find(v=>v.id==='collector-escape')?.name,'Escape the Museum');
+  const morlockDetail=await a.json('/api/library/villain/morlock-siege');
+  assert.equal(morlockDetail.name,'Morlock Siege');
+  assert.equal(morlockDetail.kind,'villain');
+  const heroDetail=await a.json('/api/library/hero?name=Spider-Man');
+  assert.equal(heroDetail.kind,'hero');
+  assert.ok(heroDetail.sections[0].cards.length>=2,'hero detail exposes both hero and alter-ego faces for the 2-card cover fan');
  }finally{await host?.stop();await stub.close();await rm(directory,{recursive:true,force:true});}
 });
