@@ -2,7 +2,7 @@ using static MarvelChampions.Local.Engine.Operations;
 namespace MarvelChampions.Local.Engine;
 
 // Game events and triggered abilities (docs/architecture.md, "Events and triggered abilities").
-public enum EventKind { ObligationDiscarded, AttackInitiated, DamageWouldBeDealt, EnemyDefeated, CardEnteredPlay, RoundEnded, AttackResolved, EnemyAttacked, EnemySchemed, EnemyDamaged, EnemyWouldBeDefeated, SchemeInitiated, SchemeDefeated, PlayerTurnBegan, ThreatPlaced, AllyDefeated, PlayerTurnEnded, FormChanged, Recovered, BasicPowerUsed, AllyThwarted, VillainPhaseBegan, ExcessDamageDealt, ConsequentialDamage, PlayerDeckReset, AbilityResolved, EnemyDealtDamage, VillainStageDefeated, AllyLeftPlay, CardPlayed, CharacterDefending, ThreatCleared, IdentityDamaged, ResourcesGenerated, ToughDiscarded, GuardIgnored, PatrolIgnored, CrisisIgnored, HeroDefended, PlayerPhaseBegan, Recovering, MainSchemeWouldComplete, DeckDiscard }
+public enum EventKind { ObligationDiscarded, AttackInitiated, DamageWouldBeDealt, EnemyDefeated, CardEnteredPlay, RoundEnded, AttackResolved, EnemyAttacked, EnemySchemed, EnemyDamaged, EnemyWouldBeDefeated, SchemeInitiated, SchemeDefeated, PlayerTurnBegan, ThreatPlaced, AllyDefeated, PlayerTurnEnded, FormChanged, Recovered, BasicPowerUsed, AllyThwarted, VillainPhaseBegan, ExcessDamageDealt, ConsequentialDamage, PlayerDeckReset, AbilityResolved, EnemyDealtDamage, VillainStageDefeated, AllyLeftPlay, CardPlayed, CharacterDefending, ThreatCleared, IdentityDamaged, ResourcesGenerated, ToughDiscarded, GuardIgnored, PatrolIgnored, CrisisIgnored, HeroDefended, PlayerPhaseBegan, Recovering, MainSchemeWouldComplete, DeckDiscard, AllyDamaged }
 
 // Rules Reference p. 5, Simultaneous Timing Priority, in order. Constant abilities and
 // lasting effects are applied through Value() and never appear here; status cards
@@ -29,7 +29,7 @@ public enum AbilityType { ForcedInterrupt, Interrupt, ForcedResponse, Response }
 // EnemyDealtDamage: SourceId dealt TargetId (an enemy) Amount damage, as dealt, whatever it took (Attack: from an attack).
 // ExcessDamageDealt: SourceId dealt TargetId Amount damage beyond its remaining hit points, counted before tough and
 // reductions (FFG rulings June 2023, January 2026).
-internal sealed record GameEvent(EventKind Kind, string? SourceId = null, string? TargetId = null, int Amount = 0, bool ByIdentity = false, bool AtAlly = false, bool Undefended = false, bool Attack = false, int Dealt = 0, bool Against = false);
+internal sealed record GameEvent(EventKind Kind, string? SourceId = null, string? TargetId = null, int Amount = 0, bool ByIdentity = false, bool AtAlly = false, bool Undefended = false, bool Attack = false, int Dealt = 0, bool Against = false, string? Defender = null);
 
 // A triggered ability collected for one event.
 // - Resolve: immediate resolution for forced abilities that need no player input.
@@ -66,6 +66,9 @@ public sealed partial class GameEngine
     internal List<Trigger> CollectTriggers(GameState s, GameEvent ev)
     {
         var triggers = TriggerSources(s).ToArray().SelectMany(id => Script(s, id).Triggers(this, s, id, ev)).ToList();
+        if (ev.Kind == EventKind.PlayerTurnEnded)
+            foreach (var card in s.Zones[Zone.Hand].Where(c => Script(s,c).TriggersFromHandAtTurnEnd))
+                triggers.AddRange(Script(s,card).Triggers(this,s,card,ev));
         if(ev.Kind==EventKind.PlayerTurnEnded && ev.Amount==1)
             foreach(var l in s.LastingEffects.Where(l=>l.CardType=="return-ally" && l.TargetId!=null && s.Cards[l.TargetId].Zone==Zone.Allies))
                 triggers.Add(new(l.SourceId,AbilityType.ForcedResponse,Effects:AsCharacterPlayer(s,l.TargetId!,new Effect(EffectKind.Chosen,l.SourceId,l.TargetId,Detail:"return"))));

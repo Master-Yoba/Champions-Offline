@@ -57,6 +57,18 @@ static class ColossusChecks
             s = k.Settle(e.Restore(e.Checkpoint(s)));
             Kit.Check(s.Player.Health == hp, "Hero takes no damage");
         });
+        Test("Mutant Protectors still declares the defender when an attachment exhausts it on entry", () =>
+        {
+            var s = Start();
+            var attachment = k.Put(s, "40171", Zone.Attachments);
+            s.Cards[attachment].AttachedTo = s.Player.IdentityId;
+            var card = k.Put(s, "32017", Zone.Hand);
+            var ally = k.Put(s, "32012", Zone.Hand);
+            var payment = k.Put(s, "32022", Zone.Hand);
+            s = Interrupt(e.ActivateEnemy(s, s.Villain.CardId, true), card, payment);
+            s = k.Choose(s, ally);
+            Kit.Check(s.Activation?.DefenderId == ally && !s.Cards[ally].Ready, "already exhausted by the forced response");
+        });
         Test("Rampaging Juggernaut counts each tough card", () =>
         {
             var s = Start();

@@ -61,6 +61,7 @@ public sealed partial class GameEngine
         }
         // "When you play a card from your hand" interrupts that pay part of the cost are offered first (Star-Lord); the play
         // can still be cancelled at the payment that follows.
+        if (Script(s,id).BeforePayment(this,s,id)) return;
         if(PlayDiscount(s,id) is var discount and >0)
         {
             var identity=s.Player.IdentityId;
@@ -173,7 +174,7 @@ public sealed partial class GameEngine
             var paid=Spend(s,id,p.Cost,c);s.Payment=null;
             PlayPaid(s,id,null,paid,played:false,controller:s.Cards[id].OwnerId!=s.Player.Id?s.Player.Id:null);return;
         }
-        Require(CanPlay(s,id,out _,true),"Card eligibility changed");
+        Require(p.ByEffect?CanPlayByEffect(s,id):CanPlay(s,id,out _,true),"Card eligibility changed");
         var target=c.TargetId ?? p.TargetId;
         Require(p.TargetId is null || target==p.TargetId,"Payment target changed");
         Require(target is null || PlayTargets(s,id).Contains(target),"Invalid play target");

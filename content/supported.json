@@ -1,5 +1,8 @@
 {
   "schemaVersion": 2,
+  "aspectEncounters": [
+    { "aspect": "pool", "set": "dreadpool", "entry": "44037" }
+  ],
   "packs": [
     {
       "code": "core",
@@ -177,6 +180,26 @@
     {
       "code": "next_evol",
       "name": "NeXt Evolution",
+      "playerCards": true
+    },
+    {
+      "code": "psylocke",
+      "name": "Psylocke",
+      "playerCards": true
+    },
+    {
+      "code": "angel",
+      "name": "Angel",
+      "playerCards": true
+    },
+    {
+      "code": "x23",
+      "name": "X-23",
+      "playerCards": true
+    },
+    {
+      "code": "deadpool",
+      "name": "Deadpool",
       "playerCards": true
     }
   ],
@@ -528,6 +551,30 @@
       "identity": "domino",
       "decks": [
         "domino-justice"
+      ]
+    },
+    {
+      "identity": "psylocke",
+      "decks": [
+        "psylocke-justice"
+      ]
+    },
+    {
+      "identity": "angel",
+      "decks": [
+        "angel-protection"
+      ]
+    },
+    {
+      "identity": "x23",
+      "decks": [
+        "x23-aggression"
+      ]
+    },
+    {
+      "identity": "deadpool",
+      "decks": [
+        "deadpool-pool"
       ]
     }
   ],

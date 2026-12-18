@@ -18,6 +18,7 @@ and acknowledgement commands. See [playback behavior and tests](history/progress
 
 - Each computed game sends `stateSequence = localRevision + 1`. The client reserves zero for unsequenced snapshots. Repeated reads keep the same sequence and accepted commands, including undo, advance it. The host still checks commands against `localRevision`.
 - Each seat supplies its primary `aspect`, a qualified `heroTitle` and, for Giant or Tiny hero forms, `identityModeLabel`. The current face still supplies `heroName`.
+- Warren uses `identityHasThirdForm` and the `ChangeForm` action’s `targetOptions` for Angel and Archangel. The chosen face supplies `identityCardId`, `heroName` and `heroImageUrl`. The two heroes have different names, so they need no size label.
 - `iconSources` groups in-play card IDs by `crisis`, `hazard`, `acceleration` and `amplify`. `textBlankedCardIds` marks blanked cards in play. `activationOrder` counts from the active villain in rotating encounters.
 - `attackPiercing` and each defender's `hasTough` let the client explain damage prevention. Attack damage windows supply `attackLine` and threat placement windows supply `incomingThreat`.
 
@@ -1131,3 +1132,18 @@ The cases below describe the contract to test.
 | In play | `GameStateSnapshot.SideSchemes[]` and `GameAreaDto.SideSchemes[]` use `SchemeStateDto`, with `schemeId`, `uniqueId`, `name`, `type`, `threat`, `canThwart`, `assault`, `basicThwartStat`, `imageUrl` and `canUseAbility`. Current threat starts at the calculated value. There is no owner field on this DTO. Preserve engine ownership across seat changes and expose owner names on card choices. |
 | Over limit | `PendingDecisionDto` supplies `decisionId`, `ownerPlayerNumber`, `decisionType`, `prompt`, `options`, `cardChoiceOptions`, `minSelections`, `maxSelections`, `allowPass` and `allowCancel`. Route the mandatory discard to the first player. Restore the acting seat after resolution. Verify saved and restored decisions retain copy IDs. |
 | Leaves play | Check `victoryDisplayCount` and `victoryDisplay[]` (`CardDto`) by copy ID, including Victory 0. An overflow discard goes to the owner's discard pile without firing defeat rewards. Check both the old and new state after undo. |
+
+## Cycle 7 hero packs
+
+X-23's permanent upgrade appears in `PlayerStateDto.Upgrades` after the
+mulligan. The physical ID stays stable when it exhausts. Linked specializations
+stay outside that list until the owner chooses one. Each board space uses
+`CardDto.Tokens` with a distinct `TokenDto.Type` and count 1. Space numbers
+run left to right across each row. An acceleration icon on a player card
+uses `CardDto.AccelerationIcons`. Acceleration tokens remain on the main scheme.
+
+Git Gud uses the ordinary `PendingDecisionDto.CardChoiceOptions` before
+payment. The chosen option is recorded by the existing Choose command.
+The same mechanism records the break duration, speech answer, resource
+space and collection weapon. Restoring a checkpoint preserves the decision
+ID and legal options. No new client command or enum is required.

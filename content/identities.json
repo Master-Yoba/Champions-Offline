@@ -342,6 +342,38 @@
       "alterEgoFace": "40037b",
       "obligation": "40065",
       "nemesisSet": "domino_nemesis"
+    },
+    {
+      "id": "psylocke",
+      "heroFace": "41001a",
+      "alterEgoFace": "41001b",
+      "obligation": "41025",
+      "nemesisSet": "psylocke_nemesis",
+      "companion": [
+        "41002b"
+      ]
+    },
+    {
+      "id": "angel",
+      "heroFace": "42001a",
+      "secondHeroFace": "42001c",
+      "alterEgoFace": "42001b",
+      "obligation": "42024",
+      "nemesisSet": "angel_nemesis"
+    },
+    {
+      "id": "x23",
+      "heroFace": "43001a",
+      "alterEgoFace": "43001b",
+      "obligation": "43028",
+      "nemesisSet": "x23_nemesis"
+    },
+    {
+      "id": "deadpool",
+      "heroFace": "44001a",
+      "alterEgoFace": "44001b",
+      "obligation": "44032",
+      "nemesisSet": "deadpool_nemesis"
     }
   ]
 }

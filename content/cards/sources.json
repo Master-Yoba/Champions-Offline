@@ -1,5 +1,11 @@
 {
   "packs": {
+    "angel": {
+      "cards": 34,
+      "fetchedAt": "2026-12-18T00:14:20Z",
+      "sha256": "7e80284deddd757306db64f01e9b04d4a08d4d507ac2eff20ce5e4180767611d",
+      "url": "https://marvelcdb.com/api/public/cards/angel.json?encounter=1"
+    },
     "ant": {
       "cards": 35,
       "fetchedAt": "2026-10-03T12:32:49Z",
@@ -29,6 +35,12 @@
       "fetchedAt": "2026-12-15T15:15:36Z",
       "sha256": "c4d59a8866170a87fc023a7903d8bfa0af64001ccc5049574af9ca0686a17107",
       "url": "https://marvelcdb.com/api/public/cards/cyclops.json?encounter=1"
+    },
+    "deadpool": {
+      "cards": 59,
+      "fetchedAt": "2026-12-18T00:14:21Z",
+      "sha256": "f3c6379097f390ea6cffe1e10c8d5f4d6484d787c11d22824cbb4d9bd4c517ff",
+      "url": "https://marvelcdb.com/api/public/cards/deadpool.json?encounter=1"
     },
     "drax": {
       "cards": 34,
@@ -131,6 +143,12 @@
       "fetchedAt": "2026-12-15T15:15:36Z",
       "sha256": "f6f1601a64a8663be76562cfa4c98b2e2a286cab1685bbd9c92e4ac61a06c373",
       "url": "https://marvelcdb.com/api/public/cards/phoenix.json?encounter=1"
+    },
+    "psylocke": {
+      "cards": 35,
+      "fetchedAt": "2026-12-18T00:14:20Z",
+      "sha256": "097ee6c7c49695e280e5d0fa551dbac44ad118d7c265bb5dc4a6681431ece836",
+      "url": "https://marvelcdb.com/api/public/cards/psylocke.json?encounter=1"
     },
     "qsv": {
       "cards": 33,
@@ -239,6 +257,12 @@
       "fetchedAt": "2026-10-01T16:24:15Z",
       "sha256": "e443158e8deb73873cd1382b5fbd7dd66ca4c8587f41ac06ae983c4c6dd7fc64",
       "url": "https://marvelcdb.com/api/public/cards/wsp.json?encounter=1"
+    },
+    "x23": {
+      "cards": 41,
+      "fetchedAt": "2026-12-18T00:14:21Z",
+      "sha256": "5f975285dda120d23bfcf925c0d860f608c0daf2f238dc0c4b7dcc32f4507517",
+      "url": "https://marvelcdb.com/api/public/cards/x23.json?encounter=1"
     }
   },
   "schemaVersion": 1

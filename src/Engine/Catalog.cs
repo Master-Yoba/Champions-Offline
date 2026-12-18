@@ -75,6 +75,7 @@ public sealed record DeckDefinition(string Id, string Name, string Identity, str
 // Card packs whose MarvelCDB snapshot is loaded (content/supported.json).
 // PlayerCards false: the pack is loaded for its encounter content, and its player cards are not
 // reachable through deck import until its hero steps (C6: The Rise of Red Skull before Hawkeye).
+public sealed record AspectEncounter(string Aspect, string Set, string Entry);
 public sealed record PackDefinition(string Code, string Name, bool PlayerCards = true);
 // Supported identities with their decks, and scenarios with difficulties and allowed module
 // sets; every combination is an offered setup (content/supported.json, schema 2). A scenario
@@ -140,6 +141,7 @@ public sealed class Catalog
 
     // Every card in the loaded packs; only Supported ones may appear in a game.
     public Dictionary<string, CardDefinition> Definitions { get; } = [];
+    public IReadOnlyList<AspectEncounter> AspectEncounters { get; }
     public IReadOnlySet<string> Supported { get; }
     // Every offered setup, in the order of nested loops over identities, decks, scenarios, difficulties and module choices.
     // Computed from its index, not held (SetupList): about 3 million records took the host past 900 MB (C14.0). Scanning it
@@ -181,6 +183,7 @@ public sealed class Catalog
         using (var doc = JsonDocument.Parse(supported))
         {
             if (doc.RootElement.GetProperty("schemaVersion").GetInt32() != 2) throw new InvalidDataException("Unsupported content schema: supported");
+            AspectEncounters = doc.RootElement.TryGetProperty("aspectEncounters", out var rules) ? rules.Deserialize<List<AspectEncounter>>(ContentJson)! : [];
             Packs = doc.RootElement.GetProperty("packs").Deserialize<List<PackDefinition>>(ContentJson)!.ToDictionary(p => p.Code);
             var identities = doc.RootElement.GetProperty("identities").Deserialize<List<SupportedIdentity>>(ContentJson)!;
             supportedIdentitiesList = identities;
@@ -284,6 +287,12 @@ public sealed class Catalog
         set.UnionWith(Scenarios.Values.SelectMany(sc => sc.SetAside ?? []));
         foreach(var code in set.ToArray())
             if(Definitions[code].Type is "villain" or "environment" && code.EndsWith('a') && Definitions.ContainsKey(code[..^1]+"b"))set.Add(code[..^1]+"b");
+        foreach (var rule in AspectEncounters)
+        {
+            if (ModularSets.Contains(rule.Set) || !EncounterSetCards(rule.Set).Any(c => c.Code == rule.Entry && c.Quantity == 1))
+                throw new InvalidDataException("Invalid aspect encounter set " + rule.Set);
+            set.UnionWith(EncounterSetCards(rule.Set).Select(c => c.Code));
+        }
         set.UnionWith(OptionalEncounters.Values);
         Supported = set;
         foreach (var d in Supported.Select(id => Definitions[id]))

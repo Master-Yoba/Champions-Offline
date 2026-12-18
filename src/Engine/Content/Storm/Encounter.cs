@@ -74,7 +74,7 @@ internal sealed class ShadowKing : CardScript
 }
 
 [Card("36038")]
-internal sealed class Possessed : CardScript
+internal class Possessed : CardScript
 {
     public override bool RevealsOwnHost=>true;
     public override CardDefinition? MinionDefinition(CardDefinition printed)=>printed with

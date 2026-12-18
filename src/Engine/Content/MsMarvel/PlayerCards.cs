@@ -33,7 +33,7 @@ internal abstract class PaidStatus : CardScript
     {if(effect.Detail=="damage"){if(effect.Amount>0)e.Prepend(s,new Effect(EffectKind.Damage,effect.SourceId,effect.TargetId,effect.Amount,Detail:"attack"));}else if(Confuse)e.EnemyStatus(s,effect.TargetId!).Confused=1;else e.EnemyStatus(s,effect.TargetId!).Stunned=1;}
 }
 [Card("05015")]internal sealed class Tackle : PaidStatus{protected override bool Confuse=>false;}
-[Card("05031")]internal sealed class ConcussiveBlow : PaidStatus{protected override bool Confuse=>true;}
+[Card("05031","41014")]internal sealed class ConcussiveBlow : PaidStatus{protected override bool Confuse=>true;}
 [Card("05017", "31018")]
 internal sealed class EnergyBarrier : CardScript
 {
@@ -43,7 +43,7 @@ internal sealed class EnergyBarrier : CardScript
 }
 [Card("05018")]internal sealed class Lockjaw : CardScript{public override bool PlayFromDiscard=>true;}
 [Card("05019","05020","05021")]internal sealed class Resources : CardScript;
-[Card("05023","36026")]
+[Card("05023","36026","43027")]
 internal sealed class Endurance : CardScript
 {
     public override int ModifyStat(GameEngine e,GameState s,string source,string target,Stat stat)=>target==s.Player.IdentityId&&stat==Stat.HitPoints?3:0;

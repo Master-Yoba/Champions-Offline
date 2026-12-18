@@ -120,7 +120,7 @@ internal abstract class EnemyUpgrade : CardScript
 [Card("33005")]
 internal sealed class ExploitWeakness : EnemyUpgrade
 {
-    public override int AttackDamageBonusAgainst(GameState s,string source,string target) => s.Cards[source].AttachedTo==target ? 1 : 0;
+    public override int AttackDamageBonusAgainst(GameState s,string source,string target,string attacker) => s.Cards[source].AttachedTo==target ? 1 : 0;
 }
 [Card("33006","33034")]
 internal sealed class ReduceAttack : EnemyUpgrade

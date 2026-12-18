@@ -13,7 +13,7 @@ public static class DeckRules
 {
     // The sets of every hero identity in the loaded packs.
     static HashSet<string> HeroSets(Catalog catalog) => catalog.Definitions.Values.Where(d => d.Type == "hero" && d.SetCode.Length > 0).Select(d => d.SetCode).ToHashSet();
-    public static readonly IReadOnlyList<string> Aspects = ["aggression", "justice", "leadership", "protection"];
+    public static readonly IReadOnlyList<string> Aspects = ["aggression", "justice", "leadership", "protection", "pool"];
     public const int MinimumSize = 40, MaximumSize = 50;
     // RR Unique Icon: an identity's alter-ego title counts as a subtitle on both faces.
     public static bool MatchesUnique(CardDefinition left,CardDefinition right,string? leftAlterEgo=null,string? rightAlterEgo=null)
@@ -52,6 +52,7 @@ public static class DeckRules
             if (!catalog.Definitions.TryGetValue(code, out var d)) { errors.Add($"Unknown card {code}: its pack is not supported"); continue; }
             if (d.Type is "hero" or "alter_ego") { errors.Add($"{d.Name} ({code}) is an identity card, not a deck card"); continue; }
             // A hero set's cards belong to that hero, whatever their aspect (Spider-Woman's Venom Blast).
+            if (d.Rules.Has(Keyword.Linked)) errors.Add(d.Name + " is linked and cannot be included in a deck.");
             if (d.Aspect == "hero" || HeroSets(catalog).Contains(d.SetCode) ? d.SetCode != hero.SetCode : d.Aspect != "basic" && !Aspects.Contains(d.Aspect))
             { errors.Add($"{d.Name} ({code}) cannot be included in a {hero.Name} deck"); continue; }
             if (!catalog.Supported.Contains(code)) { errors.Add($"{d.Name} ({code}) is not implemented yet"); continue; }
@@ -98,7 +99,7 @@ public static class DeckRules
         {
             var d = uniques[i];
             if (known[d.Id] > 1) errors.Add($"{d.Name} is unique; include it at most once");
-            if (MatchesUnique(d, hero, rightAlterEgo: alterEgo.Name)) errors.Add($"{d.Name} matches the identity and cannot be included");
+            if (id.HeroFaces.Any(face => MatchesUnique(d, catalog.Definitions[face], rightAlterEgo: alterEgo.Name))) errors.Add($"{d.Name} matches the identity and cannot be included");
             foreach (var other in uniques.Skip(i + 1).Where(o => MatchesUnique(d, o)))
                 errors.Add(d.Name == other.Name ? $"{d.Name} is unique; include it at most once" : $"{d.Name} and {other.Name} match (unique); include one");
         }
@@ -131,8 +132,8 @@ public static class DeckRules
     static (string, string) FourAspects(Catalog catalog, CardDefinition alterEgo, Dictionary<string, int> known, Dictionary<string, int> signature, List<string> errors)
     {
         int Of(string a) => known.Where(c => !signature.ContainsKey(c.Key) && catalog.Definitions[c.Key].Aspect == a).Sum(c => c.Value);
-        var counts = Aspects.Select(Of).ToList();
-        if (counts.Distinct().Count() != 1 || counts[0] == 0)
+        var counts = Aspects.Select(Of).Where(n => n > 0).ToList();
+        if (counts.Count != 4 || counts.Distinct().Count() != 1)
             errors.Add($"{alterEgo.Name}'s deck needs an equal number of cards from all four aspects (found {string.Join(", ", Aspects.Select(a => a + " " + Of(a)))})");
         return (AllAspects, "");
     }

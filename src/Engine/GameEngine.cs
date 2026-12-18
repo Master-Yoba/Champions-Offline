@@ -18,7 +18,9 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
     // does for Tech player cards and In a Bind for Gamora. They are asked through the registry, so their own text is never
     // blanked in the process.
     // A card's ability can also blank one card until the end of the round (Vivian: BlankedThisRound).
-    public static bool TextBlanked(GameState s, string id) => s.RoundUses.ContainsKey(BlankedThisRound + id) ||
+    public static bool TextBlanked(GameState s, string id) =>
+        s.Activation is { Attack:true } attack && (attack.DefenderId ?? attack.TargetId) == id &&
+        s.Zones[Zone.Attachments].Any(a => s.Cards[a].AttachedTo == attack.EnemyId && CardRegistry.For(s.Cards[a].DefinitionId).BlanksAttackTarget) || s.RoundUses.ContainsKey(BlankedThisRound + id) ||
         s.Cards[id].Zone == Zone.Supports && definitions.TryGetValue(s.Cards[id].DefinitionId, out var support) &&
         s.Zones[Zone.Supports].Contains(id) && s.Zones[Zone.Supports].Any(x => x != id && CardRegistry.For(s.Cards[x].DefinitionId).BlanksPrintedText(support)) ||
         (s.Zones[Zone.SideSchemes].Count > 0 || s.Zones[Zone.Attachments].Count > 0) && definitions.TryGetValue(s.Cards[id].DefinitionId, out var card) &&
@@ -81,10 +83,34 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         foreach (var card in setup.Campaign?.EncounterCards ?? []) Add(card, Zone.EncounterDeck);
         foreach (var card in Catalog.InvocationCards(identity)) Add(card, Zone.InvocationDeck);
         foreach (var card in Catalog.WeatherCards(identity)) Add(card, Zone.WeatherDeck);
+        // An aspect is chosen per seat. An off-aspect card in a deck does not select its aspect.
+        bool Uses(GameSetup seat, string aspect)
+        {
+            if (seat.DeckList is {} list)
+            {
+                var check = DeckRules.Validate(Catalog,seat.Identity,list.Aspect,list.Cards);
+                return check.Aspect == aspect || check.Aspect2 == aspect || check.Aspect == DeckRules.AllAspects &&
+                    list.Cards.Keys.Any(c => Catalog.Definitions[c].Aspect == aspect);
+            }
+            var precon = Catalog.Decks[seat.Deck];
+            return precon.Aspect == aspect || precon.Aspect2 == aspect || precon.Aspect == DeckRules.AllAspects &&
+                precon.Cards.Keys.Any(c => Catalog.Definitions[c].Aspect == aspect);
+        }
+        foreach (var rule in Catalog.AspectEncounters)
+            if (Uses(setup,rule.Aspect) || (setup.Seats ?? []).Any(seat => Uses(setup.ForSeat(seat),rule.Aspect)))
+                foreach (var (code,count) in Catalog.EncounterSetCards(rule.Set))
+                    for (int i = 0; i < count; i++) Add(code,code == rule.Entry ? Zone.EncounterDeck : Zone.SetAside);
         Shuffle(s, Zone.PlayerDeck, random); Shuffle(s, Zone.EncounterDeck, random);
         if (s.Zones[Zone.InvocationDeck].Count > 0) Shuffle(s, Zone.InvocationDeck, random);
         if (s.Zones[Zone.WeatherDeck].Count > 0) Shuffle(s, Zone.WeatherDeck, random);
         AddSeats(s, setup, Add);
+        foreach (var linked in Catalog.Definitions.Values.Where(d => d.Rules.Has(Keyword.Linked)))
+            foreach (var player in s.Players)
+                if (s.ZonesOf(s.Players.IndexOf(player))[Zone.PlayerDeck].Any(c => Definition(s,c).Name == linked.Rules.Get(Keyword.Linked)!.Detail))
+                {
+                    var card = Add(linked.Id, Zone.SetAside);
+                    s.Cards[card] = s.Cards[card] with { OwnerId = player.Id };
+                }
         // RR Appendix II, step 3: the players select a first player; setup steps "in player order" start with them,
         // and they mulligan first.
         // GameSetup.RandomFirstPlayer: chosen at random from the game's seed, after the shuffles, so a replay draws the same.
@@ -220,8 +246,12 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         foreach (var (zone, ids) in s.AllZoneLists())
             foreach (var id in ids)
                 if (s.Cards[id].Id != id || s.Cards[id].Zone != zone || !Catalog.Definitions.ContainsKey(s.Cards[id].DefinitionId) || s.Cards[id].AttachedTo is { } target && !s.Cards.ContainsKey(target)) throw new InvalidDataException("Invalid card location/definition/attachment");
+        // A player deck can contain encounter-owned cards. Becoming a facedown
+        // minion does not change the physical card's owner or discard pile.
         foreach (var c in s.Cards.Values.Where(c => c.FacedownSourceId is not null))
-            if (c.Zone != Zone.Minions || !s.Players.Any(p => p.Id == c.OwnerId) || !s.Zones[Zone.Environments].Contains(c.FacedownSourceId!) || Script(s, c.FacedownSourceId!).FacedownMinionDefinition is null) throw new InvalidDataException("Invalid facedown minion role");
+            if (c.Zone != Zone.Minions || c.OwnerId != "encounter" && !s.Players.Any(p => p.Id == c.OwnerId) ||
+                !s.Zones[Zone.Environments].Contains(c.FacedownSourceId!) || Script(s, c.FacedownSourceId!).FacedownMinionDefinition is null)
+                throw new InvalidDataException("Invalid facedown minion role");
         foreach (var c in s.Cards.Values.Where(c => c.MinionSourceId is not null))
             // A player's ally, or a scenario's ally a player controlled (The Mad Titan's Shadow campaign's Asgardian captives).
             if (c.Zone != Zone.Minions || c.OwnerId != "encounter" && !s.Players.Any(p => p.Id == c.OwnerId) || !s.Cards.TryGetValue(c.MinionSourceId!, out var role) || role.Zone != Zone.Attachments || role.AttachedTo != c.Id) throw new InvalidDataException("Invalid minion role");
@@ -256,7 +286,7 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
             else if (command.Kind is CommandKind.DiscardCard or CommandKind.ConfirmDiscard) DiscardPhase(s, command);
             else
             {
-                Require(s.Phase == Phase.Player, "Not in the player phase");
+                Require(s.Phase == Phase.Player || s.Payment is { ByEffect: true } && command.Kind is CommandKind.PlayCard or CommandKind.CancelPayment, "Not in the player phase");
                 Require(s.Decision is null && s.Window is null && s.Acknowledgment is null && s.Activation is null, "Resolve the pending decision first");
                 if (command.Kind is not (CommandKind.PlayCard or CommandKind.CancelPayment)) Require(s.Payment is null, "Finish or cancel the pending payment first");
                 switch (command.Kind)

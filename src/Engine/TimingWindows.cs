@@ -62,7 +62,7 @@ public sealed partial class GameEngine
     private bool ToughFirst(GameState s,InterruptWindow w)=>w.Kind==WindowKind.AttackDamage&&w.Amount>0&&s.Activation is {} a&&!Piercing(s,a)
         &&(GameEngine.CharacterPlayer(s,w.TargetId)>=0?GameEngine.CharacterStatus(s,w.TargetId).Tough>0:false);
     // RR Peril: while a player resolves a peril card, other players cannot play cards or trigger abilities.
-    public bool PerilActive(GameState s)=>s.Zones[Zone.Resolving].Any(id=>HasKeyword(s,id,Keyword.Peril));
+    public bool PerilActive(GameState s)=>s.Phase==Phase.Player&&s.Zones[Zone.Attachments].Any(a=>s.Cards[a].AttachedTo==s.Player.IdentityId&&Script(s,a).BlocksOtherPlayers)||s.Zones[Zone.Resolving].Any(id=>HasKeyword(s,id,Keyword.Peril));
     private int? NextSeat(GameState s,InterruptWindow w)=>PlayersOwnWindow(w.Kind)||PerilActive(s)?null:OtherPlayers(s).Where(p=>w.Passed?.Contains(p)!=true).Cast<int?>().FirstOrDefault(p=>AsSeat(s,w,p!.Value,()=>SeatOptions(s,w).Count>0));
     private static T AsSeat<T>(GameState s,InterruptWindow w,int player,Func<T> read)
     {
@@ -192,7 +192,7 @@ public sealed partial class GameEngine
         switch(w.Kind)
         {
             case WindowKind.AttackDamage:AttackDamage(s,w);break;
-            case WindowKind.CharacterDamage:DamageCharacter(s,w.TargetId,w.Amount,resolved:true);break;
+            case WindowKind.CharacterDamage:DamageCharacter(s,w.TargetId,w.Amount,resolved:true,indirect:w.Detail=="indirect");break;
             case WindowKind.CharacterDefeat:FinishCharacterDefeat(s,w.TargetId);break;
             case WindowKind.VillainScheme:
                 s.Window=new(){Id=NextId(s),Kind=WindowKind.ThreatPlacement,SourceId=w.SourceId,TargetId=w.TargetId,Amount=w.Amount};RefreshWindow(s);break;

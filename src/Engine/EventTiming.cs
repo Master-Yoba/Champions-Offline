@@ -12,12 +12,12 @@ public sealed partial class GameEngine
     // RR Labeled Ability: a status card that cancels any of the ability's labels (stunned: attack, confused: thwart) cancels
     // the entire ability except its costs. Only multi-labelled abilities need this; single labels are handled as they
     // resolve.
-    internal bool LabelCancelled(GameState s,string id)=>Labels(Definition(s,id)) is var labels&&(labels.Contains("attack")&&s.Player.Status.Stunned>0||labels.Contains("thwart")&&s.Player.Status.Confused>0);
+    internal bool LabelCancelled(GameState s,string id)=> (Script(s,id).PlayLabels(this,s,id)??Labels(Definition(s,id))) is var labels&&(labels.Contains("attack")&&s.Player.Status.Stunned>0||labels.Contains("thwart")&&s.Player.Status.Confused>0);
     // Cancels the ability if a status card does, removing each status card that cancels one of its labels.
     internal bool CancelLabelled(GameState s,string id)
     {
         if(!LabelCancelled(s,id))return false;
-        var labels=Labels(Definition(s,id));var removed=new List<string>();
+        var labels=Script(s,id).PlayLabels(this,s,id)??Labels(Definition(s,id));var removed=new List<string>();
         if(labels.Contains("attack")&&s.Player.Status.Stunned>0){s.Player.Status.Stunned--;removed.Add("stunned");}
         if(labels.Contains("thwart")&&s.Player.Status.Confused>0){s.Player.Status.Confused--;removed.Add("confused");}
         s.Cards[id].Counters[StatusReplaced]=1;
@@ -33,13 +33,16 @@ public sealed partial class GameEngine
         // Spending a resource can offer an interrupt to this event. All sources have been
         // paid, so a card drawn by one of these interrupts cannot pay for the same event.
         var offers=s.Queue.FindAll(q=>q.Kind==EffectKind.OfferTriggers && q.TargetId==id);
+        var afterSpend=s.Queue.FindAll(q=>q.Kind==EffectKind.Chosen && q.Detail=="resource-after");
+        if(afterSpend.Count>0) s.Queue.RemoveAll(q=>q.Kind==EffectKind.Chosen && q.Detail=="resource-after");
         Prepend(s,new Effect(EffectKind.ResolveEvent,id,target,Symbols:symbols,Resume:interrupt));
-        if(offers.Count==0) OpenAfterWindow(s,WindowKind.EventPlaying,id,s.Player.IdentityId);
+        if(offers.Count==0 && afterSpend.Count==0) OpenAfterWindow(s,WindowKind.EventPlaying,id,s.Player.IdentityId);
         else
         {
             s.Queue.RemoveAll(q=>q.Kind==EffectKind.OfferTriggers && q.TargetId==id);
             Prepend(s,new Effect(EffectKind.AfterWindow,id,s.Player.IdentityId,Detail:nameof(WindowKind.EventPlaying)));
             s.Queue.InsertRange(0,offers);
+            s.Queue.InsertRange(0,afterSpend);
         }
     }
     private void ResolveEvent(GameState s,Effect effect)
@@ -95,7 +98,7 @@ public sealed partial class GameEngine
 
     private void FinishEvent(GameState s,string id)
     {
-        PlaceEvent(s,id,Script(s,id).EventDestination(this,s,id));
+        PlaceEvent(s,id,s.Cards[id].Counters.Remove("event:return")?Zone.Hand:Script(s,id).EventDestination(this,s,id));
         s.Cards[id].Counters.Remove("event:damage");s.Cards[id].Counters.Remove("event:threat");
         s.Cards[id].Counters.Remove("event:pierce-first");
         s.Cards[id].Counters.Remove("event:charges");
@@ -138,7 +141,7 @@ public sealed partial class GameEngine
     // activation ("Each boost card gains [boost]").
     public int AmplifyIcons(GameState s)=>AmplifySources(s).Sum(x=>x.Count);
     public IEnumerable<(string Id,int Count)> AmplifySources(GameState s)=>s.Zones[Zone.MainScheme].Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments])
-        .Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Villain]).Concat(s.Zones[Zone.Minions]).Select(id=>(id,Script(s,id).SuppressAmplify(s,id)?0:Definition(s,id).Amplify)).Where(x=>x.Item2>0);
+        .Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Villain]).Concat(s.Zones[Zone.Minions]).Concat(PlayerIconSources(s)).Select(id=>(id,Script(s,id).SuppressAmplify(s,id)?0:Definition(s,id).Amplify)).Where(x=>x.Item2>0);
     // The boost icons on an encounter card: printed, its own bonus (Time-Travel Tactics) and cards in play (The Next
     // Evolution).
     public int BoostIcons(GameState s,string id)=>Math.Max(0,Definition(s,id).Boost+Script(s,id).BoostIconBonus(this,s,id)+ModifierSources(s).Sum(m=>Script(s,m).BoostIconModifier(this,s,m,id)));
@@ -192,9 +195,9 @@ public sealed partial class GameEngine
         var a=s.Activation!;var d=Definition(s,id);
         // Discarded instead of turned faceup (Defiance): no icons, no boost ability.
         if(s.Cards[id].Zone!=Zone.Boost)return;
-        var icons=s.Cards[id].Counters.Remove("boost:cancelled")?0:CountedBoostIcons(s,id)+AmplifyIcons(s)+a.ExtraBoostIcons;
+        var icons=s.Cards[id].Counters.Remove("boost:cancelled")||a.IgnoreBoostEffects?0:CountedBoostIcons(s,id)+AmplifyIcons(s)+a.ExtraBoostIcons;
         // A cancelled boost ability (Target Acquired) keeps the card's icons.
-        a.Amount+=icons;if(!s.Cards[id].Counters.Remove("boost:ability-cancelled"))ResolveBoostAbility(s,id,a);
+        a.Amount+=icons;if(!s.Cards[id].Counters.Remove("boost:ability-cancelled")&&!a.IgnoreBoostEffects)ResolveBoostAbility(s,id,a);
         if(s.Phase!=Phase.GameOver&&s.Cards[id].Zone==Zone.Boost&&s.Cards.ContainsKey(a.EnemyId))Script(s,a.EnemyId).AfterBoostResolved(this,s,a.EnemyId,id,a);
         Emit(s,"Boost",$"{d.Name}: {icons} boost icon(s)"+(d.BoostStar?" and a boost ability.":"."),id);
     }

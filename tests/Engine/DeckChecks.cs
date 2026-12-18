@@ -258,7 +258,7 @@ static class DeckChecks
                 if (c.Identities[deck.Identity].AspectCount == 4)
                 {
                     bool New(CardDefinition d) => c.Supported.Contains(d.Id) && !d.Unique && !cards.Keys.Any(code => c.Definitions[code].Name == d.Name);
-                    foreach (var aspect in DeckRules.Aspects) foreach (var d in c.Definitions.Values.Where(d => d.Aspect == aspect && New(d)).OrderBy(d => d.Id, StringComparer.Ordinal).Take(2).ToList()) cards[d.Id] = 1;
+                    foreach (var aspect in DeckRules.Aspects.Where(a => deck.Cards.Keys.Any(code => c.Definitions[code].Aspect == a))) foreach (var d in c.Definitions.Values.Where(d => d.Aspect == aspect && New(d)).OrderBy(d => d.Id, StringComparer.Ordinal).Take(2).ToList()) cards[d.Id] = 1;
                     foreach (var d in c.Definitions.Values.Where(d => d.Aspect == "basic" && New(d)).OrderBy(d => d.Id, StringComparer.Ordinal).Take(DeckRules.MaximumSize - Size()).ToList()) cards[d.Id] = 1;
                 }
                 else

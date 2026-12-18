@@ -165,7 +165,7 @@ public sealed partial class GameEngine
                 Emit(s,"Attach",Definition(s,e.SourceId).Name+" attached to "+TargetName(s,e.TargetId!)+".",e.SourceId);break;
             case EffectKind.RoundEnd:EndRound(s);break;
             // Damage to the identity or an ally; nothing if that ally has left play meanwhile (retaliate).
-            case EffectKind.DamageFriendly:if(e.TargetId==s.Player.IdentityId||s.Zones[Zone.Allies].Contains(e.TargetId!))DamageCharacter(s,e.TargetId!,e.Amount);break;
+            case EffectKind.DamageFriendly:if(e.TargetId==s.Player.IdentityId||s.Zones[Zone.Allies].Contains(e.TargetId!))DamageCharacter(s,e.TargetId!,e.Amount,indirect:e.Detail=="indirect");break;
             case EffectKind.ShuffleNemesis:
                 ShuffleNemesis(s);break;
             case EffectKind.AssignDamage:
@@ -190,7 +190,7 @@ public sealed partial class GameEngine
     public IEnumerable<(string Id,int Count)> HazardSources(GameState s)=>
         s.Zones[Zone.MainScheme].Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments]).Concat(s.Zones[Zone.Attachments])
         // Hazard on player cards (Venom, Symbiote Suit) also deals one extra card in total.
-        .Concat(s.Players.SelectMany((_,p)=>s.ZonesOf(p)[Zone.Allies].Concat(s.ZonesOf(p)[Zone.Upgrades])))
+        .Concat(PlayerIconSources(s))
         .Select(id=>(id,Definition(s,id).Hazard))
         // A scheme can grant several icons, e.g. one for each enemy.
         .Concat(s.Zones[Zone.SideSchemes].Select(id=>(id,Script(s,id).HazardIconsGranted(this,s,id)))).Where(x=>x.Item2>0);

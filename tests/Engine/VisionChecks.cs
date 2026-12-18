@@ -257,6 +257,19 @@ static class VisionChecks
             s=k.Settle(k.Choose(Fresh(s),rocket));
             Check(s.Zones[Zone.Allies].Contains(joc)&&s.ZonesOf(other)[Zone.Allies].Contains(rocket),"Jocasta in Vision's play area; Rocket in Star-Lord's");
         });
+        Test("Encounter-owned card on top of a player deck keeps its owner as a Drone", () =>
+        {
+            var s=Start();
+            var card=k.Top(s,Zone.PlayerDeck,"01106");
+            var environment=k.Find(s,"26031");
+            var scheme=k.Top(s,Zone.EncounterDeck,"26030");
+            s=Settle(Run(s,new Effect(EffectKind.RevealCard,scheme)));
+            s=e.Restore(e.Checkpoint(s));
+            Check(s.Cards[card].FacedownSourceId==environment && s.Cards[card].OwnerId=="encounter","Drone role and owner");
+            Flip(s);
+            s=Settle(Apply(s,new(CommandKind.Attack,s.Player.Id,TargetId:card)));
+            Check(s.Cards[card].Zone==Zone.EncounterDiscard && s.Cards[card].FacedownSourceId==null,"Original discard pile");
+        });
         Test("his nemesis set: Ultron makes a Drone from your deck as he attacks; Ultron Unleashed brings Ultron Drones; Relentless Android; a defeated Drone goes to its owner's discard pile",()=>
         {
             var s=Start();var deck=s.Zones[Zone.PlayerDeck].Count;var ul=k.Top(s,Zone.EncounterDeck,"26030");var drones=k.Find(s,"26031");

@@ -28,6 +28,7 @@ internal abstract class CardScript
     // Cards held beneath this card (`Zone.Captured`) are faceup (Hawkeye's Quiver, Marked for Death).
     public virtual bool HoldsFaceUp => false;
     // This card's thwart ignores crisis icons (Cable Arrow): the main scheme stays a target.
+    public virtual bool BypassSchemeProtection(GameState s, string id) => false;
     public virtual bool IgnoresCrisis => false;
     // This card's thwart ignores the patrol keyword (Just Passing Through).
     public virtual bool IgnoresPatrol => false;
@@ -70,6 +71,7 @@ internal abstract class CardScript
     public virtual bool SpentForAnyPlayer(GameEngine e, GameState s, string id) => false;
     // "When a player card would be placed into a discard pile from play, exhaust [this card] → shuffle that card into its
     // owner's deck instead" (Pinpoint): pays its cost and returns true to replace the discard of `card`.
+    public virtual bool ShuffleAttachedMinionOnDiscard => false;
     public virtual bool ReplacesMinionDeparture(GameEngine e,GameState s,string source,string minion)=>false;
     public virtual bool RespondsFromDiscard => false;
     public virtual int DiscardedResourceCount(GameEngine e, GameState s, Resource resource) => resource.Amount;
@@ -124,6 +126,7 @@ internal abstract class CardScript
     // A side scheme in play stopping card effects from readying a character (Unnatural Storm: heroes and allies).
     public virtual bool BlocksReadyByEffects(GameState s, string target) => false;
     // While this side scheme is in play: the printed text box of the given card counts as blank (GameEngine.TextBlanked).
+    public virtual bool BlanksAttackTarget => false;
     public virtual bool BlanksAttachedIdentity => false;
     public virtual bool BlanksPrintedText(CardDefinition card) => false;
     public virtual int ExtraWhenRevealed => 0;
@@ -172,10 +175,11 @@ internal abstract class CardScript
     // A card in play increasing any amount of damage an enemy takes ("Increase all damage Venom takes by 1": the Ringing Bell
     // Tower), never an amount of 0.
     public virtual bool TakesFirstTurn => false;
-    public virtual int AttackDamageBonusAgainst(GameState s, string source, string target) => 0;
+    public virtual int AttackDamageBonusAgainst(GameState s, string source, string target, string attacker) => 0;
     public virtual int AllySideSchemeBonus(GameEngine e, GameState s, string source, string ally) => 0;
     public virtual bool CanControl(GameEngine e, GameState s, string id) => true;
     public virtual int AllyAttackConsequenceReduction(GameState s, string source, string target) => 0;
+    public virtual bool RangedAttack(GameState s,string id) => false;
     public virtual bool GrantsOverkillAgainst(GameState s, string source, string target) => false;
     public virtual int EnemyDamageIncrease(GameEngine e, GameState s, string id, string target) => 0;
     public virtual int DamageIncreaseFromCard(GameEngine e, GameState s, string id, string target, string source) => 0;
@@ -444,6 +448,11 @@ internal abstract class CardScript
     public virtual bool HasPaidRequirement => false;
     public virtual bool PaidRequirementMet(GameEngine e, GameState s, string id) => true;
     // "Reduce all consequential damage [this ally] takes by N" (its own script).
+    public virtual bool ReplaceIdentityDefeat(GameEngine e, GameState s, string source, string identity) => false;
+    public virtual bool TriggersFromHandAtTurnEnd => false;
+    public virtual bool BlocksOtherPlayers => false;
+    public virtual bool BeforePayment(GameEngine e, GameState s, string id) => false;
+    public virtual int PossibleDiscount(GameState s, string id) => 0;
     public virtual bool ReplaceConsequentialDefeat(GameEngine e, GameState s, string id) => false;
     public virtual int ConsequentialDamageReduction(GameEngine e, GameState s, string id) => 0;
     // A card in play preventing consequential damage an ally (`ally`) would take, paying for it itself (Field Agent): the
@@ -506,6 +515,7 @@ internal abstract class CardScript
     public virtual int ExtraAttackConsequence(GameState s,string id,string enemy)=>0;
     public virtual int AllyPowerBonus(GameEngine e, GameState s, string id, bool attack) => 0;
     // This enemy's attacks deal indirect damage (Starshark).
+    public virtual void AfterIndirectDamage(GameEngine e, GameState s, string id, string target) { }
     public virtual bool AttackDealsIndirect(GameEngine e, GameState s, string id) => false;
     // Excess damage your hero's attack deals is increased by this much (Follow Through).
     public virtual int ExcessDamageBonus(GameEngine e, GameState s, string id) => 0;

@@ -267,7 +267,7 @@ internal sealed class AgileFlight : CardScript
     }
 }
 // Play only if your identity has the Aerial trait. Hero Action: ready your hero and remove 2 threat from the main scheme.
-[Card("17030")]
+[Card("17030", "42015")]
 internal sealed class EverVigilant : CardScript
 {
     public override bool CanPlayExtra(GameEngine e, GameState s, string id) => e.HasTrait(s, s.Player.IdentityId, "Aerial");

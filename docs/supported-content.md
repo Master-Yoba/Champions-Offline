@@ -7,7 +7,7 @@ The playable setups are exactly those in [`content/supported.json`](../content/s
 Every hero deck can play every scenario in Standard or Expert, with Standard II or Expert II instead of Standard I or Expert I
 where the scenario uses them. Most scenarios take any one of the 77 modular sets that are not their own,
 Crossbones any three, Red Skull, Ebony Maw, Thanos, Hela, Loki, Sabretooth, Morlock Siege, On the Run and Stryfe any two, The Hood any seven, and The Wrecking Crew and The Sinister Six none:
-8,858,250 listed setups with 45 decks, and 590,297,712,300 with The Hood's seven-set choices and the alternative difficulty
+9,645,650 listed setups with 49 decks, and 642,768,620,060 with The Hood's seven-set choices and the alternative difficulty
 sets, which the host checks by rule instead of listing:
 
 | Hero | Deck |
@@ -57,6 +57,10 @@ sets, which the host checks by rule instead of listing:
 | Rogue | Protection starter, 41 cards (`rogue-protection`, deck ID 49725) |
 | Cable | Leadership starter, 40 cards (`cable-leadership`, deck ID 31301) |
 | Domino | Justice starter, 40 cards (`domino-justice`, deck ID 31303) |
+| Psylocke | Justice starter, 40 cards plus two Psi-Knives (`psylocke-justice`, local ID 904101) |
+| Angel | Protection starter, 40 cards (`angel-protection`, local ID 904201) |
+| X-23 | Aggression starter, 40 cards plus X-23’s Claws (`x23-aggression`, local ID 904301) |
+| Deadpool | ’Pool starter, 40 cards (`deadpool-pool`, local ID 904401) |
 
 | Scenario | Villain stages | Main scheme | Difficulty | Modular sets |
 | --- | --- | --- | --- | --- |
@@ -174,6 +178,14 @@ pasting that MarvelCDB link picks the same deck. The published She-Hulk and Capt
 "precon" lists are different decks, so those starters keep local IDs (900019, 900010).
 Earlier local IDs remain accepted.
 
+The fifth aspect, ’Pool, is available to other heroes as well as Deadpool.
+Spider-Woman can choose it as one of two aspects. Adam Warlock can replace
+one of his four aspects with it and must keep equal counts and singleton limits.
+Selecting ’Pool adds one Crisis of Infinite Deadpools to the encounter deck
+regardless of how many players choose it. Deadpool in another aspect and
+off-aspect cards alone do not add it. The Dreadpool set enters through
+that card and is unavailable for manual selection.
+
 Deck lists are in [`content/decks.json`](../content/decks.json). `npm run verify` checks every supported deck against the Rules Reference deck-building rules and every supported card for pinned art. The MVP card inventory is frozen history in [`content/mvp-manifest.json`](../content/mvp-manifest.json) (with its observation register `content/coverage.csv`).
 
 ## Gameplay supported
@@ -187,7 +199,7 @@ Clash of the Titans) is decided by the player acting, at the same screen (decisi
 
 ## Not supported yet
 
-Other heroes and scenarios beyond MC40, modular sets beyond the 77 supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Standard III and Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the seven supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania and NeXt Evolution), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
+Other heroes and scenarios beyond MC44, modular sets beyond the 77 supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Standard III and Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the seven supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania and NeXt Evolution), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
 
 ## Known differences from the live game
 
@@ -776,7 +788,7 @@ Audacity, Determination, Innovation, Preservation, Quasar, Major Victory, Charli
 ## Adam Warlock (C10.7)
 
 The Mad Titan's Shadow's second hero, with his printed starter. **Avatar of Life**: his deck holds the same number of
-cards from each of the four aspects (zero each is legal) and at most one copy of any card that is not his; the deck's
+cards from each of four chosen aspects and at most one copy of any card that is not his; the deck's
 aspect is "all". **Battle Mage** (once per phase) discards a card from hand and resolves its aspect: 2 damage, 2 threat
 removed, 1 damage healed from an ally, or +1 THW, ATK and DEF this round; any discard counts as resolving it (Warlock's
 Cape readies him, Mystic Senses draws). His alter-ego discards a card to remove a status card. Karmic Blast and Cosmic

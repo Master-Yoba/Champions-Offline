@@ -7,9 +7,8 @@ namespace MarvelChampions.Local.Engine.Content.AdamWarlock;
 // precon only. Battle Mage discards a card by its aspect; Warlock's Cape and Mystic Senses answer it (EventKind.AbilityResolved).
 internal static class Warlock
 {
-    public static readonly string[] Aspects = ["aggression", "justice", "leadership", "protection"];
     // The different aspects among these cards (Karmic Blast, Cosmic Awareness, Regeneration Cycle).
-    public static int DifferentAspects(GameEngine e, GameState s, IEnumerable<string> cards) => cards.Select(c => e.Definition(s, c).Aspect).Where(Aspects.Contains).Distinct().Count();
+    public static int DifferentAspects(GameEngine e, GameState s, IEnumerable<string> cards) => cards.Select(c => e.Definition(s, c).Aspect).Where(DeckRules.Aspects.Contains).Distinct().Count();
     public static void Resolved(GameEngine e, GameState s, string identity) =>
         e.QueueTriggers(s, e.CollectTriggers(s, new GameEvent(EventKind.AbilityResolved, identity)), prepend: true);
     // "Discard up to 4 cards" as a cost: at least 1 (RR Costs). The deck is never empty here; an emptied deck resets.

@@ -16,11 +16,19 @@ public sealed partial class GameEngine
     }
     // An acceleration token on one of two main schemes (an expert campaign's heal in Tower Defense) adds to that one only.
     public const string SchemeAcceleration="internal:acceleration";
+    internal static IEnumerable<string> PlayerIconSources(GameState s) =>
+        AreaPlayers(s).SelectMany(p =>
+        {
+            var zones = s.ZonesOf(s.Players.IndexOf(p));
+            return zones[Zone.Allies].Concat(zones[Zone.Upgrades]).Concat(zones[Zone.Supports]);
+        }).Where(c => !TextBlanked(s,c));
+    public IEnumerable<string> CrisisSources(GameState s) => s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments])
+        .Concat(PlayerIconSources(s)).Where(c => Definition(s,c).Crisis > 0);
     public int Acceleration(GameState s)=>s.Counters.GetValueOrDefault("acceleration")+AccelerationSources(s).Sum(x=>x.Count);
     public IEnumerable<(string Id,int Count)> AccelerationSources(GameState s)=>
-        s.Zones[Zone.SideSchemes].Concat(AreaPlayers(s).SelectMany(p => s.ZonesOf(s.Players.IndexOf(p))[Zone.Supports])
-            .Where(id => Definition(s,id).Type == "obligation")).Select(id=>(id,Definition(s,id).Acceleration))
+        s.Zones[Zone.SideSchemes].Concat(PlayerIconSources(s)).Select(id=>(id,Definition(s,id).Acceleration))
         .Concat(s.Zones[Zone.Environments].Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Minions])
+            .Concat(AreaPlayers(s).Select(p => p.IdentityId))
             .Select(id=>(id,Script(s,id).AccelerationIcons(this,s,id)))).Where(x=>x.Item2>0);
     internal void Prepend(GameState s,params Effect[] effects)=>s.Queue.InsertRange(0,effects);
     internal void Notify(GameState s,string kind,string message,params string[] cards)
@@ -132,7 +140,7 @@ public sealed partial class GameEngine
         {Prepend(s,new Effect(EffectKind.RestoreActivation,suspended.EnemyId,Suspended:suspended));s.Activation=null;}
         // "attack-noboost": an attack dealt no boost cards at all (Hydra Jet-Trooper's boost).
         // "attack-overkill": a card makes the enemy attack, and that attack gains overkill (Total Annihilation, Calvin Zabo).
-        var attack=e.Detail is "attack" or "stampede" or "quickstrike" or "attack-noboost" or "attack-overkill"||(e.Detail=="normal"&&s.Player.Form==Form.Hero);
+        var attack=e.Detail is "attack" or "stampede" or "quickstrike" or "attack-noboost" or "attack-self" or "attack-overkill"||(e.Detail=="normal"&&s.Player.Form==Form.Hero);
         if (attack && Script(s,e.SourceId).SchemesInsteadOfAttacking(s,e.SourceId)) attack = false;
         var status=EnemyStatus(s,e.SourceId);
         if(attack&&status.Stunned>0){status.Stunned--;Emit(s,"Status","Stunned replaced the attack.",e.SourceId);if(IsVillain(s,e.SourceId))Notify(s,"ActivationPrevented",TargetName(s,e.SourceId)+" is stunned. Attack skipped.");return;}
@@ -162,7 +170,7 @@ public sealed partial class GameEngine
         var triggers=CollectTriggers(s,new(attack?EventKind.AttackInitiated:EventKind.SchemeInitiated,e.SourceId));
         if(ResolveReplacement(triggers)){if(IsVillain(s,e.SourceId))Notify(s,"ActivationPrevented",TargetName(s,e.SourceId)+"'s attack was prevented.");return;}
         var villain=IsVillain(s,e.SourceId);
-        var a=new Activation{Id=NextId(s),EnemyId=e.SourceId,EncounterCardId=e.TargetId,Attack=attack,TargetId=s.Player.IdentityId,
+        var a=new Activation{Id=NextId(s),EnemyId=e.SourceId,EncounterCardId=e.TargetId,Attack=attack,OnlyTargetDefends=e.Detail=="attack-self",TargetId=s.Player.IdentityId,
             Amount=Value(s,e.SourceId,attack?Stat.Attack:Stat.Scheme)+e.Amount,SkipBaseBoost=e.Optional||e.Detail=="attack-noboost",NoBoostCards=e.Detail=="attack-noboost",StunDamaged=e.Detail=="stampede"};
         if(atAlly){a.TargetId=e.Cards![0];a.AttackedAllyId=a.TargetId;a.AtAlly=true;}
         if(attack)a.Amount=Math.Max(0,a.Amount-s.LastingEffects.Where(l=>l.Kind==LastingKind.Ability && l.CardType=="attack-reduction" && l.TargetId==s.Player.IdentityId && (villain || EngagedPlayer(s,e.SourceId)==s.Player)).Sum(l=>l.Amount));
@@ -195,9 +203,10 @@ public sealed partial class GameEngine
         var ids=own.Concat(others.SelectMany(o=>o.Allies)).ToList();
         // "Must defend with an ally they control, if able" (Melter, Ramming Speed): the attacked player's own allies; with
         // none, any defender as usual (Q3.4 a).
-        if(own.Count>0&&s.Activation is {} attack&&(Script(s,attack.EnemyId).MustDefendWithAlly(attack)||s.Zones[Zone.Attachments].Any(c=>s.Cards[c].AttachedTo==attack.EnemyId&&Script(s,c).MustDefendWithAlly(attack))))return own;
+        if(own.Count>0&&s.Activation is {OnlyTargetDefends:false} attack&&(Script(s,attack.EnemyId).MustDefendWithAlly(attack)||s.Zones[Zone.Attachments].Any(c=>s.Cards[c].AttachedTo==attack.EnemyId&&Script(s,c).MustDefendWithAlly(attack))))return own;
         if(s.Player.Form==Form.Hero&&s.Cards[s.Player.IdentityId].Ready&&!IdentityCannotDefend(s)){if(IsVillain(s,s.Activation?.EnemyId)||s.Activation?.EncounterCardId is not null)ids.Insert(0,s.Player.IdentityId);else ids.Add(s.Player.IdentityId);}
         ids.AddRange(others.Select(o=>o.Hero).OfType<string>());
+        if(s.Activation is {OnlyTargetDefends:true})ids.RemoveAll(c=>c!=s.Player.IdentityId);
         ids.Add("none");return ids;
     }
     // The player controlling a card (its controller, else its owner: Make the Call, the campaign's Cosmo and Odin), when it
@@ -252,8 +261,8 @@ public sealed partial class GameEngine
             // effects first and resolve the remaining boosts one at a time from this index.
             if(Script(s,id).BoostRevealsCard)
             { s.Queue.Insert(s.Queue.Count-queuedBefore,new Effect(EffectKind.BoostCard,a.EnemyId,Amount:i)); return; }
-            var d=Definition(s,id);var icons=CountedBoostIcons(s,id)+AmplifyIcons(s)+a.ExtraBoostIcons;a.Amount+=icons;
-            ResolveBoostAbility(s,id,a);
+            var d=Definition(s,id);var icons=a.IgnoreBoostEffects?0:CountedBoostIcons(s,id)+AmplifyIcons(s)+a.ExtraBoostIcons;a.Amount+=icons;
+            if(!a.IgnoreBoostEffects)ResolveBoostAbility(s,id,a);
             if(s.Phase==Phase.GameOver)return;
             if(s.Cards[id].Zone==Zone.Boost&&s.Cards.ContainsKey(a.EnemyId))Script(s,a.EnemyId).AfterBoostResolved(this,s,a.EnemyId,id,a);
             Emit(s,"Boost",$"{d.Name}: {icons} boost icon(s)"+(d.BoostStar?" and a boost ability.":"."),id);
@@ -310,7 +319,7 @@ public sealed partial class GameEngine
         if(!a.Attack)
         {
             if(a.EncounterCardId is {} cause)Script(s,cause).AfterActivation(this,s,cause,a,asBoost:false);
-            foreach(var id in a.BoostIds)Script(s,id).AfterActivation(this,s,id,a,asBoost:true);
+            if(!a.IgnoreBoostEffects)foreach(var id in a.BoostIds)Script(s,id).AfterActivation(this,s,id,a,asBoost:true);
             QueueTriggers(s,CollectTriggers(s,new(EventKind.EnemySchemed,a.EnemyId,s.MainScheme.CardId,a.ThreatPlaced)),prepend:true);
         }
         if(a.Attack&&a.StunDealt)
@@ -321,7 +330,7 @@ public sealed partial class GameEngine
             // "If this attack deals damage" on the treachery that caused it (Klaw's Vengeance) and on
             // boost abilities (Sonic Boom), then abilities of cards in play (Sonic Converter, Tiger Shark).
             if(a.EncounterCardId is {} cause)Script(s,cause).AfterActivation(this,s,cause,a,asBoost:false);
-            foreach(var id in a.BoostIds)Script(s,id).AfterActivation(this,s,id,a,asBoost:true);
+            if(!a.IgnoreBoostEffects)foreach(var id in a.BoostIds)Script(s,id).AfterActivation(this,s,id,a,asBoost:true);
             // Each prepend runs before the previous one. Resolution order: Retaliate, forced
             // responses to the attack (Ultron I), then optional hero-defense responses (Counter-Punch).
             if(a.ReadyIfUndamaged&&!a.Damaged.Contains(s.Player.IdentityId)&&!s.Cards[s.Player.IdentityId].Ready)
@@ -337,7 +346,7 @@ public sealed partial class GameEngine
             {
                 // Detail "undamaged": the attack dealt the hero no damage (tough counts; Unflappable ruling).
                 Prepend(s,new Effect(EffectKind.AfterWindow,a.EnemyId,s.Player.IdentityId,Detail:nameof(WindowKind.HeroDefended)+(a.Damaged.Contains(s.Player.IdentityId)?"":"|undamaged")));
-                QueueTriggers(s,CollectTriggers(s,new(EventKind.HeroDefended,a.EnemyId,s.Player.IdentityId)),prepend:true);
+                QueueTriggers(s,CollectTriggers(s,new(EventKind.HeroDefended,a.EnemyId,s.Player.IdentityId,a.Damaged.Contains(s.Player.IdentityId)?1:0)),prepend:true);
             }
             if(s.Player.Form==Form.Hero)
                 // The characters the attack damaged (Shake it Off) as the window's detail.
@@ -347,11 +356,11 @@ public sealed partial class GameEngine
             Count(s,a.DefenderId is null?"attacksUndefended":"attacksDefended");
             // The result screen's Stats tab credits each defence to the player whose character defended (I9).
             if(a.DefenderId is {} defender&&s.Cards.TryGetValue(defender,out var defending))Count(s,"attacksDefended:"+defending.OwnerId);
-            QueueTriggers(s,CollectTriggers(s,new(EventKind.EnemyAttacked,a.EnemyId,a.Damaged.FirstOrDefault()??a.TargetId,a.DamageDealt,Undefended:a.DefenderId is null,Dealt:a.AmountDealt)),prepend:true);
+            QueueTriggers(s,CollectTriggers(s,new(EventKind.EnemyAttacked,a.EnemyId,a.Damaged.FirstOrDefault()??a.TargetId,a.DamageDealt,Undefended:a.DefenderId is null,Dealt:a.AmountDealt,Defender:a.DefenderId)),prepend:true);
             // Retaliate belongs to the character actually attacked, even on an undefended attack.
             var target=a.TargetId;var alive=target==s.Player.IdentityId?s.Player.Health>0:s.Zones[Zone.Allies].Contains(target);
             // A ranged attack ignores retaliate (RR Ranged).
-            if(alive && !Ranged(s,a) && EnemyTargets(s).Contains(a.EnemyId) && KeywordValue(s,target,Keyword.Retaliate) is var retaliate && retaliate>0)
+            if(alive && !Ranged(s,a) && EnemyTargets(s).Contains(a.EnemyId) && (KeywordValue(s,target,Keyword.Retaliate)+(target==s.Player.IdentityId?a.RetaliateBonus:0)) is var retaliate && retaliate>0)
                 Prepend(s,new Effect(EffectKind.Damage,target,a.EnemyId,retaliate,Detail:"damage"));
         }
         // Delayed effects of this activation (Hydra Jet-Trooper's boost) run before its retaliate and
@@ -378,6 +387,7 @@ public sealed partial class GameEngine
         // attacked player in step four; only the defender (or the identity, undefended) counts as attacked (RR Indirect
         // Damage; FFG ruling 193).
         if(a is not null&&w.Amount>0&&w.TargetId==a.TargetId&&(Script(s,a.EnemyId).AttackDealsIndirect(this,s,a.EnemyId)
+            ||s.Zones[Zone.SideSchemes].Any(c=>Script(s,c).AttackDealsIndirect(this,s,c))
             ||s.Zones[Zone.Attachments].Any(c=>s.Cards[c].AttachedTo==a.EnemyId&&Script(s,c).AttackDealsIndirect(this,s,c))))
         {a.DamageDealt+=w.Amount;a.Indirect=true;Prepend(s,new Effect(EffectKind.IndirectDamage,a.EnemyId,Amount:w.Amount));return;}
         // An attack divided as evenly as possible among the attacked player's characters (Bombshell): the identity first, then
@@ -419,7 +429,7 @@ public sealed partial class GameEngine
         if (a is {Overkill:true} && w.TargetId != s.Player.IdentityId && tough == 0 && w.Amount > 0)
             health -= ModifierSources(s).Sum(m => Script(s,m).FriendlyDamageIncrease(this,s,m,w.TargetId));
         var overflow=a is {Overkill:true}&&w.TargetId!=s.Player.IdentityId&&tough==0?Math.Max(0,w.Amount-health):0;
-        DamageCharacter(s,w.TargetId,w.Amount,resolved:true);
+        DamageCharacter(s,w.TargetId,w.Amount,resolved:true,attackDamage:true);
         if(s.Phase==Phase.GameOver)return;
         if(a is not null&&tough==0&&w.Amount>health)
             foreach(var attached in s.Zones[Zone.Attachments].Where(c=>s.Cards[c].AttachedTo==a.EnemyId).ToArray())Script(s,attached).ExcessDamage(this,s,attached,a,w.Amount-health);

@@ -122,7 +122,7 @@ for entry in supported['identities']:
             # A two-aspect deck (Spider-Woman) names its second aspect as aspect2.
             # Adam Warlock (aspectCount 4, deck aspect "all") takes cards of every aspect.
             all_aspects = identity.get('aspectCount') == 4
-            require(code in signature or faction in (deck['aspect'], deck.get('aspect2'), 'basic') or all_aspects and faction in ('aggression', 'justice', 'leadership', 'protection') or off_aspect(card), f'{code} is neither {deck["aspect"]}, basic nor an identity card: {deck_id}')
+            require(code in signature or faction in (deck['aspect'], deck.get('aspect2'), 'basic') or all_aspects and faction in ('aggression', 'justice', 'leadership', 'protection', 'pool') or off_aspect(card), f'{code} is neither {deck["aspect"]}, basic nor an identity card: {deck_id}')
             # Required identity quantities override the general title limit (Wakanda Forever: five).
             if code in signature: continue
             if card.get('is_unique'):
@@ -134,8 +134,9 @@ for entry in supported['identities']:
             require(quantity <= (1 if card.get('is_unique') or all_aspects else 3) and quantity <= card.get('deck_limit', 3), 'Too many copies of ' + code)
         require(all(n <= 3 for n in by_title.values()), 'More than 3 copies of a title: ' + deck_id)
         if identity.get('aspectCount') == 4:
-            per = [sum(q for c, q in cards.items() if c not in signature and pool[c].get('faction_code') == a) for a in ('aggression', 'justice', 'leadership', 'protection')]
-            require(len(set(per)) == 1 and per[0] > 0, f'Unequal aspects {per}: {deck_id}')
+            per = [sum(q for c, q in cards.items() if c not in signature and pool[c].get('faction_code') == a) for a in ('aggression', 'justice', 'leadership', 'protection', 'pool')]
+            per = [n for n in per if n]
+            require(len(per) == 4 and len(set(per)) == 1, f'Unequal aspects {per}: {deck_id}')
         reachable |= set(cards)
 # A scenario lists its module combinations or takes any moduleCount distinct sets from the
 # modular pool except its own (its set-aside sets included) and its excludedModules; its default combination first, then
@@ -191,9 +192,11 @@ for entry in supported['scenarios']:
 hero_sets = {pool[identities[e['identity']]['heroFace']]['set_code'] for e in supported['identities']}
 # A hero set's cards belong to that hero whatever their aspect (Spider-Woman's Venom Blast), as in DeckRules.
 all_hero_sets = {card.get('set_code') for card in pool.values() if card['type_code'] == 'hero'}
+for rule in supported.get('aspectEncounters', []):
+    reachable |= {c for c, card in pool.items() if card.get('set_code') == rule['set']}
 reachable |= {c for c, card in pool.items() if card['type_code'] not in ('hero', 'alter_ego') and card.get('pack_code') not in encounter_only
-              and (card.get('faction_code') in ('aggression', 'justice', 'leadership', 'protection', 'basic') and card.get('set_code') not in all_hero_sets - hero_sets
-                   or card.get('faction_code') in ('hero', 'aggression', 'justice', 'leadership', 'protection') and card.get('set_code') in hero_sets)}
+              and (card.get('faction_code') in ('aggression', 'justice', 'leadership', 'protection', 'pool', 'basic') and card.get('set_code') not in all_hero_sets - hero_sets
+                   or card.get('faction_code') in ('hero', 'aggression', 'justice', 'leadership', 'protection', 'pool') and card.get('set_code') in hero_sets)}
 # Campaign mode (G2): the campaign-only cards of a pack with a campaign.
 campaigns_path = ROOT / 'content/campaigns.json'
 campaign_packs = {c['pack'] for c in json.loads(campaigns_path.read_text())['campaigns']} if campaigns_path.exists() else set()
