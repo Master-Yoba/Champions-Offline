@@ -10,7 +10,7 @@ public sealed partial class GameEngine
         var ids=s.Zones[Zone.Minions].ToList();
         // RR Guard: while a Guard minion is engaged with you, you cannot attack any villain; another player's Guard minion
         // does not stop you (Q3.3 E16).
-        if(!attack || ignoreGuard || !byAlly&&IdentityIgnores(s,"guard") || !ids.Any(id=>HasKeyword(s,id,Keyword.Guard)&&EngagedPlayer(s,id)==s.Player)) ids.InsertRange(0,VillainsInPlay(s).Where(v=>v.Health>0).OrderBy(v=>v.Order).Select(v=>v.CardId));
+        if(!attack || ignoreGuard || !byAlly&&IdentityIgnores(s,"guard") || !ids.Any(id=>HasKeyword(s,id,Keyword.Guard)&&EngagedPlayer(s,id)==s.Player)) ids.InsertRange(0,VillainsInPlay(s).Where(v=>v.Health>0||Script(s,v.CardId).CountsAsHavingHitPoints(s,v.CardId)).OrderBy(v=>v.Order).Select(v=>v.CardId));
         if(attack)ids.RemoveAll(target=>ModifierSources(s).Any(source=>Script(s,source).PreventsAttack(this,s,source,target)||!byAlly&&Script(s,source).PreventsIdentityAttack(this,s,source,target)));
         return ids;
     }
@@ -95,7 +95,8 @@ public sealed partial class GameEngine
     internal IEnumerable<string> AllyUpgradeTargets(GameState s,string upgrade) =>
         FriendlyCharacters(s).Where(a=>s.Cards[a].Zone==Zone.Allies &&
             !AreaPlayers(s).SelectMany(p=>s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades])
-                .Any(u=>s.Cards[u].AttachedTo==a && Definition(s,u).Name==Definition(s,upgrade).Name));
+                .Any(u=>s.Cards[u].AttachedTo==a && Definition(s,u).Name==Definition(s,upgrade).Name))
+        .Concat(s.Mission is {Finished:false} m ? m.Allies(s).Where(a=>!m.Upgrades(s,a).Any(u=>Definition(s,u).Name==Definition(s,upgrade).Name)) : []);
 
     public List<string> PlayTargets(GameState s,string id)=>Script(s,id).PlayTargets(this,s,id).Where(t=>Definition(s,id).Type!="upgrade"||!s.Cards.ContainsKey(t)||!Script(s,t).RefusesPlayerAttachments(this,s,t)).ToList();
     // Cards whose actions the player acting now may use: their identity and play area, minions, and the encounter cards
@@ -111,7 +112,8 @@ public sealed partial class GameEngine
     // discard step.
     internal int HandCount(GameState s)=>s.Zones[Zone.Hand].Count(id=>Script(s,id).CountsTowardHandSize);
     internal int CountedAllies(GameState s)=>s.Zones[Zone.Allies].Count(a=>!Script(s,a).IgnoresAllyLimit);
-    internal bool PlayPrevented(GameState s,string id)=>ModifierSources(s).Any(source=>Script(s,source).PreventsPlaying(this,s,source,id))||!TeamUpInPlay(s,id)||LabelPrevented(s,id);
+    private bool EntryPrevented(GameState s,string id)=>CampaignGame.For(s.Setup.Campaign?.CampaignId)?.PreventsEntry(this,s,id)==true;
+    internal bool PlayPrevented(GameState s,string id)=>EntryPrevented(s,id)||ModifierSources(s).Any(source=>Script(s,source).PreventsPlaying(this,s,source,id))||!TeamUpInPlay(s,id)||LabelPrevented(s,id);
     // An (attack) ability while your identity cannot attack; a (defense) ability during an attack while it cannot defend.
     // The same for an (attack) or (defense) ability of your upgrade or support (Pulse Grenade, Counterattack, Lie in Wait).
     internal bool AbilityLabelPrevented(GameState s,string id)=>s.Cards[id].Zone is Zone.Upgrades or Zone.Supports&&s.Cards[id].OwnerId!="encounter"&&LabelPrevented(s,id);
@@ -127,10 +129,20 @@ public sealed partial class GameEngine
     // title or subtitle (FFG ruling, July 2025, on Sinister Motives' Team-Up event).
     private bool TeamUpInPlay(GameState s,string id)=>DeckRules.TeamUp(Definition(s,id)) is not {} names||names.All(name=>
         Definition(s,s.Player.IdentityId).Name==name||s.Zones[Zone.Allies].Any(a=>Controls(s,a)&&(Definition(s,a).Name==name||Definition(s,a).Subname==name)));
+    public bool ShowsDeckTop(GameState s) => Script(s,s.Player.IdentityId).RevealsDeckTop && !TextBlanked(s,s.Player.IdentityId);
+    internal bool PlayableTop(GameState s,string id) =>
+        s.Zones[Zone.PlayerDeck].FirstOrDefault() == id && s.Cards[id].OwnerId == s.Player.Id &&
+        ShowsDeckTop(s) && Script(s,s.Player.IdentityId).PlaysDeckTop(s) && s.Payment?.FromDeckTop != true;
+    internal IEnumerable<string> PlayFromHandCandidates(GameState s)
+    {
+        var top = s.Zones[Zone.PlayerDeck].FirstOrDefault();
+        return top != null && PlayableTop(s,top) ? s.Zones[Zone.Hand].Append(top) : s.Zones[Zone.Hand];
+    }
     public bool CanPlay(GameState s,string id,out string reason,bool ignorePayment=false,bool waiveResourceCost=false)
     {
         reason="Card is not in your hand.";
-        if(!s.Zones[Zone.Hand].Contains(id)&&!(s.Zones[Zone.PlayerDiscard].Contains(id)&&Script(s,id).PlayFromDiscard)&&!PlayableAttached(s,id)&&!PlayableSetAside(s,id))return false;
+        if(!s.Zones[Zone.Hand].Contains(id)&&!(s.Zones[Zone.PlayerDiscard].Contains(id)&&Script(s,id).PlayFromDiscard)&&!PlayableAttached(s,id)&&!PlayableSetAside(s,id)
+            && !PlayableTop(s,id) && !(ignorePayment && s.Payment is {FromDeckTop:true} pending && pending.CardId == id))return false;
         reason="Resolve the pending operation first.";
         if(s.Phase!=Phase.Player||s.Decision is not null||s.Window is not null||s.Acknowledgment is not null||s.Activation is not null||(!ignorePayment&&s.Payment is not null))return false;
         return MeetsPlayRequirements(s, id, out reason, ignorePayment, waiveResourceCost);
@@ -163,7 +175,7 @@ public sealed partial class GameEngine
         reason="No eligible target.";
         if(script.RequiresPlayTarget && PlayTargets(s,id).Count==0)return false;
         // A pending payment may cost less than the card (Team-Building Exercise).
-        reason="Insufficient available resources.";if(!waiveResourceCost&&!CanAfford(s,id,s.Payment is {Ability:false} p&&p.CardId==id?p.Cost:Math.Max(0,MinimumCost(s,id)-PlayDiscount(s,id)-script.PossibleDiscount(s,id))))return false;
+        reason="Insufficient available resources.";if(!waiveResourceCost&&!CanAfford(s,id,s.Payment is {Ability:false} p&&p.CardId==id?p.Cost:Math.Max(0,MinimumCost(s,id)-(d.Type=="ally" && s.Mission is {Discount:true,Finished:false}?2:0)-PlayDiscount(s,id)-script.PossibleDiscount(s,id))))return false;
         // RR Requirement (Resources): the listed resources must be spent while paying, so they must be available.
         if(!(ignorePayment&&s.Payment is {Ability:false} paying&&paying.CardId==id)&&!RequirementAvailable(s,id))return false;
         reason="";return true;
@@ -191,9 +203,32 @@ public sealed partial class GameEngine
         try { PlayPaid(s,id,null,[]); }
         finally { s.PlayingOutsideHand = outside; }
     }
+    internal void PlacePlayedAlly(GameState s,string id,bool atMission,List<string> symbols)
+    {
+        if (!atMission)
+        {
+            s.Cards[id].Counters["internal:play-area"]=1;
+            PlayPaid(s,id,null,symbols);
+            return;
+        }
+        Move(s,id,Zone.Mission);
+        s.Cards[id].AttachedTo=null;
+        s.Cards[id].Damage=0;
+        s.Cards[id].Status=new();
+        s.Mission!.Discount=false;
+        CardPlaying(s,id);
+        Emit(s,"PlayCard",Definition(s,id).Name+" joined the mission.",id);
+    }
     private void PlayPaid(GameState s,string id,string? target,List<string> symbols,bool played=true,string? controller=null)
     {
         var d=Definition(s,id);
+        if (played && d.Type=="ally" && s.Mission is {Finished:false} mission && !s.Cards[id].Counters.Remove("internal:play-area"))
+        {
+            Pause(s,id,"Where do you want to play "+d.Name+"?",[
+                ("area","Your play area",[new(EffectKind.CampaignStep,mission.Team,id,Detail:"area",Symbols:symbols)]),
+                ("mission","Mission area",[new(EffectKind.CampaignStep,mission.Team,id,Detail:"mission")])]);
+            return;
+        }
         var exhausted=s.Cards[id].Zone==Zone.Captured && s.Cards[id].AttachedTo is {} holder && Script(s,holder).AttachedAllyEntersExhausted;
         var zone=d.Type switch {"ally"=>Zone.Allies,"support"=>Zone.Supports,"upgrade"=>Zone.Upgrades,"player_side_scheme"=>Zone.SideSchemes,_=>Zone.PlayerDiscard};
         if (zone == Zone.SideSchemes) PutSideSchemeIntoPlay(s,id);
@@ -249,7 +284,7 @@ public sealed partial class GameEngine
     internal bool UniqueInPlay(GameState s,string id)=>UniqueInPlayFor(s,id)||OtherPlayers(s).Any(p=>AsPlayer(s,p,()=>UniqueInPlayFor(s,id)));
     private bool UniqueInPlayFor(GameState s,string id)=>InPlay(s).Any(c=>c!=id&&DeckRules.MatchesUnique(Definition(s,c),Definition(s,id)))||
         Identity(s).HeroFaces.Any(face => DeckRules.MatchesUnique(Definition(s,id),Catalog.Definitions[face],rightAlterEgo:Catalog.Definitions[Identity(s).AlterEgoFace].Name));
-    internal bool CanPutAlly(GameState s,string id)=>Definition(s,id).Type=="ally"&&(!Definition(s,id).Unique||!UniqueInPlay(s,id));
+    internal bool CanPutAlly(GameState s,string id)=>!EntryPrevented(s,id)&&Definition(s,id).Type=="ally"&&(!Definition(s,id).Unique||!UniqueInPlay(s,id));
     internal void PutAlly(GameState s,string id){Require(CanPutAlly(s,id),"Ally is not eligible");PlayPaid(s,id,null,[],played:false);}
     internal bool CanPutPermanent(GameState s, string id)
     {

@@ -48,11 +48,20 @@ public sealed partial class GameEngine
     public string? RequiredResources(GameState s,string id)=>Definition(s,id).Rules.Get(Keyword.Requirement)?.Detail;
     public List<int> AllianceHelpers(GameState s,string id)=>s.Players.Count>1&&s.Cards.ContainsKey(id)&&Definition(s,id).Rules.Has(Keyword.Alliance)
         ?Enumerable.Range(0,s.Players.Count).Where(p=>p!=s.CurrentPlayer&&!s.Players[p].Eliminated).ToList():[];
-    private void BeginPayment(GameState s, Command c)
+    internal void BeginPayment(GameState s, Command c)
     {
         Require(c.SourceId is not null && CanPlay(s,c.SourceId,out _), "Card is not playable now");
         Require(c.TargetId is null || PlayTargets(s,c.SourceId!).Contains(c.TargetId), "Invalid play target");
         var id=c.SourceId!;
+        if (s.Mission is {Finished:false,Discount:true} mission && Definition(s,id).Type=="ally")
+        {
+            var cost=Cost(s,id);
+            var choices=new List<(string,string,List<Effect>)>();
+            if (CanAfford(s,id,cost)) choices.Add(("area",$"Play area (cost {cost})",[new(EffectKind.CampaignStep,mission.Team,id,cost,Detail:"pay-area")]));
+            choices.Add(("mission",$"Mission area (cost {Math.Max(0,cost-2)})",[new(EffectKind.CampaignStep,mission.Team,id,Math.Max(0,cost-2),Detail:"pay-mission")]));
+            Pause(s,id,"Choose where to play "+Definition(s,id).Name+".",choices);
+            return;
+        }
         // A target that changes the cost (Iron Man) is chosen before paying.
         if(c.TargetId is null&&Script(s,id).RequiresPlayTarget&&PlayTargets(s,id).Select(t=>Cost(s,id,t)).Distinct().Count()>1)
         {
@@ -179,13 +188,18 @@ public sealed partial class GameEngine
         Require(p.TargetId is null || target==p.TargetId,"Payment target changed");
         Require(target is null || PlayTargets(s,id).Contains(target),"Invalid play target");
         var symbols=Spend(s,id,p.Cost,c,RequiredResources(s,id));
+        Script(s,id).OnPaymentCards(this,s,id,c.CardIds ?? []);
         Require(Script(s,id).PaidRequirementMet(this,s,id),"The rest of this card's cost cannot be paid");
         // A variable cost's card reads what it paid beyond its cost ("spend X").
         if(p.Variable)s.Cards[id].Counters["internal:cost"]=p.Cost;
         CardPaid(s,id); s.Payment=null;
         // An action taken from hand by "playing" the card (System Shock) is not a card played.
-        s.PlayingOutsideHand=!s.Zones[Zone.Hand].Contains(id);
-        try{PlayPaid(s,id,target,symbols,played:!Script(s,id).PlayedAsAction);}finally{s.PlayingOutsideHand=false;}
+        var fromTop = p.FromDeckTop || PlayableTop(s,id);
+        if (fromTop) Script(s,s.Player.IdentityId).DeckTopPlayed(s);
+        s.PlayingOutsideHand=!fromTop && !s.Zones[Zone.Hand].Contains(id);
+        if (p.ToMission) { PlacePlayedAlly(s,id,true,symbols); s.PlayingOutsideHand=false; }
+        else try{PlayPaid(s,id,target,symbols,played:!Script(s,id).PlayedAsAction);}finally{s.PlayingOutsideHand=false;}
+        if (fromTop) EnsurePlayerDeck(s);
     }
     // RR Make the Call FAQ: printed ally cost, matching Power resources; no play-cost discount.
     // An ally in any player's discard pile (M1.4: Make the Call), put into play under your control.

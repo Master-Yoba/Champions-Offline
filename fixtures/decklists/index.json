@@ -1,7 +1,7 @@
 {
  "source": "https://marvelcdb.com/api/public/decklists/by_date/<date>.json",
  "rule": "by date backwards from 2026-10-21: the first 3 per supported identity whose cards are all supported player cards",
- "retrieved": "2026-12-18T08:10:04+00:00",
+ "retrieved": "2026-12-18T11:02:13+00:00",
  "short": [],
  "decks": [
   {
@@ -75,6 +75,30 @@
    "name": "Ant-Man (HULK-GUEPE) Agressivité ",
    "published": "2026-09-03",
    "file": "marvelcdb-65773.json"
+  },
+  {
+   "id": 67825,
+   "identity": "bishop",
+   "hero": "45001a",
+   "name": "TASC (Time And Space Commandos) Edit+Nick :3",
+   "published": "2026-10-05",
+   "file": "marvelcdb-67825.json"
+  },
+  {
+   "id": 67869,
+   "identity": "bishop",
+   "hero": "45001a",
+   "name": "Bishop",
+   "published": "2026-10-05",
+   "file": "marvelcdb-67869.json"
+  },
+  {
+   "id": 67875,
+   "identity": "bishop",
+   "hero": "45001a",
+   "name": "Bishop",
+   "published": "2026-10-05",
+   "file": "marvelcdb-67875.json"
   },
   {
    "id": 66077,
@@ -531,6 +555,30 @@
    "name": "IronHeart",
    "published": "2026-09-06",
    "file": "marvelcdb-65870.json"
+  },
+  {
+   "id": 68476,
+   "identity": "magik",
+   "hero": "45030a",
+   "name": "Magik",
+   "published": "2026-10-14",
+   "file": "marvelcdb-68476.json"
+  },
+  {
+   "id": 68339,
+   "identity": "magik",
+   "hero": "45030a",
+   "name": "Magik Aggression ",
+   "published": "2026-10-12",
+   "file": "marvelcdb-68339.json"
+  },
+  {
+   "id": 68268,
+   "identity": "magik",
+   "hero": "45030a",
+   "name": "Magik value deck",
+   "published": "2026-10-11",
+   "file": "marvelcdb-68268.json"
   },
   {
    "id": 67566,

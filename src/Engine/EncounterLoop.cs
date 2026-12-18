@@ -49,7 +49,9 @@ public sealed partial class GameEngine
     }
     private void StartVillainPhase(GameState s)
     {
+        if(s.Mission is {} mission)mission.Discount=false;
         s.Phase=Phase.Villain;s.BoundaryReason=null;s.EncounterReveals.Clear();
+        foreach(var player in s.Players)s.Cards[player.IdentityId].Counters.Remove("blank-until-villain-phase");
         // "When the villain phase begins" (Museum Ship, Nebula's Ship): before step one.
         QueueTriggers(s,CollectTriggers(s,new(EventKind.VillainPhaseBegan)),prepend:false);
         // Step one for each game area with players in it (M1.5), as its first player.
@@ -186,7 +188,7 @@ public sealed partial class GameEngine
             Prepend(s,new Effect(EffectKind.Chosen,initiated,Detail:"attack-initiated"));
         Emit(s,"Activation",TargetName(s,e.SourceId)+(attack?" attacks.":" schemes."),e.SourceId);
         // Cards in play and, for interrupt events (Gamora's First Hit), in hand.
-        if(attack&&(AllTriggerSources(s).Any(id=>Script(s,id).UsesAttackInitiationWindow)||s.Players.Where(p=>!p.Eliminated).Any(p=>AsPlayer(s,s.Players.IndexOf(p),()=>s.Zones[Zone.Hand].Any(id=>Script(s,id).UsesAttackInitiationWindow)))))
+        if(attack&&(AllTriggerSources(s).Any(id=>Script(s,id).UsesAttackInitiationWindow)||s.Players.Where(p=>!p.Eliminated).Any(p=>AsPlayer(s,s.Players.IndexOf(p),()=>PlayFromHandCandidates(s).Any(id=>Script(s,id).UsesAttackInitiationWindow)))))
         {
             Prepend(s,new Effect(EffectKind.OfferAttackInitiation,e.SourceId,Offers:triggers.Where(t=>t.Offer is not null).Select(t=>new TriggerOffer(t.SourceId,t.Offer!.Value.Prompt,t.Offer.Value.Value,t.Offer.Value.Label,t.Effects??[])).ToList()),new Effect(EffectKind.CancelDefeatedAttack,e.SourceId));
             QueueTriggers(s,triggers.Where(t=>t.Offer is null).ToList(),prepend:true);
@@ -425,6 +427,8 @@ public sealed partial class GameEngine
         if(tough==0&&w.Amount>0)
             foreach(var u in AreaPlayers(s).SelectMany(p=>s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades]).ToArray())
                 if(s.Cards[u].AttachedTo==w.TargetId && Script(s,u).ReplacesAttackDamage(this,s,u,w.TargetId,w.Amount)){w.Amount=0;break;}
+        if (a?.IdentityDamageLimit is {} limit && w.TargetId == s.Player.IdentityId)
+            w.Amount = Math.Min(w.Amount, Math.Max(0, limit - a.IdentityDamageDealt.GetValueOrDefault()));
         var health=w.TargetId==s.Player.IdentityId?s.Player.Health:HitPoints(s,w.TargetId)-s.Cards[w.TargetId].Damage;
         if (a is {Overkill:true} && w.TargetId != s.Player.IdentityId && tough == 0 && w.Amount > 0)
             health -= ModifierSources(s).Sum(m => Script(s,m).FriendlyDamageIncrease(this,s,m,w.TargetId));
@@ -449,16 +453,16 @@ public sealed partial class GameEngine
     // enters play with full hit points, keeping attachments, statuses and counters; defeating
     // the final stage wins the game.
     private void AdvanceVillain(GameState s)=>AdvanceVillain(s,s.Villain);
-    internal void AdvanceVillain(GameState s,EnemyState villain,string? source=null,bool attack=false)
+    internal void AdvanceVillain(GameState s,EnemyState villain,string? source=null,bool attack=false,bool fromScheme=false)
     {
         var stages=VillainStages(s,villain);var current=Definition(s,villain.CardId);
-        if(Script(s,villain.CardId).ReplacesVillainDefeat(this,s,villain.CardId))return;
+        if(!fromScheme&&Script(s,villain.CardId).ReplacesVillainDefeat(this,s,villain.CardId))return;
         if(villain.Stage>=stages.Count){DefeatVillain(s,villain);return;}
         if(Script(s,villain.CardId).DefersVillainAdvance(this,s,villain.CardId))return;
         var old=villain.CardId;
         // RR Villain Defeat: this stage is defeated. Forced interrupts resolve before it leaves play (Death-Glow is set
         // aside); the other abilities after the next stage is revealed.
-        var defeat=CollectTriggers(s,new(EventKind.VillainStageDefeated,source,old,Attack:attack));
+        List<Trigger> defeat=fromScheme?[]:CollectTriggers(s,new(EventKind.VillainStageDefeated,source,old,Attack:attack));
         QueueTriggers(s,defeat.Where(t=>t.Type==AbilityType.ForcedInterrupt).ToList(),prepend:true);
         var next=s.Zones[Zone.SetAside].First(id=>s.Cards[id].DefinitionId==stages[villain.Stage]);
         s.Cards[next]=s.Cards[next] with {DefinitionId=Script(s,old).NextStageFace(this,s,current.Id,s.Cards[next].DefinitionId)};

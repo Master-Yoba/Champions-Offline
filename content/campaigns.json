@@ -817,6 +817,99 @@
         "scheme4": "Chapter 4 scheme",
         "scheme5": "Chapter 5 scheme"
       }
+    },
+    {
+      "id": "age-of-apocalypse",
+      "title": "Age of Apocalypse",
+      "pack": "aoa",
+      "blurb": "Complete side missions across five battles to save Professor X.",
+      "creator": "Fantasy Flight Games",
+      "origin": "Official campaign — Age of Apocalypse",
+      "boxName": "Age of Apocalypse",
+      "introduction": "Assemble a team and send allies on missions while you battle Apocalypse.",
+      "campaignRules": [
+        "Keep your identity throughout the campaign.",
+        "Only the first player controls Mission Team. Four attempts exhaust the mission.",
+        "In Expert, carry remaining health forward or add three mission threat to heal."
+      ],
+      "encounterSets": [
+        "age_of_apocalypse",
+        "aoa_mission",
+        "aoa_campaign",
+        "overseer"
+      ],
+      "chapters": [
+        {
+          "id": "unus",
+          "title": "Unus",
+          "scenario": "unus",
+          "prologue": "Break through the Infinites.",
+          "setupInstructions": [
+            "Shuffle in the Age of Apocalypse set.",
+            "Draw an available mission and overseer.",
+            "Each player searches for an ally. In Expert it must share a hero trait."
+          ],
+          "victoryInstructions": [
+            "Record the mission result and strike any defeated overseer."
+          ]
+        },
+        {
+          "id": "four-horsemen",
+          "title": "Four Horsemen",
+          "scenario": "four-horsemen",
+          "prologue": "Face the four riders together.",
+          "setupInstructions": [
+            "Shuffle in the Age of Apocalypse set.",
+            "Draw an available mission and overseer.",
+            "Each player searches for an ally. In Expert it must share a hero trait."
+          ],
+          "victoryInstructions": [
+            "Record the mission result and strike any defeated overseer."
+          ]
+        },
+        {
+          "id": "apocalypse",
+          "title": "Apocalypse",
+          "scenario": "apocalypse",
+          "prologue": "Fight through the Prelates and take the throne.",
+          "setupInstructions": [
+            "Shuffle in the Age of Apocalypse set.",
+            "Draw an available mission and overseer.",
+            "Each player searches for an ally. In Expert it must share a hero trait."
+          ],
+          "victoryInstructions": [
+            "Record the mission result and strike any defeated overseer."
+          ]
+        },
+        {
+          "id": "dark-beast",
+          "title": "Dark Beast",
+          "scenario": "dark-beast",
+          "prologue": "Follow Dark Beast through time.",
+          "setupInstructions": [
+            "Shuffle in the Age of Apocalypse set.",
+            "Draw an available mission and overseer.",
+            "Each player searches for an ally. In Expert it must share a hero trait."
+          ],
+          "victoryInstructions": [
+            "Record the mission result and strike any defeated overseer."
+          ]
+        },
+        {
+          "id": "en-sabah-nur",
+          "title": "En Sabah Nur",
+          "scenario": "en-sabah-nur",
+          "prologue": "Save Professor X before confronting Apocalypse.",
+          "setupInstructions": [
+            "Shuffle in the Age of Apocalypse set.",
+            "Protect the Professor is mandatory. Professor X cannot enter play.",
+            "Each player searches for an ally. In Expert it must share a hero trait."
+          ],
+          "victoryInstructions": [
+            "Win only if Protect the Professor was defeated."
+          ]
+        }
+      ]
     }
   ]
 }

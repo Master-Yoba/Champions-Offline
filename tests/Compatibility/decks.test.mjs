@@ -85,7 +85,7 @@ test('C4 decks: MarvelCDB ID import is cached for offline play; files import wit
   response=await request('/api/challenge/play-preset',{...setup,villainId:'taskmaster',moduleIds:['Standard','hydra-patrol','weapon-master','bomb-scare']});
   assert.equal(response.status,400);assert.match(await response.text(),/Taskmaster uses exactly 1 modular set; 2 are chosen/);
   // The Hood (C11.3): any seven modular sets, checked by rule rather than listed; Standard II and Expert II instead of
-  // Standard and Expert (the setup screen's "II" buttons); Standard III is not offered.
+  // Standard and Expert (the setup screen's "II" buttons).
   const seven=['beasty-boys','brothers-grimm','mister-hyde','legions-of-hydra','temporal','power-drain','band-of-badoon'];
   response=await request('/api/challenge/play-preset',{...setup,villainId:'hood',moduleIds:['Standard II',...seven]});assert.equal(response.status,200,await response.clone().text());
   const hood=(await host.readSavedCheckpoint((await response.json()).gameSessionId)).Setup;
@@ -94,7 +94,7 @@ test('C4 decks: MarvelCDB ID import is cached for offline play; files import wit
   assert.equal(response.status,400);assert.match(await response.text(),/The Hood uses exactly 7 modular sets; 6 are chosen/);
   response=await request('/api/challenge/play-preset',{...setup,difficulty:'Expert',moduleIds:['Standard','Expert II','masters-of-evil']});assert.equal(response.status,200,await response.clone().text());
   assert.deepEqual((await host.readSavedCheckpoint((await response.json()).gameSessionId)).Setup.AlternativeSets,['expert_ii']);
-  assert.equal((await request('/api/challenge/play-preset',{...setup,moduleIds:['Standard III','masters-of-evil']})).status,400,'Standard III is not offered');
+  assert.equal((await request('/api/challenge/play-preset',{...setup,moduleIds:['Standard III','masters-of-evil']})).status,200,"Standard III is offered");
 
   // Offline afterwards: MarvelCDB unreachable, the cached deck still validates and plays.
   await host.stop();await stub.close();await start(stub.url);

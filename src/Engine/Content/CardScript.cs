@@ -17,6 +17,10 @@ internal abstract class CardScript
     // --- playing the card from hand -------------------------------------------------
     public virtual bool RequiresPlayTarget => false;
     public virtual bool UsesAttackInitiationWindow => false;
+    public virtual bool RevealsDeckTop => false;
+    public virtual bool PlaysDeckTop(GameState s) => false;
+    public virtual void DeckTopPlayed(GameState s) { }
+    public virtual bool PlayedByInterrupt => false;
     public virtual bool PlayFromDiscard => false;
     // A card in play (`holder`) whose attached cards (`Zone.Captured`) may be played as if in hand (Hawkeye's Quiver).
     public virtual bool AttachedAllyEntersExhausted=>false;
@@ -132,6 +136,8 @@ internal abstract class CardScript
     public virtual int ExtraWhenRevealed => 0;
     public virtual void MainSchemeCompleted(GameEngine e, GameState s, string id) { }
     // On the main scheme: a losing condition of its own, checked as the queue advances (The Grand Collection); the message.
+    public virtual int AdditionalAmplify(GameState s,string id)=>0;
+    public virtual int? StartingThreat(GameState s,string id)=>null;
     public virtual bool SuppressAmplify(GameState s,string id)=>false;
     public virtual void OnUpgradeAttached(GameEngine e,GameState s,string id,string target){}
     public virtual CardDefinition SchemeDefinition(GameEngine e, GameState s, CardDefinition card) => card;
@@ -147,6 +153,7 @@ internal abstract class CardScript
     // A villain with infinite hit points (Collector A2 and B2): damage is still dealt, but it cannot be defeated by it.
     public virtual bool InfiniteHitPoints => false;
     // A villain whose own ability replaces its defeat (Collector A1: "flip this card instead"); true when it did.
+    public virtual bool CountsAsHavingHitPoints(GameState s,string id) => false;
     public virtual bool ReplacesVillainDefeat(GameEngine e, GameState s, string id) => false;
     // On a game area's main scheme (M1.5): every player in that game area was defeated.
     public virtual void AreaAbandoned(GameEngine e, GameState s, string id) { }
@@ -256,6 +263,7 @@ internal abstract class CardScript
     public virtual bool ResourceForAnyPlayer => false;
     // A card the first player controls ("The first player controls the Milano"): it moves to the play area of whoever
     // holds the first player token.
+    public virtual bool AddsWildToMission => false;
     public virtual bool FollowsFirstPlayer => false;
     // `id` is the source as listed: the card, or "card#n" when its resources are spent one at a time.
     public virtual void SpendResourceAbility(GameEngine e, GameState s, string id) { }
@@ -426,11 +434,13 @@ internal abstract class CardScript
     public virtual string[]? PlayLabels(GameEngine e, GameState s, string id) => null;
     // After this card is spent from your hand as a resource (Pym Particles): it resolves right after the cost is paid,
     // before the paid card or ability (FFG ruling, June 2022).
+    public virtual void OnPaymentCards(GameEngine e, GameState s, string id, List<string> cards) { }
     public virtual void OnSpent(GameEngine e, GameState s, string id, string payingFor) { }
     // This ally does not count against your ally limit (Stinger).
     public virtual string? ForcedAttackTarget(GameEngine e, GameState s, string source, string enemy) => null;
     public virtual int AttachedAttackBonus(GameEngine e, GameState s, string source, Activation a) => 0;
     public virtual bool InterceptsDirectAttacks => false;
+    public virtual bool CannotBeBlanked => false;
     public virtual bool CannotBeRemovedByAbilities => false;
     public virtual bool IgnoresAllyLimit => false;
     // "While in hero form, Nebula ignores the guard keyword, the patrol keyword, and the crisis icon" (Evasive Maneuvering):

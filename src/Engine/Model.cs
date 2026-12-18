@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 namespace MarvelChampions.Local.Engine;
 
-public enum Zone { Identity, Villain, MainScheme, PlayerDeck, Hand, PlayerDiscard, Allies, Upgrades, Supports, EncounterDeck, EncounterDiscard, SetAside, Minions, SideSchemes, DealtEncounter, Removed, Attachments, Resolving, Boost, Captured, MainSchemeDeck, Environments, InvocationDeck, InvocationDiscard, Collection, VictoryDisplay, WeatherDeck }
+public enum Zone { Identity, Villain, MainScheme, PlayerDeck, Hand, PlayerDiscard, Allies, Upgrades, Supports, EncounterDeck, EncounterDiscard, SetAside, Minions, SideSchemes, DealtEncounter, Removed, Attachments, Resolving, Boost, Captured, MainSchemeDeck, Environments, InvocationDeck, InvocationDiscard, Collection, VictoryDisplay, WeatherDeck, Mission }
 public enum Form { AlterEgo, Hero }
 public enum Phase { Mulligan, Player, Discard, VillainBoundary, GameOver, Villain }
 public enum CommandKind { Mulligan, ChangeForm, Attack, Thwart, Recover, InitiatePlay, CancelPayment, PlayCard, Choose, UseAbility, AllyAttack, AllyThwart, EndTurn, DiscardCard, ConfirmDiscard, Interrupt, Defend, Acknowledge, Undo, Concede }
@@ -140,7 +140,9 @@ public sealed record OfferedAbility(string Description, string AbilityText, stri
 // Required: for paid abilities, the resource symbol every paid resource must have (wild also counts).
 public sealed record PendingPayment(string Id, string OwnerId, string CardId, int Cost, string? TargetId = null, bool Ability = false, string? Required = null, bool Variable = false, string? RecruitSource = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool FromDeckTop { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool ByEffect { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool ToMission { get; init; }
 }
 // "Would" windows (before the event resolves) and "after" windows (responses once it has).
 public enum WindowKind { AttackDamage, VillainScheme, ThreatPlacement, Treachery, HeroAttackResolved, AllyAttackResolved, FormChanged, CharacterDamage, MinionEntered, EncounterReveal, HeroDefended, CharacterDefeat, HeroDefending, EventPlaying, EventPlayed, BoostRevealed, AttackInitiated, BasicPower, PreparationResolved, Surge, EnemyAttackResolved, AllyPlayed, BoostCounted, SchemeCleared, AllyAttacking, HeroThwartResolved, MinionEngaging, BoostTurning, EnemyActivating, BasicPowerUsed, AbilityAttack, AllyThwarting }
@@ -180,6 +182,7 @@ public sealed record CommandEntry(long Revision, Command Command, int RandomPosi
 public sealed record LegalAction(CommandKind Kind, string? SourceId = null, List<string>? Targets = null, string? Description = null, int? AbilityIndex = null);
 public sealed class GameState
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MissionState? Mission { get; set; }
     // A reference to the existing undo frame on a session read, never nested in a save.
     [JsonIgnore] public string? PreviousCheckpoint { get; internal set; }
     [System.Text.Json.Serialization.JsonIgnore] public IReadOnlyList<UndoStep> UndoHistory { get; internal set; } = [];
@@ -296,6 +299,7 @@ public sealed class Activation
     public int DefenseBonus { get; set; }
     public int DamageDealt { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? IdentityDamageDealt { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? IdentityDamageLimit { get; set; }
     // A card directed this attack at an ally, so it is not an attack against the player (Clash of the Titans).
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AttackedAllyId { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool AtAlly { get; set; }

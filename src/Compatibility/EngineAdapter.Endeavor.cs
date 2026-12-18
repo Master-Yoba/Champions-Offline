@@ -146,11 +146,11 @@ public sealed partial class EngineAdapter
             if (setup != null)
             {
                 var challenge = Available(j).FirstOrDefault(c => c.Id == setup.EndeavorVtChallengeId && c.VillainId == setup.VillainId);
-                if (challenge == null || setup.EndeavorStandardTier is < 0 or > 2 || setup.EndeavorExpertTier is < 0 or > 2)
+                if (challenge == null || setup.EndeavorStandardTier is < 0 or > 3 || setup.EndeavorExpertTier is < 0 or > 2)
                     return Reject(400, "Unavailable mission or difficulty.");
                 var tier = Math.Max(setup.EndeavorExpert ? 1 : 0, setup.EndeavorExpertTier);
                 var modules = challenge.ModuleIds.Where(m => m is not ("Standard" or "Expert")).ToList();
-                modules.Add(setup.EndeavorStandardTier == 2 ? "Standard II" : "Standard");
+                modules.Add(setup.EndeavorStandardTier switch { 3 => "Standard III", 2 => "Standard II", _ => "Standard" });
                 if (tier > 0) modules.Add(tier == 2 ? "Expert II" : "Expert");
                 var preset = setup with { ModuleIds = modules, Difficulty = tier > 0 ? "Expert" : "Standard" };
                 var chosen = ChooseSetup(preset, owner);

@@ -1147,3 +1147,19 @@ payment. The chosen option is recorded by the existing Choose command.
 The same mechanism records the break duration, speech answer, resource
 space and collection weapon. Restoring a checkpoint preserves the decision
 ID and legal options. No new client command or enum is required.
+
+### C19.3 · Faceup player deck
+
+The frozen PlayerStateDto exposes a nullable CardDto in RevealedTopCard and a boolean RevealedTopCardPlayable. PermanentZones displays the first object by its unique ID and enables its click and drag affordance only when the boolean is true. BoardV2.PlayTopCard sends UseAbility with the identity instance as SourceCardId. HandPayment locates a pending payment in Hand, so project the resolving card as a phantom during payment only. Never count that phantom in HandCount or make it a payment source.
+
+Magik shows her own top card in hero form even after spending the permission. Hide it in alter-ego form and while blanked. A dealt encounter back on the player deck retains its existing masked representation. The second card becomes visible when a top-card payment opens. Cancelling returns the original card to the top without using the once-per-phase permission.
+
+## C19.8 three-sided villain
+
+The frozen board shows one VillainStateDto for En Sabah Nur. Keep uniqueId, name, villainId, stage, health, maxHealth and attachments stable during a form change, subject to the new form's healing effect. Resolve imageUrl using the active definition. The stage-I faces are 45184a (Biomorph), 45184b (Cyberpath) and 45184c (Giant). Stages II and III use 45185 and 45186 with the same suffixes. Project attack, scheme, retaliate and activeKeywords from the current face. The board renders Overkill, Retaliate 1 or Stalwart, respectively. Only actual stage advancement replaces the physical villain instance.
+
+## C19.9 Mission Area
+
+GameStateSnapshot.Mission is absent outside a side mission. MissionAreaDto uses the scheme instance GUID, definition code, art, name, current threat, attempt count and maximum of four. Finished, Defeated and FinishedText record the reverse face. CostReductionPending reports Mission Team's phase discount. LastAttempt, Rules and AttemptSteps supply text for MissionZone.
+
+Enemies and Allies contain MissionCardDto rows. UniqueId identifies the physical card, CardId and ImageUrl identify its face, Health and MaxHealth reflect damage and upgrades, and Attack, Thwart, Icons and Attachments describe participation. Ally ownership uses one-based OwnerSeat and OwnerHero. IsOverseer, CannotTakeDamage, Ability, FacedownCount and Tough describe enemy restrictions and state. Mission Team itself remains a support under the first player's control. Assignment and damage choices use the ordinary pending decision and retain their decision and option GUIDs through restoration.

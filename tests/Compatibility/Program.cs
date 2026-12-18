@@ -266,6 +266,87 @@ state=engine.CreateSandbox("c3e-stage-contract",new("c3e-stage","C3e stage","",n
 Assert(Check().GetProperty("villain").GetProperty("stage").GetInt32()==3&&Check().GetProperty("villain").GetProperty("toughCount").GetInt32()==1,"Expert final stage displays III and Tough");
 Console.WriteLine("C3e frozen DTO checks passed: Expert stage, restored tied-host choices and minion attachments.");
 
+async Task BoardFixture(int index)
+{
+    if (Environment.GetEnvironmentVariable("MC_MISSION_FIXTURE") is not {} directory) return;
+    var id=$"c1900000-0000-4000-8000-{index:D12}";
+    using var store=new LocalSaveStore(directory);
+    var copy=engine.Restore(engine.Checkpoint(state));
+    copy.GameId=id;
+    await store.WriteAsync(new SavedGame(id,"local",new SessionCheckpoint(engine.Checkpoint(copy),[],DateTime.UtcNow)));
+}
+state=engine.Create("c19-horsemen",2,setup:GameSetup.Default with {Scenario="four-horsemen",Modules=["dystopian_nightmare","hounds"]});
+foreach(var horseman in state.Villains)
+{
+    state.ActiveVillain=state.Villains.IndexOf(horseman);
+    var horsemen=Check();
+    var active=horsemen.GetProperty("additionalVillains").EnumerateArray().Append(horsemen.GetProperty("villain"))
+        .Single(v=>v.GetProperty("isActiveVillain").GetBoolean());
+    Assert(active.GetProperty("uniqueId").GetString()==horseman.CardId,"C19.5 active counter");
+}
+state.ActiveVillain=state.Villains.FindIndex(v=>v.Order==state.Villains.Min(v=>v.Order));
+await BoardFixture(5);
+state=engine.Create("c19-apocalypse",2,setup:GameSetup.Default with {Scenario="apocalypse",Modules=["dark_riders","infinites"]});
+var worthy=state.Cards.Values.Single(c=>c.DefinitionId=="45105b").Id;
+Operations.Move(state,worthy,Zone.Attachments);
+state.Cards[worthy].AttachedTo=state.Villain.CardId;
+Assert(Check().GetProperty("villain").GetProperty("attachments").EnumerateArray().Any(a=>a.GetProperty("cardId").GetString()=="45105b"),"C19.6 No Longer Worthy");
+await BoardFixture(6);
+state=engine.Create("c19-settings",2,setup:GameSetup.Default with {Scenario="dark-beast",Modules=["dystopian_nightmare"]});
+int settingIndex=70;
+foreach(var code in new[]{"45127","45133","45139"})
+{
+    var old=state.Zones[Zone.Environments].Single(c=>engine.HasTrait(state,c,"Setting"));
+    Operations.Move(state,old,Zone.SetAside);
+    Operations.Move(state,state.Cards.Values.Single(c=>c.DefinitionId==code).Id,Zone.Environments);
+    Assert(Check().GetProperty("environments").EnumerateArray().Single().GetProperty("cardId").GetString()==code,"C19.7 setting");
+    await BoardFixture(++settingIndex);
+}
+state=engine.Create("c19-forms",2,setup:GameSetup.Default with {Scenario="en-sabah-nur",Modules=["celestial_tech","clan_akkaba"]});
+var formId=state.Villain.CardId;
+foreach(var (face,keyword,formAttack,formScheme) in new[]{("45184a","Overkill",2,1),("45184b","Retaliate 1",1,2),("45184c","Stalwart",2,2)})
+{
+    state.Cards[formId]=state.Cards[formId] with {DefinitionId=face};
+    state=engine.Restore(engine.Checkpoint(state));
+    await BoardFixture(81+face[^1]-'a');
+    var formDto=Check().GetProperty("villain");
+    Assert(formDto.GetProperty("uniqueId").GetString()==formId && formDto.GetProperty("stage").GetInt32()==1 &&
+        formDto.GetProperty("imageUrl").GetString()!.Contains(face) && formDto.GetProperty("health").GetInt32()==16 &&
+        formDto.GetProperty("attack").GetInt32()==formAttack && formDto.GetProperty("scheme").GetInt32()==formScheme &&
+        formDto.GetProperty("activeKeywords").EnumerateArray().Any(k=>k.GetString()==keyword),"C19.8 "+face);
+}
+
+state=engine.Create("c19-mission",3,setup:GameSetup.Default with {Scenario="unus",Modules=["dystopian_nightmare"],
+    Campaign=new("age-of-apocalypse",1,Steps:["45167a","45179a"])});
+var missionSnapshot=Check().GetProperty("mission");
+Assert(missionSnapshot.GetProperty("enemies")[0].GetProperty("isOverseer").GetBoolean() &&
+    missionSnapshot.GetProperty("attemptCounters").GetInt32()==0 && missionSnapshot.GetProperty("maxAttempts").GetInt32()==4 &&
+    missionSnapshot.GetProperty("schemeId").GetString()==state.Mission!.Scheme,"C19.9 initial mission");
+var missionAlly=Put("01084",Zone.Mission);
+state=engine.Restore(engine.Checkpoint(state));
+var allyRow=Check().GetProperty("mission").GetProperty("allies")[0];
+Assert(allyRow.GetProperty("uniqueId").GetString()==missionAlly && allyRow.GetProperty("ownerSeat").GetInt32()==1 &&
+    allyRow.GetProperty("icons").GetArrayLength()>0 && allyRow.GetProperty("health").GetInt32()==3,"C19.9 ally after reload");
+
+if (Environment.GetEnvironmentVariable("MC_MISSION_FIXTURE") is {} fixtureDirectory)
+{
+    state=engine.Create("c1900000-0000-4000-8000-000000000009",5,setup:state.Setup);
+    Apply(new(CommandKind.Choose,state.Player.Id,DecisionId:state.Decision!.Id,ChoiceId:state.Decision.Options[0].Id));
+    Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));
+    Put("01084",Zone.Mission);
+    var missionTop=Put("01062",Zone.PlayerDeck);
+    state.Zones[Zone.PlayerDeck].Remove(missionTop);
+    state.Zones[Zone.PlayerDeck].Insert(0,missionTop);
+    var beforeAttempt=engine.Checkpoint(state);
+    Apply(new(CommandKind.UseAbility,state.Player.Id,state.Mission!.Team));
+    Apply(new(CommandKind.Choose,state.Player.Id,DecisionId:state.Decision!.Id,
+        ChoiceId:state.Decision.Options.Single(x=>x.Value=="attempt").Id));
+    Assert(state.Decision!=null && state.Mission!.Discards.Count==1,"Pending assignment");
+    using var fixtureStore=new LocalSaveStore(fixtureDirectory);
+    await fixtureStore.WriteAsync(new SavedGame(state.GameId,"local",
+        new SessionCheckpoint(engine.Checkpoint(state),[new UndoFrame(beforeAttempt,"Use Mission Team")],DateTime.UtcNow)));
+}
+
 // C5.1: use the actual frozen IndirectDamage DTO, including renderer capacity fields.
 state=engine.CreateSandbox("c5.1-contract",new("c5.1","C5.1","",new("spider-man","risky-business",["goblin_gimmicks"]),Hand:[],Allies:["01083"]));
 var goblinInstance=state.Villain.CardId;var environmentInstance=state.Zones[Zone.Environments].Single();
@@ -645,6 +726,24 @@ Assert(topCard.ValueKind==JsonValueKind.Object&&topCard.GetProperty("imageUrl").
 Assert(!mysterioPlayer.GetRawText().Contains(inDeckName)||state.Zones[Zone.PlayerDeck].Concat(state.Zones[Zone.Hand]).Any(x=>state.Cards[x].OwnerId!="encounter"&&engine.Definition(state,x).Name==inDeckName),"The encounter card is not named");
 Console.WriteLine("C12.3 frozen DTO checks passed: encounter cards in a player's deck.");
 
+// C19.3: the board's PlayTopCard invokes the identity, and HandPayment needs a phantom.
+state=engine.Create("deck-top-contract",11,setup:engine.Catalog.FirstSetup((h,_)=>h=="magik","rhino")!);
+Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));
+Assert(!Player(Check()).TryGetProperty("revealedTopCard",out var hiddenTop) || hiddenTop.ValueKind==JsonValueKind.Null,"Alter ego hides deck top");
+var topSpell=Put("45036",Zone.PlayerDeck);
+state.Zones[Zone.PlayerDeck].Remove(topSpell);
+state.Zones[Zone.PlayerDeck].Insert(0,topSpell);
+Apply(new(CommandKind.ChangeForm,state.Player.Id));
+var magicPlayer=Player(Check());
+Assert(magicPlayer.GetProperty("revealedTopCardPlayable").GetBoolean() &&
+    magicPlayer.GetProperty("revealedTopCard").GetProperty("uniqueId").GetString()==topSpell,"Playable top spell");
+Apply(new(CommandKind.UseAbility,state.Player.Id,state.Player.IdentityId));
+var magicPayment=Player(Check());
+Assert(magicPayment.GetProperty("revealedTopCard").GetProperty("uniqueId").GetString()!=topSpell &&
+    magicPayment.GetProperty("hand").EnumerateArray().Any(c=>c.GetProperty("uniqueId").GetString()==topSpell && c.GetProperty("isPhantom").GetBoolean()),"Top payment");
+Apply(new(CommandKind.CancelPayment,state.Player.Id));
+Assert(Player(Check()).GetProperty("revealedTopCardPlayable").GetBoolean(),"Restored after cancel");
+
 // C12.5: Venom Goblin's three main schemes, the glider counter on one, and each scheme's own acceleration tokens, typed.
 state=engine.Create("venom-goblin-contract",7,setup:engine.Catalog.Setups.First(x=>x.Scenario=="venom-goblin"));
 var lowerScheme=state.GliderlessMainSchemes!.Single(m=>state.Cards[m.CardId].DefinitionId=="27117a").CardId;state.Cards[lowerScheme].Counters[GameEngine.SchemeAcceleration]=1;
@@ -746,7 +845,7 @@ async Task CampaignContracts()
             Assert(reply.StatusCode==200,path+": "+reply.Payload);return reply.Payload;
         }
         T Decode<T>(JsonElement e)=>e.Deserialize<T>(strict)??throw new Exception("Missing "+typeof(T).Name);
-        Assert(Decode<List<MarvelChampions.Web.Shared.Contracts.CampaignSummaryDto>>(await Call("GET","/api/campaigns")) is {Count:7} summaries&&summaries.Count(x=>x.ChapterCount==5)==6&&summaries.Count(x=>x.ChapterCount==3)==1,"Campaign summaries");
+        Assert(Decode<List<MarvelChampions.Web.Shared.Contracts.CampaignSummaryDto>>(await Call("GET","/api/campaigns")) is {Count:8} summaries&&summaries.Count(x=>x.ChapterCount==5)==7&&summaries.Count(x=>x.ChapterCount==3)==1,"Campaign summaries");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/mutant-genesis")).Chapters.Count==5,"Mutant Genesis campaign detail");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/mojomania")).Chapters.Count==3,"MojoMania campaign detail");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/next-evolution")).Chapters.Count==5,"NeXt Evolution campaign detail");
@@ -889,7 +988,7 @@ async Task CampaignContracts()
         // Play something new: dynamic randomizer config, filtered vt-challenges, and local challenge progress.
         var rndCfg=Decode<MarvelChampions.Web.Shared.Contracts.RandomizerConfigDto>(await Call("GET","/api/randomizer/config"));
         Assert(!rndCfg.DisabledVillainIds.Contains("rhino")&&!rndCfg.DisabledModuleIds.Contains("bomb-scare"),"Supported villain/module enabled in randomizer");
-        Assert(rndCfg.DisabledVillainIds.Contains("apocalypse")&&rndCfg.DisabledDifficulties.Contains("Standard III")&&!rndCfg.DisabledDifficulties.Contains("Standard II"),"Unsupported villain/difficulty disabled in randomizer");
+        Assert(!rndCfg.DisabledVillainIds.Contains("apocalypse")&&!rndCfg.DisabledVillainIds.Contains("en-sabah-nur")&&!rndCfg.DisabledDifficulties.Contains("Standard III")&&!rndCfg.DisabledDifficulties.Contains("Standard II"),"MC45 scenarios and alternatives enabled in randomizer");
         var snapId=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"vendor/client/current.json"))).RootElement.GetProperty("snapshotId").GetString()!;
         var vtFiltered=JsonDocument.Parse(adapter.FilterVtChallenges(File.ReadAllText(Path.Combine(root,"vendor/client",snapId,"data/vt-challenges.json")))).RootElement.GetProperty("challenges");
         Assert(vtFiltered.GetArrayLength()>=100&&vtFiltered.EnumerateArray().All(c=>!rndCfg.DisabledVillainIds.Contains(c.GetProperty("villainId").GetString()!)),$"Filtered vt-challenges playable ({vtFiltered.GetArrayLength()})");

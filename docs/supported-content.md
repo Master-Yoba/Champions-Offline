@@ -4,10 +4,10 @@ The playable setups are exactly those in [`content/supported.json`](../content/s
 
 ## Setups
 
-Every hero deck can play every scenario in Standard or Expert, with Standard II or Expert II instead of Standard I or Expert I
-where the scenario uses them. Most scenarios take any one of the 77 modular sets that are not their own,
-Crossbones any three, Red Skull, Ebony Maw, Thanos, Hela, Loki, Sabretooth, Morlock Siege, On the Run and Stryfe any two, The Hood any seven, and The Wrecking Crew and The Sinister Six none:
-9,645,650 listed setups with 49 decks, and 642,768,620,060 with The Hood's seven-set choices and the alternative difficulty
+Every hero deck can play every scenario in Standard or Expert, with Standard II, Standard III or Expert II instead of Standard I or Expert I
+where the scenario uses them. Standard III uses Pursued by the Past to bring in your nemesis. Most scenarios take any one of the 86 modular sets that are not their own,
+Crossbones any three, Red Skull, Ebony Maw, Thanos, Hela, Loki, Sabretooth, Morlock Siege, On the Run, Stryfe, Four Horsemen, Apocalypse and En Sabah Nur any two, The Hood any seven, and The Wrecking Crew and The Sinister Six none:
+14,955,597 listed setups with 51 decks, and 2,265,620,939,643 with The Hood's seven-set choices and the alternative difficulty
 sets, which the host checks by rule instead of listing:
 
 | Hero | Deck |
@@ -61,6 +61,8 @@ sets, which the host checks by rule instead of listing:
 | Angel | Protection starter, 40 cards (`angel-protection`, local ID 904201) |
 | X-23 | Aggression starter, 40 cards plus X-23’s Claws (`x23-aggression`, local ID 904301) |
 | Deadpool | ’Pool starter, 40 cards (`deadpool-pool`, local ID 904401) |
+| Bishop | Leadership starter, 40 cards (`bishop-leadership`, local ID 904501) |
+| Magik | Aggression starter, 40 cards (`magik-aggression`, local ID 904502) |
 
 | Scenario | Villain stages | Main scheme | Difficulty | Modular sets |
 | --- | --- | --- | --- | --- |
@@ -105,6 +107,11 @@ sets, which the host checks by rule instead of listing:
 | Juggernaut | I → II / II → III | Remove the Helmet and manage momentum to protect Hope. |
 | Mister Sinister | I → II / II → III | Two experiments determine which powers he gains and in what order. |
 | Stryfe | I → II / II → III | Manage your hand during activations and clear Living Bomb before defeating Stryfe. |
+| Unus | I → II / II → III | Defend the Gene Pool against the Infinites. |
+| Four Horsemen | Standard / Expert | The active counter rotates among four villains. Defeat all four. |
+| Apocalypse | Standard / Expert | Defeat the Prelates and confront Apocalypse. Easy is available through the engine only. |
+| Dark Beast | I → II / II → III | Follow the changing setting through Blue Moon, Genosha and the Savage Land. |
+| En Sabah Nur | I → II / II → III | Each stage has three forms with different abilities. |
 
 Longshot is an optional encounter ally and takes no modular slot. The setup counts exclude this optional addition and cover solo genre choices. In Sitcom, use the action on Watch Me Play to report a rule lookup.
 
@@ -113,6 +120,12 @@ Longshot is an optional encounter ally and takes no modular slot. The setup coun
 The first player chooses which player side scheme to discard when the group exceeds its limit. One or two starting players can keep one scheme in play. Three or four can keep two. A discard gives no victory points or defeat rewards.
 
 The five-chapter campaign tracks routed Marauders, rescued Morlocks, Hope’s damage and campaign scheme rewards. A retry keeps the chapter choice. Expert campaigns also track each hero’s health. Leave the basic Hope Summers ally out of campaign decks. The encounter version follows the first player and is required against Juggernaut, Mister Sinister and Stryfe. Where optional, she uses no modular slot.
+
+### Age of Apocalypse campaign
+
+The five chapters run from Unus to En Sabah Nur. At setup, choose an ally for your opening hand. In Expert it must share a trait with your hero. Expert carries health between games and lets you heal by placing three threat on the mission.
+
+When playing an ally, choose your play area or the mission. Mission allies keep their traits and can receive upgrades. Use Mission Team to reduce the next mission ally’s cost by two this phase or to attempt the mission. Assign discarded cards to allies by matching resources. Participating allies attack before they thwart. Defeat the other minions before damaging the overseer. The fourth unsuccessful attempt fails the mission. Chapter five requires both Protect the Professor and victory against En Sabah Nur.
 
 ### MojoMania campaign
 
@@ -199,7 +212,7 @@ Clash of the Titans) is decided by the player acting, at the same screen (decisi
 
 ## Not supported yet
 
-Other heroes and scenarios beyond MC44, modular sets beyond the 77 supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Standard III and Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the seven supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania and NeXt Evolution), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
+Other heroes and scenarios beyond MC45, modular sets beyond the 86 supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the eight supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution and Age of Apocalypse), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
 
 ## Known differences from the live game
 

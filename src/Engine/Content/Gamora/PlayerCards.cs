@@ -38,7 +38,7 @@ internal sealed class Angela : CardScript
 }
 // Hero Action (attack): deal 3 damage to an enemy. If this is the first card you have played this round, return this card
 // to your hand.
-[Card("18012")]
+[Card("18012","45046")]
 internal sealed class Clobber() : AttackEvent(3)
 {
     public override Zone EventDestination(GameEngine e, GameState s, string id) => GameEngine.CardsPlayedThisRound(s) == 1 ? Zone.Hand : Zone.PlayerDiscard;

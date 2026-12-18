@@ -276,7 +276,7 @@ internal sealed class SwarmTactics : CardScript
 [Card("12024", "30022")]
 internal sealed class TeamBuildingExercise : CardScript
 {
-    static IEnumerable<string> Eligible(GameEngine e, GameState s) => s.Zones[Zone.Hand].Where(c =>
+    static IEnumerable<string> Eligible(GameEngine e, GameState s) => e.PlayFromHandCandidates(s).Where(c =>
         e.Definition(s, c).Type != "resource" && e.Traits(s, c).Intersect(e.Traits(s, s.Player.IdentityId)).Any()
         && (e.CanPlay(s, c, out var why) || why == "Insufficient available resources." && e.CanAfford(s, c, Math.Max(0, e.Cost(s, c) - 1)))
         && !(GameEngine.Script(s, c).RequiresPlayTarget && e.PlayTargets(s, c).Count != 1));
@@ -285,7 +285,7 @@ internal sealed class TeamBuildingExercise : CardScript
         e.Pause(s, id, "Team-Building Exercise: play a card that shares a trait with your hero (1 less).", Eligible(e, s).Select(c => (c, e.Definition(s, c).Name, new List<Effect> { new(EffectKind.Chosen, id, c) })).ToList());
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)
     {
-        var card = effect.TargetId!; if (!s.Zones[Zone.Hand].Contains(card)) return;
+        var card = effect.TargetId!; if (!e.PlayFromHandCandidates(s).Contains(card)) return;
         e.OpenPayment(s, card, 1);
     }
     public override string AbilityDescription(GameEngine e, GameState s, string id, int index) => "Play a card sharing a trait with your hero, 1 less";

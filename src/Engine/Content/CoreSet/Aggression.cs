@@ -93,7 +93,7 @@ internal sealed class RelentlessAssault() : AttackEvent(5)
 
 [Card("01054","18014","21044")] internal sealed class Uppercut() : AttackEvent(5);
 
-[Card("01055","06016","10017","13015","25022","28015")]
+[Card("01055","06016","10017","13015","25022","28015","45047")]
 internal sealed class ThePowerOfAggression : CardScript
 {
     public override (string Aspect, int Multiplier)? ResourceBonus => ("aggression", 2);

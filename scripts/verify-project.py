@@ -90,15 +90,17 @@ for code, entry in corrections['cards'].items():
 identities ={i['id']: i for i in load('content/identities.json')['identities']}
 scenarios = {x['id']: x for x in load('content/scenarios.json')['scenarios']}
 decks = {d['id']: d for d in load('content/decks.json')['decks']}
-encounter_types = {'attachment', 'minion', 'treachery', 'side_scheme', 'environment', 'obligation'}
+encounter_types = {'attachment', 'minion', 'treachery', 'side_scheme', 'environment', 'obligation', 'support'}
 reachable = set(supported['optionalEncounters'].values())
 for entry in supported['identities']:
     identity = identities[entry['identity']]
     # A progressing identity's later versions (Ironheart) are its identity cards too.
     faces = [identity['heroFace'], identity['alterEgoFace'], identity['obligation'], *[f for version in identity.get('versions', []) for f in version], *identity.get('companion', [])]
+    if identity.get('secondHeroFace'): faces.append(identity['secondHeroFace'])
     for face in faces: require(face in pool, 'Unknown identity card ' + face)
     reachable |= set(faces)
-    reachable |= {c for c, card in pool.items() if card.get('set_code') == identity['nemesisSet']}
+    identity_sets = {identity[key] for key in ('nemesisSet', 'invocationSet', 'weatherSet') if identity.get(key)}
+    reachable |= {c for c, card in pool.items() if card.get('set_code') in identity_sets}
     hero_set = pool[identity['heroFace']]['set_code']
     for deck_id in entry['decks']:
         deck = decks[deck_id]; cards = deck['cards']
@@ -157,6 +159,11 @@ def module_choices(entry):
     combos = [list(c) for c in itertools.combinations(available, entry['moduleCount'])]
     preferred = next((c for c in combos if sorted(c) == sorted(scenario.get('defaultModules', []))), None)
     return combos if preferred is None else [list(scenario['defaultModules'])] + [c for c in combos if c is not preferred]
+# Index once so each modular combination visits only its encounter cards.
+encounters_by_set = {}
+for code, card in pool.items():
+    if card['type_code'] in encounter_types:
+        encounters_by_set.setdefault(card.get('set_code'), {})[code] = card['quantity']
 choices = {entry['scenario']: module_choices(entry) for entry in supported['scenarios']}
 # Alternative sets (Standard II, Expert II) replace a difficulty set in any scenario requiring it; checked by rule.
 alternatives = supported.get('alternativeSets', [])
@@ -171,7 +178,9 @@ for entry in supported['scenarios']:
         for villain in villains: reachable |= set(villain['stages'][difficulty])
         for modules in choices[entry['scenario']]:
             sets = set(scenario['encounterSets']) | set(scenario['difficultySets'][difficulty]) | set(modules) | {s for v in villains for s in v.get('encounterSets', [])}
-            encounter = {c: card['quantity'] for c, card in pool.items() if card.get('set_code') in sets and card['type_code'] in encounter_types}
+            encounter = {}
+            for group in sets:
+                encounter.update(encounters_by_set.get(group, {}))
             for code, quantity in scenario.get('encounterCardQuantities', {}).items():
                 require(code in encounter and isinstance(quantity, int) and quantity >= 0, 'Invalid scenario encounter quantity override: ' + code)
                 if quantity == 0: encounter.pop(code)
@@ -199,9 +208,12 @@ reachable |= {c for c, card in pool.items() if card['type_code'] not in ('hero',
                    or card.get('faction_code') in ('hero', 'aggression', 'justice', 'leadership', 'protection', 'pool') and card.get('set_code') in hero_sets)}
 # Campaign mode (G2): the campaign-only cards of a pack with a campaign.
 campaigns_path = ROOT / 'content/campaigns.json'
-campaign_packs = {c['pack'] for c in json.loads(campaigns_path.read_text())['campaigns']} if campaigns_path.exists() else set()
+campaigns = json.loads(campaigns_path.read_text())['campaigns'] if campaigns_path.exists() else []
+campaign_packs = {c['pack'] for c in campaigns}
+campaign_sets = {code for campaign in campaigns for code in campaign.get('encounterSets', [])}
+reachable |= {c for c, card in pool.items() if card.get('set_code') in campaign_sets and card['type_code'] in encounter_types}
 reachable |= {c for c, card in pool.items() if card.get('faction_code') == 'campaign' and card.get('pack_code') in campaign_packs}
-reachable |= {c[:-1] + 'b' for c in list(reachable) if pool[c]['type_code'] in ('villain', 'environment') and c.endswith('a') and c[:-1] + 'b' in pool}
+reachable |= {c[:-1] + suffix for c in list(reachable) for suffix in ('b', 'c') if pool[c]['type_code'] in ('villain', 'environment') and c.endswith('a') and c[:-1] + suffix in pool}
 require(reachable <= set(pool), 'Supported cards outside the loaded packs')
 require(set(definitions) <= reachable, 'MVP cards no longer supported')
 if not args.no_art:
@@ -215,7 +227,10 @@ module.verify(safe('vendor/client/' + current))
 decks = sum(len(i['decks']) for i in supported['identities'])
 setups = decks * sum(len(x['difficulties']) * len(choices[x['scenario']]) for x in supported['scenarios'])
 # Counted by rule: every module choice a modulesByRule scenario allows, times each difficulty's alternative-set choices.
-counted = decks * sum(len(choices[x['scenario']]) * 2 ** len(offered_alternatives(scenarios[x['scenario']], d)) if not x.get('modulesByRule')
-                      else math.comb(len(module_pool(x)), x['moduleCount']) * 2 ** len(offered_alternatives(scenarios[x['scenario']], d)) for x in supported['scenarios'] for d in x['difficulties'])
+def edition_count(scenario, difficulty):
+    offered = offered_alternatives(scenario, difficulty)
+    return math.prod(1 + sum(a['replaces'] == group for a in offered) for group in {a['replaces'] for a in offered})
+counted = decks * sum((math.comb(len(module_pool(x)), x['moduleCount']) if x.get('modulesByRule') else len(choices[x['scenario']]))
+                      * edition_count(scenarios[x['scenario']], d) for x in supported['scenarios'] for d in x['difficulties'])
 art_summary = f'{len(art["resources"])} pinned art assets' if (art and not args.no_art) else 'art check skipped (--no-art)'
 print(f'Content verified: MVP manifest {len(definitions)} definitions/faces (40/31/5, coverage branches); {setups} listed setups ({counted} with the choices checked by rule), {len(reachable)} supported cards, legal decks, {art_summary}')

@@ -96,6 +96,8 @@ internal sealed class DirectedForce : CardScript
 {
     static bool HasAttackKeyword(GameEngine e, GameState s, InterruptWindow w)
     {
+        if (w.Kind == WindowKind.AbilityAttack)
+            return e.HasKeyword(s,w.SourceId,Keyword.Ranged) || e.HasKeyword(s,w.SourceId,Keyword.Piercing) || e.HasKeyword(s,w.SourceId,Keyword.Overkill);
         if (w.Kind == WindowKind.BasicPower && w.Detail == "attack")
             return w.Overkill || w.Piercing ||
                 e.HasKeyword(s, s.Player.IdentityId, Keyword.Overkill) ||
@@ -121,7 +123,7 @@ internal sealed class DirectedForce : CardScript
     public override bool ResolveInterrupt(GameEngine e, GameState s, string id, InterruptWindow w)
     {
         s.Cards[w.SourceId].Counters["directed-force:" + w.Id] = 1;
-        if (w.Kind == WindowKind.BasicPower) w.Amount += 2;
+        if (w.Kind is WindowKind.BasicPower or WindowKind.AbilityAttack) w.Amount += 2;
         else if (w.Kind == WindowKind.EventPlaying) s.Cards[w.SourceId].Counters["event:damage"] = s.Cards[w.SourceId].Counters.GetValueOrDefault("event:damage") + 2;
         return false;
     }
