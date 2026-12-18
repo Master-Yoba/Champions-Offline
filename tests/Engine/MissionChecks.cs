@@ -30,6 +30,25 @@ static class MissionChecks
             s=k.Apply(s,new(CommandKind.UseAbility,s.Player.Id,team));
             return k.Choose(Reload(s),choice);
         }
+        foreach (var destination in new[]{"area","mission"})
+        Test("Star-Lord combines payment options with Mission Team in "+destination,()=>{
+            var s=Open(GameSetup.Default with {Identity="star-lord",Deck="star-lord-leadership",
+                Campaign=new("age-of-apocalypse",1,Steps:["45166a","45179a"])});
+            s=k.Settle(k.Apply(s,new(CommandKind.ChangeForm,s.Player.Id)));
+            k.ClearHand(s);
+            var ally=k.Put(s,"01084",Zone.Hand);
+            var resource=k.Put(s,"01083",Zone.Hand);
+            s=Use(s,"discount");
+            var dealt=s.Zones[Zone.DealtEncounter].Count;
+            s=k.Apply(s,new(CommandKind.InitiatePlay,s.Player.Id,ally));
+            s=k.Choose(Reload(s),destination);
+            s=k.Choose(Reload(s),"discount");
+            var mission=destination=="mission";
+            Kit.Check(s.Payment is {} p && p.ToMission==mission && p.Cost==(mission?0:1),"combined cost");
+            Kit.Check(s.Zones[Zone.DealtEncounter].Count==dealt+1,"paid encounter cost");
+            s=k.Settle(k.Apply(Reload(s),new(CommandKind.PlayCard,s.Player.Id,ally,CardIds:mission?[]:[resource])));
+            Kit.Check(s.Cards[ally].Zone==(mission?Zone.Mission:Zone.Allies) && s.Mission!.Discount==!mission,"placement and discount");
+        });
         Test("ally discount, placement and blanking",()=>{
             var s=Mission();
             var ally=k.Put(s,"01084",Zone.Hand);

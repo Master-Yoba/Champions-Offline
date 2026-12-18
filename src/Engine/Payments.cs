@@ -57,7 +57,7 @@ public sealed partial class GameEngine
         {
             var cost=Cost(s,id);
             var choices=new List<(string,string,List<Effect>)>();
-            if (CanAfford(s,id,cost)) choices.Add(("area",$"Play area (cost {cost})",[new(EffectKind.CampaignStep,mission.Team,id,cost,Detail:"pay-area")]));
+            if (CanAfford(s,id,Math.Max(0,cost-PlayDiscount(s,id)))) choices.Add(("area",$"Play area (cost {cost})",[new(EffectKind.CampaignStep,mission.Team,id,cost,Detail:"pay-area")]));
             choices.Add(("mission",$"Mission area (cost {Math.Max(0,cost-2)})",[new(EffectKind.CampaignStep,mission.Team,id,Math.Max(0,cost-2),Detail:"pay-mission")]));
             Pause(s,id,"Choose where to play "+Definition(s,id).Name+".",choices);
             return;
@@ -71,16 +71,21 @@ public sealed partial class GameEngine
         // "When you play a card from your hand" interrupts that pay part of the cost are offered first (Star-Lord); the play
         // can still be cancelled at the payment that follows.
         if (Script(s,id).BeforePayment(this,s,id)) return;
+        OfferPlayPayment(s,id,Cost(s,id,c.TargetId),c.TargetId);
+    }
+    internal void OfferPlayPayment(GameState s,string id,int cost,string? target=null,bool toMission=false)
+    {
         if(PlayDiscount(s,id) is var discount and >0)
         {
+            var continuation=toMission?"pay-open-mission":"pay-open";
             var identity=s.Player.IdentityId;
-            Pause(s,identity,$"{Definition(s,identity).Name}: play {Definition(s,id).Name} for {Math.Max(0,Cost(s,id,c.TargetId)-discount)} instead of {Cost(s,id,c.TargetId)}?",[
-                ("discount",Script(s,identity).PlayDiscountLabel(this,s,identity,discount),[new(EffectKind.Chosen,identity,id,discount,Detail:"play-discount"),new(EffectKind.Target,id,c.TargetId,discount,Detail:"pay-open")]),
-                ("full",$"Pay the full cost ({Cost(s,id,c.TargetId)})",[new(EffectKind.Target,id,c.TargetId,0,Detail:"pay-open")])]);
+            Pause(s,identity,$"{Definition(s,identity).Name}: play {Definition(s,id).Name} for {Math.Max(0,cost-discount)} instead of {cost}?",[
+                ("discount",Script(s,identity).PlayDiscountLabel(this,s,identity,discount),[new(EffectKind.Chosen,identity,id,discount,Detail:"play-discount"),new(EffectKind.Target,id,target,discount,Detail:continuation)]),
+                ("full",$"Pay the full cost ({cost})",[new(EffectKind.Target,id,target,0,Detail:continuation)])]);
             return;
         }
-        s.Payment = new(NextId(s),s.Player.Id,id,Cost(s,id,c.TargetId),c.TargetId,Variable:Script(s,id).SpendXSymbol is not null||Definition(s,id).Cost<0);
-        Emit(s,"Payment",$"Pay {s.Payment.Cost} to play {Definition(s,c.SourceId!).Name}.",c.SourceId);
+        s.Payment = new(NextId(s),s.Player.Id,id,cost,target,Variable:Script(s,id).SpendXSymbol is not null||Definition(s,id).Cost<0){ToMission=toMission};
+        Emit(s,"Payment",$"Pay {s.Payment.Cost} to play {Definition(s,id).Name}.",id);
     }
     // Cards and ability keys share the client's ResourceCardIds list. Validate every
     // source before committing; invalid symbols, duplicates and spent sources roll back.

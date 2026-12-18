@@ -178,9 +178,11 @@ public sealed partial class GameEngine
             switch(e.Kind)
             {
                 // The payment opens after a play interrupt was used or passed (Amount: its discount); the card is still in hand.
-                case EffectKind.Target when e.Detail=="pay-open":
+                case EffectKind.Target when e.Detail is "pay-open" or "pay-open-mission":
                     Require(s.Zones[Zone.Hand].Contains(e.SourceId),"Card is no longer in hand");
-                    s.Payment=new(NextId(s),s.Player.Id,e.SourceId,Math.Max(0,Cost(s,e.SourceId,e.TargetId)-e.Amount),e.TargetId,Variable:Script(s,e.SourceId).SpendXSymbol is not null);
+                    var toMission=e.Detail=="pay-open-mission";
+                    var playCost=Cost(s,e.SourceId,e.TargetId)-e.Amount-(toMission?2:0);
+                    s.Payment=new(NextId(s),s.Player.Id,e.SourceId,Math.Max(0,playCost),e.TargetId,Variable:Script(s,e.SourceId).SpendXSymbol is not null){ToMission=toMission};
                     Emit(s,"Payment",$"Pay {s.Payment.Cost} to play {Definition(s,e.SourceId).Name}.",e.SourceId);
                     break;
                 case EffectKind.Target:

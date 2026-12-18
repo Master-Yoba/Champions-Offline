@@ -156,7 +156,7 @@ internal sealed class EraGame : CampaignGame
                 e.DrawCards(s,Math.Max(0,e.HandSize(s)-e.HandCount(s)),upToHandSize:true);
                 break;
             case "pay-area": case "pay-mission":
-                s.Payment=new(NextId(s),s.Player.Id,x.TargetId!,x.Amount){ToMission=x.Detail=="pay-mission"};
+                e.OfferPlayPayment(s,x.TargetId!,x.Amount,toMission:x.Detail=="pay-mission");
                 if (x.Detail=="pay-area") s.Cards[x.TargetId!].Counters["internal:play-area"]=1;
                 break;
             case "area": case "mission": e.PlacePlayedAlly(s,x.TargetId!,x.Detail=="mission",x.Symbols??[]); break;
