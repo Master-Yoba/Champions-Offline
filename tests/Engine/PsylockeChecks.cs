@@ -152,6 +152,48 @@ static class PsylockeChecks
             Kit.Check(s.Zones[Zone.EncounterDiscard].Contains(body), "Body Swapped discarded");
         });
 
+        Test("Telepathy and Telekinesis exhaust only on successful payment", () =>
+        {
+            foreach (var code in new[] { "41024", "41033" })
+            {
+                var s = Start();
+                k.ClearHand(s);
+                s.MainScheme.Threat = 3;
+                var hp = s.Villain.Health;
+                var id = k.Put(s, code, Zone.Upgrades);
+                var genius = k.Put(s, "01089", Zone.Hand);
+                var energy = k.Put(s, "01088", Zone.Hand);
+                s = Use(s, id);
+                Kit.Check(s.Payment?.Required == "Mental,Mental" && s.Cards[id].Ready, "payment before exhaustion");
+                k.Reject(s, new(CommandKind.PlayCard, s.Player.Id, id, CardIds: [energy]));
+                s = k.Apply(s, new(CommandKind.CancelPayment, s.Player.Id));
+                Kit.Check(s.Cards[id].Ready, "cancel leaves upgrade ready");
+                s = Use(s, id);
+                s = k.Settle(k.Apply(s, new(CommandKind.PlayCard, s.Player.Id, id, CardIds: [genius])));
+                Kit.Check(!s.Cards[id].Ready && s.Cards[genius].Zone == Zone.PlayerDiscard, "paid and exhausted");
+                Kit.Check(code == "41024" ? s.MainScheme.Threat == 1 : s.Villain.Health == hp - 3, $"{code} threat {s.MainScheme.Threat} damage {hp - s.Villain.Health}");
+            }
+        });
+
+        Test("Float Like a Butterfly applies only to its controller", () =>
+        {
+            foreach (var own in new[] { false, true })
+            {
+                var setup = GameSetup.Default with { Seats = [new("angel","angel-protection")] };
+                var s = e.Create("butterfly", 11, setup: setup);
+                while (s.Phase == Phase.Mulligan) s = k.Apply(s, new(CommandKind.Mulligan, s.Player.Id, CardIds: []));
+                s = k.Settle(s);
+                s = k.Apply(s, new(CommandKind.ChangeForm, s.Player.Id));
+                AsPlayer(s, 1, () => k.Put(s, "41017", Zone.Upgrades));
+                if (own) k.Put(s, "41017", Zone.Upgrades);
+                s.Villain.Status.Confused = 1;
+                var hp = s.Villain.Health;
+                var attack = e.Value(s, s.Player.IdentityId, Stat.Attack);
+                s = k.Settle(k.Apply(s, new(CommandKind.Attack, s.Player.Id, s.Player.IdentityId, s.Villain.CardId)));
+                Kit.Check(s.Villain.Health == hp - attack - (own ? 1 : 0), "only the attacking seat gains the bonus");
+            }
+        });
+
         Test("Justice, Basic and extra pack cards (Captain Britain, Cypher, Lay the Trap, Float Like a Butterfly, Directed Force, IPAC, X-Bunker, Telepathy, Telekinesis, Psi-Bow)", () =>
         {
             var s = Start(true);

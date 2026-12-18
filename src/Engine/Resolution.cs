@@ -429,7 +429,7 @@ public sealed partial class GameEngine
         if(amount>0)increase+=ModifierSources(s).Sum(m=>Script(s,m).EnemyDamageIncrease(this,s,m,target)+Script(s,m).DamageIncreaseFromCard(this,s,m,target,source));
         if(fromAttack && amount>0)
             increase+=s.Zones[Zone.Upgrades].Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades]))
-                .Sum(u=>Script(s,u).AttackDamageBonusAgainst(s,u,target));
+                .Sum(u=>Script(s,u).AttackDamageBonusAgainst(s,u,target,source));
         amount+=increase;
         dealtRaw+=increase;
         // Damage dealt to an enemy, after increases and before tough/prevention ("deals N or more damage": RR v1.8 Prevent).

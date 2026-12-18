@@ -175,7 +175,7 @@ internal abstract class CardScript
     // A card in play increasing any amount of damage an enemy takes ("Increase all damage Venom takes by 1": the Ringing Bell
     // Tower), never an amount of 0.
     public virtual bool TakesFirstTurn => false;
-    public virtual int AttackDamageBonusAgainst(GameState s, string source, string target) => 0;
+    public virtual int AttackDamageBonusAgainst(GameState s, string source, string target, string attacker) => 0;
     public virtual int AllySideSchemeBonus(GameEngine e, GameState s, string source, string ally) => 0;
     public virtual bool CanControl(GameEngine e, GameState s, string id) => true;
     public virtual int AllyAttackConsequenceReduction(GameState s, string source, string target) => 0;

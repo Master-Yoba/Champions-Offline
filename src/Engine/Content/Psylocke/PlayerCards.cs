@@ -65,7 +65,9 @@ internal sealed class LayTheTrap : CardScript
 [Card("41017")]
 internal sealed class FloatLikeAButterfly : CardScript
 {
-    public override int AttackDamageBonusAgainst(GameState s, string source, string target) =>
+    public override int AttackDamageBonusAgainst(GameState s, string source, string target, string attacker) =>
+        s.Cards.TryGetValue(attacker, out var card) &&
+        (s.Cards[source].ControllerId ?? s.Cards[source].OwnerId) == (card.ControllerId ?? card.OwnerId) &&
         (s.Villains.FirstOrDefault(v => v.CardId == target)?.Status.Confused ?? s.Cards[target].Status.Confused) > 0 ? 1 : 0;
 }
 
@@ -252,24 +254,25 @@ internal sealed class XBunker : CardScript
 [Card("41024")]
 internal sealed class Telepathy : CardScript
 {
+    public override string? TargetDetail(string? detail) => detail == "scheme" ? GameEngine.Thwarting : detail;
     public override bool CanPlayExtra(GameEngine e, GameState s, string id) =>
         e.HasTrait(s, s.Player.IdentityId, "Psionic");
 
     public override bool CanUseAbility(GameEngine e, GameState s, string id) =>
         s.Player.Form == Form.Hero && s.Cards[id].Ready && s.Zones[Zone.Upgrades].Contains(id) &&
         (s.Player.Status.Confused > 0 || e.SchemeTargets(s, id).Count > 0) &&
-        e.CanAfford(s, id, 2);
+        e.CanPaySymbols(s, ["Mental", "Mental"]);
 
     public override bool CanResolvePaidAbility(GameEngine e, GameState s, string id) => CanUseAbility(e, s, id);
 
-    public override void UseAbility(GameEngine e, GameState s, string id, string? target) =>
-        s.Payment = new(NextId(s), s.Player.Id, id, 2, target, Ability: true, Required: "Mental,Mental");
+    public override int? AbilityResourceCost(GameEngine e, GameState s, string id) => 2;
+    public override string AbilityRequiredSymbol => "Mental,Mental";
 
-    public override void ResolvePaidAbility(GameEngine e, GameState s, string id, List<string> symbols, string? target = null)
+    public override void ResolvePaidAbility(GameEngine e, GameState s, string id, List<string> symbols)
     {
         Exhaust(s, id);
         if (Wasp.Sting.Confused(s, id)) return;
-        e.QueueTarget(s, id, EffectKind.RemoveThreat, 2, GameEngine.Thwarting, target);
+        e.QueueTarget(s, id, EffectKind.RemoveThreat, 2, "scheme");
     }
 }
 
@@ -352,14 +355,14 @@ internal sealed class Telekinesis : CardScript
     public override bool CanUseAbility(GameEngine e, GameState s, string id) =>
         s.Player.Form == Form.Hero && s.Cards[id].Ready && s.Zones[Zone.Upgrades].Contains(id) &&
         (s.Player.Status.Stunned > 0 || e.EnemyTargets(s, true).Count > 0) &&
-        e.CanAfford(s, id, 2);
+        e.CanPaySymbols(s, ["Mental", "Mental"]);
 
     public override bool CanResolvePaidAbility(GameEngine e, GameState s, string id) => CanUseAbility(e, s, id);
 
-    public override void UseAbility(GameEngine e, GameState s, string id, string? target) =>
-        s.Payment = new(NextId(s), s.Player.Id, id, 2, target, Ability: true, Required: "Mental,Mental");
+    public override int? AbilityResourceCost(GameEngine e, GameState s, string id) => 2;
+    public override string AbilityRequiredSymbol => "Mental,Mental";
 
-    public override void ResolvePaidAbility(GameEngine e, GameState s, string id, List<string> symbols, string? target = null)
+    public override void ResolvePaidAbility(GameEngine e, GameState s, string id, List<string> symbols)
     {
         Exhaust(s, id);
         NextEvolution.UpgradeAttack.Resolve(e, s, id, 3);
