@@ -140,7 +140,7 @@ public sealed partial class EngineAdapter
             });
         }
         var heroSets = catalog.Identities.Values.Select(i => catalog.Definitions[i.HeroFace].SetCode).ToHashSet(StringComparer.Ordinal);
-        foreach (var faction in new[] { "aggression", "justice", "leadership", "protection", "basic" })
+        foreach (var faction in DeckRules.Aspects.Append("basic"))
         {
             var cards = catalog.Definitions.Values
                 .Where(d => catalog.Supported.Contains(d.Id) && d.Aspect == faction && !heroSets.Contains(d.SetCode) && d.Type is "ally" or "event" or "resource" or "support" or "upgrade" or "player_side_scheme")

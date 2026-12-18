@@ -56,7 +56,7 @@ public sealed partial class EngineAdapter
     {
         var heroSets = catalog.Definitions.Values.Where(d => d.Type == "hero" && d.SetCode.Length > 0).Select(d => d.SetCode).ToHashSet();
         return catalog.Definitions.Values.Where(d => catalog.Supported.Contains(d.Id) && CardTypes.ContainsKey(d.Type)
-            && !heroSets.Contains(d.SetCode) && (d.Aspect == "basic" || DeckRules.Aspects.Contains(d.Aspect)) && Canonical(d.Id) == d.Id);
+            && !d.Rules.Has(Keyword.Linked) && !heroSets.Contains(d.SetCode) && (d.Aspect == "basic" || DeckRules.Aspects.Contains(d.Aspect)) && Canonical(d.Id) == d.Id);
     }
     private object BuildCatalog(Journey? journey = null)
     {

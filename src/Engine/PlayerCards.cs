@@ -38,7 +38,7 @@ public sealed partial class GameEngine
     private static bool AlterEgoFormOnly(CardDefinition d)=>d.Type=="event"&&d.Text.StartsWith("<b>Alter-Ego ",StringComparison.Ordinal);
     // Schemes threat can be removed from. With a source that thwarts (the identity, an ally, or a
     // "(thwart)" ability), schemes whose attachments forbid thwarting are left out (Held Hostage).
-    public List<string> SchemeTargets(GameState s,string? source=null,bool ignoreThwart=false)
+    public List<string> SchemeTargets(GameState s,string? source=null,bool ignoreThwart=false,bool ignoreCrisis=false)
     {
         var thwarting=!ignoreThwart&&source is not null&&Thwarts(s,source);
         // The identity, or a card of the player's other than an ally (its events and upgrades), thwarting as the identity.
@@ -53,7 +53,7 @@ public sealed partial class GameEngine
             &&!(thwarting&&!Script(s,id).ThwartCostPayable(this,s,id))).ToList();
         // Either main scheme (Tower Defense): crisis and patrol apply to both. Venom Goblin's: only to the glider's.
         foreach(var main in MainSchemes(s).Reverse())
-            if(main.Threat>0 && !s.Zones[Zone.SideSchemes].Any(o=>Script(s,o).BlocksOtherSchemesThreatRemoval(this,s,o,main.CardId)) && !Script(s,main.CardId).ThreatRemovalBlocked(this,s,main.CardId) && !(thwarting&&!Gliderless(s,main)&&Patrolled(s)&&!(byIdentity&&IdentityIgnores(s,"patrol"))&&!(s.Cards.ContainsKey(source!)&&Script(s,source!).IgnoresPatrol)) && (source is not null&&s.Cards.ContainsKey(source)&&(Script(s,source).IgnoresCrisis||s.Cards[source].Counters.ContainsKey(IgnoreCrisis)||byIdentity&&IdentityIgnores(s,"crisis")) || Gliderless(s,main) || !s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments]).Any(id=>Definition(s,id).Crisis>0))) ids.Insert(0,main.CardId);
+            if(main.Threat>0 && !s.Zones[Zone.SideSchemes].Any(o=>Script(s,o).BlocksOtherSchemesThreatRemoval(this,s,o,main.CardId)) && !Script(s,main.CardId).ThreatRemovalBlocked(this,s,main.CardId) && !(thwarting&&!Gliderless(s,main)&&Patrolled(s)&&!(byIdentity&&IdentityIgnores(s,"patrol"))&&!(s.Cards.ContainsKey(source!)&&(Script(s,source!).IgnoresPatrol||Script(s,source!).BypassSchemeProtection(s,source!)))) && (source is not null&&s.Cards.ContainsKey(source)&&(Script(s,source).IgnoresCrisis||Script(s,source).BypassSchemeProtection(s,source)||s.Cards[source].Counters.ContainsKey(IgnoreCrisis)||byIdentity&&IdentityIgnores(s,"crisis")) || ignoreCrisis || Gliderless(s,main) || !CrisisSources(s).Any())) ids.Insert(0,main.CardId);
         if (source != null && s.Cards.ContainsKey(source)) ids.RemoveAll(target=>!Script(s,source).CanThwartTarget(this,s,source,target));
         return ids;
     }
@@ -140,6 +140,7 @@ public sealed partial class GameEngine
         s.Cards[id].Zone == Zone.PlayerDeck && !Definition(s,id).Rules.Has(Keyword.Requirement) &&
         MeetsPlayRequirements(s, id, out _, false, true) && Script(s,id).PaidRequirementMet(this,s,id);
 
+    internal bool CanPlayByEffect(GameState s, string id) => s.Zones[Zone.Hand].Contains(id) && MeetsPlayRequirements(s, id, out _, false, false);
     private bool MeetsPlayRequirements(GameState s, string id, out string reason, bool ignorePayment, bool waiveResourceCost)
     {
         var d=Definition(s,id);var script=Script(s,id);
@@ -162,7 +163,7 @@ public sealed partial class GameEngine
         reason="No eligible target.";
         if(script.RequiresPlayTarget && PlayTargets(s,id).Count==0)return false;
         // A pending payment may cost less than the card (Team-Building Exercise).
-        reason="Insufficient available resources.";if(!waiveResourceCost&&!CanAfford(s,id,s.Payment is {Ability:false} p&&p.CardId==id?p.Cost:Math.Max(0,MinimumCost(s,id)-PlayDiscount(s,id))))return false;
+        reason="Insufficient available resources.";if(!waiveResourceCost&&!CanAfford(s,id,s.Payment is {Ability:false} p&&p.CardId==id?p.Cost:Math.Max(0,MinimumCost(s,id)-PlayDiscount(s,id)-script.PossibleDiscount(s,id))))return false;
         // RR Requirement (Resources): the listed resources must be spent while paying, so they must be available.
         if(!(ignorePayment&&s.Payment is {Ability:false} paying&&paying.CardId==id)&&!RequirementAvailable(s,id))return false;
         reason="";return true;
@@ -247,7 +248,7 @@ public sealed partial class GameEngine
     // ally while another player's Groot hero is in play): every player's identity and cards in play count.
     internal bool UniqueInPlay(GameState s,string id)=>UniqueInPlayFor(s,id)||OtherPlayers(s).Any(p=>AsPlayer(s,p,()=>UniqueInPlayFor(s,id)));
     private bool UniqueInPlayFor(GameState s,string id)=>InPlay(s).Any(c=>c!=id&&DeckRules.MatchesUnique(Definition(s,c),Definition(s,id)))||
-        DeckRules.MatchesUnique(Definition(s,id),Catalog.Definitions[Identity(s).HeroFace],rightAlterEgo:Catalog.Definitions[Identity(s).AlterEgoFace].Name);
+        Identity(s).HeroFaces.Any(face => DeckRules.MatchesUnique(Definition(s,id),Catalog.Definitions[face],rightAlterEgo:Catalog.Definitions[Identity(s).AlterEgoFace].Name));
     internal bool CanPutAlly(GameState s,string id)=>Definition(s,id).Type=="ally"&&(!Definition(s,id).Unique||!UniqueInPlay(s,id));
     internal void PutAlly(GameState s,string id){Require(CanPutAlly(s,id),"Ally is not eligible");PlayPaid(s,id,null,[],played:false);}
     internal bool CanPutPermanent(GameState s, string id)
@@ -362,7 +363,9 @@ public sealed partial class GameEngine
     // Giant Wasp divides a basic power among targets (Divide).
     private Effect BasicPowerEffect(GameState s,InterruptWindow w)
     {
-        var detail=w.Detail=="attack"?(w.Overkill?"basic-attack-overkill":"basic-attack")+(w.Piercing?"-piercing":""):null;
+        var piercing=w.Piercing||HasKeyword(s,s.Player.IdentityId,Keyword.Piercing);
+        var ranged=HasKeyword(s,s.Player.IdentityId,Keyword.Ranged);
+        var detail=w.Detail=="attack"?(w.Overkill?"basic-attack-overkill":"basic-attack")+(piercing?"-piercing":"")+(ranged?"-ranged":""):null;
         if(Script(s,s.Player.IdentityId).DividesBasicPower(this,s,w.Detail=="attack"))return new(EffectKind.Divide,s.Player.IdentityId,w.TargetId,w.Amount,Detail:detail??"basic-thwart");
         return new(w.Detail=="attack"?EffectKind.Damage:EffectKind.RemoveThreat,s.Player.IdentityId,w.TargetId,w.Amount,Detail:detail??Thwarting);
     }

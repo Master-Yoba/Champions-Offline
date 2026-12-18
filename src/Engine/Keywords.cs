@@ -24,7 +24,7 @@ public static partial class KeywordParser
 {
     // Keywords whose rules the engine implements. A supported card with any other keyword is
     // refused at catalog load, so a missing rule fails loudly instead of being ignored.
-    public static readonly IReadOnlySet<Keyword> Implemented = new HashSet<Keyword> { Guard, Keyword.Incite, Overkill, Quickstrike, Retaliate, Surge, Toughness, Uses, Keyword.Restricted, Keyword.Setup, Keyword.Permanent, Keyword.Villainous, Keyword.TeamUp, Keyword.Hinder, Keyword.Patrol, Keyword.Stalwart, Keyword.Peril, Keyword.Victory, Keyword.Alliance, Keyword.Steady, Keyword.Requirement, Keyword.Teamwork, Keyword.Temporary, Keyword.Assault };
+    public static readonly IReadOnlySet<Keyword> Implemented = new HashSet<Keyword> { Guard, Keyword.Incite, Overkill, Quickstrike, Retaliate, Surge, Toughness, Uses, Keyword.Restricted, Keyword.Setup, Keyword.Permanent, Keyword.Villainous, Keyword.TeamUp, Keyword.Hinder, Keyword.Patrol, Keyword.Stalwart, Keyword.Peril, Keyword.Victory, Keyword.Alliance, Keyword.Steady, Keyword.Requirement, Keyword.Teamwork, Keyword.Temporary, Keyword.Assault, Keyword.Linked };
     private const Keyword Guard = Keyword.Guard, Overkill = Keyword.Overkill, Quickstrike = Keyword.Quickstrike, Retaliate = Keyword.Retaliate, Surge = Keyword.Surge, Toughness = Keyword.Toughness, Uses = Keyword.Uses;
 
     // The Detail of a value printed with the per-player icon ("Hinder 2[per_hero]").

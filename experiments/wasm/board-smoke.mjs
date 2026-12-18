@@ -75,7 +75,7 @@ try {
     });
   }
   const button = name => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
-  for (const name of ['Build one', 'Choose a precon', 'Spider-Man', 'Choose', 'Rhino', 'Start this scenario']) {
+  for (const name of ['Build one', 'Choose a precon', process.env.BOARD_HERO || 'Spider-Man', 'Choose', 'Rhino', 'Start this scenario']) {
     // The landing page also has a quick-play picker above the custom scenario.
     if (name === 'Choose a precon') await page.getByRole('button', { name, exact: true }).last().click();
     else await button(name).click();

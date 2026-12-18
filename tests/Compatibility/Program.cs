@@ -542,6 +542,38 @@ antPlayer=Player(Check());
 Assert(antPlayer.GetProperty("isHeroForm").GetBoolean()&&antPlayer.GetProperty("heroImageUrl").GetString()!.Contains("12001c")&&antPlayer.GetProperty("identityCardId").GetString()=="12001c","Giant Ant-Man with his art");
 Console.WriteLine("C7.3 frozen DTO checks passed: a three-sided identity's form choice.");
 
+// C18.2 uses separate hero names on the same three-sided identity.
+state=engine.Create("contract-angel",11,setup:new GameSetup("angel","angel-protection","rhino","standard",["bomb_scare"]));
+Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));
+var angelWire=Check();
+var wings=angelWire.GetProperty("availableActions").EnumerateArray().Single(a=>a.GetProperty("actionType").GetString()=="ChangeForm");
+Assert(Player(angelWire).GetProperty("identityHasThirdForm").GetBoolean() &&
+    wings.GetProperty("targetOptions").EnumerateArray().Select(o=>o.GetProperty("targetId").GetString()).SequenceEqual(["42001a","42001c"]), "Both hero faces offered");
+Apply(new(CommandKind.ChangeForm,state.Player.Id,TargetId:"42001c"));
+var archangel=Player(Check());
+Assert(archangel.GetProperty("identityCardId").GetString()=="42001c" && archangel.GetProperty("heroImageUrl").GetString()!.Contains("42001c"), "Archangel art and face");
+
+// Cycle 7 reuses the ordinary upgrade, typed token and pending choice fields.
+state=engine.Create("contract-x23",11,setup:new GameSetup("x23","x23-aggression","rhino","standard",["bomb_scare"]));
+Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));
+Assert(Player(Check()).GetProperty("upgrades").EnumerateArray().Single().GetProperty("cardId").GetString()=="43002","Claws after setup");
+state=engine.Create("contract-pink",11,setup:new GameSetup("deadpool","deadpool-pool","rhino","standard",["bomb_scare"]));
+Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));
+var pinkAlly=Put("44013",Zone.Allies);
+var boardId=Operations.NextId(state);
+state.Cards[boardId]=new(boardId,"44057",state.Player.Id,Zone.Upgrades);
+state.Zones[Zone.Upgrades].Add(boardId);
+state.Cards[boardId].Counters["space-4"]=1;
+var pinkPlayer=Player(Check());
+Assert(pinkPlayer.GetProperty("allies")[0].GetProperty("accelerationIcons").GetInt32()==1,"Printed ally icon");
+Assert(pinkPlayer.GetProperty("upgrades")[0].GetProperty("tokens")[0].GetProperty("type").GetString()=="Space-4","Board space");
+var gitGud=Put("44028",Zone.Hand);
+Apply(new(CommandKind.InitiatePlay,state.Player.Id,gitGud));
+var priorWire=Check().GetProperty("pendingDecision");
+state=engine.Restore(engine.Checkpoint(state));
+Assert(priorWire.GetProperty("cardChoiceOptions").GetArrayLength()==3 &&
+    Check().GetProperty("pendingDecision").GetRawText()==priorWire.GetRawText(),"Restored prior-game answer choices");
+
 // C7.4: Giant Wasp divides her basic attack: the client's allocation panel lists the villain and each minion, each able
 // to take all of it.
 state=engine.Create("contract-wasp",5,setup:new GameSetup("wasp","wasp-aggression","rhino","standard",["bomb_scare"]));
@@ -672,6 +704,8 @@ async Task DeckBuilderContracts()
         T Decode<T>(JsonElement e)=>e.Deserialize<T>(strict)??throw new Exception("Missing "+typeof(T).Name);
         var catalog=Decode<MarvelChampions.Web.Shared.Contracts.DeckCatalogDto>(await Call("GET","/api/deck-builder/catalog"));
         Assert(catalog.Heroes.Count>=13&&catalog.Cards.Count>100&&catalog.Heroes.All(h=>h.Faces.Count==2&&h.SignatureCards.Count>0),"Deck catalog");
+        var deckIds=(await Call("GET","/api/precons/catalog")).EnumerateArray().Select(d=>d.GetProperty("deckId").GetInt64()).ToList();
+        Assert(deckIds.All(id=>id>0) && deckIds.Distinct().Count()==deckIds.Count, "Precon selections need distinct positive IDs");
         var imported=Decode<MarvelChampions.Web.Shared.Contracts.BuilderImportDto>(await Call("POST","/api/deck-builder/import",new{deckId=31300}));
         Assert(imported.Draft is {HeroName:"Spider-Man"}&&imported.Error is null,"Builder import");
         var legality=Decode<MarvelChampions.Web.Shared.Contracts.DeckLegalityDto>(await Call("POST","/api/deck-builder/validate",imported.Draft));

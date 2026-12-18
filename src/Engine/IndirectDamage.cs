@@ -76,7 +76,7 @@ public sealed partial class GameEngine
         // Keep allocations fixed while prevention windows resolve. Resolve identity last so
         // defeat cannot erase damage already assigned to allies from the same packet.
         Prepend(s,allocation.Where(p=>p.Value>0).OrderBy(p=>p.Key==s.Player.IdentityId)
-            .SelectMany(p=>AsCharacterPlayer(s,p.Key,new Effect(EffectKind.DamageFriendly,d.SourceId,p.Key,p.Value))).ToArray());
+            .SelectMany(p=>AsCharacterPlayer(s,p.Key,new Effect(EffectKind.DamageFriendly,d.SourceId,p.Key,p.Value,Detail:"indirect"))).ToArray());
     }
     internal void GiveFacedownBoost(GameState s)
     {

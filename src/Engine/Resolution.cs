@@ -221,7 +221,8 @@ public sealed partial class GameEngine
                 case EffectKind.AllyAttackPaid:AllyPower(s,new(CommandKind.AllyAttack,s.Player.Id,e.SourceId,e.TargetId),paid:true);break;
                 case EffectKind.RestrictedLimit:
                     var restricted=InPlay(s).Where(id=>HasKeyword(s,id,Keyword.Restricted)).ToList();
-                    if(restricted.Count>RestrictedLimit(s,restricted))Pause(s,e.SourceId,$"Choose a Restricted card to discard (limit {RestrictedLimit(s,restricted)}).",restricted.Select(id=>(id,TargetName(s,id),new List<Effect>{new(EffectKind.Discard,e.SourceId,id),e})).ToList());break;
+                    var discardable=restricted.Where(id=>!HasKeyword(s,id,Keyword.Permanent)).ToList();
+                    if(restricted.Count>RestrictedLimit(s,restricted)&&discardable.Count>0)Pause(s,e.SourceId,$"Choose a Restricted card to discard (limit {RestrictedLimit(s,restricted)}).",discardable.Select(id=>(id,TargetName(s,id),new List<Effect>{new(EffectKind.Discard,e.SourceId,id),e})).ToList());break;
                 case EffectKind.DiscardFromHand:
                     if(s.Zones[Zone.Hand].Contains(e.TargetId!)){Move(s,e.TargetId!,Zone.PlayerDiscard);Emit(s,"Discard","Discarded "+Definition(s,e.TargetId!).Name+".",e.TargetId);}break;
                 // An ability already initiated resolves with its card's printed text, even if that text was blanked or the card
@@ -306,7 +307,7 @@ public sealed partial class GameEngine
                 case EffectKind.AllyLimit:
                     if(CountedAllies(s)>AllyLimit(s))Pause(s,e.SourceId,$"Choose an ally to discard (limit {AllyLimit(s)}).",s.Zones[Zone.Allies].Select(id=>(id,TargetName(s,id),new List<Effect>{new(EffectKind.Discard,e.SourceId,id),new(EffectKind.AllyLimit,e.SourceId)})).ToList());break;
                 case EffectKind.BeginWindow:
-                    s.Window=new(){Id=NextId(s),Kind=Enum.Parse<WindowKind>(e.Detail!),SourceId=e.SourceId,TargetId=e.TargetId!,Amount=e.Amount};
+                    s.Window=new(){Id=NextId(s),Kind=Enum.Parse<WindowKind>(e.Detail!),Detail=e.Optional?"indirect":null,SourceId=e.SourceId,TargetId=e.TargetId!,Amount=e.Amount};
                     RefreshWindow(s);break;
                 case EffectKind.ResumeWindow:s.Window=e.Resume;RefreshWindow(s);break;
                 case EffectKind.ReadyHero:Ready(s,s.Player.IdentityId);break;
@@ -387,7 +388,7 @@ public sealed partial class GameEngine
         // events through Hawkeye's Bow). Piercing discards the target's tough before damage; ranged ignores retaliate.
         if(attack=="event" && s.Cards[source].Counters.Remove("event:pierce-first"))gainsPiercing=true;
         var piercing=attack is not null&&(gainsPiercing||HasKeyword(s,source,Keyword.Piercing));
-        var ranged=attack is not null&&HasKeyword(s,source,Keyword.Ranged);
+        var ranged=attack is not null&&(HasKeyword(s,source,Keyword.Ranged)||Script(s,source).RangedAttack(s,source));
         // A defeating attack's after window carries its excess damage (Moment of Triumph) as Amount.
         void AfterAttack(bool defeated,int excess=0)
         {
@@ -433,7 +434,7 @@ public sealed partial class GameEngine
         dealtRaw+=increase;
         // Damage dealt to an enemy, after increases and before tough/prevention ("deals N or more damage": RR v1.8 Prevent).
         void EmitDealtDamage(){if(dealtRaw>0)QueueTriggers(s,CollectTriggers(s,new(EventKind.EnemyDealtDamage,source,target,dealtRaw,Attack:fromAttack)),prepend:true);}
-        var marked=attack is not null && (HasKeyword(s,source,Keyword.Overkill) || s.Zones[Zone.Upgrades].Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades]))
+        var marked=attack is not null && (HasKeyword(s,source,Keyword.Overkill) || attack=="event" && HasKeyword(s,s.Player.IdentityId,Keyword.Overkill) || s.Zones[Zone.Upgrades].Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades]))
             .Any(u=>Script(s,u).GrantsOverkillAgainst(s,u,target)));
         // Interrupt reductions come after the constant ones (FFG ruling 2024, Jetpack), and only when no tough card takes the hit.
         if(fromAttack&&amount>0&&EnemyStatus(s,target).Tough==0)amount=Math.Max(0,amount-ModifierSources(s).ToList().Sum(m=>Script(s,m).AttackDamageInterruptReduction(this,s,m,target)));
@@ -554,9 +555,9 @@ public sealed partial class GameEngine
             var byId=s.Cards.ContainsKey(source)&&(source==s.Player.IdentityId||Definition(s,source).Type!="ally"&&s.Cards[source].OwnerId==s.Player.Id);
             var isThwart=!ignoreThwart&&(thwart||ThwartEvent(s,source));
             var ignored=new List<Trigger>();
-            if(isThwart&&Patrolled(s)&&(byId&&IdentityIgnores(s,"patrol")||s.Cards.ContainsKey(source)&&Script(s,source).IgnoresPatrol))
+            if(isThwart&&Patrolled(s)&&(byId&&IdentityIgnores(s,"patrol")||s.Cards.ContainsKey(source)&&(Script(s,source).IgnoresPatrol||Script(s,source).BypassSchemeProtection(s,source))))
                 ignored.AddRange(CollectTriggers(s,new(EventKind.PatrolIgnored,source,target)));
-            if(s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments]).Any(id=>Definition(s,id).Crisis>0)&&s.Cards.ContainsKey(source)&&(Script(s,source).IgnoresCrisis||s.Cards[source].Counters.ContainsKey(IgnoreCrisis)||byId&&IdentityIgnores(s,"crisis")))
+            if(CrisisSources(s).Any()&&s.Cards.ContainsKey(source)&&(Script(s,source).IgnoresCrisis||Script(s,source).BypassSchemeProtection(s,source)||s.Cards[source].Counters.ContainsKey(IgnoreCrisis)||byId&&IdentityIgnores(s,"crisis")))
                 ignored.AddRange(CollectTriggers(s,new(EventKind.CrisisIgnored,source,target)));
             if(ignored.Count>0)QueueTriggers(s,ignored,prepend:true);
         }
@@ -588,16 +589,19 @@ public sealed partial class GameEngine
         else s.Cards[target].Damage=Math.Max(0,s.Cards[target].Damage-amount);
         Emit(s,"Heal",$"Healed {TargetName(s,target)}.",target,target,amount);
     }
-    internal void DamageCharacter(GameState s,string target,int amount,bool resolved=false)
+    internal bool DamageBlocked(GameState s,string target) =>
+        ModifierSources(s).Concat(LastingAbilitySources(s)).Any(m=>Script(s,m).BlocksDamageTo(this,s,m,target));
+
+    internal void DamageCharacter(GameState s,string target,int amount,bool resolved=false,bool indirect=false,bool attackDamage=false)
     {
         if(amount<=0)return;
         // A friendly character that cannot take damage ("Go for Champions!") takes none, and keeps a tough status card: it
         // would take no damage (RR v1.8 Tough).
-        if(ModifierSources(s).Concat(LastingAbilitySources(s)).Any(m=>Script(s,m).BlocksDamageTo(this,s,m,target))){Emit(s,"Prevent",$"{TargetName(s,target)} cannot take damage.",target,target,amount);return;}
+        if(DamageBlocked(s,target)){Emit(s,"Prevent",$"{TargetName(s,target)} cannot take damage.",target,target,amount);return;}
         if(!resolved && target==s.Player.IdentityId && s.Player.Status.Tough==0 &&
             Options(s,new InterruptWindow{Kind=WindowKind.CharacterDamage,SourceId=target,TargetId=target,Amount=amount}).Count>0)
         {
-            Prepend(s,new Effect(EffectKind.BeginWindow,target,target,amount,Detail:nameof(WindowKind.CharacterDamage)));return;
+            Prepend(s,new Effect(EffectKind.BeginWindow,target,target,amount,Detail:nameof(WindowKind.CharacterDamage),Optional:indirect));return;
         }
         // "When a [stunned or confused] friendly character would take any amount of damage, increase that amount" (Beast
         // Mode): after a tough status card, which prevents it all.
@@ -614,7 +618,7 @@ public sealed partial class GameEngine
             s.Player.Health=Math.Max(0,s.Player.Health-amount);
             IndirectlyDamaged(s,target,amount);
             if(s.Player.Health==0)DefeatCharacter(s,target);
-            else QueueTriggers(s,CollectTriggers(s,new(EventKind.IdentityDamaged,target,target,amount)),prepend:true);
+            else QueueTriggers(s,CollectTriggers(s,new(EventKind.IdentityDamaged,target,target,amount,Attack:attackDamage)),prepend:true);
         }
         else
         {
@@ -624,7 +628,9 @@ public sealed partial class GameEngine
             // An ally's own replacement of this damage (Starhawk returns to his owner's hand).
             if(Script(s,target).ReplacesAllyDamage(this,s,target,amount))return;
             card.Damage+=amount;IndirectlyDamaged(s,target,amount);if(card.Damage>=HitPoints(s,target))DefeatCharacter(s,target);
+            else QueueTriggers(s,CollectTriggers(s,new(EventKind.AllyDamaged,target,target,amount)),prepend:true);
         }
+        if(indirect)foreach(var scheme in s.Zones[Zone.SideSchemes])Script(s,scheme).AfterIndirectDamage(this,s,scheme,target);
         Emit(s,"Damage",$"{Definition(s,target).Name} took {amount} damage.",target,target,amount);
     }
     // Damage an attack deals as indirect damage is damage from that attack (Sandman's "if your identity takes any amount of
@@ -666,6 +672,7 @@ public sealed partial class GameEngine
         // An encounter card held facedown (the treacheries Noir holds) goes to the encounter discard pile.
         if(s.Cards[held].OwnerId=="encounter"){Move(s,held,Zone.EncounterDiscard);s.Cards[held].AttachedTo=null;}else
         {Move(s,held,Script(s,id).DiscardCapturedOnLeave?Zone.PlayerDiscard:Zone.Hand);s.Cards[held].AttachedTo=null;Emit(s,"ReturnCard",Script(s,id).DiscardCapturedOnLeave?"Discarded an attached card.":Definition(s,id).Name+" returned a captured card.",held);}
+        var returnMinion = s.Cards[id].Zone == Zone.Minions && s.Zones[Zone.Attachments].Any(a => s.Cards[a].AttachedTo == id && Script(s,a).ShuffleAttachedMinionOnDiscard);
         // Every player's upgrades: one attached to an enemy engaged with another player (Death-Glow, Spider-Tracer).
         foreach(var attached in s.Players.SelectMany((_,p)=>s.ZonesOf(p)[Zone.Upgrades]).Concat(s.Zones[Zone.Attachments]).Where(c=>s.Cards[c].AttachedTo==id).ToArray())Discard(s,attached);
         s.LastingEffects.RemoveAll(l=>l.TargetId==id);
@@ -687,7 +694,9 @@ public sealed partial class GameEngine
         var reshuffled=destination==Zone.PlayerDiscard&&card.OwnerId==s.Player.Id&&ModifierSources(s).FirstOrDefault(m=>m!=id&&Script(s,m).ReplacesDiscardFromPlay(this,s,m,id)) is not null;
         if(reshuffled)destination=Zone.PlayerDeck;
         if(card.Zone is Zone.Attachments or Zone.Upgrades && card.AttachedTo is {} host)Script(s,id).OnDetached(this,s,id,host);
+        if (returnMinion && destination == Zone.EncounterDiscard) destination = Zone.EncounterDeck;
         Move(s,id,destination);
+        if (returnMinion && destination == Zone.EncounterDeck) Shuffle(s,Zone.EncounterDeck,random);
         if(destination==Zone.EncounterDiscard && Definition(s,id).Type=="obligation")
             QueueTriggers(s,CollectTriggers(s,new(EventKind.ObligationDiscarded,id)),prepend:true);
         if(reshuffled){Shuffle(s,Zone.PlayerDeck,random);Emit(s,"Shuffle",Definition(s,id).Name+" is shuffled into its owner's deck instead of discarded.",id);}

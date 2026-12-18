@@ -293,7 +293,7 @@ internal sealed class TeamBuildingExercise : CardScript
 
 // Hero Response: after you attack and defeat an enemy, heal 1 damage from your hero for each point of excess damage dealt
 // to that enemy by that attack (overkill included: Boggs).
-[Card("12030")]
+[Card("12030","43017")]
 internal sealed class MomentOfTriumph : CardScript
 {
     public override bool InterruptEligible(GameEngine e, GameState s, string id, InterruptWindow w) =>

@@ -1,7 +1,7 @@
 {
  "source": "https://marvelcdb.com/api/public/decklists/by_date/<date>.json",
  "rule": "by date backwards from 2026-10-21: the first 3 per supported identity whose cards are all supported player cards",
- "retrieved": "2026-12-16T06:19:32+00:00",
+ "retrieved": "2026-12-18T08:10:04+00:00",
  "short": [],
  "decks": [
   {
@@ -27,6 +27,30 @@
    "name": "Adam Warlock - Personal deck",
    "published": "2026-02-27",
    "file": "marvelcdb-60043.json"
+  },
+  {
+   "id": 65872,
+   "identity": "angel",
+   "hero": "42001a",
+   "name": "Aerial Guns",
+   "published": "2026-09-06",
+   "file": "marvelcdb-65872.json"
+  },
+  {
+   "id": 63425,
+   "identity": "angel",
+   "hero": "42001a",
+   "name": "Angel 2.0",
+   "published": "2026-07-03",
+   "file": "marvelcdb-63425.json"
+  },
+  {
+   "id": 63082,
+   "identity": "angel",
+   "hero": "42001a",
+   "name": "Angel",
+   "published": "2026-06-17",
+   "file": "marvelcdb-63082.json"
   },
   {
    "id": 68552,
@@ -219,6 +243,30 @@
    "name": "50 Shades of X-Men",
    "published": "2026-01-15",
    "file": "marvelcdb-58236.json"
+  },
+  {
+   "id": 68834,
+   "identity": "deadpool",
+   "hero": "44001a",
+   "name": "Deadpool (Pool)",
+   "published": "2026-10-21",
+   "file": "marvelcdb-68834.json"
+  },
+  {
+   "id": 67385,
+   "identity": "deadpool",
+   "hero": "44001a",
+   "name": "Deadpool Risky Business",
+   "published": "2026-09-28",
+   "file": "marvelcdb-67385.json"
+  },
+  {
+   "id": 67035,
+   "identity": "deadpool",
+   "hero": "44001a",
+   "name": "Deadpool - Die or Live Dangerously",
+   "published": "2026-09-22",
+   "file": "marvelcdb-67035.json"
   },
   {
    "id": 68688,
@@ -579,6 +627,30 @@
    "name": "Phoenix (Agression)",
    "published": "2026-10-09",
    "file": "marvelcdb-68119.json"
+  },
+  {
+   "id": 67695,
+   "identity": "psylocke",
+   "hero": "41001a",
+   "name": "Psylocke",
+   "published": "2026-10-03",
+   "file": "marvelcdb-67695.json"
+  },
+  {
+   "id": 66166,
+   "identity": "psylocke",
+   "hero": "41001a",
+   "name": "Psylocke Psionic",
+   "published": "2026-09-11",
+   "file": "marvelcdb-66166.json"
+  },
+  {
+   "id": 63710,
+   "identity": "psylocke",
+   "hero": "41001a",
+   "name": "Psylocke - Care about the Environment",
+   "published": "2026-07-16",
+   "file": "marvelcdb-63710.json"
   },
   {
    "id": 67565,
@@ -1083,6 +1155,30 @@
    "name": "Wolverine",
    "published": "2026-09-27",
    "file": "marvelcdb-67331.json"
+  },
+  {
+   "id": 68733,
+   "identity": "x23",
+   "hero": "43001a",
+   "name": "X-23 - The best defense is a good offense",
+   "published": "2026-10-19",
+   "file": "marvelcdb-68733.json"
+  },
+  {
+   "id": 67316,
+   "identity": "x23",
+   "hero": "43001a",
+   "name": "X-23 Aggression",
+   "published": "2026-09-27",
+   "file": "marvelcdb-67316.json"
+  },
+  {
+   "id": 66260,
+   "identity": "x23",
+   "hero": "43001a",
+   "name": "X-23",
+   "published": "2026-09-12",
+   "file": "marvelcdb-66260.json"
   }
  ]
 }

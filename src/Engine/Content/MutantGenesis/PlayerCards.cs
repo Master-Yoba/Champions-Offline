@@ -103,7 +103,7 @@ internal sealed class MutantProtectors : CardScript
         var ally = effect.TargetId!;
         if (s.Activation is not {} a || !Allies(e, s).Contains(ally)) return;
         e.PutAlly(s, ally);
-        Exhaust(s, ally);
+        if (s.Cards[ally].Ready) Exhaust(s, ally);
         if (a.DefenderSelected) return;
         a.DefenderSelected = true;
         a.TargetId = a.DefenderId = ally;

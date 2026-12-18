@@ -138,7 +138,10 @@ public sealed record PendingDecision(string Id, string OwnerId, string SourceId,
 // An optional triggered ability of a card in play or the identity, offered as use/pass.
 public sealed record OfferedAbility(string Description, string AbilityText, string TriggerText, string? TriggerSourceId);
 // Required: for paid abilities, the resource symbol every paid resource must have (wild also counts).
-public sealed record PendingPayment(string Id, string OwnerId, string CardId, int Cost, string? TargetId = null, bool Ability = false, string? Required = null, bool Variable = false, string? RecruitSource = null);
+public sealed record PendingPayment(string Id, string OwnerId, string CardId, int Cost, string? TargetId = null, bool Ability = false, string? Required = null, bool Variable = false, string? RecruitSource = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool ByEffect { get; init; }
+}
 // "Would" windows (before the event resolves) and "after" windows (responses once it has).
 public enum WindowKind { AttackDamage, VillainScheme, ThreatPlacement, Treachery, HeroAttackResolved, AllyAttackResolved, FormChanged, CharacterDamage, MinionEntered, EncounterReveal, HeroDefended, CharacterDefeat, HeroDefending, EventPlaying, EventPlayed, BoostRevealed, AttackInitiated, BasicPower, PreparationResolved, Surge, EnemyAttackResolved, AllyPlayed, BoostCounted, SchemeCleared, AllyAttacking, HeroThwartResolved, MinionEngaging, BoostTurning, EnemyActivating, BasicPowerUsed, AbilityAttack, AllyThwarting }
 // One option offered in the current window: a card in hand (paid when used) or an ability of
@@ -306,6 +309,9 @@ public sealed class Activation
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Ranged { get; set; }
     // No boost cards at all, not even from other abilities (Hydra Jet-Trooper's boost attack).
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool NoBoostCards { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool IgnoreBoostEffects { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int RetaliateBonus { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool OnlyTargetDefends { get; set; }
     // "Prevent all damage from this attack" (Mockingbird).
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool PreventAll { get; set; }
     // "Cancel that attack" (Grasping Tendrils): it ends after its initiation interrupts.

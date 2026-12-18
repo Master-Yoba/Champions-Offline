@@ -192,14 +192,15 @@ internal sealed class Befuddle : EnemyUpgrade
         w.Amount=Math.Max(0,w.Amount-e.AttackValue(s,w.SourceId,w.TargetId)+e.Value(s,w.SourceId,Stat.Thwart));return false;
     }
 }
-[Card("33035")]
+[Card("33035", "42032")]
 internal sealed class Honorary : CardScript
 {
+    static string Trait(GameState s, string id) => s.Cards[id].DefinitionId == "42032" ? "X-Force" : "X-Men";
     public override bool RequiresPlayTarget=>true;
-    public override bool CanPlayExtra(GameEngine e,GameState s,string id)=>e.HasTrait(s,s.Player.IdentityId,"X-Men");
+    public override bool CanPlayExtra(GameEngine e,GameState s,string id)=>e.HasTrait(s,s.Player.IdentityId,Trait(s,id));
     public override List<string> PlayTargets(GameEngine e,GameState s,string id)=>GameEngine.FriendlyCharacters(s)
         .Where(c=>!Team.Upgrades(s).Any(u=>s.Cards[u].AttachedTo==c && e.Definition(s,u).Name==e.Definition(s,id).Name)).ToList();
     public override void OnPlayed(GameEngine e,GameState s,string id,string? target,List<string> symbols)=>e.QueueTarget(s,id,EffectKind.Target,0,"attach",target);
     public override int ModifyStat(GameEngine e,GameState s,string source,string target,Stat stat)=>stat==Stat.HitPoints && s.Cards[source].AttachedTo==target?1:0;
-    public override IEnumerable<string> GrantedTraits(GameEngine e,GameState s,string source,string target)=>s.Cards[source].AttachedTo==target?["X-Men"]:[];
+    public override IEnumerable<string> GrantedTraits(GameEngine e,GameState s,string source,string target)=>s.Cards[source].AttachedTo==target?[Trait(s,source)]:[];
 }

@@ -96,7 +96,7 @@ internal sealed class Adamantium : CardScript
     public override void ResolvePaidAbility(GameEngine e,GameState s,string id,List<string> symbols)=>e.Discard(s,id);
 }
 
-[Card("35037")]
+[Card("35037","43033")]
 internal sealed class HackAndSlash : CardScript
 {
     public override void OnBoostRevealed(GameEngine e,GameState s,string id,Activation a)=>WhenRevealed(e,s,id);

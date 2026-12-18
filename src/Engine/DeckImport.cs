@@ -81,7 +81,7 @@ public static class DeckImport
             if (m.Success) entries.Add((int.Parse(m.Groups[1].Value), m.Groups[2].Value, m.Groups[3].Value));
             else if (Regex.IsMatch(line, @"^\d+x\s")) errors.Add("Could not read the line: " + line);
         }
-        var candidates = catalog.Identities.Values.Where(i => catalog.Definitions[i.HeroFace].Name == heroLine || catalog.Definitions[i.AlterEgoFace].Name == heroLine).ToList();
+        var candidates = catalog.Identities.Values.Where(i => i.HeroFaces.Any(face => catalog.Definitions[face].Name == heroLine) || catalog.Definitions[i.AlterEgoFace].Name == heroLine).ToList();
         // Several identities can share a hero name (in later packs); their signature cards decide.
         var identity = candidates.Count <= 1 ? candidates.FirstOrDefault()?.Id
             : candidates.OrderByDescending(i => entries.Count(e => DeckRules.Signature(catalog, i.Id).Keys.Any(c => catalog.Definitions[c].Name == e.Title))).First().Id;

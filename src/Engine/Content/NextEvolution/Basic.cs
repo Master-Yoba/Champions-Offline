@@ -40,7 +40,7 @@ internal sealed class Deathlok : CardScript
     }
 }
 
-[Card("40026")]
+[Card("40026","44031")]
 internal sealed class Frenemies : CardScript
 {
     static string? Character(GameEngine e, GameState s, string name) =>
@@ -78,7 +78,7 @@ internal sealed class Frenemies : CardScript
     }
 }
 
-[Card("40028")]
+[Card("40028", "41021")]
 internal sealed class PowerOfTheMind : CardScript
 {
     public override int ResourceMultiplier(GameEngine e, GameState s, string id, string payingFor) =>
