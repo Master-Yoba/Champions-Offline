@@ -294,7 +294,11 @@ public sealed partial class EngineProjection(GameEngine engine)
         // Encounter cards in the deck (Mysterio) are listed first, masked, so their place in the name order names none of them.
         player["deck"]=new JsonArray(s.Zones[Zone.PlayerDeck].OrderBy(id=>s.Cards[id].OwnerId=="encounter"?0:1).ThenBy(id=>s.Cards[id].OwnerId=="encounter"?"":engine.Definition(s,id).Name,StringComparer.Ordinal).ThenBy(id=>s.Cards[id].OwnerId=="encounter"?"":s.Cards[id].DefinitionId,StringComparer.Ordinal).ThenBy(id=>id,StringComparer.Ordinal).Select(id=>(JsonNode)Card(s,id)).ToArray());
         // The back of the deck's top card is not hidden (rulebook FAQ): an encounter card there shows as the "Top of deck" card.
-        if(s.Zones[Zone.PlayerDeck].FirstOrDefault() is {} top&&s.Cards[top].OwnerId=="encounter")player["revealedTopCard"]=Card(s,top);
+        if(s.Zones[Zone.PlayerDeck].FirstOrDefault() is {} top && (s.Cards[top].OwnerId=="encounter" || engine.ShowsDeckTop(s)))
+        {
+            player["revealedTopCard"]=Card(s,top);
+            player["revealedTopCardPlayable"]=s.Cards[top].OwnerId==s.Player.Id && engine.CanPlay(s,top,out _);
+        }
         // Obligations in your play area (Kang's, the expert campaign's) show in the client's Obligations zone.
         var obligations=s.Zones[Zone.Supports].Where(id=>s.Cards[id].AttachedTo is null&&engine.Definition(s,id).Type=="obligation").ToHashSet();
         player["supports"]=new JsonArray(player["supports"]!.AsArray().Where(c=>!obligations.Contains(c!["uniqueId"]!.GetValue<string>())).Select(c=>c!.DeepClone()).ToArray());
@@ -312,7 +316,7 @@ public sealed partial class EngineProjection(GameEngine engine)
         player["invocationDiscards"]=Cards(s,Zone.InvocationDiscard);
         // HandPayment finds its target only in Hand. A phantom renders the recruited ally
         // without adding it to the engine hand or allowing it to be spent as a resource.
-        var phantomCards=engine.DiscardPlayCards(s).Concat(s.Payment is {} pmt&&(s.Zones[Zone.PlayerDiscard].Contains(pmt.CardId)||s.Zones[Zone.Captured].Contains(pmt.CardId)||s.Zones[Zone.SetAside].Contains(pmt.CardId))?new[]{pmt.CardId}:System.Array.Empty<string>()).Distinct();
+        var phantomCards=engine.DiscardPlayCards(s).Concat(s.Payment is {} pmt&&(pmt.FromDeckTop||s.Zones[Zone.PlayerDiscard].Contains(pmt.CardId)||s.Zones[Zone.Captured].Contains(pmt.CardId)||s.Zones[Zone.SetAside].Contains(pmt.CardId))?new[]{pmt.CardId}:System.Array.Empty<string>()).Distinct();
         foreach(var id in phantomCards)
         {
             var phantom=Card(s,id);phantom["isPhantom"]=true;
@@ -446,6 +450,7 @@ public sealed partial class EngineProjection(GameEngine engine)
             description=a.Kind==CommandKind.InitiatePlay?"Play "+engine.Definition(s,a.SourceId!).Name:a.Description??a.Kind.ToString(),abilityIndex=a.AbilityIndex,
             requiresTarget=a.Targets is {Count:>0},validTargets=a.Kind==CommandKind.ChangeForm?null:a.Targets,targetOptions=a.Kind==CommandKind.ChangeForm?FormOptions(a.Targets):a.Targets?.Select(t=>(object)new{targetId=t,label=engine.Definition(s,t).Name,name=engine.Definition(s,t).Name}),
             resourceCost=a.SourceId is null?(int?)null:engine.Definition(s,a.SourceId).Cost,isEnabled=true}));
+        if(s.Mission is {} mission)root["mission"]=Mission(s,mission);
         root["recentLog"]=Array(s.Events.TakeLast(40).Select(e=>new{timestamp=DateTime.UnixEpoch.AddSeconds(e.Sequence).ToString("O"),turnNumber=s.Turn,phase,actionType=e.Kind,actorPlayerId=s.Player.Id,message=e.Message,details=(object?)null}));
         root["narration"]=Obj(new{currentAction=s.Events.LastOrDefault()?.Message,currentActionDetail=(string?)null,currentPhase=phase,currentStep=(string?)null,
             recentEvents=s.Events.TakeLast(10).Select(e=>new{type="AbilityUsed",description=e.Message,cardName=e.SourceId is null?null:engine.Definition(s,e.SourceId).Name,cardId=e.SourceId,turn=s.Turn,isMajor=false})});
@@ -497,7 +502,7 @@ public sealed partial class EngineProjection(GameEngine engine)
         var villain=Obj(new {
             // Infinite HP renders as infinity. NoHitPoints would replace it with a dash.
             activationOrder=GameEngine.ActivationOrder(s,v),
-            uniqueId=id,villainId=engine.DisplayName(s,id),name=engine.DisplayName(s,id),stage=engine.Definition(s,id).Stage switch { "I"=>1,"II"=>2,"III"=>3,_=>v.Stage },health=v.MaxHealth==GameEngine.InfiniteHitPoints?GameEngine.InfiniteHitPoints:v.Health,maxHealth=v.MaxHealth,attack=engine.VillainAttack(s,id),scheme=engine.Value(s,id,Stat.Scheme),
+            uniqueId=id,villainId=engine.DisplayName(s,id),name=engine.DisplayName(s,id),stage=engine.Definition(s,id).Stage switch { "I"=>1,"II"=>2,"III"=>3,"IV"=>4,_=>v.Stage },health=v.MaxHealth==GameEngine.InfiniteHitPoints?GameEngine.InfiniteHitPoints:v.Health,maxHealth=v.MaxHealth,attack=engine.VillainAttack(s,id),scheme=engine.Value(s,id,Stat.Scheme),
             stunned=v.Status.Stunned>0,confused=v.Status.Confused>0,tough=v.Status.Tough>0,
             stunnedCount=v.Status.StunCards,confusedCount=v.Status.ConfuseCards,toughCount=v.Status.Tough,weakened=false,empowered=false,retaliate=engine.KeywordValue(s,id,Keyword.Retaliate),
             tokens=s.Cards[id].Counters.Where(c=>c.Value>0&&!IsHiddenCounter(c.Key)).Select(c=>(object)new{type=Title(c.Key),count=c.Value}).ToArray(),attachments=System.Array.Empty<object>(),imageUrl=Art(s.Cards[id].DefinitionId),boostCardCount=s.Zones[Zone.Boost].Count(b=>s.Cards[b].AttachedTo==id),isActiveVillain=v==s.Villain,activeKeywords=CharacterActiveKeywords(s,id)

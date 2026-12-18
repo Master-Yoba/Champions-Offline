@@ -194,6 +194,7 @@ public sealed partial class GameEngine
                     else if(e.TargetId is not null&&e.Detail=="attach")
                     {
                         Require(PlayTargets(s,e.SourceId).Contains(e.TargetId),"Attachment target is no longer legal");
+                        if(s.Cards[e.TargetId].Zone==Zone.Mission)Move(s,e.SourceId,Zone.Mission);
                         s.Cards[e.SourceId].AttachedTo=e.TargetId;Script(s,e.SourceId).OnUpgradeAttached(this,s,e.SourceId,e.TargetId);
                         for(var p=0;p<s.Players.Count;p++)AsPlayer(s,p,()=>RefreshPlayerHitPoints(s));
                         Emit(s,"Attach",$"Attached {Definition(s,e.SourceId).Name} to {TargetName(s,e.TargetId)}.",e.SourceId,e.TargetId);
@@ -610,6 +611,11 @@ public sealed partial class GameEngine
         {
             if(s.Player.Status.Tough>0){DiscardTough(s,target);return;}
             amount=Increased(s.Player.Status);
+            if (indirect && s.Activation is { Attack:true, Indirect:true } active)
+            {
+                attackDamage = true;
+                if (active.IdentityDamageLimit is {} limit) amount = Math.Min(amount, Math.Max(0, limit - active.IdentityDamageDealt.GetValueOrDefault()));
+            }
             // A forced prevention of the identity's own, after status cards (Groot's Flora Colossus: rulebook FAQ).
             amount-=Math.Min(amount,Script(s,target).PreventIdentityDamage(this,s,target,amount));
             // Forced preventions of cards in play (Forcefield Generator), after tough (RR Status Cards).
@@ -661,7 +667,7 @@ public sealed partial class GameEngine
     {
         if(!defeated && s.Cards[id].Zone==Zone.Minions && ReplaceMinionDeparture(s,id))return;
         // RR Permanent: effects cannot remove a permanent card from play (none in their own sets do).
-        if(Definition(s,id).Rules.Has(Keyword.Permanent)&&s.Cards[id].Zone is Zone.Upgrades or Zone.Supports or Zone.Allies or Zone.Attachments&&s.Phase!=Phase.GameOver)return;
+        if(Definition(s,id).Rules.Has(Keyword.Permanent)&&s.Cards[id].Zone is Zone.Upgrades or Zone.Supports or Zone.Allies or Zone.Attachments or Zone.Environments or Zone.SideSchemes&&s.Phase!=Phase.GameOver)return;
         s.Cards[id].Counters["internal:leaving-play"]=1;
         var leavingAlly=s.Cards[id].Zone==Zone.Allies;
         if(leavingAlly || s.Cards[id].Zone==Zone.Minions)Script(s,s.MainScheme.CardId).CharacterLeavingOrFlipping(this,s,id);
@@ -798,7 +804,7 @@ public sealed partial class GameEngine
             if(upToHandSize&&!Script(s,top).CountsTowardHandSize)i--;
             // An encounter card with an "after this card enters your hand" ability (Shapeshifter Surprise) resolves it at once,
             // before the rest of the draw: cards are drawn one at a time (FFG ruling, August 14, 2025). The rest is queued after.
-            if(s.Cards[top].OwnerId=="encounter"&&Script(s,top).RespondsWhenEnteringHand)
+            if((s.Cards[top].OwnerId=="encounter" || s.Mission!=null)&&Script(s,top).RespondsWhenEnteringHand)
             {
                 Emit(s,"Draw",$"Drew {drawn} card(s).",amount:drawn);
                 Prepend(s,[new Effect(EffectKind.Chosen,top,Detail:CardScript.EnteredHandDetail),.. count-i-1>0?new[]{new Effect(EffectKind.Draw,s.Player.IdentityId,Amount:count-i-1,Detail:upToHandSize?UpToHandSize:null)}:[]]);

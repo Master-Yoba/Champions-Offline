@@ -301,7 +301,7 @@ internal sealed class TurnTheTide : CardScript
     }
 }
 // Play only if your identity has the Mystic trait. Action: draw 2 cards; choose and discard 1 card from your hand.
-[Card("15019")]
+[Card("15019","45052")]
 internal sealed class SpiritualMeditation : CardScript
 {
     public override bool CanPlayExtra(GameEngine e, GameState s, string id) => e.HasTrait(s, s.Player.IdentityId, "Mystic");

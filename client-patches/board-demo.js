@@ -131,8 +131,7 @@
     document.querySelectorAll('.build__row').forEach(row=>{if(enText(row.querySelector(':scope > .build__label'))==='Modes')exclude(row);});
     document.querySelectorAll('details.build__more').forEach(exclude);
     // The preserved difficulty controls already send Standard + Expert sets correctly.
-    // The first edition of each set, and the alternative ones the host lists (/__local/supported editions: Standard II,
-    // Expert II; C11.3), are implemented locally; Standard III is not.
+    // The host lists the supported alternative editions of each difficulty set.
     document.querySelectorAll('.build__diff').forEach(group=>{
       const label=group.querySelector('span')?.textContent.trim(),expert=label==='Expert';
       group.toggleAttribute('data-mc-excluded',expert&&(!engine||!supported.difficulties?.includes('Expert')));

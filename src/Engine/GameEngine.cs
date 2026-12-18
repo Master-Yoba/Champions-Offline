@@ -19,6 +19,10 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
     // blanked in the process.
     // A card's ability can also blank one card until the end of the round (Vivian: BlankedThisRound).
     public static bool TextBlanked(GameState s, string id) =>
+        s.Mission is {} area && s.Cards[id].Zone==Zone.Mission && area.Allies(s).Contains(id) ||
+        !CardRegistry.For(s.Cards[id].DefinitionId).CannotBeBlanked && HasBlankingEffect(s, id);
+    private static bool HasBlankingEffect(GameState s, string id) =>
+        s.Cards[id].Counters.ContainsKey("blank-until-villain-phase") ||
         s.Activation is { Attack:true } attack && (attack.DefenderId ?? attack.TargetId) == id &&
         s.Zones[Zone.Attachments].Any(a => s.Cards[a].AttachedTo == attack.EnemyId && CardRegistry.For(s.Cards[a].DefinitionId).BlanksAttackTarget) || s.RoundUses.ContainsKey(BlankedThisRound + id) ||
         s.Cards[id].Zone == Zone.Supports && definitions.TryGetValue(s.Cards[id].DefinitionId, out var support) &&
@@ -45,7 +49,7 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         var identity = Catalog.Identities[setup.Identity]; var scenario = Catalog.Scenarios[setup.Scenario];
         var (playerDeck, encounterDeck, nemesis) = Catalog.Recipes(setup);
         var s = new GameState { GameId = gameId, Seed = seed, Setup = setup,
-            Random = new() { State = seed, Tape = outcomeTape?.ToArray() }, StoredZones = Enum.GetValues<Zone>().ToDictionary(z => z, _ => new List<string>()) };
+            Random = new() { State = seed, Tape = outcomeTape?.ToArray() }, StoredZones = Enum.GetValues<Zone>().Where(z=>z!=Zone.Mission).ToDictionary(z => z, _ => new List<string>()) };
         s.Player.Id = NextId(s);
         string Add(string definition, Zone zone)
         {
@@ -122,8 +126,10 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         CampaignChapterSetup(s, setup.Campaign);
         // RR Appendix II, step 14: draw until the hand holds hand size cards (a campaign setup may have put one there: Planning
         // Ahead).
+        if (CampaignGame.For(setup.Campaign?.CampaignId)?.HandlesOpeningHand==true) Drain(s);
+        else
         for (var p = s.Players.Count - 1; p >= 0; p--) { s.CurrentPlayer = p; DrawCards(s, Math.Max(0, HandSize(s) - HandCount(s)), upToHandSize: true); }
-        s.CurrentPlayer = s.FirstPlayer;
+        if(s.Decision is null)s.CurrentPlayer = s.FirstPlayer;
         foreach (var player in s.Players) player.StartingHealth = player.Health;
         var villain = Definition(s, s.Villain.CardId);
         Emit(s, "Setup", $"{Definition(s, s.Player.IdentityId).Name} faces {villain.Name} {villain.Stage}. Choose any opening cards to replace, or keep your hand.");
@@ -240,7 +246,7 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
             || !(seat.DeckList is { } seatList ? DeckRules.Validate(Catalog, seat.Identity, seatList.Aspect, seatList.Cards).Errors.Count == 0 : Catalog.Decks.TryGetValue(seat.Deck, out var seatDeck) && seatDeck.Identity == seat.Identity))
             || seats.Select(seat => seat.Identity).Append(s.Setup.Identity).Distinct().Count() != seats.Count + 1 || s.Players.Count != seats.Count + 1))
             throw new InvalidDataException("Checkpoint seats are not supported");
-        if (!Enum.GetValues<Zone>().All(z => s.StoredZones.ContainsKey(z))) throw new InvalidDataException("Missing zone");
+        if (!Enum.GetValues<Zone>().All(z => z==Zone.Mission && s.Mission is null || s.StoredZones.ContainsKey(z))) throw new InvalidDataException("Missing zone");
         var located = s.AllZoneLists().SelectMany(z => z.Ids).ToArray();
         if (located.Length != s.Cards.Count || located.Distinct().Count() != located.Length || !located.ToHashSet().SetEquals(s.Cards.Keys)) throw new InvalidDataException("Card identity/zone conservation failed");
         foreach (var (zone, ids) in s.AllZoneLists())
@@ -259,7 +265,7 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         if (!s.Zones[Zone.MainScheme].Contains(s.MainScheme.CardId)) throw new InvalidDataException("Missing identity, villain or scheme");
         if (s.Players.Any(p => p.Health < 0 || p.Health > p.MaxHealth) || s.Villains.Any(v => v.Health < 0 || v.Health > v.MaxHealth) || s.MainScheme.Threat < 0) throw new InvalidDataException("Invalid health/threat");
         if (s.Decision is { } d && (d.OwnerId != s.Player.Id || !s.Cards.ContainsKey(d.SourceId) || d.Options.Count == 0 || d.Options.Select(o => o.Id).Distinct().Count() != d.Options.Count || d.Options.Any(o => !o.Id.StartsWith(d.Id + ":", StringComparison.Ordinal)))) throw new InvalidDataException("Invalid pending decision");
-        if (s.Payment is { } p && (p.OwnerId != s.Player.Id || !(p.Ability ? s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Allies]).Concat(s.Zones[Zone.Identity]).Concat(s.Zones[Zone.Minions]).Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments]).Concat(s.Zones[Zone.MainScheme]) : p.RecruitSource is not null ? AllDiscards(s) : s.Zones[Zone.Hand].Concat(DiscardPlayCards(s))).Contains(p.CardId) || s.Decision is not null)) throw new InvalidDataException("Invalid pending payment");
+        if (s.Payment is { } p && (p.OwnerId != s.Player.Id || !(p.Ability ? s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Allies]).Concat(s.Zones[Zone.Identity]).Concat(s.Zones[Zone.Minions]).Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments]).Concat(s.Zones[Zone.MainScheme]) : p.FromDeckTop ? s.Zones[Zone.Resolving].Where(c => s.Cards[c].OwnerId == s.Player.Id && ShowsDeckTop(s)) : p.RecruitSource is not null ? AllDiscards(s) : s.Zones[Zone.Hand].Concat(DiscardPlayCards(s))).Contains(p.CardId) || s.Decision is not null)) throw new InvalidDataException("Invalid pending payment");
         if (s.Acknowledgment is { } ack && (!Guid.TryParse(ack.Id,out _) || ack.Cards.Any(id=>!s.Cards.ContainsKey(id)) || s.Decision is not null || s.Window is not null || s.Payment is not null)) throw new InvalidDataException("Invalid acknowledgment continuation");
         if (s.Activation is { } a && (!Guid.TryParse(a.Id,out _) || !s.Cards.ContainsKey(a.EnemyId) || !s.Cards.ContainsKey(a.TargetId) || a.Defense<0 || a.Amount<0 || a.AwaitingDefender&&(!a.Attack||a.DefenderSelected) || a.BoostIds.Any(id=>!s.Cards.ContainsKey(id)) || a.ChargeIds.Any(id=>!s.Cards.ContainsKey(id)) || a.EncounterCardId is {} encounter&&!s.Cards.ContainsKey(encounter))) throw new InvalidDataException("Invalid activation continuation");
         if (s.Phase==Phase.GameOver && (s.Result is not ("Victory" or "Defeat") || s.Queue.Count>0 || s.Decision is not null || s.Window is not null || s.Payment is not null || s.Activation is not null || s.Acknowledgment is not null)) throw new InvalidDataException("Invalid terminal state");
@@ -311,6 +317,14 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
                         // Make the Call returns to hand unplayed, so its resolution does not finish (Q3.1).
                         if(s.Payment!.RecruitSource is {} cancelled){Move(s,cancelled,Zone.Hand);s.Queue.RemoveAll(q=>q.Kind==EffectKind.FinishEvent&&q.SourceId==cancelled);}
                         else if(!s.Payment.Ability&&s.Cards[s.Payment.CardId] is {Zone:Zone.Captured,AttachedTo:{} holder}&&s.Cards.ContainsKey(holder))Script(s,holder).PaymentCancelled(this,s,holder,s.Payment.CardId);
+                        if (s.Payment.FromDeckTop)
+                        {
+                            var card = s.Payment.CardId;
+                            Move(s,card,Zone.PlayerDeck);
+                            s.Zones[Zone.PlayerDeck].Remove(card);
+                            s.Zones[Zone.PlayerDeck].Insert(0,card);
+                        }
+                        s.Cards[s.Payment.CardId].Counters.Remove("internal:play-area");
                         s.Payment = null; Emit(s, "Payment", "Payment cancelled."); break;
                     case CommandKind.PlayCard: PayAndPlay(s, command); break;
                     case CommandKind.UseAbility: UseAbility(s, command); break;
@@ -337,6 +351,12 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
                 }
             }
             Drain(s);
+            // Initiation step 3 moves a played top card to the table before resources are paid.
+            if (s.Payment is { Ability:false, FromDeckTop:false } pending && PlayableTop(s,pending.CardId))
+            {
+                Move(s,pending.CardId,Zone.Resolving);
+                s.Payment = pending with { FromDeckTop = true };
+            }
             s.Revision++; s.Commands.Add(new(s.Revision, command, s.Random.Position));
             Validate(s); return new(true, s, null);
         }

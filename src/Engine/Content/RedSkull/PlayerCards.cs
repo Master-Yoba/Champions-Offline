@@ -71,7 +71,7 @@ internal sealed class SkyCycle : CardScript
     public override void UseAbility(GameEngine e, GameState s, string id, string? target) { if (s.Cards[id].AttachedTo is { } ally) { Ready(s, ally); Emit(s, "Ready", "Sky Cycle readied " + e.TargetName(s, ally) + ".", ally); } }
 }
 // Max 1 per player. Each ally you control gets +1 hit point.
-[Card("04016")]
+[Card("04016","45013")]
 internal sealed class TeamTraining : CardScript
 {
     public override int ModifyStat(GameEngine e, GameState s, string source, string target, Stat stat) =>

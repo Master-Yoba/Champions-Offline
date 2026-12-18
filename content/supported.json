@@ -201,6 +201,11 @@
       "code": "deadpool",
       "name": "Deadpool",
       "playerCards": true
+    },
+    {
+      "code": "aoa",
+      "name": "Age of Apocalypse",
+      "playerCards": true
     }
   ],
   "modularSets": [
@@ -280,7 +285,16 @@
     "super_strength",
     "telepathy",
     "extreme_measures",
-    "mutant_insurrection"
+    "mutant_insurrection",
+    "infinites",
+    "dystopian_nightmare",
+    "hounds",
+    "dark_riders",
+    "blue_moon",
+    "genosha",
+    "savage_land",
+    "celestial_tech",
+    "clan_akkaba"
   ],
   "identities": [
     {
@@ -575,6 +589,18 @@
       "identity": "deadpool",
       "decks": [
         "deadpool-pool"
+      ]
+    },
+    {
+      "identity": "bishop",
+      "decks": [
+        "bishop-leadership"
+      ]
+    },
+    {
+      "identity": "magik",
+      "decks": [
+        "magik-aggression"
       ]
     }
   ],
@@ -933,9 +959,59 @@
         "expert"
       ],
       "moduleCount": 2
+    },
+    {
+      "scenario": "unus",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "four-horsemen",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "apocalypse",
+      "difficulties": [
+        "standard",
+        "easy",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "dark-beast",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "en-sabah-nur",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
     }
   ],
   "clientModuleIds": {
+    "clan_akkaba": "clan-akkaba",
+    "celestial_tech": "celestial-tech",
+    "savage_land": "savage-land",
+    "genosha": "genosha",
+    "blue_moon": "blue-moon",
+    "dark_riders": "dark-riders",
+    "hounds": "hounds",
+    "infinites": "infinites",
+    "dystopian_nightmare": "dystopian-nightmare",
     "bomb_scare": "bomb-scare",
     "masters_of_evil": "masters-of-evil",
     "under_attack": "under-attack",
@@ -1025,6 +1101,7 @@
       "set": "standard_ii",
       "replaces": "standard",
       "cardQuantities": {
+        "easy": { "24049": 0, "24049b": 0 },
         "standard": {
           "24049": 0,
           "24049b": 0
@@ -1033,6 +1110,15 @@
           "24049": 0,
           "24049a": 0
         }
+      }
+    },
+    {
+      "set": "standard_iii",
+      "replaces": "standard",
+      "cardQuantities": {
+        "easy": { "45075b": 0 },
+        "standard": { "45075b": 0 },
+        "expert": { "45075b": 0 }
       }
     },
     {

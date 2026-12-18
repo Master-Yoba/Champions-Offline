@@ -123,7 +123,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         .Select(set=>catalog.AlternativeSets.FirstOrDefault(a=>a.Replaces==set&&setup.AlternativeSets?.Contains(a.Set)==true) is {} alternative?AlternativeName(alternative):Title(set));
     private string AlternativeName(AlternativeSet alternative)=>catalog.SetNames.GetValueOrDefault(alternative.Set,alternative.Set);
     // A request's modular sets (without the client's fixed ones) and alternative sets; null when it names a set the
-    // catalog does not know (Standard III).
+    // catalog does not know.
     private (List<string> Modules,List<string> Alternatives)? Choices(PresetRequest setup)
     {
         var fixedIds=FixedModules(setup.VillainId??"").Select(ClientModule).ToHashSet();var modules=new List<string>();var alternatives=new List<string>();

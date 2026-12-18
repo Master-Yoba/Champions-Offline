@@ -58,7 +58,7 @@ internal sealed class GetReady : CardScript
     public override void HandleEffect(GameEngine e, GameState s, Effect effect) => Ready(s, effect.TargetId!);
 }
 
-[Card("01070","04018")]
+[Card("01070","04018","45018")]
 internal sealed class LeadFromTheFront : CardScript
 {
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)
@@ -89,7 +89,7 @@ internal sealed class MakeTheCall : CardScript
     public override void HandleEffect(GameEngine e, GameState s, Effect effect) => e.RecruitPayment(s, effect.SourceId, effect.TargetId!);
 }
 
-[Card("01072","03018","04019","17018","29021")]
+[Card("01072","03018","04019","17018","29021","45019")]
 internal sealed class ThePowerOfLeadership : CardScript
 {
     public override (string Aspect, int Multiplier)? ResourceBonus => ("leadership", 2);

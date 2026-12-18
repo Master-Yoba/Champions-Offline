@@ -75,9 +75,12 @@ try {
     });
   }
   const button = name => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
-  for (const name of ['Build one', 'Choose a precon', process.env.BOARD_HERO || 'Spider-Man', 'Choose', 'Rhino', 'Start this scenario']) {
+  for (const name of ['Build one', 'Choose a precon', process.env.BOARD_HERO || 'Spider-Man', 'Choose', process.env.BOARD_SCENARIO || 'Rhino', 'Start this scenario']) {
+    if (name === 'Start this scenario' && process.env.BOARD_STANDARD_III)
+      await page.locator('.build__diff').filter({ hasText: 'Standard' }).getByRole('button', { name: 'III', exact: true }).click();
     // The landing page also has a quick-play picker above the custom scenario.
     if (name === 'Choose a precon') await page.getByRole('button', { name, exact: true }).last().click();
+    else if (name === process.env.BOARD_SCENARIO) await page.getByRole('dialog', { name: 'Choose a villain', exact: true }).getByRole('button', { name, exact: true }).press('Enter');
     else await button(name).click();
   }
   await button('Keep this hand').waitFor();
@@ -85,10 +88,19 @@ try {
   const state = () => page.evaluate(async () =>
     (await fetch('/api/game/' + location.pathname.split('/').at(-1) + '/state')).json());
   const before = await state();
+  if (process.env.BOARD_SCENARIO === 'En Sabah Nur') {
+    assert.match(before.villain.imageUrl, /45184a/);
+    assert.ok(before.villain.activeKeywords.includes('Overkill'));
+  }
+  if (process.env.BOARD_STANDARD_III) assert.ok(before.environments.some(c => c.name === 'Pursued by the Past'));
   await button('Keep this hand').click();
   await button('Hero').click();
   await button('Attack').waitFor();
   const after = await state();
+  if (process.env.BOARD_HERO === 'Magik') {
+    assert.ok(after.players[Object.keys(after.players)[0]].revealedTopCard?.uniqueId);
+    await page.locator('[aria-label^="Top of deck: "]').first().waitFor();
+  }
   assert.ok(after.localRevision >= before.localRevision + 2);
   // The client didn't issue this command. Only a pushed StateUpdated can flip the UI.
   const undo = await page.evaluate(async () => {
@@ -131,6 +143,10 @@ try {
     assert.equal(saved.games.length, expected ? 1 : 0);
     if (expected) {
       assert.equal(saved.revision, undo.localRevision);
+      if (process.env.BOARD_STANDARD_III) {
+        const restored = await page.evaluate(async id => (await fetch('/api/game/' + id + '/state')).json(), game);
+        assert.ok(restored.environments.some(c => c.name === 'Pursued by the Past'));
+      }
       assert.deepEqual(saved.journey.shopOffers, journey.shopOffers);
     }
   };
@@ -167,6 +183,21 @@ try {
     const restored = await page.evaluate(async id =>
       (await fetch('/api/game/' + id + '/state')).json(), current.GameId);
     assert.equal(restored.localRevision, current.Revision);
+    if (current.Mission && current.Decision) {
+      assert.ok(restored.pendingDecision);
+      assert.ok(restored.mission.allies[0].icons.length && restored.mission.enemies[0].isOverseer);
+      await page.goto(new URL('/game/' + current.GameId + '?ui=v2', page.url()).href);
+      await page.locator('.mission').first().waitFor();
+      await page.reload();
+      await page.locator('.mission').first().waitFor();
+      const reverted = await page.evaluate(async id =>
+        (await fetch('/api/game/' + id + '/undo', { method: 'POST' })).json(), current.GameId);
+      assert.equal(reverted.localRevision, current.Revision + 1);
+      assert.ok(!reverted.pendingDecision);
+      await page.goto(url);
+      await button('Build one').waitFor();
+      console.log('Mission assignment restored and undone');
+    }
     console.log('Desktop game migrated at revision', restored.localRevision);
   }
   await page.click('#offline-open');

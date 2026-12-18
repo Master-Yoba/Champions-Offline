@@ -286,7 +286,8 @@ public sealed class Catalog
         set.UnionWith(campaigns.SelectMany(c => c.EncounterSets ?? []).SelectMany(EncounterSetCards).Select(x => x.Code));
         set.UnionWith(Scenarios.Values.SelectMany(sc => sc.SetAside ?? []));
         foreach(var code in set.ToArray())
-            if(Definitions[code].Type is "villain" or "environment" && code.EndsWith('a') && Definitions.ContainsKey(code[..^1]+"b"))set.Add(code[..^1]+"b");
+            if(Definitions[code].Type is "villain" or "environment" && code.EndsWith('a'))
+                foreach(var suffix in new[]{"b","c"}) if(Definitions.ContainsKey(code[..^1]+suffix))set.Add(code[..^1]+suffix);
         foreach (var rule in AspectEncounters)
         {
             if (ModularSets.Contains(rule.Set) || !EncounterSetCards(rule.Set).Any(c => c.Code == rule.Entry && c.Quantity == 1))
@@ -350,8 +351,14 @@ public sealed class Catalog
     // with none first: standard mode [], [Standard II]; expert mode adds [Expert II] and both.
     public IReadOnlyList<List<string>> AlternativeChoices(string scenario, string difficulty)
     {
-        var offered = AlternativeSets.Where(a => Scenarios[scenario].DifficultySets[difficulty].Contains(a.Replaces)).Select(a => a.Set).ToList();
-        return Enumerable.Range(0, 1 << offered.Count).Select(mask => offered.Where((_, i) => (mask & (1 << i)) != 0).ToList()).ToList();
+        var choices = new List<List<string>> { new() };
+        foreach (var alternative in AlternativeSets.Where(a => Scenarios[scenario].DifficultySets[difficulty].Contains(a.Replaces)))
+        {
+            var conflicts = AlternativeSets.Where(a => a.Replaces == alternative.Replaces).Select(a => a.Set);
+            choices.AddRange(choices.Where(choice => !choice.Intersect(conflicts).Any())
+                .Select(choice => new List<string>(choice) { alternative.Set }).ToArray());
+        }
+        return choices;
     }
     // Why the catalog does not offer a setup, or null when it does: a supported identity's deck (or an imported deck list),
     // a supported scenario and difficulty, a module choice that is listed or fits the scenario's rule, alternative sets

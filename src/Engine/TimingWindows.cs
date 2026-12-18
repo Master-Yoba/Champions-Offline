@@ -83,7 +83,7 @@ public sealed partial class GameEngine
         or WindowKind.HeroDefended or WindowKind.HeroDefending or WindowKind.BasicPower or WindowKind.AbilityAttack or WindowKind.EventPlaying or WindowKind.EventPlayed or WindowKind.AllyPlayed or WindowKind.PreparationResolved or WindowKind.SchemeCleared or WindowKind.BasicPowerUsed;
     private IEnumerable<WindowOption> PlayerOptions(GameState s,InterruptWindow w,IEnumerable<string> sources)=>
         // Cards played as if from hand count as hand cards (Jocasta's attached Defense event).
-        s.Zones[Zone.Hand].Concat(DiscardPlayCards(s)).Where(id=>!w.UsedCards.Contains(id)&&!PlayPrevented(s,id)&&CanAfford(s,id)&&RequirementAvailable(s,id)&&Script(s,id).InterruptEligible(this,s,id,w))
+        PlayFromHandCandidates(s).Concat(DiscardPlayCards(s)).Where(id=>!w.UsedCards.Contains(id)&&!PlayPrevented(s,id)&&CanAfford(s,id)&&RequirementAvailable(s,id)&&Script(s,id).InterruptEligible(this,s,id,w))
             // An ally put into play by its own interrupt (Pip the Troll) pays that interrupt's symbols, not its cost.
             .Select(id=>Definition(s,id).Type=="ally"&&Script(s,id).WindowAbilityRequiredSymbol is {} required?new WindowOption(id,true,required.Split(',').Length,required):new WindowOption(id,true,Cost(s,id)))
         .Concat(sources.Where(id=>!w.UsedCards.Contains(id)&&!HeroTriggersBlocked(s,id)&&Script(s,id).WindowAbilityEligible(this,s,id,w)&&!AbilityLabelPrevented(s,id)).Select(id=>new WindowOption(id,false,Script(s,id).WindowCost(this,s,id,w),Script(s,id).WindowAbilityRequiredSymbol)));
@@ -145,14 +145,18 @@ public sealed partial class GameEngine
         }
         // An ally whose interrupt puts it into play from hand (Pip the Troll): it pays its symbols and enters play under the
         // control of the player the window concerns.
+        var fromTop = PlayableTop(s,id);
+        if (fromTop) Script(s,s.Player.IdentityId).DeckTopPlayed(s);
         if(Definition(s,id).Type=="ally")
         {
-            var required=Script(s,id).WindowAbilityRequiredSymbol;var paid=Spend(s,id,required?.Split(',').Length??Cost(s,id),c,required,required?.Split(',').Length??1);CardPaid(s,id);
+            var required=Script(s,id).WindowAbilityRequiredSymbol;var paid=Spend(s,id,option.Cost,c,required,required?.Split(',').Length??1);CardPaid(s,id);
             var controller=s.Players.FirstOrDefault(p=>p.IdentityId==w.TargetId)?.Id;
-            w.UsedCards.Add(id);PlayPaid(s,id,null,paid,played:false,controller:controller is null||controller==s.Player.Id?null:controller);
+            w.UsedCards.Add(id);PlayPaid(s,id,null,paid,played:Script(s,id).PlayedByInterrupt,controller:controller is null||controller==s.Player.Id?null:controller);
+            if (fromTop) EnsurePlayerDeck(s);
             Emit(s,"Interrupt",Definition(s,id).Name+" enters play.",id);ResumeAfterEffects(s,w,queueBefore);return;
         }
-        var symbols=Spend(s,id,Cost(s,id),c,RequiredResources(s,id));CardPaid(s,id);Move(s,id,Zone.PlayerDiscard);s.Cards[id].AttachedTo=null;
+        var symbols=Spend(s,id,option.Cost,c,RequiredResources(s,id));CardPaid(s,id);Move(s,id,Zone.PlayerDiscard);s.Cards[id].AttachedTo=null;
+        if (fromTop) EnsurePlayerDeck(s);
         Emit(s,"Interrupt","Played "+Definition(s,id).Name+".",id);
         CardPlaying(s,id);
         if(EventCountered(s,id)){ResumeAfterEffects(s,w,queueBefore);return;}

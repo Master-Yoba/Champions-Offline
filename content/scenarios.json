@@ -1749,6 +1749,250 @@
         "40168a": 0,
         "40168b": 0
       }
+    },
+    {
+      "id": "unus",
+      "villainStages": {
+        "standard": [
+          "45059",
+          "45060"
+        ],
+        "expert": [
+          "45060",
+          "45061"
+        ]
+      },
+      "mainSchemeStages": [
+        "45062b"
+      ],
+      "encounterSets": [
+        "unus",
+        "infinites"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "dystopian_nightmare"
+      ],
+      "name": "Unus",
+      "clientFixedModules": [
+        "infinites"
+      ]
+    },
+    {
+      "id": "four-horsemen",
+      "mainSchemeStages": [
+        "45085b"
+      ],
+      "encounterSets": [
+        "four_horsemen"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "dystopian_nightmare",
+        "hounds"
+      ],
+      "name": "Four Horsemen",
+      "clientFixedModules": [],
+      "villains": [
+        {
+          "key": "war",
+          "stages": {
+            "standard": [
+              "45081a"
+            ],
+            "expert": [
+              "45081b"
+            ]
+          },
+          "order": 1
+        },
+        {
+          "key": "famine",
+          "stages": {
+            "standard": [
+              "45082a"
+            ],
+            "expert": [
+              "45082b"
+            ]
+          },
+          "order": 2
+        },
+        {
+          "key": "pestilence",
+          "stages": {
+            "standard": [
+              "45083a"
+            ],
+            "expert": [
+              "45083b"
+            ]
+          },
+          "order": 3
+        },
+        {
+          "key": "death",
+          "stages": {
+            "standard": [
+              "45084a"
+            ],
+            "expert": [
+              "45084b"
+            ]
+          },
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": "apocalypse",
+      "villainStages": {
+        "standard": [
+          "45101b",
+          "45102a",
+          "45102b"
+        ],
+        "expert": [
+          "45102a",
+          "45102b"
+        ],
+        "easy": [
+          "45101a",
+          "45101b",
+          "45102a",
+          "45102b"
+        ]
+      },
+      "mainSchemeStages": [
+        "45103b"
+      ],
+      "encounterSets": [
+        "apocalypse"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ],
+        "easy": [
+          "standard"
+        ]
+      },
+      "defaultModules": [
+        "dark_riders",
+        "infinites"
+      ],
+      "name": "Apocalypse",
+      "clientFixedModules": [],
+      "setAside": [
+        "45104a",
+        "45104b",
+        "45105a",
+        "45105b",
+        "45179b",
+        "45180b",
+        "45181b",
+        "45182b",
+        "45183b"
+      ],
+      "encounterCardQuantities": {
+        "45104a": 0,
+        "45104b": 0,
+        "45105a": 0,
+        "45105b": 0
+      }
+    },
+    {
+      "id": "dark-beast",
+      "villainStages": {
+        "standard": [
+          "45118",
+          "45119"
+        ],
+        "expert": [
+          "45119",
+          "45120"
+        ]
+      },
+      "mainSchemeStages": [
+        "45121b"
+      ],
+      "encounterSets": [
+        "dark_beast"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "dystopian_nightmare"
+      ],
+      "name": "Dark Beast",
+      "clientFixedModules": [],
+      "setAsideSets": [
+        "blue_moon",
+        "genosha",
+        "savage_land"
+      ]
+    },
+    {
+      "id": "en-sabah-nur",
+      "villainStages": {
+        "standard": [
+          "45184a",
+          "45185a"
+        ],
+        "expert": [
+          "45185a",
+          "45186a"
+        ]
+      },
+      "mainSchemeStages": [
+        "45147b",
+        "45148b"
+      ],
+      "encounterSets": [
+        "en_sabah_nur"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "celestial_tech",
+        "clan_akkaba"
+      ],
+      "name": "En Sabah Nur",
+      "clientFixedModules": []
     }
   ]
 }

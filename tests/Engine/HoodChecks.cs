@@ -43,8 +43,8 @@ static class HoodChecks
         });
         Test("catalog: Standard II and Expert II replace Standard and Expert where a scenario requires them",()=>
         {
-            Check(c.AlternativeChoices("rhino","standard").Select(a=>string.Join("+",a)).SequenceEqual(["","standard_ii"]),"Standard mode: Standard or Standard II");
-            Check(c.AlternativeChoices("rhino","expert").Count==4,"Expert mode: either edition of each");
+            Check(c.AlternativeChoices("rhino","standard").Select(a=>string.Join("+",a)).SequenceEqual(["","standard_ii","standard_iii"]),"Standard mode: Standard or Standard II or III");
+            Check(c.AlternativeChoices("rhino","expert").Count==6,"Expert mode: one edition of each");
             Check(c.AlternativeChoices("wrecking-crew","standard") is [[]],"The Wrecking Crew uses neither set");
             Check(c.WithChoices(Listed("rhino","standard"),["bomb_scare"],["expert_ii"]) is null,"Expert II needs expert mode");
             var std=c.WithChoices(Listed("rhino","standard"),["bomb_scare"],["standard_ii"])!;var (_,enc,_)=c.Recipes(std);

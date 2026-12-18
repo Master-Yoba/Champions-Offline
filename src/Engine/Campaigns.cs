@@ -132,11 +132,13 @@ internal abstract class CampaignRules
 // attack, once the mulligans are done; each queued EffectKind.CampaignStep comes back to Step.
 internal abstract class CampaignGame
 {
+    public virtual bool PreventsEntry(GameEngine e, GameState s, string id) => false;
     private static readonly Dictionary<string, CampaignGame> Games = typeof(CampaignGame).Assembly.GetTypes()
         .Where(t => !t.IsAbstract && typeof(CampaignGame).IsAssignableFrom(t) && t.GetCustomAttribute<CampaignRulesAttribute>() is not null)
         .ToDictionary(t => t.GetCustomAttribute<CampaignRulesAttribute>()!.Id, t => (CampaignGame)Activator.CreateInstance(t, nonPublic: true)!);
     public static CampaignGame? For(string? campaign) => campaign is not null && Games.TryGetValue(campaign, out var game) ? game : null;
     public virtual void Setup(GameEngine e, GameState s, CampaignSetup campaign) { }
+    public virtual bool HandlesOpeningHand => false;
     public virtual IEnumerable<Effect> AfterMulligan(GameEngine e, GameState s, CampaignSetup campaign) => [];
     public virtual void Step(GameEngine e, GameState s, Effect effect) { }
 }
@@ -247,7 +249,8 @@ public static class CampaignPlay
             foreach (var seat in run.Seats) { seat.Bought.Clear(); seat.HealPaid = false; }
             rules.Victory(catalog, run, game, result);
             run.ChapterIndex++;
-            if (run.ChapterIndex >= campaign.Chapters.Count) { run.Status = "Won"; run.CompletedAt = now; result.Outcome = "won"; }
+            if (run.Status=="Lost") { run.CompletedAt=now; result.Outcome="lost"; result.Won=false; }
+            else if (run.ChapterIndex >= campaign.Chapters.Count) { run.Status = "Won"; run.CompletedAt = now; result.Outcome = "won"; }
             else { result.Outcome = "advanced"; run.Choices.AddRange(rules.BeforeChapter(catalog, run)); }
         }
         else if (rules.LossEndsCampaign(run)) { run.Status = "Lost"; run.CompletedAt = now; result.Outcome = "lost"; }

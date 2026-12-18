@@ -374,6 +374,20 @@
       "alterEgoFace": "44001b",
       "obligation": "44032",
       "nemesisSet": "deadpool_nemesis"
+    },
+    {
+      "id": "bishop",
+      "heroFace": "45001a",
+      "alterEgoFace": "45001b",
+      "obligation": "45025",
+      "nemesisSet": "bishop_nemesis"
+    },
+    {
+      "id": "magik",
+      "heroFace": "45030a",
+      "alterEgoFace": "45030b",
+      "obligation": "45053",
+      "nemesisSet": "magik_nemesis"
     }
   ]
 }

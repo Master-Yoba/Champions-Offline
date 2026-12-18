@@ -194,6 +194,12 @@ public sealed partial class GameEngine
         .Select(id=>(id,Definition(s,id).Hazard))
         // A scheme can grant several icons, e.g. one for each enemy.
         .Concat(s.Zones[Zone.SideSchemes].Select(id=>(id,Script(s,id).HazardIconsGranted(this,s,id)))).Where(x=>x.Item2>0);
+    // Find only searches eligible areas. In particular, never inspect a dealt encounter card.
+    internal string? FindCard(GameState s, Func<CardDefinition, bool> matches) =>
+        s.AllZoneLists().Where(area => InPlayZone(area.Zone) || area.Zone is Zone.SetAside or Zone.PlayerDeck
+            or Zone.PlayerDiscard or Zone.EncounterDeck or Zone.EncounterDiscard or Zone.Hand)
+            .SelectMany(area => area.Ids).FirstOrDefault(id => matches(Definition(s, id)));
+
     internal void ShuffleNemesis(GameState s,string? keepAside=null)
     {
         foreach(var id in s.Zones[Zone.SetAside].Where(id=>id!=keepAside&&Definition(s,id).SetCode==Identity(s).NemesisSet).ToArray())Move(s,id,Zone.EncounterDeck);
@@ -273,7 +279,7 @@ public sealed partial class GameEngine
     {
         var d=Definition(s,id);var players=PlayerCount(s);
         var hinder=d.Rules.Get(Keyword.Hinder) is {} h?h.Value*(h.Detail==KeywordParser.PerPlayer?players:1):0;
-        return d.BaseThreat*(d.BaseThreatFixed?1:players)+Script(s,id).InitialThreatPerPlayer*players+hinder;
+        return Script(s,id).StartingThreat(s,id) ?? d.BaseThreat*(d.BaseThreatFixed?1:players)+Script(s,id).InitialThreatPerPlayer*players+hinder;
     }
     // "Put into play" (Hunting Down Heroes' setup: Hydra Patrol): no When Revealed text.
     internal void PutSideSchemeIntoPlay(GameState s,string id)
@@ -335,6 +341,7 @@ public sealed partial class GameEngine
     {
         switch(Definition(s,id).Type)
         {
+            case "side_scheme":PutSideSchemeIntoPlay(s,id);break;
             case "attachment":AttachEncounterCard(s,id,Script(s,id).AttachmentTarget(this,s,id)??s.Villain.CardId);break;
             case "environment":PutEnvironmentIntoPlay(s,id);break;
             case "ally":
@@ -563,7 +570,8 @@ public sealed partial class GameEngine
             if(!cancelled)Script(s,id).OnMinionEntered(this,s,id,deferQuickstrike);
             foreach(var watcher in ModifierSources(s).ToList())Script(s,watcher).OnEncounterEntered(this,s,watcher,id);
             // Quickstrike: after this minion engages your hero, it attacks.
-            if(HasKeyword(s,id,Keyword.Quickstrike)&&s.Player.Form==Form.Hero&&!deferQuickstrike)Prepend(s,new Effect(EffectKind.Activate,id,id,Detail:"quickstrike"));
+            if(!deferQuickstrike && HasKeyword(s,id,Keyword.Quickstrike) && EngagedPlayer(s,id).Form==Form.Hero)
+                Prepend(s,[.. AsCharacterPlayerOf(s,s.Players.IndexOf(EngagedPlayer(s,id)),new Effect(EffectKind.Activate,id,id,Detail:"quickstrike"))]);
             Teamwork(s,id);
             MinionEngaging(s,id);
             return;
