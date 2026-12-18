@@ -184,8 +184,8 @@ internal sealed class MissionTeam : CardScript
             case "outcome": Outcome(e,s,m); break;
             case "discard": Move(s,target,Zone.PlayerDiscard); break;
             case "strike": e.Prepend(s,new Effect(EffectKind.Damage,m.Team,target,3)); break;
-            case "ally": s.Cards[target]=s.Cards[target] with {OwnerId=s.Player.Id}; Move(s,target,Zone.Hand); break;
-            case "take": Move(s,target,Zone.Hand); Shuffle(s,Zone.PlayerDeck,e.Rng); break;
+            case "ally": s.Cards[target]=s.Cards[target] with {OwnerId=s.Player.Id}; EraGame.AddToHand(e,s,target); break;
+            case "take": EraGame.AddToHand(e,s,target); Shuffle(s,Zone.PlayerDeck,e.Rng); break;
         }
     }
 }

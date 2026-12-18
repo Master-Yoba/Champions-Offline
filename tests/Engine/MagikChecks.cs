@@ -86,6 +86,24 @@ static class MagikChecks
             s = k.Settle(e.ActivateEnemy(s,s.Villain.CardId,true),useInterrupt:true);
             Kit.Check(s.Cards[barrier].Zone == Zone.PlayerDiscard && s.Villain.Health == hp-3,"defense");
         });
+        Test("Magic Barrier respects target-only attacks",() =>
+        {
+            var setup=e.Catalog.FirstSetup((h,_)=>h=="magik","rhino")! with
+                {Seats=[new("hulk","hulk-aggression")]};
+            var s=e.Create("barrier",11,setup:setup);
+            while(s.Phase==Phase.Mulligan) s=k.Apply(s,new(CommandKind.Mulligan,s.Player.Id,CardIds:[]));
+            s=k.Settle(k.Apply(s,new(CommandKind.ChangeForm,s.Player.Id)));
+            var barrier=k.Top(s,Zone.PlayerDeck,"45040");
+            var target=s.Players[1].IdentityId;
+            s.Activation=new(){Attack=true,EnemyId=s.Villain.CardId,TargetId=target,OnlyTargetDefends=true};
+            s.Window=new(){Kind=WindowKind.AttackInitiated,SourceId=s.Villain.CardId,TargetId=target};
+            Kit.Check(!e.InterruptOptions(s).Contains(barrier),"cannot defend a teammate's Taunt");
+            s.Activation.OnlyTargetDefends=false;
+            Kit.Check(e.InterruptOptions(s).Contains(barrier),"can defend an ordinary attack");
+            s.Activation.OnlyTargetDefends=true;
+            s.Activation.TargetId=s.Window.TargetId=s.Player.IdentityId;
+            Kit.Check(e.InterruptOptions(s).Contains(barrier),"can defend own Taunt");
+        });
         Test("Ruler of Limbo takes Limbo and Belasco prevents thwarting",() =>
         {
             var s = Start();

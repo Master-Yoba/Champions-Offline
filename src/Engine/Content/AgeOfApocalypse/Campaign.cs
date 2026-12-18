@@ -114,6 +114,13 @@ internal sealed class EraGame : CampaignGame
         }
         s.Queue.Add(new(EffectKind.CampaignStep,team,Amount:s.FirstPlayer,Detail:"ready"));
     }
+    internal static void AddToHand(GameEngine e,GameState s,string card)
+    {
+        Move(s,card,Zone.Hand);
+        if (GameEngine.Script(s,card).RespondsWhenEnteringHand)
+            e.Prepend(s,new Effect(EffectKind.Chosen,card,Detail:CardScript.EnteredHandDetail));
+    }
+
     public override void Step(GameEngine e,GameState s,Effect x)
     {
         var m=s.Mission!;
@@ -142,9 +149,7 @@ internal sealed class EraGame : CampaignGame
                     (c,e.Definition(s,c).Name,new List<Effect>{new(EffectKind.CampaignStep,id,c,Detail:"take")})).ToList());
                 break;
             case "take":
-                Move(s,x.TargetId!,Zone.Hand);
-                if (GameEngine.Script(s,x.TargetId!).RespondsWhenEnteringHand)
-                    e.Prepend(s,new Effect(EffectKind.Chosen,x.TargetId!,Detail:CardScript.EnteredHandDetail));
+                AddToHand(e,s,x.TargetId!);
                 break;
             case "draw":
                 Shuffle(s,Zone.PlayerDeck,e.Rng);

@@ -121,6 +121,28 @@ static class MissionChecks
             Kit.Check(s.Mission!.Defeated && s.Cards[m.Team].DefinitionId=="45171b" && s.Cards[ally].Zone==Zone.PlayerDeck &&
                 s.Cards[m.Overseer].Zone==Zone.VictoryDisplay && s.Zones[Zone.Hand].Any(x=>s.Cards[x].DefinitionId=="45176"),"reward");
         });
+        foreach(var code in new[]{"45169a","45167a"})
+            Test("mission reward offers entering-hand response "+code,()=>{
+                var s=Mission(code:code);
+                var reward=code=="45169a" ? k.Find(s,"45174") : k.Put(s,"45174",Zone.PlayerDiscard);
+                k.Put(s,"01084",Zone.Mission);
+                k.Top(s,Zone.PlayerDeck,"01062");
+                s.Mission!.Threat=1;
+                s.Cards[s.Mission.Overseer].Damage=4;
+                var offered=false;
+                s=k.Settle(Use(s,"attempt"),current=>{
+                    var d=current.Decision!;
+                    if (d.SourceId==reward)
+                    {
+                        Kit.Check(!offered && current.Cards[reward].Zone==Zone.Hand &&
+                            current.Cards[reward].OwnerId==current.Player.Id,"reward ownership and timing");
+                        offered=true;
+                        return "use";
+                    }
+                    return d.Options.Any(o=>o.Value==reward) ? reward : null;
+                });
+                Kit.Check(offered && s.Villain.Status.Confused==1,"reward response");
+            });
         Test("failure removes team at four attempts",()=>{
             var s=Mission();
             k.Put(s,"01084",Zone.Mission);

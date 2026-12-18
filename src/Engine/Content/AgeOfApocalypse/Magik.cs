@@ -174,7 +174,8 @@ internal sealed class MagicBarrier : CardScript
 {
     public override bool UsesAttackInitiationWindow => true;
     public override bool InterruptEligible(GameEngine e,GameState s,string id,InterruptWindow w) =>
-        w.Kind == WindowKind.AttackInitiated && s.Player.Form == Form.Hero && s.Activation is {Attack:true, DefenderSelected:false};
+        w.Kind == WindowKind.AttackInitiated && s.Player.Form == Form.Hero && s.Activation is {Attack:true, DefenderSelected:false} attack &&
+        (!attack.OnlyTargetDefends || attack.TargetId==s.Player.IdentityId);
     public override bool ResolveInterrupt(GameEngine e,GameState s,string id,InterruptWindow w)
     {
         var a = s.Activation!;
