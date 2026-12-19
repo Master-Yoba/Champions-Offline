@@ -92,6 +92,11 @@ internal sealed class BoltSchemes : CardScript
     public override void OnEncounterEntered(GameEngine e,GameState s,string id,string card)
     {
         if (s.Cards[id].DefinitionId!="50162" || s.Cards[card].Zone!=Zone.Minions) return;
+        Engaged(e,s,id,card);
+    }
+    internal static void Engaged(GameEngine e,GameState s,string id,string card)
+    {
+        Emit(s,"Discard",e.TargetName(s,card)+" triggers Coup de Foudre.",id,card);
         foreach (var c in s.Zones[Zone.PlayerDeck].Take(e.Definition(s,card).Boost).ToList())
         {
             Move(s,c,Zone.PlayerDiscard);

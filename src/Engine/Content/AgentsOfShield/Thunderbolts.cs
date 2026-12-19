@@ -44,6 +44,8 @@ internal sealed class Backup : CardScript
         s.Cards[c].AttachedTo=null;
         s.Cards[c].AssignedTo=s.Player.Id;
         Emit(s,"Engage",e.TargetName(s,c)+" engages you.",c,s.Player.IdentityId);
+        foreach(var scheme in s.Zones[Zone.SideSchemes].Where(m=>s.Cards[m].DefinitionId=="50162" && !GameEngine.TextBlanked(s,m)))
+            BoltSchemes.Engaged(e,s,scheme,c);
         if (s.Cards[c].DefinitionId=="50161") e.Prepend(s,GameEngine.AsPerspective(s.CurrentPlayer,c),new Effect(EffectKind.Chosen,c),GameEngine.EndPerspective(c));
     }
     public override void HandleEffect(GameEngine e,GameState s,Effect effect)

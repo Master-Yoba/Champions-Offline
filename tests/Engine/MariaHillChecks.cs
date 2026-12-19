@@ -209,6 +209,19 @@ static class MariaHillChecks
             Kit.Check(s.Cards[ally].Zone == Zone.Hand,"Returned to hand");
         });
 
+        foreach (var encounter in new[]{"11021","40158"})
+            Test("Front Organization protects an upgrade from "+encounter, () =>
+            {
+                var s=k.Start(hero:true);
+                var front=k.Put(s,"50028",Zone.Supports);
+                var upgrade=k.Put(s,"01093",Zone.Upgrades);
+                var cause=k.Put(s,encounter,Zone.EncounterDeck);
+                var extra=k.Top(s,Zone.EncounterDeck,"01102");
+                s=k.Settle(e.RevealEncounter(s,cause),game=>game.Decision!.Options.FirstOrDefault(o=>o.Value=="replace")?.Value);
+                Kit.Check(s.Cards[front].Zone==Zone.PlayerDiscard && s.Cards[upgrade].Zone==Zone.Upgrades,"Protected upgrade");
+                if(encounter=="40158") Kit.Check(s.EncounterReveals.Contains(extra),"Surge after replacement");
+            });
+
         foreach (var replace in new[]{true,false})
             Test("Front Organization replacement "+replace, () =>
             {

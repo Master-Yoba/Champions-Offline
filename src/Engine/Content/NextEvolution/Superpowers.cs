@@ -78,7 +78,7 @@ internal sealed class PowerTreachery : CardScript
                 int order = e.HasTrait(s,v,"Psionic") ? -1 : 1;
                 var options = s.Zones[Zone.Upgrades].Where(c=>Controls(s,c)&&e.CanLeavePlay(s,c)).GroupBy(c=>e.Definition(s,c).Cost)
                     .OrderBy(g=>order*g.Key).FirstOrDefault()?
-                    .Select(c=>(c,e.TargetName(s,c),new List<Effect>{ new(EffectKind.Discard,id,c) })).ToList();
+                    .Select(c=>(c,e.TargetName(s,c),new List<Effect>{ new(EffectKind.Discard,id,c), new(EffectKind.Chosen,id,c) })).ToList();
                 if (options is {Count:>0}) e.Pause(s,id,"Choose an upgrade to discard.",options);
                 else s.Cards[id].Counters["surge"]=1;
                 break;
@@ -86,6 +86,10 @@ internal sealed class PowerTreachery : CardScript
                 e.Prepend(s,[..Enumerable.Repeat(new Effect(EffectKind.RandomDiscard,id),e.HasTrait(s,v,"Aerial")?2:1)]);
                 break;
         }
+    }
+    public override void HandleEffect(GameEngine e, GameState s, Effect effect)
+    {
+        if (s.Zones[Zone.Upgrades].Contains(effect.TargetId!)) s.Cards[effect.SourceId].Counters["surge"]=1;
     }
     public override void OnBoostRevealed(GameEngine e, GameState s, string id, Activation a)
     {
