@@ -41,7 +41,7 @@ internal sealed class SauronLives : CardScript
                 .FirstOrDefault(c => s.Cards[c].DefinitionId == "46029");
             Shuffle(s, Zone.EncounterDeck, e.Rng);
             if (found is null) { Emit(s, "Search", "Sauron Lives! found no Sauron: he is not here.", id); return; }
-            Move(s, found, Zone.DealtEncounter);
+            e.DealEncounter(s,found);
             if (player is not null) s.Cards[found] = s.Cards[found] with { AssignedTo = player.Id };
             Emit(s, "Deal", $"{e.Definition(s, found).Name} is dealt facedown.", found);
         });

@@ -11,7 +11,7 @@ internal sealed class SavageLand : CardScript
     }
     public override void OnBoostRevealed(GameEngine e,GameState s,string id,Activation a)
     {
-        if (s.Cards[id].DefinitionId=="45128" && Active(s)) Move(s,id,Zone.DealtEncounter);
+        if (s.Cards[id].DefinitionId=="45128" && Active(s)) e.DealEncounter(s,id);
     }
     public override void WhenRevealed(GameEngine e,GameState s,string id)
     {
@@ -73,7 +73,7 @@ internal sealed class ImperialGuard : CardScript
         s.Cards[id].DefinitionId=="45140" && Trial(s);
     public override void OnBoostRevealed(GameEngine e,GameState s,string id,Activation a)
     {
-        if (s.Cards[id].DefinitionId=="45140" && Trial(s)) Move(s,id,Zone.DealtEncounter);
+        if (s.Cards[id].DefinitionId=="45140" && Trial(s)) e.DealEncounter(s,id);
     }
     public override void OnMinionEntered(GameEngine e,GameState s,string id,bool deferQuickstrike)
     {

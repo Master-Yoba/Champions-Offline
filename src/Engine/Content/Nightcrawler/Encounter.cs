@@ -20,7 +20,7 @@ internal sealed class Azazel : CardScript
     {
         var p=s.Players.FirstOrDefault(p=>s.Cards[p.IdentityId].DefinitionId is "48001a" or "48001b");
         if(p==null) return;
-        Move(s,id,Zone.DealtEncounter);
+        e.DealEncounter(s,id);
         s.Cards[id].AssignedTo=p.Id;
         s.Cards[id].AttachedTo=null;
     }
@@ -38,7 +38,7 @@ internal sealed class Brimstone : CardScript
     {
         if(e.FindCard(s,d=>d.Id=="48027") is not {} azazel) return;
         if(s.Zones[Zone.Minions].Contains(azazel)) e.DealMinionFacedown(s,azazel,s.Player);
-        else Move(s,azazel,Zone.DealtEncounter);
+        else e.DealEncounter(s,azazel);
     }
     public override void WhenRevealed(GameEngine e,GameState s,string id)
     {

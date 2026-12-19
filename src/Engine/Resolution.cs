@@ -730,7 +730,7 @@ public sealed partial class GameEngine
     internal void DealMinionFacedown(GameState s,string id,PlayerState recipient)
     {
         LeavePlay(s,id,false,Zone.DealtEncounter);
-        if(s.Cards[id].Zone==Zone.DealtEncounter) s.Cards[id].AssignedTo=recipient.Id;
+        if(s.Cards[id].Zone==Zone.DealtEncounter) EncounterDealt(s,id,recipient);
     }
     private void LeavePlay(GameState s,string id,bool defeated,Zone? into)
     {
@@ -857,7 +857,7 @@ public sealed partial class GameEngine
     internal bool DealtFromDeck(GameState s,string card)
     {
         if(s.Cards[card].OwnerId!="encounter"||!Script(s,s.MainScheme.CardId).DealsEncounterCardsFromDeck)return false;
-        Move(s,card,Zone.DealtEncounter);s.Cards[card]=s.Cards[card] with {AssignedTo=s.Player.Id};
+        DealEncounter(s,card);
         Emit(s,"Deal",$"{Definition(s,s.MainScheme.CardId).Name}: an encounter card from your deck is dealt to you facedown.",s.MainScheme.CardId);
         return true;
     }

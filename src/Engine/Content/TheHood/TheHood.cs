@@ -19,7 +19,7 @@ internal static class Hood
         foreach (var c in discarded) Emit(s, "Discard", "Foul Play discards " + e.Definition(s, c).Name + ".", c);
         var outside = discarded.Where(c => s.Cards[c].Zone == Zone.EncounterDiscard && e.Definition(s, c).SetCode != Set).ToList();
         var dealt = stage == "III" ? outside : outside.Take(1).ToList();
-        foreach (var c in dealt) Move(s, c, Zone.DealtEncounter);
+        foreach (var c in dealt) e.DealEncounter(s,c);
         Emit(s, "Deal", dealt.Count == 0 ? "Foul Play deals no card." : $"Foul Play deals {e.DisplayName(s, s.Player.IdentityId)} {dealt.Count} facedown encounter card(s).", source);
         return dealt.Count;
     }

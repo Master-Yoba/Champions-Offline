@@ -77,13 +77,17 @@ public sealed partial class GameEngine
             case EffectKind.RevealBoost:DealActivationBoost(s);RevealBoost(s);break;
             case EffectKind.ResolveActivation:ResolveActivation(s);break;
             case EffectKind.FinishActivation:FinishActivation(s,e.Detail=="prevented");break;
+            case EffectKind.DealEncounters when e.TargetId is { } dealRecipient:
+                AsPlayer(s,s.Players.FindIndex(p=>p.Id==dealRecipient),()=>DealEncounter(s));
+                break;
             case EffectKind.DealEncounters:
                 if(e.Detail == null && Script(s,s.MainScheme.CardId).BeforeDealing(this,s))break;
                 SettleEncounterDebt(s);
                 // One card to each player in player order, then one per hazard icon, continuing in player order.
-                var order=PlayerOrder(s).ToList();var acting=s.CurrentPlayer;
-                for(var i=0;i<order.Count+HazardIcons(s);i++){s.CurrentPlayer=s.Players.IndexOf(order[i%order.Count]);DealEncounter(s);}
-                s.CurrentPlayer=acting;
+                // Resolve responses to each deal before drawing the next player's card.
+                var order=PlayerOrder(s).ToList();
+                Prepend(s,Enumerable.Range(0,order.Count+HazardIcons(s))
+                    .Select(i=>e with {TargetId=order[i%order.Count].Id}).ToArray());
                 break;
             case EffectKind.RevealNext:
                 SettleEncounterDebt(s);

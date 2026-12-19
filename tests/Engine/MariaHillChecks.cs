@@ -196,6 +196,56 @@ static class MariaHillChecks
             Kit.Check(s.Cards[ward].Zone == Zone.Removed && s.Player.Health < hp,"Unpaid response");
         });
 
+        GameState TwoPlayers()
+        {
+            var s = k.Start(GameSetup.Default with { Seats = [new SeatSetup("she-hulk","she-hulk-aggression-core")] });
+            return k.Apply(s,new(CommandKind.Mulligan,s.Player.Id,CardIds:[]));
+        }
+
+        Test("Slingshot checks the receiving player's ally limit", () =>
+        {
+            var s = TwoPlayers();
+            AsPlayer(s,1,() => {
+                foreach (var code in new[]{"50022","50023","50036"}) k.Put(s,code,Zone.Allies);
+            });
+            var ally = k.Put(s,"50013",Zone.Hand);
+            var energy = k.Put(s,"01088",Zone.Hand);
+            s = k.Apply(s,new(CommandKind.UseAbility,s.Player.Id,ally));
+            s = k.Apply(s,new(CommandKind.PlayCard,s.Player.Id,ally,CardIds:[energy]));
+            s = k.Choose(s,"player:2");
+            Kit.Check(s.CurrentPlayer == 1 && s.Decision?.Options.Count == 4,"Recipient must discard one of four allies");
+            s = k.Choose(e.Restore(e.Checkpoint(s)),ally);
+            Kit.Check(s.ZonesOf(1)[Zone.Allies].Count == 3 && s.CurrentPlayer == 0,"Recipient limit and perspective restored");
+        });
+
+        Test("Intelligence can swap the next player's deal before it happens", () =>
+        {
+            var s = TwoPlayers();
+            k.Put(s,"50051",Zone.Upgrades);
+            var first = s.Zones[Zone.EncounterDeck][0];
+            var second = s.Zones[Zone.EncounterDeck][1];
+            s.Queue.Insert(0,new(EffectKind.DealEncounters,s.Villain.CardId));
+            s.Acknowledgment = new(NextId(s),"Test","Deal",[]);
+            s = k.Ack(s);
+            Kit.Check(s.Decision != null && s.Zones[Zone.DealtEncounter].Count == 1,"Pause after first deal");
+            s = k.Choose(s,"look");
+            s = k.Choose(s,first);
+            s = k.Choose(s,second);
+            s = k.Choose(e.Restore(e.Checkpoint(s)),"done");
+            Kit.Check(s.Cards[first].AssignedTo == s.Players[1].Id && s.Cards[second].AssignedTo == s.Players[0].Id,"Swapped card dealt next");
+        });
+
+        Test("Intelligence responds to Maze of Mirrors dealing from the player deck", () =>
+        {
+            var s = k.Start(k.Setup(scenario:"mysterio"));
+            k.Put(s,"50051",Zone.Upgrades);
+            var card = k.Top(s,Zone.PlayerDeck,"01186");
+            s.Queue.Insert(0,new(EffectKind.Draw,s.Player.IdentityId,Amount:1));
+            s.Acknowledgment = new(NextId(s),"Test","Draw",[]);
+            s = k.Ack(s);
+            Kit.Check(s.Cards[card].Zone == Zone.DealtEncounter && s.Decision?.Options.Any(o=>o.Value=="look")==true,"Offer Intelligence");
+        });
+
         Test("Slingshot enters from hand and returns at phase end", () =>
         {
             var s = k.Start(hero:true);

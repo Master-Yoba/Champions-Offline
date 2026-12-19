@@ -564,7 +564,7 @@ internal sealed class Bastion : CardScript
 {
     public override void OnBoostRevealed(GameEngine e, GameState s, string id, Activation a)
     {
-        Move(s, id, Zone.DealtEncounter); s.Cards[id] = s.Cards[id] with { AssignedTo = s.Player.Id };
+        e.DealEncounter(s,id);
         Emit(s, "Deal", $"Bastion is dealt to {e.DisplayName(s, s.Player.IdentityId)} as a facedown encounter card.", id);
     }
 }

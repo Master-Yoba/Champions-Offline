@@ -94,8 +94,7 @@ internal sealed class Slingshot : CardScript
             return;
         }
         GameEngine.AddLastingEffect(s,new(LastingKind.Ability,id,1,Expiry.EndOfPhase,id));
-        e.PutAlly(s,id);
-        e.GiveControl(s,id,effect.TargetId!);
+        e.PutAlly(s,id,controller:effect.TargetId!);
     }
     public override IEnumerable<Effect> PhaseEnds(GameEngine e, GameState s, LastingEffect effect) =>
         s.Cards[effect.SourceId].Zone == Zone.Allies ? [new(EffectKind.Chosen,effect.SourceId,Detail:"return")] : [];

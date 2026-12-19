@@ -287,7 +287,7 @@ public sealed partial class GameEngine
     private bool UniqueInPlayFor(GameState s,string id)=>InPlay(s).Any(c=>c!=id&&DeckRules.MatchesUnique(Definition(s,c),Definition(s,id)))||
         Identity(s).HeroFaces.Any(face => DeckRules.MatchesUnique(Definition(s,id),Catalog.Definitions[face],rightAlterEgo:Catalog.Definitions[Identity(s).AlterEgoFace].Name));
     internal bool CanPutAlly(GameState s,string id)=>!EntryPrevented(s,id)&&Definition(s,id).Type=="ally"&&(!Definition(s,id).Unique||!UniqueInPlay(s,id));
-    internal void PutAlly(GameState s,string id){Require(CanPutAlly(s,id),"Ally is not eligible");PlayPaid(s,id,null,[],played:false);}
+    internal void PutAlly(GameState s,string id,string? controller=null){Require(CanPutAlly(s,id),"Ally is not eligible");PlayPaid(s,id,null,[],played:false,controller:controller);}
     internal bool CanPutPermanent(GameState s, string id)
     {
         var d = Definition(s, id);

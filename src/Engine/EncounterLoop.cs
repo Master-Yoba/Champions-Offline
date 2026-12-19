@@ -119,9 +119,18 @@ public sealed partial class GameEngine
         // A player card shuffled into the encounter deck (In-Betweener) is discarded to its owner's discard pile.
         if(destination==Zone.EncounterDiscard&&s.Cards[id].OwnerId!="encounter"){s.Cards[id].Pile=null;Move(s,id,Zone.PlayerDiscard);}
         EnsureEncounterDeck(s,pile);
-        if (destination == Zone.DealtEncounter)
-            QueueTriggers(s,CollectTriggers(s,new(EventKind.EncounterDealt,id,s.Player.IdentityId)),prepend:true);
+        if (destination == Zone.DealtEncounter) EncounterDealt(s,id,s.Player);
         return id;
+    }
+    internal void DealEncounter(GameState s,string id,PlayerState? recipient=null)
+    {
+        Move(s,id,Zone.DealtEncounter);
+        EncounterDealt(s,id,recipient??s.Player);
+    }
+    private void EncounterDealt(GameState s,string id,PlayerState recipient)
+    {
+        s.Cards[id].AssignedTo=recipient.Id;
+        QueueTriggers(s,CollectTriggers(s,new(EventKind.EncounterDealt,id,recipient.IdentityId)),prepend:true);
     }
     internal void DealEncounter(GameState s)
     {
