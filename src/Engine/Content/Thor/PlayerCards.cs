@@ -143,7 +143,7 @@ internal sealed class Invulnerability : CardScript
 {
     public override void OnPlayed(GameEngine e,GameState s,string id,string? target,List<string> symbols){e.GainTough(s,s.Player.IdentityId);Emit(s,"Status","Your hero gained a tough status card.",id);}
 }
-[Card("06031")]
+[Card("06031","50053")]
 internal sealed class UnderSurveillance : CardScript
 {
     // Attach to the main scheme (max 1 per scheme): its target threat increases by 4.

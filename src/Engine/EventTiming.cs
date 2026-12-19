@@ -115,7 +115,7 @@ public sealed partial class GameEngine
         if(d.Type!="event"||d.Text.Contains("(attack)",StringComparison.Ordinal)&&s.Player.Status.Stunned>0||d.Text.Contains("(thwart)",StringComparison.Ordinal)&&s.Player.Status.Confused>0)return false;
         if(d.Text.Contains("(attack)",StringComparison.Ordinal)&&HeroAttackWebbed(s))return true;
         if(!Script(s,id).CannotBeCanceled && s.Zones[Zone.Minions].Any(m=>Script(s,m).CounterPlayedEvent(this,s,m,id)))return true;
-        if(s.Zones[Zone.Attachments].FirstOrDefault(a=>s.Cards[a].AttachedTo==s.Player.IdentityId&&Script(s,a).CancelsPlayedEvents) is not {} counter)return false;
+        if(s.Zones[Zone.Attachments].FirstOrDefault(a=>Script(s,a).CancelsAnyPlayedEvent || s.Cards[a].AttachedTo==s.Player.IdentityId&&Script(s,a).CancelsPlayedEvents) is not {} counter)return false;
         Emit(s,"Cancel",Definition(s,counter).Name+" cancelled "+d.Name+".",counter,id);
         Discard(s,counter);
         Notify(s,"ForcedInterrupt",Definition(s,counter).Name+" cancelled "+d.Name+".",counter);

@@ -45,7 +45,7 @@ public static class Operations
         // Mystique's Shapeshifter treacheries, discarded from a hand or deck, go to the encounter discard pile (Mutant Genesis).
         if (destination == Zone.PlayerDiscard && card.OwnerId == "encounter" && card.Zone is Zone.Hand or Zone.PlayerDeck && CardRegistry.For(card.DefinitionId).DiscardsToEncounterPile)
             destination = Zone.EncounterDiscard;
-        var moved = card with { Zone = destination, AllySourceId = destination == Zone.Allies ? card.AllySourceId : null, FacedownSourceId = destination == Zone.Minions ? card.FacedownSourceId : null, MinionSourceId = destination == Zone.Minions ? card.MinionSourceId : null,
+        var moved = card with { Zone = destination, PaymentExhaustions = null, AllySourceId = destination == Zone.Allies ? card.AllySourceId : null, FacedownSourceId = destination == Zone.Minions ? card.FacedownSourceId : null, MinionSourceId = destination == Zone.Minions ? card.MinionSourceId : null,
             ControllerId = destination is Zone.Allies or Zone.Upgrades or Zone.Supports ? card.ControllerId : null,
             // An area zone's card is in the game area of the player acting now (M1.5).
             Area = GameState.AreaZones.Contains(destination) ? s.Player.Area : null,
@@ -134,6 +134,7 @@ public static class Operations
     public const string ReadyCostOwed = "internal:ready-cost", ReadyCostPaid = "internal:ready-cost-paid";
     // The enemy whose additional cost applies to readying this card, if any: one engaged with its player that names a symbol.
     public static string? ReadyCost(GameState s, string id) =>
+        s.Zones[Zone.SideSchemes].FirstOrDefault(c=>CardRegistry.For(s.Cards[c].DefinitionId).ReadyCostSymbol(s,c,id)!=null) ??
         s.Zones[Zone.Minions].FirstOrDefault(m => (s.Cards[m].AssignedTo ?? s.Players[s.FirstPlayer].Id) == (s.Cards[id].ControllerId ?? s.Cards[id].OwnerId) && CardRegistry.For(s.Cards[m].DefinitionId).ReadyCostSymbol(s, m, id) is not null);
     public static int Damage(EnemyState enemy, int amount)
     {

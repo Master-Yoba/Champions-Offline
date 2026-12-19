@@ -32126,6 +32126,1995 @@
       "sha256": "cad8b7ac9843166d2f5b2e390eea1f176e5ae7103effadc0910ad2014252a637",
       "bytes": 178414,
       "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50001a",
+      "sourceUrl": "/images/cards/50001a.jpg",
+      "path": "assets/mvp/cards/50001a.webp",
+      "localUrl": "/images/cards/50001a.jpg",
+      "sha256": "1fe3647cca68d390c231583105d93563a95fd123ff00989b33e577fae1b7279f",
+      "bytes": 263628,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50001b",
+      "sourceUrl": "/images/cards/50001b.jpg",
+      "path": "assets/mvp/cards/50001b.webp",
+      "localUrl": "/images/cards/50001b.jpg",
+      "sha256": "2bcf450342d20ca9b075595a78b53330e70d3c3022e7371e56fd87715701e6b0",
+      "bytes": 241932,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50002",
+      "sourceUrl": "/images/cards/50002.jpg",
+      "path": "assets/mvp/cards/50002.webp",
+      "localUrl": "/images/cards/50002.jpg",
+      "sha256": "e5d36a83a94980eb30bffd8798594dc18f75df7816bc1ed1e97a5c3e531d9f11",
+      "bytes": 219526,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50003",
+      "sourceUrl": "/images/cards/50003.jpg",
+      "path": "assets/mvp/cards/50003.webp",
+      "localUrl": "/images/cards/50003.jpg",
+      "sha256": "2fae43e40dfc4edb825cb97e8e1e1e96cbcbc63c973ea92105fda47e88aab278",
+      "bytes": 204036,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50004",
+      "sourceUrl": "/images/cards/50004.jpg",
+      "path": "assets/mvp/cards/50004.webp",
+      "localUrl": "/images/cards/50004.jpg",
+      "sha256": "76e84f58d3cdc7f54b2cdc1b036ad6e4eb6a8e84aa07cdca2ba295f5b9c9cc16",
+      "bytes": 229670,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50005",
+      "sourceUrl": "/images/cards/50005.jpg",
+      "path": "assets/mvp/cards/50005.webp",
+      "localUrl": "/images/cards/50005.jpg",
+      "sha256": "fa4a5f05797b66939a7942c8aa4d9caaf1bff4d5d9cc0f9ac0788b499d5f12d1",
+      "bytes": 236260,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50006",
+      "sourceUrl": "/images/cards/50006.jpg",
+      "path": "assets/mvp/cards/50006.webp",
+      "localUrl": "/images/cards/50006.jpg",
+      "sha256": "bd370183cb4ce02cda48f1c6784cade718c67c7b88e303f3547d6055f40adbed",
+      "bytes": 224240,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50007",
+      "sourceUrl": "/images/cards/50007.jpg",
+      "path": "assets/mvp/cards/50007.webp",
+      "localUrl": "/images/cards/50007.jpg",
+      "sha256": "30e1e9e6147e06d5964b0db3203d355c101662f541736dd4766caad6365a3a7d",
+      "bytes": 240124,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50008",
+      "sourceUrl": "/images/cards/50008.jpg",
+      "path": "assets/mvp/cards/50008.webp",
+      "localUrl": "/images/cards/50008.jpg",
+      "sha256": "3c0a295aea676b3ef222fe83719ae377842a67ef14b31b9cefac8e9a60884f5c",
+      "bytes": 235116,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50009",
+      "sourceUrl": "/images/cards/50009.jpg",
+      "path": "assets/mvp/cards/50009.webp",
+      "localUrl": "/images/cards/50009.jpg",
+      "sha256": "6583dd9ce8c0c29acc7d9618ed31ac03a672c430e5e4b7f2e3db49b237d20b84",
+      "bytes": 253648,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50010",
+      "sourceUrl": "/images/cards/50010.jpg",
+      "path": "assets/mvp/cards/50010.webp",
+      "localUrl": "/images/cards/50010.jpg",
+      "sha256": "a1702d24df3186d20d6573c237286f89220a5ef976ec90d3a0acc24eb1e1a27a",
+      "bytes": 249736,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50011",
+      "sourceUrl": "/images/cards/50011.jpg",
+      "path": "assets/mvp/cards/50011.webp",
+      "localUrl": "/images/cards/50011.jpg",
+      "sha256": "bb556344180a93b4c236eb1f8146f59a9accfc87549b0c8ca9d703d821fc7975",
+      "bytes": 255300,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50012",
+      "sourceUrl": "/images/cards/50012.jpg",
+      "path": "assets/mvp/cards/50012.webp",
+      "localUrl": "/images/cards/50012.jpg",
+      "sha256": "41d12255b9fd92fed48a678272410b584fd8b3745fe310ac719841060b64ddad",
+      "bytes": 210384,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50013",
+      "sourceUrl": "/images/cards/50013.jpg",
+      "path": "assets/mvp/cards/50013.webp",
+      "localUrl": "/images/cards/50013.jpg",
+      "sha256": "163bfbe43d19501985cc70c8f2f8522d1b4c4d5ca6b70bb64fd6618a40975a2f",
+      "bytes": 235174,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50014",
+      "sourceUrl": "/images/cards/50014.jpg",
+      "path": "assets/mvp/cards/50014.webp",
+      "localUrl": "/images/cards/50014.jpg",
+      "sha256": "3386f04c1aca9219b9bc2624ea7a4ca10005223a65b741452b86952a5d8fdaa6",
+      "bytes": 287880,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50015",
+      "sourceUrl": "/images/cards/50015.jpg",
+      "path": "assets/mvp/cards/50015.webp",
+      "localUrl": "/images/cards/50015.jpg",
+      "sha256": "ffb5669c9b183604cec2d16ace4d1aa68de98fffd42df7a868724b405898c34b",
+      "bytes": 187870,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50016",
+      "sourceUrl": "/images/cards/50016.jpg",
+      "path": "assets/mvp/cards/50016.webp",
+      "localUrl": "/images/cards/50016.jpg",
+      "sha256": "0f26863a9c28b0170dc18272877266da3d95cb25daa6089f630b2aee66e173db",
+      "bytes": 241504,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50017",
+      "sourceUrl": "/images/cards/50017.jpg",
+      "path": "assets/mvp/cards/50017.webp",
+      "localUrl": "/images/cards/50017.jpg",
+      "sha256": "d587de71df43d28c0f409715d8050d42cad1be2e643c0d7ce7570602a2f06f39",
+      "bytes": 253824,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50018",
+      "sourceUrl": "/images/cards/50018.jpg",
+      "path": "assets/mvp/cards/50018.webp",
+      "localUrl": "/images/cards/50018.jpg",
+      "sha256": "77e803a0c4d2ab8cee14455756acf980263a0fac2ae5fd7825313d488f20381c",
+      "bytes": 230096,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50019",
+      "sourceUrl": "/images/cards/50019.jpg",
+      "path": "assets/mvp/cards/50019.webp",
+      "localUrl": "/images/cards/50019.jpg",
+      "sha256": "a9a88298cc22d485a628c052a95891c7c41ed3bcac2d57d28768fb87e77a7544",
+      "bytes": 226942,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50020",
+      "sourceUrl": "/images/cards/50020.jpg",
+      "path": "assets/mvp/cards/50020.webp",
+      "localUrl": "/images/cards/50020.jpg",
+      "sha256": "062bd5f812587c149fcefc03bc558bf2d6d442c14d6cf03392e7c5471a374d57",
+      "bytes": 226378,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50021",
+      "sourceUrl": "/images/cards/50021.jpg",
+      "path": "assets/mvp/cards/50021.webp",
+      "localUrl": "/images/cards/50021.jpg",
+      "sha256": "bed0ed03e57e23116f030d269b536fe67bf9c3be585b5ed9542d876c63e7ee29",
+      "bytes": 235586,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50022",
+      "sourceUrl": "/images/cards/50022.jpg",
+      "path": "assets/mvp/cards/50022.webp",
+      "localUrl": "/images/cards/50022.jpg",
+      "sha256": "7f9092420574fcb362619b93408eecb06ef9337c5352ace6872e0ba66f4b91d1",
+      "bytes": 264234,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50023",
+      "sourceUrl": "/images/cards/50023.jpg",
+      "path": "assets/mvp/cards/50023.webp",
+      "localUrl": "/images/cards/50023.jpg",
+      "sha256": "8a6dcfdb4825f6a8acb3612cb6b66d5a82d2e03468f800ba3d59b6f327170257",
+      "bytes": 234030,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50024",
+      "sourceUrl": "/images/cards/50024.jpg",
+      "path": "assets/mvp/cards/50024.webp",
+      "localUrl": "/images/cards/50024.jpg",
+      "sha256": "b93cb5ee4576750cb25838b009e7329037ef2f88f055a6e580f64ecab468b1d4",
+      "bytes": 251972,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50025",
+      "sourceUrl": "/images/cards/50025.jpg",
+      "path": "assets/mvp/cards/50025.webp",
+      "localUrl": "/images/cards/50025.jpg",
+      "sha256": "dc74dff7a5d0e56b2db1477ad203c85353133cfbdf0bfa7aaf2923069b4304fc",
+      "bytes": 203770,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50026",
+      "sourceUrl": "/images/cards/50026.jpg",
+      "path": "assets/mvp/cards/50026.webp",
+      "localUrl": "/images/cards/50026.jpg",
+      "sha256": "1c212a119bf6afeb8dfa690b60a7f7f0d3a007bc8ca563f82eee2aa407b0e71a",
+      "bytes": 262540,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50027",
+      "sourceUrl": "/images/cards/50027.jpg",
+      "path": "assets/mvp/cards/50027.webp",
+      "localUrl": "/images/cards/50027.jpg",
+      "sha256": "81fc9b6b33c75bae505e1bb0a6f37c9756315995cad447bea91415da5c242877",
+      "bytes": 255990,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50028",
+      "sourceUrl": "/images/cards/50028.jpg",
+      "path": "assets/mvp/cards/50028.webp",
+      "localUrl": "/images/cards/50028.jpg",
+      "sha256": "d2a8780b89e7f1af4111e55031e2ffc55b4a13ae6969e874e71cce4b8fbf2a28",
+      "bytes": 290318,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50029",
+      "sourceUrl": "/images/cards/50029.jpg",
+      "path": "assets/mvp/cards/50029.webp",
+      "localUrl": "/images/cards/50029.jpg",
+      "sha256": "438defad7a7c3f934762788403aaff841e139cdb82c65b14d6bff71f6234e702",
+      "bytes": 222032,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50030",
+      "sourceUrl": "/images/cards/50030.jpg",
+      "path": "assets/mvp/cards/50030.webp",
+      "localUrl": "/images/cards/50030.jpg",
+      "sha256": "887fc8d39d8396a0f4a76140e3aa97102da6a958392c7a4c98b122f8e21da70f",
+      "bytes": 142708,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50031",
+      "sourceUrl": "/images/cards/50031.jpg",
+      "path": "assets/mvp/cards/50031.webp",
+      "localUrl": "/images/cards/50031.jpg",
+      "sha256": "39be9f85c3802911b865c2b44f4b1c3d45b96fe033d6752c4f6ba5a8aaedd67c",
+      "bytes": 185544,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50032",
+      "sourceUrl": "/images/cards/50032.jpg",
+      "path": "assets/mvp/cards/50032.webp",
+      "localUrl": "/images/cards/50032.jpg",
+      "sha256": "4bf348da4f63338c76275971fca03c84a6e7e2d5c02576ff6bc6b284e4ce76f2",
+      "bytes": 178204,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50033",
+      "sourceUrl": "/images/cards/50033.jpg",
+      "path": "assets/mvp/cards/50033.webp",
+      "localUrl": "/images/cards/50033.jpg",
+      "sha256": "6064d3ebc989235fbd7338532513b19dcea71b392890fd26339c48b1b4879ece",
+      "bytes": 179346,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50034a",
+      "sourceUrl": "/images/cards/50034a.jpg",
+      "path": "assets/mvp/cards/50034a.webp",
+      "localUrl": "/images/cards/50034a.jpg",
+      "sha256": "fe3c6257ba8fa41851a73463228b8edd4da4994ba6e4a98132182c134fffd23c",
+      "bytes": 254832,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50034b",
+      "sourceUrl": "/images/cards/50034b.jpg",
+      "path": "assets/mvp/cards/50034b.webp",
+      "localUrl": "/images/cards/50034b.jpg",
+      "sha256": "5f203c9eba20f7aaf664a28b14b0d561f1ef3f8c70a97938d3e06eda983b4446",
+      "bytes": 223766,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50035a",
+      "sourceUrl": "/images/cards/50035a.jpg",
+      "path": "assets/mvp/cards/50035a.webp",
+      "localUrl": "/images/cards/50035a.jpg",
+      "sha256": "8d1116a151355c074e1a3b635500bf0cd73902c77caa1ec9c24a8b18ab7ec958",
+      "bytes": 219738,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50035b",
+      "sourceUrl": "/images/cards/50035b.jpg",
+      "path": "assets/mvp/cards/50035b.webp",
+      "localUrl": "/images/cards/50035b.jpg",
+      "sha256": "22ea50c4c2e7ab65aec9edb99aaa87ac2fb3c63afd09ae5f0f520834e3340583",
+      "bytes": 201860,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50036",
+      "sourceUrl": "/images/cards/50036.jpg",
+      "path": "assets/mvp/cards/50036.webp",
+      "localUrl": "/images/cards/50036.jpg",
+      "sha256": "9c511ad820d35e8caa86f755e120052bad00957c477bcee832e2124c5567fd13",
+      "bytes": 229742,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50037",
+      "sourceUrl": "/images/cards/50037.jpg",
+      "path": "assets/mvp/cards/50037.webp",
+      "localUrl": "/images/cards/50037.jpg",
+      "sha256": "5dfb6495fbc2b5855edfdff2db34358e5304efcbf8169067cefea42086cbd4e4",
+      "bytes": 259758,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50038",
+      "sourceUrl": "/images/cards/50038.jpg",
+      "path": "assets/mvp/cards/50038.webp",
+      "localUrl": "/images/cards/50038.jpg",
+      "sha256": "52a98a8c0a78d1a3c5437704aa85df1deb65af802a818442e78bcd82433d4362",
+      "bytes": 236810,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50039",
+      "sourceUrl": "/images/cards/50039.jpg",
+      "path": "assets/mvp/cards/50039.webp",
+      "localUrl": "/images/cards/50039.jpg",
+      "sha256": "4c55ae21fa49ad3fa78bb2065c2cdbbf1eb835632c5a8811b2901646d17fc697",
+      "bytes": 233784,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50040",
+      "sourceUrl": "/images/cards/50040.jpg",
+      "path": "assets/mvp/cards/50040.webp",
+      "localUrl": "/images/cards/50040.jpg",
+      "sha256": "0a61db271c97a4ca957cf109fa0a6777b3015a75bc929d794d668e477a3def37",
+      "bytes": 250276,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50041",
+      "sourceUrl": "/images/cards/50041.jpg",
+      "path": "assets/mvp/cards/50041.webp",
+      "localUrl": "/images/cards/50041.jpg",
+      "sha256": "eb6ae52e344d358bf03c39b354faad114b36ea83aa03ed72d11f91832d1521f1",
+      "bytes": 241220,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50042",
+      "sourceUrl": "/images/cards/50042.jpg",
+      "path": "assets/mvp/cards/50042.webp",
+      "localUrl": "/images/cards/50042.jpg",
+      "sha256": "75c46d2a96758acd320207d1c14aafd6a8f0f9b6b470d26beb4e444ea69d753b",
+      "bytes": 246794,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50043",
+      "sourceUrl": "/images/cards/50043.jpg",
+      "path": "assets/mvp/cards/50043.webp",
+      "localUrl": "/images/cards/50043.jpg",
+      "sha256": "f924fa3e849f1fb9ceb752c078b19aa63731b6a6601838b96b81062125f37fc5",
+      "bytes": 217108,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50044",
+      "sourceUrl": "/images/cards/50044.jpg",
+      "path": "assets/mvp/cards/50044.webp",
+      "localUrl": "/images/cards/50044.jpg",
+      "sha256": "93e511c4c02018b2f218834910bc30beb7d9ffd8811bc718a948dada7ad53352",
+      "bytes": 258332,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50045",
+      "sourceUrl": "/images/cards/50045.jpg",
+      "path": "assets/mvp/cards/50045.webp",
+      "localUrl": "/images/cards/50045.jpg",
+      "sha256": "ed87a772f2e86a5bfc2ec3b0a488539ba690a5df29b1138353f544d875986451",
+      "bytes": 201188,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50046",
+      "sourceUrl": "/images/cards/50046.jpg",
+      "path": "assets/mvp/cards/50046.webp",
+      "localUrl": "/images/cards/50046.jpg",
+      "sha256": "623e79e32d0be4914473f11cd51decccbece55e4a4f67df300f632c0abcdb500",
+      "bytes": 241910,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50047",
+      "sourceUrl": "/images/cards/50047.jpg",
+      "path": "assets/mvp/cards/50047.webp",
+      "localUrl": "/images/cards/50047.jpg",
+      "sha256": "a3f176fa0f05c25696bb01cec3ec9111fa89ae9c973fcf3a0ea09bf7fc42ce6d",
+      "bytes": 210466,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50048",
+      "sourceUrl": "/images/cards/50048.jpg",
+      "path": "assets/mvp/cards/50048.webp",
+      "localUrl": "/images/cards/50048.jpg",
+      "sha256": "95360bfe5048d393635a71dfa0b001f782730a1e5c2a751c4730f23e8317f27a",
+      "bytes": 210828,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50049",
+      "sourceUrl": "/images/cards/50049.jpg",
+      "path": "assets/mvp/cards/50049.webp",
+      "localUrl": "/images/cards/50049.jpg",
+      "sha256": "61ce3cf67d69608b028404d25733e279983164c9d521f2b236e1a61a33b9c42b",
+      "bytes": 215520,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50050",
+      "sourceUrl": "/images/cards/50050.jpg",
+      "path": "assets/mvp/cards/50050.webp",
+      "localUrl": "/images/cards/50050.jpg",
+      "sha256": "b541ff4c2c482c37074ed750b211ebb47a70b30f58e92eb41f28b4fe2967dc20",
+      "bytes": 167224,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50051",
+      "sourceUrl": "/images/cards/50051.jpg",
+      "path": "assets/mvp/cards/50051.webp",
+      "localUrl": "/images/cards/50051.jpg",
+      "sha256": "f0094aec8f0031813274eca56e8db3c44e486fd3eb0a8d2b03abdc9917dd5e2e",
+      "bytes": 215738,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50052",
+      "sourceUrl": "/images/cards/50052.jpg",
+      "path": "assets/mvp/cards/50052.webp",
+      "localUrl": "/images/cards/50052.jpg",
+      "sha256": "afdedde86497140f4aaf6cb3aca2738c4813308660525abcf3f2cea0b76bc804",
+      "bytes": 231488,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50053",
+      "sourceUrl": "/images/cards/50053.jpg",
+      "path": "assets/mvp/cards/50053.webp",
+      "localUrl": "/images/cards/50053.jpg",
+      "sha256": "dbd9c31206224acbe50c8f61ddceb73c893946980f81d1302d52b5180126acc2",
+      "bytes": 186156,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50054",
+      "sourceUrl": "/images/cards/50054.jpg",
+      "path": "assets/mvp/cards/50054.webp",
+      "localUrl": "/images/cards/50054.jpg",
+      "sha256": "228b866b3fd3a181ca8b302945db685e25c8cbb06d335043937a865bf0cbf1b9",
+      "bytes": 268000,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50055",
+      "sourceUrl": "/images/cards/50055.jpg",
+      "path": "assets/mvp/cards/50055.webp",
+      "localUrl": "/images/cards/50055.jpg",
+      "sha256": "d6b9417d19d4da91f7a1d3482783ca0153b9dea2b0a462f476dd3b0212b279c5",
+      "bytes": 264938,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50056",
+      "sourceUrl": "/images/cards/50056.jpg",
+      "path": "assets/mvp/cards/50056.webp",
+      "localUrl": "/images/cards/50056.jpg",
+      "sha256": "4285f43034cf192c79478094e3bd5518572dcac1cafa39f6148a25a107b219c1",
+      "bytes": 255076,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50057",
+      "sourceUrl": "/images/cards/50057.jpg",
+      "path": "assets/mvp/cards/50057.webp",
+      "localUrl": "/images/cards/50057.jpg",
+      "sha256": "7ff9ff681b0a07c6779c417c6a7aeb978e1fe231adbee8ae3ff81bd076900ee1",
+      "bytes": 252946,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50058",
+      "sourceUrl": "/images/cards/50058.jpg",
+      "path": "assets/mvp/cards/50058.webp",
+      "localUrl": "/images/cards/50058.jpg",
+      "sha256": "b9a98e8f5d059e414460436d91b08bfc6962edf5e0453abdf0b637f442a19b9e",
+      "bytes": 239172,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50059",
+      "sourceUrl": "/images/cards/50059.jpg",
+      "path": "assets/mvp/cards/50059.webp",
+      "localUrl": "/images/cards/50059.jpg",
+      "sha256": "9f4e328d541af558e7d5f5ef8e569e0ca9cd2648acfc019fd9481710b44e00c0",
+      "bytes": 226986,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50060",
+      "sourceUrl": "/images/cards/50060.jpg",
+      "path": "assets/mvp/cards/50060.webp",
+      "localUrl": "/images/cards/50060.jpg",
+      "sha256": "164b23de090330b0f7f7bfa419214b88d993af968086907b5f87efce23de9428",
+      "bytes": 191528,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50061",
+      "sourceUrl": "/images/cards/50061.jpg",
+      "path": "assets/mvp/cards/50061.webp",
+      "localUrl": "/images/cards/50061.jpg",
+      "sha256": "aea6116931817c8ef357900128547eaeca8116353bfbecb849a27776100d8020",
+      "bytes": 205182,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50062",
+      "sourceUrl": "/images/cards/50062.jpg",
+      "path": "assets/mvp/cards/50062.webp",
+      "localUrl": "/images/cards/50062.jpg",
+      "sha256": "8a8f771a53b98a6d5aecb12d143674519e415c21b9e59baff0a1d4b3ed697cad",
+      "bytes": 179856,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50063",
+      "sourceUrl": "/images/cards/50063.jpg",
+      "path": "assets/mvp/cards/50063.webp",
+      "localUrl": "/images/cards/50063.jpg",
+      "sha256": "0094a3ab41852a98ea5021f052a5606f7743ffdbe17b83aafb3b9c885b540541",
+      "bytes": 223934,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50064",
+      "sourceUrl": "/images/cards/50064.jpg",
+      "path": "assets/mvp/cards/50064.webp",
+      "localUrl": "/images/cards/50064.jpg",
+      "sha256": "56b939b611fbd5f2c182f2776e23224cb7cce8c9f6a3d4c4452c74d32d4f5f35",
+      "bytes": 218250,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50065",
+      "sourceUrl": "/images/cards/50065.jpg",
+      "path": "assets/mvp/cards/50065.webp",
+      "localUrl": "/images/cards/50065.jpg",
+      "sha256": "962e65cd2da7be540b8a6a8b7c5e71bd7ab2fa17589219f0c8e4805440a7a1c5",
+      "bytes": 215806,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50066",
+      "sourceUrl": "/images/cards/50066.jpg",
+      "path": "assets/mvp/cards/50066.webp",
+      "localUrl": "/images/cards/50066.jpg",
+      "sha256": "20d4022a8b115562bb67d6fb885b35613207f4f172600e0e5eca0c5f155d5102",
+      "bytes": 215522,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50067a",
+      "sourceUrl": "/images/cards/50067a.jpg",
+      "path": "assets/mvp/cards/50067a.webp",
+      "localUrl": "/images/cards/50067a.jpg",
+      "sha256": "17f034b1e41391e499f6b433a2edddaa1105eeb4ebbabbb9ce495c8e5bfe9ccc",
+      "bytes": 202770,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50067b",
+      "sourceUrl": "/images/cards/50067b.jpg",
+      "path": "assets/mvp/cards/50067b.webp",
+      "localUrl": "/images/cards/50067b.jpg",
+      "sha256": "49eaa976c851e4856734e5753351dd93198064cdcc0bc523d4c541c2a4a0e47d",
+      "bytes": 138868,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50068",
+      "sourceUrl": "/images/cards/50068.jpg",
+      "path": "assets/mvp/cards/50068.webp",
+      "localUrl": "/images/cards/50068.jpg",
+      "sha256": "6fb458316141668c9c665ec98e4f7a1283ede88b30f61e20246de333d470a015",
+      "bytes": 243398,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50069",
+      "sourceUrl": "/images/cards/50069.jpg",
+      "path": "assets/mvp/cards/50069.webp",
+      "localUrl": "/images/cards/50069.jpg",
+      "sha256": "9671d5dfa2683f32888a109e046d5572cf6515ac91b629abd98d2b9f51e367cb",
+      "bytes": 227082,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50070",
+      "sourceUrl": "/images/cards/50070.jpg",
+      "path": "assets/mvp/cards/50070.webp",
+      "localUrl": "/images/cards/50070.jpg",
+      "sha256": "4cfabdf02be817729ab4db9fe497d236274b5c2f8fe1366e1ae4c0690ef3b912",
+      "bytes": 233624,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50071",
+      "sourceUrl": "/images/cards/50071.jpg",
+      "path": "assets/mvp/cards/50071.webp",
+      "localUrl": "/images/cards/50071.jpg",
+      "sha256": "d935c1c340a3e3b4af6a113171235969497cb3ebb7ad118b75166f4783d447b3",
+      "bytes": 240914,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50072",
+      "sourceUrl": "/images/cards/50072.jpg",
+      "path": "assets/mvp/cards/50072.webp",
+      "localUrl": "/images/cards/50072.jpg",
+      "sha256": "0b047abdd2e0ace01be1f2b5f4fa55bf4250d4231d90b4933dc81e77c10c6c66",
+      "bytes": 196190,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50073",
+      "sourceUrl": "/images/cards/50073.jpg",
+      "path": "assets/mvp/cards/50073.webp",
+      "localUrl": "/images/cards/50073.jpg",
+      "sha256": "303fb784f57ccc4e23dcf1c2fe9bc57dd2031977c7245a19aa6d50206e1e63f5",
+      "bytes": 204714,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50074",
+      "sourceUrl": "/images/cards/50074.jpg",
+      "path": "assets/mvp/cards/50074.webp",
+      "localUrl": "/images/cards/50074.jpg",
+      "sha256": "2127024248d673a0af2390733107b20623a68e23ac2bb6856ed61481666634e0",
+      "bytes": 203512,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50075",
+      "sourceUrl": "/images/cards/50075.jpg",
+      "path": "assets/mvp/cards/50075.webp",
+      "localUrl": "/images/cards/50075.jpg",
+      "sha256": "c1810ccf9f663c53075a43513656afb131f8dbb5e916278d36a4ff5db49f1e3b",
+      "bytes": 202562,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50076",
+      "sourceUrl": "/images/cards/50076.jpg",
+      "path": "assets/mvp/cards/50076.webp",
+      "localUrl": "/images/cards/50076.jpg",
+      "sha256": "cdfc8fb5bd465f8241523e6e5362450ad42aff9d88b30de98674482e79bd59ec",
+      "bytes": 230060,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50077",
+      "sourceUrl": "/images/cards/50077.jpg",
+      "path": "assets/mvp/cards/50077.webp",
+      "localUrl": "/images/cards/50077.jpg",
+      "sha256": "ca030982f6d9b65da62e0001958cbede363950be4b7db4793e0da6fb5a5135bb",
+      "bytes": 199316,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50078",
+      "sourceUrl": "/images/cards/50078.jpg",
+      "path": "assets/mvp/cards/50078.webp",
+      "localUrl": "/images/cards/50078.jpg",
+      "sha256": "690774d6fcf68655b26064be0904c56e5e80bcb5bdd17a9966f6dafda2c2be9e",
+      "bytes": 217116,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50079",
+      "sourceUrl": "/images/cards/50079.jpg",
+      "path": "assets/mvp/cards/50079.webp",
+      "localUrl": "/images/cards/50079.jpg",
+      "sha256": "b463a4a18f976e63c476558cca533820db93653e3f5653052428481e10f47157",
+      "bytes": 226296,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50080",
+      "sourceUrl": "/images/cards/50080.jpg",
+      "path": "assets/mvp/cards/50080.webp",
+      "localUrl": "/images/cards/50080.jpg",
+      "sha256": "7b617461be1a5c8bd34d26a2aceae07e0d7e83b9b726c1b0cf926cfee403501b",
+      "bytes": 222238,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50081",
+      "sourceUrl": "/images/cards/50081.jpg",
+      "path": "assets/mvp/cards/50081.webp",
+      "localUrl": "/images/cards/50081.jpg",
+      "sha256": "9eca9f4439f3d81b08b04901b2ecf2d97a9907865248bf4a20a736e267d789e4",
+      "bytes": 215930,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50082",
+      "sourceUrl": "/images/cards/50082.jpg",
+      "path": "assets/mvp/cards/50082.webp",
+      "localUrl": "/images/cards/50082.jpg",
+      "sha256": "9dcfb3db7112bd2a671f3e7b8310c373b6092571ac489917c8d6fe0aab0f5480",
+      "bytes": 238326,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50083",
+      "sourceUrl": "/images/cards/50083.jpg",
+      "path": "assets/mvp/cards/50083.webp",
+      "localUrl": "/images/cards/50083.jpg",
+      "sha256": "edd96b00fb6821de4adaec4c4ddadfe3cb15cec34b47ef9ef100f22d3d68cab6",
+      "bytes": 213648,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50084",
+      "sourceUrl": "/images/cards/50084.jpg",
+      "path": "assets/mvp/cards/50084.webp",
+      "localUrl": "/images/cards/50084.jpg",
+      "sha256": "8005692f4106ba59af3f108e64eb80f65c67412187fc71729b29ffb1f9ba9969",
+      "bytes": 191038,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50085",
+      "sourceUrl": "/images/cards/50085.jpg",
+      "path": "assets/mvp/cards/50085.webp",
+      "localUrl": "/images/cards/50085.jpg",
+      "sha256": "21358d9fb20e3aabb2faf9dae0f3a531f7c9018f825b15ecdb50c62433782f97",
+      "bytes": 222702,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50086a",
+      "sourceUrl": "/images/cards/50086a.jpg",
+      "path": "assets/mvp/cards/50086a.webp",
+      "localUrl": "/images/cards/50086a.jpg",
+      "sha256": "e8fabb8e0f1478f36922322e83d505d238bd6afbce29e8023242cdf57b950d4c",
+      "bytes": 241782,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50086b",
+      "sourceUrl": "/images/cards/50086b.jpg",
+      "path": "assets/mvp/cards/50086b.webp",
+      "localUrl": "/images/cards/50086b.jpg",
+      "sha256": "48cd7ef794aa0c0ff302cad2efeee8ac5e8d873091530a212cf30eb17393f82f",
+      "bytes": 232164,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50087a",
+      "sourceUrl": "/images/cards/50087a.jpg",
+      "path": "assets/mvp/cards/50087a.webp",
+      "localUrl": "/images/cards/50087a.jpg",
+      "sha256": "7c2512fc3191cca979a688b869c94de835821550946f4432795ada44669d2c25",
+      "bytes": 223222,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50087b",
+      "sourceUrl": "/images/cards/50087b.jpg",
+      "path": "assets/mvp/cards/50087b.webp",
+      "localUrl": "/images/cards/50087b.jpg",
+      "sha256": "cc076f2da58a2cfb38f9f058f85ea9231b453ffb143714b3f2641841098593ac",
+      "bytes": 230224,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50088a",
+      "sourceUrl": "/images/cards/50088a.jpg",
+      "path": "assets/mvp/cards/50088a.webp",
+      "localUrl": "/images/cards/50088a.jpg",
+      "sha256": "106fdf262fc9b0941055205cad131e39728a520cf454b2500cbd21f3a8514246",
+      "bytes": 206494,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50088b",
+      "sourceUrl": "/images/cards/50088b.jpg",
+      "path": "assets/mvp/cards/50088b.webp",
+      "localUrl": "/images/cards/50088b.jpg",
+      "sha256": "20857fbb3a40c521082ba92efaefb70bb9dd53d6c7fae359c99acdd251055618",
+      "bytes": 211616,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50089a",
+      "sourceUrl": "/images/cards/50089a.jpg",
+      "path": "assets/mvp/cards/50089a.webp",
+      "localUrl": "/images/cards/50089a.jpg",
+      "sha256": "b27e2dc00f102f2ff52826249be4875cfcb71aee20e40e566e9ba977a4e26cb4",
+      "bytes": 226234,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50089b",
+      "sourceUrl": "/images/cards/50089b.jpg",
+      "path": "assets/mvp/cards/50089b.webp",
+      "localUrl": "/images/cards/50089b.jpg",
+      "sha256": "a8e145ecb4f12d193086912eda27c83ee246f5582cac787a6d150de2f27c535f",
+      "bytes": 238232,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50090a",
+      "sourceUrl": "/images/cards/50090a.jpg",
+      "path": "assets/mvp/cards/50090a.webp",
+      "localUrl": "/images/cards/50090a.jpg",
+      "sha256": "67cc636c482756fdb7588d5e823eba9cb0ced3749c8ba45553feb0c10d06ccc4",
+      "bytes": 189988,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50090b",
+      "sourceUrl": "/images/cards/50090b.jpg",
+      "path": "assets/mvp/cards/50090b.webp",
+      "localUrl": "/images/cards/50090b.jpg",
+      "sha256": "8c1aef475cb21eb8b406a95719d55c7f31c033261faef0c50e3ae4969005ea25",
+      "bytes": 229096,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50091",
+      "sourceUrl": "/images/cards/50091.jpg",
+      "path": "assets/mvp/cards/50091.webp",
+      "localUrl": "/images/cards/50091.jpg",
+      "sha256": "1a7dc9d968f35f358b757335213a41eb4c37de5c2e8fffde7fe8140003b09e0e",
+      "bytes": 259064,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50092",
+      "sourceUrl": "/images/cards/50092.jpg",
+      "path": "assets/mvp/cards/50092.webp",
+      "localUrl": "/images/cards/50092.jpg",
+      "sha256": "4c3fcaf9ebd9dd714038b6f40cafd864bbc39cd276bd91f7a2636cdcb6337ce4",
+      "bytes": 186826,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50093",
+      "sourceUrl": "/images/cards/50093.jpg",
+      "path": "assets/mvp/cards/50093.webp",
+      "localUrl": "/images/cards/50093.jpg",
+      "sha256": "6467ead28cac42a5be2c632220872b4d9c912c98425978ed1e7dac9e7529c568",
+      "bytes": 228678,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50094",
+      "sourceUrl": "/images/cards/50094.jpg",
+      "path": "assets/mvp/cards/50094.webp",
+      "localUrl": "/images/cards/50094.jpg",
+      "sha256": "60df95d0fe4376601adbf7b293280e3a6a719cf0892ab31e0bc5d6e8a82c7bf0",
+      "bytes": 211046,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50095",
+      "sourceUrl": "/images/cards/50095.jpg",
+      "path": "assets/mvp/cards/50095.webp",
+      "localUrl": "/images/cards/50095.jpg",
+      "sha256": "d8504bd154047f2ee4ec8b4404e58b132c066b6154c6fe14a1077a4263de158f",
+      "bytes": 223688,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50096",
+      "sourceUrl": "/images/cards/50096.jpg",
+      "path": "assets/mvp/cards/50096.webp",
+      "localUrl": "/images/cards/50096.jpg",
+      "sha256": "dfef21470f7df1ba8d7caaa0253a18e2118cab07f265a577a122c9fa3b7c1a8d",
+      "bytes": 235600,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50097",
+      "sourceUrl": "/images/cards/50097.jpg",
+      "path": "assets/mvp/cards/50097.webp",
+      "localUrl": "/images/cards/50097.jpg",
+      "sha256": "7c4b7ae4b645623d39227a07a95f5eb9211d0eb147c7618182d92d77ad36f73d",
+      "bytes": 247554,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50098",
+      "sourceUrl": "/images/cards/50098.jpg",
+      "path": "assets/mvp/cards/50098.webp",
+      "localUrl": "/images/cards/50098.jpg",
+      "sha256": "089451b190cd69a7693292306c5397ba380638ea3892b292ce4dad24798e7b40",
+      "bytes": 154614,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50099",
+      "sourceUrl": "/images/cards/50099.jpg",
+      "path": "assets/mvp/cards/50099.webp",
+      "localUrl": "/images/cards/50099.jpg",
+      "sha256": "3e0f068f39d8842a295e1a7a3c1311b34faa186f41de4fa3a6a510b2289777a5",
+      "bytes": 233810,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50100",
+      "sourceUrl": "/images/cards/50100.jpg",
+      "path": "assets/mvp/cards/50100.webp",
+      "localUrl": "/images/cards/50100.jpg",
+      "sha256": "cf91b5ace8c226692c62d10978c5b09a7fa65e9c9fdcdd1fbc14ddbc447f5bc7",
+      "bytes": 241276,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50101",
+      "sourceUrl": "/images/cards/50101.jpg",
+      "path": "assets/mvp/cards/50101.webp",
+      "localUrl": "/images/cards/50101.jpg",
+      "sha256": "1ab32d209d56e7e54ca05e978c4740ddff673088fa7a9f3b62d6df0f2146082e",
+      "bytes": 198982,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50102",
+      "sourceUrl": "/images/cards/50102.jpg",
+      "path": "assets/mvp/cards/50102.webp",
+      "localUrl": "/images/cards/50102.jpg",
+      "sha256": "14f809a1a271ffa764eddc473ab0e9f2e12de5268d3957b0cce4907d74e39c2b",
+      "bytes": 225330,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50103a",
+      "sourceUrl": "/images/cards/50103a.jpg",
+      "path": "assets/mvp/cards/50103a.webp",
+      "localUrl": "/images/cards/50103a.jpg",
+      "sha256": "b0274195240f64b6d1acf66f4ba86ca7af909bf559e37cff9bc9d4f45ee1d039",
+      "bytes": 241516,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50103b",
+      "sourceUrl": "/images/cards/50103b.jpg",
+      "path": "assets/mvp/cards/50103b.webp",
+      "localUrl": "/images/cards/50103b.jpg",
+      "sha256": "76633440874debd01e6866d03da0f40df1af3c9d9ece4fd74ee1a6f57120c1b9",
+      "bytes": 236306,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50104a",
+      "sourceUrl": "/images/cards/50104a.jpg",
+      "path": "assets/mvp/cards/50104a.webp",
+      "localUrl": "/images/cards/50104a.jpg",
+      "sha256": "e03b0fbd900dfc405e94fe8f4f02dc48d2c76da958f236d819bfdf2def307579",
+      "bytes": 215362,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50104b",
+      "sourceUrl": "/images/cards/50104b.jpg",
+      "path": "assets/mvp/cards/50104b.webp",
+      "localUrl": "/images/cards/50104b.jpg",
+      "sha256": "4911a721e8bf270a904716126ab6fe90a0780dd97444c7b8b9c8901d24a8651f",
+      "bytes": 238124,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50105a",
+      "sourceUrl": "/images/cards/50105a.jpg",
+      "path": "assets/mvp/cards/50105a.webp",
+      "localUrl": "/images/cards/50105a.jpg",
+      "sha256": "c26e10b4fcbb76b8c4fb60cd1b115fb264634c5677d26ccecb71ead09866f97e",
+      "bytes": 236114,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50105b",
+      "sourceUrl": "/images/cards/50105b.jpg",
+      "path": "assets/mvp/cards/50105b.webp",
+      "localUrl": "/images/cards/50105b.jpg",
+      "sha256": "583617e1579ac563b25d4b2574dfb0aaf19b3e9a89afe5fde05ca59112244511",
+      "bytes": 261570,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50106a",
+      "sourceUrl": "/images/cards/50106a.jpg",
+      "path": "assets/mvp/cards/50106a.webp",
+      "localUrl": "/images/cards/50106a.jpg",
+      "sha256": "253beacf4714d58512412e61e69f1c26da7d67b823eae45a05d0fd3d399f6377",
+      "bytes": 253926,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50106b",
+      "sourceUrl": "/images/cards/50106b.jpg",
+      "path": "assets/mvp/cards/50106b.webp",
+      "localUrl": "/images/cards/50106b.jpg",
+      "sha256": "9685019a33786c47c4d3e13628b489cfaa6cfdcea3ffa52cddbc4d167f1c1092",
+      "bytes": 258778,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50107a",
+      "sourceUrl": "/images/cards/50107a.jpg",
+      "path": "assets/mvp/cards/50107a.webp",
+      "localUrl": "/images/cards/50107a.jpg",
+      "sha256": "fafc7c7985c9e4fa15066abf1408c1d8473dd3c9954d3af452b760907ac78c81",
+      "bytes": 237138,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50107b",
+      "sourceUrl": "/images/cards/50107b.jpg",
+      "path": "assets/mvp/cards/50107b.webp",
+      "localUrl": "/images/cards/50107b.jpg",
+      "sha256": "1aa75a69dcdd2746882c116d67d13cc9f036e9a8db92d1c40629178cca15e2f9",
+      "bytes": 193986,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50108a",
+      "sourceUrl": "/images/cards/50108a.jpg",
+      "path": "assets/mvp/cards/50108a.webp",
+      "localUrl": "/images/cards/50108a.jpg",
+      "sha256": "70897038fe6eb0e2c5fddd33b543c29261f9de0e29d8778de45c7dfb002e709d",
+      "bytes": 250256,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50108b",
+      "sourceUrl": "/images/cards/50108b.jpg",
+      "path": "assets/mvp/cards/50108b.webp",
+      "localUrl": "/images/cards/50108b.jpg",
+      "sha256": "5f81a87e2cf610c99a3ec18458c90b38af6c83cd76e6f671d1524b0447d46ce7",
+      "bytes": 195706,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50109",
+      "sourceUrl": "/images/cards/50109.jpg",
+      "path": "assets/mvp/cards/50109.webp",
+      "localUrl": "/images/cards/50109.jpg",
+      "sha256": "82fb1e1ee522a54dc4f0b9d7218c3217ae93c0d1c421cff79e5769938cc84df8",
+      "bytes": 168090,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50110",
+      "sourceUrl": "/images/cards/50110.jpg",
+      "path": "assets/mvp/cards/50110.webp",
+      "localUrl": "/images/cards/50110.jpg",
+      "sha256": "c038ade308cd8d0cd76fb42fd86a5166e63e47969312fe5048dfac6c8289700b",
+      "bytes": 210272,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50111",
+      "sourceUrl": "/images/cards/50111.jpg",
+      "path": "assets/mvp/cards/50111.webp",
+      "localUrl": "/images/cards/50111.jpg",
+      "sha256": "5cd8c9d8ac7cbc9888aa187146e845b81950880eb97eaed98b41e665fc228e5a",
+      "bytes": 215140,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50112",
+      "sourceUrl": "/images/cards/50112.jpg",
+      "path": "assets/mvp/cards/50112.webp",
+      "localUrl": "/images/cards/50112.jpg",
+      "sha256": "d916715bbbf338b13eb591e902f58c2ae2fe74e6134842969a9ef3436746a290",
+      "bytes": 230936,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50113",
+      "sourceUrl": "/images/cards/50113.jpg",
+      "path": "assets/mvp/cards/50113.webp",
+      "localUrl": "/images/cards/50113.jpg",
+      "sha256": "796583b15e5051c61faa9a7d393dbbcaa319caf706085618ecc449c5570b3a77",
+      "bytes": 165922,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50114",
+      "sourceUrl": "/images/cards/50114.jpg",
+      "path": "assets/mvp/cards/50114.webp",
+      "localUrl": "/images/cards/50114.jpg",
+      "sha256": "85b097a28a306e6a6b670e01f54b2d07228eaa13af48b6dae04d4036a5c21f28",
+      "bytes": 230176,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50115",
+      "sourceUrl": "/images/cards/50115.jpg",
+      "path": "assets/mvp/cards/50115.webp",
+      "localUrl": "/images/cards/50115.jpg",
+      "sha256": "73547baba89041297ec1d3bab3157e30832323b13dbf0079c1f79c22d2da384b",
+      "bytes": 222238,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50116",
+      "sourceUrl": "/images/cards/50116.jpg",
+      "path": "assets/mvp/cards/50116.webp",
+      "localUrl": "/images/cards/50116.jpg",
+      "sha256": "9adae37d3153e6944f0ace2ebf2a9f31b7d66e294deecb5e1e116952d96310ce",
+      "bytes": 246582,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50117",
+      "sourceUrl": "/images/cards/50117.jpg",
+      "path": "assets/mvp/cards/50117.webp",
+      "localUrl": "/images/cards/50117.jpg",
+      "sha256": "9c3dadcc84e6fb18e4ee0603d48bf9911666b6ed67f0c700ec523e05b49e952a",
+      "bytes": 257860,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50118",
+      "sourceUrl": "/images/cards/50118.jpg",
+      "path": "assets/mvp/cards/50118.webp",
+      "localUrl": "/images/cards/50118.jpg",
+      "sha256": "f64b9d45da4690883e23b14e457348689eea76c769642d37b906fc4c10f680b0",
+      "bytes": 218626,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50119",
+      "sourceUrl": "/images/cards/50119.jpg",
+      "path": "assets/mvp/cards/50119.webp",
+      "localUrl": "/images/cards/50119.jpg",
+      "sha256": "e8050c4429dc8f4f9a2be6499c2159a2872462310217928e04804859247db279",
+      "bytes": 230620,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50120",
+      "sourceUrl": "/images/cards/50120.jpg",
+      "path": "assets/mvp/cards/50120.webp",
+      "localUrl": "/images/cards/50120.jpg",
+      "sha256": "bccbf6962eaaabac5d422eef50f8cc9046fb08decc9c6be4587b3f4f262e73ce",
+      "bytes": 221382,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50121",
+      "sourceUrl": "/images/cards/50121.jpg",
+      "path": "assets/mvp/cards/50121.webp",
+      "localUrl": "/images/cards/50121.jpg",
+      "sha256": "2e8e7ac702b146439d51a8d634a7cfc52547cde88d9ba04efd54c1055994355f",
+      "bytes": 243346,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50122",
+      "sourceUrl": "/images/cards/50122.jpg",
+      "path": "assets/mvp/cards/50122.webp",
+      "localUrl": "/images/cards/50122.jpg",
+      "sha256": "6eb453cb68ecb59c6aaab35bbdaa58069b6c7c21039a3bdd78292bd460cbcfc3",
+      "bytes": 215404,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50123",
+      "sourceUrl": "/images/cards/50123.jpg",
+      "path": "assets/mvp/cards/50123.webp",
+      "localUrl": "/images/cards/50123.jpg",
+      "sha256": "64512c87f04b416805f7c8b052c60b2c8d4af73e197f0b57332a1620402eb5d9",
+      "bytes": 257576,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50124",
+      "sourceUrl": "/images/cards/50124.jpg",
+      "path": "assets/mvp/cards/50124.webp",
+      "localUrl": "/images/cards/50124.jpg",
+      "sha256": "3729f168add24d1a0b87c124e402f58700c9dcad13d8dde2e249e8ed7edf6f3e",
+      "bytes": 225136,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50125",
+      "sourceUrl": "/images/cards/50125.jpg",
+      "path": "assets/mvp/cards/50125.webp",
+      "localUrl": "/images/cards/50125.jpg",
+      "sha256": "daab164576623999d1499aa2c8964bae7bb9d5eaeb52a5148e47e2058927fee5",
+      "bytes": 230480,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50126",
+      "sourceUrl": "/images/cards/50126.jpg",
+      "path": "assets/mvp/cards/50126.webp",
+      "localUrl": "/images/cards/50126.jpg",
+      "sha256": "9141539f624986ed62a7c31742d3537a18e40da0610fa9a1b536fbbdf35c854d",
+      "bytes": 214300,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50127",
+      "sourceUrl": "/images/cards/50127.jpg",
+      "path": "assets/mvp/cards/50127.webp",
+      "localUrl": "/images/cards/50127.jpg",
+      "sha256": "410faa9344f49dee36b75786e796b34d4f072afbae5d0e35055a2cb9edf16276",
+      "bytes": 190022,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50128",
+      "sourceUrl": "/images/cards/50128.jpg",
+      "path": "assets/mvp/cards/50128.webp",
+      "localUrl": "/images/cards/50128.jpg",
+      "sha256": "c5e922c70bda2bb9278d44a42b5eac250918b9c059d8da185e139f54766b7a00",
+      "bytes": 229950,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50129a",
+      "sourceUrl": "/images/cards/50129a.jpg",
+      "path": "assets/mvp/cards/50129a.webp",
+      "localUrl": "/images/cards/50129a.jpg",
+      "sha256": "1a957c152898a5f34dd3abeced19a5e9fb3f0b8e6916a1893280412acb4743d4",
+      "bytes": 183414,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50129b",
+      "sourceUrl": "/images/cards/50129b.jpg",
+      "path": "assets/mvp/cards/50129b.webp",
+      "localUrl": "/images/cards/50129b.jpg",
+      "sha256": "e292d1e828341e67a6c4f18e3fcc52d52fd94bc6bfe261b38bfd1da0be15eda9",
+      "bytes": 135676,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50130a",
+      "sourceUrl": "/images/cards/50130a.jpg",
+      "path": "assets/mvp/cards/50130a.webp",
+      "localUrl": "/images/cards/50130a.jpg",
+      "sha256": "b7546410edc38c5f47541ba5b48bf33fbc281b294e90de68cb75789df1dab348",
+      "bytes": 213880,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50130b",
+      "sourceUrl": "/images/cards/50130b.jpg",
+      "path": "assets/mvp/cards/50130b.webp",
+      "localUrl": "/images/cards/50130b.jpg",
+      "sha256": "b180d7ccc33354437f527af5f5dcf4fa64a5303cf7915de7e3fef2829b50ac2e",
+      "bytes": 142554,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50131a",
+      "sourceUrl": "/images/cards/50131a.jpg",
+      "path": "assets/mvp/cards/50131a.webp",
+      "localUrl": "/images/cards/50131a.jpg",
+      "sha256": "40cafd6d709721dba769c8144d4f093d5df65f263c954f1eb3e764e2ddde0127",
+      "bytes": 211334,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50131b",
+      "sourceUrl": "/images/cards/50131b.jpg",
+      "path": "assets/mvp/cards/50131b.webp",
+      "localUrl": "/images/cards/50131b.jpg",
+      "sha256": "3db3fd5566b9ecbb2edb9673674394fae1fa83c33512e41e40f6a5d003be580f",
+      "bytes": 190204,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50132",
+      "sourceUrl": "/images/cards/50132.jpg",
+      "path": "assets/mvp/cards/50132.webp",
+      "localUrl": "/images/cards/50132.jpg",
+      "sha256": "1026b7e40a705452f90cd7f1e8cdeeed8f80dbd9bbc48734666e9012f4bb6883",
+      "bytes": 180686,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50133",
+      "sourceUrl": "/images/cards/50133.jpg",
+      "path": "assets/mvp/cards/50133.webp",
+      "localUrl": "/images/cards/50133.jpg",
+      "sha256": "2ab13ac736154a47c950dd266e48d2dd91c14ce00ef7ad05a7784bec801cfb40",
+      "bytes": 207710,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50134",
+      "sourceUrl": "/images/cards/50134.jpg",
+      "path": "assets/mvp/cards/50134.webp",
+      "localUrl": "/images/cards/50134.jpg",
+      "sha256": "96f3df39d9096cf2285f8e65472d2852748c28b0f447ed56ab9f62be5ea95797",
+      "bytes": 234864,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50135",
+      "sourceUrl": "/images/cards/50135.jpg",
+      "path": "assets/mvp/cards/50135.webp",
+      "localUrl": "/images/cards/50135.jpg",
+      "sha256": "548b8b1278f4c1b4f1b0e85b099f25b765673c319cc12cb554e44354b40238c7",
+      "bytes": 197236,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50136",
+      "sourceUrl": "/images/cards/50136.jpg",
+      "path": "assets/mvp/cards/50136.webp",
+      "localUrl": "/images/cards/50136.jpg",
+      "sha256": "ff2f9ddc8a6abe239b1a0871da6dbe6a8d4e1ffa679ea0c719302a6764ea0aaf",
+      "bytes": 167680,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50137",
+      "sourceUrl": "/images/cards/50137.jpg",
+      "path": "assets/mvp/cards/50137.webp",
+      "localUrl": "/images/cards/50137.jpg",
+      "sha256": "6b5af397a2fa6973c392dd0a7a999ec40eec3a5de9fa65611808bc28822192ee",
+      "bytes": 184162,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50138",
+      "sourceUrl": "/images/cards/50138.jpg",
+      "path": "assets/mvp/cards/50138.webp",
+      "localUrl": "/images/cards/50138.jpg",
+      "sha256": "980431e92c8e0c5b9074cd14352d24d054690d4cd9c283041257cb487cdb0a52",
+      "bytes": 212692,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50139",
+      "sourceUrl": "/images/cards/50139.jpg",
+      "path": "assets/mvp/cards/50139.webp",
+      "localUrl": "/images/cards/50139.jpg",
+      "sha256": "7042705dae2b9173312283fba3d82cc8885b1b88833b2054ec7fccd8082cbae3",
+      "bytes": 200692,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50140",
+      "sourceUrl": "/images/cards/50140.jpg",
+      "path": "assets/mvp/cards/50140.webp",
+      "localUrl": "/images/cards/50140.jpg",
+      "sha256": "76e3509f7910589cda43700c16aa3ba6c557fdaabb213bb9e878111f82dc8df4",
+      "bytes": 204780,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50141",
+      "sourceUrl": "/images/cards/50141.jpg",
+      "path": "assets/mvp/cards/50141.webp",
+      "localUrl": "/images/cards/50141.jpg",
+      "sha256": "1b2e46b9840037269bcd20468a014e5b36ddb166a086752d477e6def15b8c4c5",
+      "bytes": 197760,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50142",
+      "sourceUrl": "/images/cards/50142.jpg",
+      "path": "assets/mvp/cards/50142.webp",
+      "localUrl": "/images/cards/50142.jpg",
+      "sha256": "5bc3c32c3498ac8ad35e914e51f87e7013c18d673f1e9c45c37f9789a17c8772",
+      "bytes": 227140,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50143",
+      "sourceUrl": "/images/cards/50143.jpg",
+      "path": "assets/mvp/cards/50143.webp",
+      "localUrl": "/images/cards/50143.jpg",
+      "sha256": "d9a9119456fa2e8da90b16affec0497e752bd01fb291981b1a54abc246f77a9e",
+      "bytes": 205382,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50144",
+      "sourceUrl": "/images/cards/50144.jpg",
+      "path": "assets/mvp/cards/50144.webp",
+      "localUrl": "/images/cards/50144.jpg",
+      "sha256": "72eaec1ef9966652bd2836b5c5491a1c7943598df5934b9bad50f28f693c42ea",
+      "bytes": 209634,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50145",
+      "sourceUrl": "/images/cards/50145.jpg",
+      "path": "assets/mvp/cards/50145.webp",
+      "localUrl": "/images/cards/50145.jpg",
+      "sha256": "4d727e2ab50fcfed4cdbfb7e01044fc3ba8edb1a42181fd014777f2d10c3255d",
+      "bytes": 227698,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50146",
+      "sourceUrl": "/images/cards/50146.jpg",
+      "path": "assets/mvp/cards/50146.webp",
+      "localUrl": "/images/cards/50146.jpg",
+      "sha256": "240fd49c45a25e0ff13d1c1b86ae7b5e7d717b5615e62c2ec08681b53a8eec47",
+      "bytes": 217102,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50147",
+      "sourceUrl": "/images/cards/50147.jpg",
+      "path": "assets/mvp/cards/50147.webp",
+      "localUrl": "/images/cards/50147.jpg",
+      "sha256": "e4bfaede4c35e34b526de30cc7128c0a0bcdc94633f6203e0e5c449e37f3cf6c",
+      "bytes": 149940,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50148",
+      "sourceUrl": "/images/cards/50148.jpg",
+      "path": "assets/mvp/cards/50148.webp",
+      "localUrl": "/images/cards/50148.jpg",
+      "sha256": "fb18011c5b1404e7465788afb04476511035c11efb42cef903de082b7db206c0",
+      "bytes": 219020,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50149",
+      "sourceUrl": "/images/cards/50149.jpg",
+      "path": "assets/mvp/cards/50149.webp",
+      "localUrl": "/images/cards/50149.jpg",
+      "sha256": "c1dd026486a0a541f8b81b398a40f7b4acfcd26937a68e0f70e8aeaa7ede5179",
+      "bytes": 224048,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50150",
+      "sourceUrl": "/images/cards/50150.jpg",
+      "path": "assets/mvp/cards/50150.webp",
+      "localUrl": "/images/cards/50150.jpg",
+      "sha256": "303e89a55e71ec816717550451a9146f4f293379a3afd3c4e9addbcb7f6130e8",
+      "bytes": 226424,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50151",
+      "sourceUrl": "/images/cards/50151.jpg",
+      "path": "assets/mvp/cards/50151.webp",
+      "localUrl": "/images/cards/50151.jpg",
+      "sha256": "17aaecea2d71e3f33df8a97355fcb55bb5a697a69f085cbeb0cc920b44d15a0f",
+      "bytes": 232992,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50152",
+      "sourceUrl": "/images/cards/50152.jpg",
+      "path": "assets/mvp/cards/50152.webp",
+      "localUrl": "/images/cards/50152.jpg",
+      "sha256": "21dbf0430f731efd23d884937e5e07b904c7c1d4c7ec90d25850094d26bca976",
+      "bytes": 202238,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50153",
+      "sourceUrl": "/images/cards/50153.jpg",
+      "path": "assets/mvp/cards/50153.webp",
+      "localUrl": "/images/cards/50153.jpg",
+      "sha256": "b6db67d7498f12532390163cad10d7eefdd561d25db46a63b6b1a381f223985c",
+      "bytes": 234984,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50154",
+      "sourceUrl": "/images/cards/50154.jpg",
+      "path": "assets/mvp/cards/50154.webp",
+      "localUrl": "/images/cards/50154.jpg",
+      "sha256": "14903040218faa8bee3119ce6a77c74c1303ed62912fd0bd717fa2c319451145",
+      "bytes": 237536,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50155",
+      "sourceUrl": "/images/cards/50155.jpg",
+      "path": "assets/mvp/cards/50155.webp",
+      "localUrl": "/images/cards/50155.jpg",
+      "sha256": "e4aeba77f13bdf934a3d1bff5e676d0811fa0387a11ef604ca26186691dc1b26",
+      "bytes": 231946,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50156",
+      "sourceUrl": "/images/cards/50156.jpg",
+      "path": "assets/mvp/cards/50156.webp",
+      "localUrl": "/images/cards/50156.jpg",
+      "sha256": "3fab46cb1074737b990db02bece8939c2d27a363753c2f9922d0c31047727dd7",
+      "bytes": 207090,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50157",
+      "sourceUrl": "/images/cards/50157.jpg",
+      "path": "assets/mvp/cards/50157.webp",
+      "localUrl": "/images/cards/50157.jpg",
+      "sha256": "5acbcd6726c20481259448f329f99ef8f5d47c841fb98136285774e9805890a3",
+      "bytes": 212546,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50158",
+      "sourceUrl": "/images/cards/50158.jpg",
+      "path": "assets/mvp/cards/50158.webp",
+      "localUrl": "/images/cards/50158.jpg",
+      "sha256": "9f2be929d065dc12737d4e119d7b75c81c4b6de768c95b67ccf1478066d511a7",
+      "bytes": 229780,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50159",
+      "sourceUrl": "/images/cards/50159.jpg",
+      "path": "assets/mvp/cards/50159.webp",
+      "localUrl": "/images/cards/50159.jpg",
+      "sha256": "6d8f928b668b7fd61de61877624c560b26623b3ffc622a65b304a6d7c9b58094",
+      "bytes": 212768,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50160",
+      "sourceUrl": "/images/cards/50160.jpg",
+      "path": "assets/mvp/cards/50160.webp",
+      "localUrl": "/images/cards/50160.jpg",
+      "sha256": "07e958776e397aa2fed72ee012aaf39ac094098753447be46549d0d93601b628",
+      "bytes": 213328,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50161",
+      "sourceUrl": "/images/cards/50161.jpg",
+      "path": "assets/mvp/cards/50161.webp",
+      "localUrl": "/images/cards/50161.jpg",
+      "sha256": "fb2919cfa8089fc30e8a46a9884bdb081439e45cbda51ca7d7f56ee106974a2a",
+      "bytes": 221606,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50162",
+      "sourceUrl": "/images/cards/50162.jpg",
+      "path": "assets/mvp/cards/50162.webp",
+      "localUrl": "/images/cards/50162.jpg",
+      "sha256": "45aa827ce9373837dc1fb62c12eb8b983bf5ddc989b2f3ff47cf497da755e4e4",
+      "bytes": 245178,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50163",
+      "sourceUrl": "/images/cards/50163.jpg",
+      "path": "assets/mvp/cards/50163.webp",
+      "localUrl": "/images/cards/50163.jpg",
+      "sha256": "f40dbf57133104e898e2de1e39ec42f6c67f7696ffc6c4fb32655e3c1e4dfe21",
+      "bytes": 241718,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50164",
+      "sourceUrl": "/images/cards/50164.jpg",
+      "path": "assets/mvp/cards/50164.webp",
+      "localUrl": "/images/cards/50164.jpg",
+      "sha256": "89a8e13f2f4ec4f07df214ba5a77dd479e13af4885de09bae3100580f9e54fd0",
+      "bytes": 194890,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50165a",
+      "sourceUrl": "/images/cards/50165a.jpg",
+      "path": "assets/mvp/cards/50165a.webp",
+      "localUrl": "/images/cards/50165a.jpg",
+      "sha256": "f00668be5e4345aa98e3c6b95497a181871cf81876e3d2d856ba9a2cf1ee8d8c",
+      "bytes": 233872,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50165b",
+      "sourceUrl": "/images/cards/50165b.jpg",
+      "path": "assets/mvp/cards/50165b.webp",
+      "localUrl": "/images/cards/50165b.jpg",
+      "sha256": "3a3a305725beb69226176e45dd55bbd4e7452b4d886fef707036e561d97c994b",
+      "bytes": 228470,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50166a",
+      "sourceUrl": "/images/cards/50166a.jpg",
+      "path": "assets/mvp/cards/50166a.webp",
+      "localUrl": "/images/cards/50166a.jpg",
+      "sha256": "039cf45e8d1a860dc0d15fb0da0ab1ca8a440fc61f54a47832495b16fe59a496",
+      "bytes": 234312,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50166b",
+      "sourceUrl": "/images/cards/50166b.jpg",
+      "path": "assets/mvp/cards/50166b.webp",
+      "localUrl": "/images/cards/50166b.jpg",
+      "sha256": "a0e9731f2ddfed62a0f6ae3c64fe4c6f58b2bd080434cc325f354d5bdb9b5151",
+      "bytes": 228588,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50167a",
+      "sourceUrl": "/images/cards/50167a.jpg",
+      "path": "assets/mvp/cards/50167a.webp",
+      "localUrl": "/images/cards/50167a.jpg",
+      "sha256": "e83e231bc435a303c5717987896eeb437ab1f35d8a8336311e480a629621e9ec",
+      "bytes": 217930,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50167b",
+      "sourceUrl": "/images/cards/50167b.jpg",
+      "path": "assets/mvp/cards/50167b.webp",
+      "localUrl": "/images/cards/50167b.jpg",
+      "sha256": "8d17bfb8e4f4129abe4dc05b2ee477f5d6a0c59ee941e1350cc8eea502d9b18c",
+      "bytes": 236472,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50168a",
+      "sourceUrl": "/images/cards/50168a.jpg",
+      "path": "assets/mvp/cards/50168a.webp",
+      "localUrl": "/images/cards/50168a.jpg",
+      "sha256": "0750f1168d8059b3f17c7e95d97024becbdddc878b0b6651c7440da09e1c60a5",
+      "bytes": 221218,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50168b",
+      "sourceUrl": "/images/cards/50168b.jpg",
+      "path": "assets/mvp/cards/50168b.webp",
+      "localUrl": "/images/cards/50168b.jpg",
+      "sha256": "2435820b84b84108c945d096ceac380c6d4582c4adbec8b217f2f7276945d67f",
+      "bytes": 155244,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50169a",
+      "sourceUrl": "/images/cards/50169a.jpg",
+      "path": "assets/mvp/cards/50169a.webp",
+      "localUrl": "/images/cards/50169a.jpg",
+      "sha256": "3abfbe89a36ad58f8294f287d8276b435129a9ce3c72d0e333e691c257039e57",
+      "bytes": 201828,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50169b",
+      "sourceUrl": "/images/cards/50169b.jpg",
+      "path": "assets/mvp/cards/50169b.webp",
+      "localUrl": "/images/cards/50169b.jpg",
+      "sha256": "f3f813aefd3965031c20c1dcd6e617f2b091b9f932fd1209234e1fbbd1a48153",
+      "bytes": 165902,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50170",
+      "sourceUrl": "/images/cards/50170.jpg",
+      "path": "assets/mvp/cards/50170.webp",
+      "localUrl": "/images/cards/50170.jpg",
+      "sha256": "55547c0448f0e6f6290ced51298ab27fd4dd3e46cac5a7563083a53ef121ae47",
+      "bytes": 260558,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50171",
+      "sourceUrl": "/images/cards/50171.jpg",
+      "path": "assets/mvp/cards/50171.webp",
+      "localUrl": "/images/cards/50171.jpg",
+      "sha256": "d3a40769ef57c66c14160a8bbe630a045b4e8b26c6cf0eafcadcb6435424ecab",
+      "bytes": 239976,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50172",
+      "sourceUrl": "/images/cards/50172.jpg",
+      "path": "assets/mvp/cards/50172.webp",
+      "localUrl": "/images/cards/50172.jpg",
+      "sha256": "4e203f4856ba13d44a2c4394ff96eb63a71a0cce0a57304b46b901b06b839d3e",
+      "bytes": 217410,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50173",
+      "sourceUrl": "/images/cards/50173.jpg",
+      "path": "assets/mvp/cards/50173.webp",
+      "localUrl": "/images/cards/50173.jpg",
+      "sha256": "48bdbe1696137364d839ddc584735329020d73dfabc3faabe743d58ad7b1ff8e",
+      "bytes": 233642,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50174",
+      "sourceUrl": "/images/cards/50174.jpg",
+      "path": "assets/mvp/cards/50174.webp",
+      "localUrl": "/images/cards/50174.jpg",
+      "sha256": "5fc5050aa926a5db1a42e04ad81ea037e501587e3e251838d988ba1b58c9342e",
+      "bytes": 223424,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50175",
+      "sourceUrl": "/images/cards/50175.jpg",
+      "path": "assets/mvp/cards/50175.webp",
+      "localUrl": "/images/cards/50175.jpg",
+      "sha256": "3eb88251b4c9e8e3b55b792cd659bb3606ff7eb3fb55c31463e9883e8a2f9d9a",
+      "bytes": 200824,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50176",
+      "sourceUrl": "/images/cards/50176.jpg",
+      "path": "assets/mvp/cards/50176.webp",
+      "localUrl": "/images/cards/50176.jpg",
+      "sha256": "6ec3a59dd583718a605fa5cbca3163cfba125b1001fcde04215fcadc7bcd766c",
+      "bytes": 222506,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50177",
+      "sourceUrl": "/images/cards/50177.jpg",
+      "path": "assets/mvp/cards/50177.webp",
+      "localUrl": "/images/cards/50177.jpg",
+      "sha256": "222184d0930bbcd85ea7087f2380c733289bcfb4666a0023bd8e64a316e69277",
+      "bytes": 238774,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50178",
+      "sourceUrl": "/images/cards/50178.jpg",
+      "path": "assets/mvp/cards/50178.webp",
+      "localUrl": "/images/cards/50178.jpg",
+      "sha256": "bab38604e91c2177ad26db324f83bbae225b09ee1888c7624543cbd65572cedf",
+      "bytes": 219832,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50179",
+      "sourceUrl": "/images/cards/50179.jpg",
+      "path": "assets/mvp/cards/50179.webp",
+      "localUrl": "/images/cards/50179.jpg",
+      "sha256": "1ae8cb25f357966edc76e7c777a9c9ce4f9f363c1868cf5db979d3e6b515cdf7",
+      "bytes": 148088,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50180",
+      "sourceUrl": "/images/cards/50180.jpg",
+      "path": "assets/mvp/cards/50180.webp",
+      "localUrl": "/images/cards/50180.jpg",
+      "sha256": "447362b6d53a8d9f83eef90983c55d5dfcf323454da2aff3b147bbdf025a0d5a",
+      "bytes": 211182,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50181a",
+      "sourceUrl": "/images/cards/50181a.jpg",
+      "path": "assets/mvp/cards/50181a.webp",
+      "localUrl": "/images/cards/50181a.jpg",
+      "sha256": "7fddaf58110bf34e89a998d8a3cb5ced4b3d6e73ee37be516d5bfbb2f66c80ab",
+      "bytes": 184586,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50181b",
+      "sourceUrl": "/images/cards/50181b.jpg",
+      "path": "assets/mvp/cards/50181b.webp",
+      "localUrl": "/images/cards/50181b.jpg",
+      "sha256": "cb618b2524ee05be2d3b67220ad7d65f8f98695e0a036f1f197f0229c4ac7a27",
+      "bytes": 187426,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50182a",
+      "sourceUrl": "/images/cards/50182a.jpg",
+      "path": "assets/mvp/cards/50182a.webp",
+      "localUrl": "/images/cards/50182a.jpg",
+      "sha256": "831e52d920978455500c4a189e3eac7546bd8efe4e77076351e88689a75a8dbf",
+      "bytes": 165538,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50182b",
+      "sourceUrl": "/images/cards/50182b.jpg",
+      "path": "assets/mvp/cards/50182b.webp",
+      "localUrl": "/images/cards/50182b.jpg",
+      "sha256": "d362c5ff1a46e4a14d2e3ac542d4d21129e7d7c1d25d37d048f55bf60a8da69b",
+      "bytes": 163068,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50183a",
+      "sourceUrl": "/images/cards/50183a.jpg",
+      "path": "assets/mvp/cards/50183a.webp",
+      "localUrl": "/images/cards/50183a.jpg",
+      "sha256": "a75169958333a2f2975c3e37bac076b7b2a6a4dc7e4e63bd0b8b25171926ac37",
+      "bytes": 135412,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50183b",
+      "sourceUrl": "/images/cards/50183b.jpg",
+      "path": "assets/mvp/cards/50183b.webp",
+      "localUrl": "/images/cards/50183b.jpg",
+      "sha256": "3ee8145940a8876298ddbd54a765c283385ffc047745195028418f5007c39540",
+      "bytes": 141202,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50184a",
+      "sourceUrl": "/images/cards/50184a.jpg",
+      "path": "assets/mvp/cards/50184a.webp",
+      "localUrl": "/images/cards/50184a.jpg",
+      "sha256": "5d8984ca8eac9e463c21ac11c9f4b677c2f18c7d53498a21ac8293f9c6afa9b4",
+      "bytes": 239678,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50184b",
+      "sourceUrl": "/images/cards/50184b.jpg",
+      "path": "assets/mvp/cards/50184b.webp",
+      "localUrl": "/images/cards/50184b.jpg",
+      "sha256": "b4572531503cecbd63010b10cc39c4077df79ab4e9ed5d4ecb6d3108fcf88cc0",
+      "bytes": 234992,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50184c",
+      "sourceUrl": "/images/cards/50184c.jpg",
+      "path": "assets/mvp/cards/50184c.webp",
+      "localUrl": "/images/cards/50184c.jpg",
+      "sha256": "2ba3c40711b1741e98b3699e7b2e6a68efd7d0470fac58739faeacfc577cd39f",
+      "bytes": 237892,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50185",
+      "sourceUrl": "/images/cards/50185.jpg",
+      "path": "assets/mvp/cards/50185.webp",
+      "localUrl": "/images/cards/50185.jpg",
+      "sha256": "81377b6ca7ba5f98c88801674e478b101a91fca8dca31a8c4b1142a7876bee48",
+      "bytes": 239818,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50186",
+      "sourceUrl": "/images/cards/50186.jpg",
+      "path": "assets/mvp/cards/50186.webp",
+      "localUrl": "/images/cards/50186.jpg",
+      "sha256": "fe6109171bda3aa062d12118ed70bd2f1d02b01b0ea70bc32409ce8424cbbda8",
+      "bytes": 237186,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50187",
+      "sourceUrl": "/images/cards/50187.jpg",
+      "path": "assets/mvp/cards/50187.webp",
+      "localUrl": "/images/cards/50187.jpg",
+      "sha256": "bd0831a8cdc63b024796b833b3fc6f24a529120643e90de8e0bdce0c3b697370",
+      "bytes": 240824,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50188",
+      "sourceUrl": "/images/cards/50188.jpg",
+      "path": "assets/mvp/cards/50188.webp",
+      "localUrl": "/images/cards/50188.jpg",
+      "sha256": "236b35def41bf2225e2686baa948c6c67bd3303a20777bb7c7dc668b51553586",
+      "bytes": 247604,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50189",
+      "sourceUrl": "/images/cards/50189.jpg",
+      "path": "assets/mvp/cards/50189.webp",
+      "localUrl": "/images/cards/50189.jpg",
+      "sha256": "f9efed003f7a1ca18629f393c226c099f75d7e303a8ae4e9b42a44b0345b631c",
+      "bytes": 223264,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50190",
+      "sourceUrl": "/images/cards/50190.jpg",
+      "path": "assets/mvp/cards/50190.webp",
+      "localUrl": "/images/cards/50190.jpg",
+      "sha256": "aab4128dc8147a257ba99172994dc84038feea3e53af79bf51f64aaf454150f1",
+      "bytes": 237374,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50191",
+      "sourceUrl": "/images/cards/50191.jpg",
+      "path": "assets/mvp/cards/50191.webp",
+      "localUrl": "/images/cards/50191.jpg",
+      "sha256": "566825e0bc677f81e0f38b50bb836a491ba64fdad6c089946e24e6d8b278b251",
+      "bytes": 250336,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50192",
+      "sourceUrl": "/images/cards/50192.jpg",
+      "path": "assets/mvp/cards/50192.webp",
+      "localUrl": "/images/cards/50192.jpg",
+      "sha256": "288076024317f06f818761f42bbdf7e99abb0027ab2940f67c56781f1b5c80ab",
+      "bytes": 232434,
+      "contentType": "image/webp"
+    },
+    {
+      "definitionId": "50193",
+      "sourceUrl": "/images/cards/50193.jpg",
+      "path": "assets/mvp/cards/50193.webp",
+      "localUrl": "/images/cards/50193.jpg",
+      "sha256": "15662f6745bb42d48e8aabcbdb1b181566eb3548aafcdeb19d38c8edfe745ce5",
+      "bytes": 245508,
+      "contentType": "image/webp"
     }
   ]
 }

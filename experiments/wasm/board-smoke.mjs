@@ -80,7 +80,7 @@ try {
       await page.locator('.build__diff').filter({ hasText: 'Standard' }).getByRole('button', { name: 'III', exact: true }).click();
     // The landing page also has a quick-play picker above the custom scenario.
     if (name === 'Choose a precon') await page.getByRole('button', { name, exact: true }).last().click();
-    else if (name === process.env.BOARD_SCENARIO) await page.getByRole('dialog', { name: 'Choose a villain', exact: true }).getByRole('button', { name, exact: true }).press('Enter');
+    else if (name === process.env.BOARD_SCENARIO) await page.getByRole('dialog', { name: 'Choose a villain', exact: true }).getByRole('button', { name, exact: true }).click();
     else await button(name).click();
   }
   await button('Keep this hand').waitFor();
@@ -88,15 +88,37 @@ try {
   const state = () => page.evaluate(async () =>
     (await fetch('/api/game/' + location.pathname.split('/').at(-1) + '/state')).json());
   const before = await state();
+  if (process.env.BOARD_SCENARIO === "Baron Zemo") {
+    assert.equal(before.evidence.aimSealed, 3);
+    assert.equal(before.evidence.shieldRemaining, 6);
+    assert.equal(before.evidence.rows.length, 3);
+    assert.ok(!before.evidence.moleName);
+    await page.getByText(/^Evidence$/i).first().waitFor();
+  }
+  if (process.env.BOARD_SCENARIO === "M.O.D.O.K.") {
+    assert.equal(before.holdingCellDeckCount, 4);
+    assert.equal(before.environments.filter(c => c.name === "Holding Cell").length, 1);
+  }
   if (process.env.BOARD_SCENARIO === 'En Sabah Nur') {
     assert.match(before.villain.imageUrl, /45184a/);
     assert.ok(before.villain.activeKeywords.includes('Overkill'));
   }
   if (process.env.BOARD_STANDARD_III) assert.ok(before.environments.some(c => c.name === 'Pursued by the Past'));
   await button('Keep this hand').click();
+  if (process.env.BOARD_SCENARIO === "M.O.D.O.K.") {
+    await page.getByText(/^Holding Cell$/i).first().waitFor();
+    await button("Continue").click();
+    await page.getByText(/^Adaptoid resolved\.$/i).first().waitFor();
+    await button("Continue").click();
+  }
   await button('Hero').click();
   await button('Attack').waitFor();
   const after = await state();
+  if (process.env.BOARD_HERO === 'Nick Fury') {
+    const suits = Object.values(after.players)[0].upgrades.filter(c => c.cardId === '50035a');
+    assert.equal(suits.length, 1, 'Assault setup');
+    await page.getByText(/^Assault$/i).first().waitFor();
+  }
   if (process.env.BOARD_HERO === 'Magik') {
     assert.ok(after.players[Object.keys(after.players)[0]].revealedTopCard?.uniqueId);
     await page.locator('[aria-label^="Top of deck: "]').first().waitFor();

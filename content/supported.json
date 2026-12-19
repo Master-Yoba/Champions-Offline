@@ -226,6 +226,11 @@
       "code": "magneto",
       "name": "Magneto",
       "playerCards": true
+    },
+    {
+      "code": "aos",
+      "name": "Agents of S.H.I.E.L.D.",
+      "directAllyAttacks": true
     }
   ],
   "modularSets": [
@@ -318,7 +323,18 @@
     "sauron",
     "arcade",
     "crazy_gang",
-    "hellfire"
+    "hellfire",
+    "a.i.m._abduction",
+    "a.i.m._science",
+    "batrocs_brigade",
+    "scientist_supreme",
+    "gravitational_pull",
+    "hard_sound",
+    "pale_little_spider",
+    "power_of_the_atom",
+    "supersonic",
+    "the_leaper",
+    "s.h.i.e.l.d."
   ],
   "identities": [
     {
@@ -649,6 +665,18 @@
       "identity": "magneto",
       "decks": [
         "magneto-leadership"
+      ]
+    },
+    {
+      "identity": "maria-hill",
+      "decks": [
+        "maria-hill-leadership"
+      ]
+    },
+    {
+      "identity": "nick-fury",
+      "decks": [
+        "nick-fury-justice"
       ]
     }
   ],
@@ -1048,9 +1076,61 @@
         "expert"
       ],
       "moduleCount": 2
+    },
+    {
+      "scenario": "black-widow-villain",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "batroc",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "modok",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "thunderbolts",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
+    },
+    {
+      "scenario": "baron-zemo",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 2
     }
   ],
   "clientModuleIds": {
+    "s.h.i.e.l.d.": "shield",
+    "scientist_supreme": "scientist-supreme",
+    "a.i.m._abduction": "aim-abduction",
+    "a.i.m._science": "aim-science",
+    "batrocs_brigade": "batrocs-brigade",
+    "gravitational_pull": "gravitational-pull",
+    "hard_sound": "hard-sound",
+    "pale_little_spider": "pale-little-spider",
+    "power_of_the_atom": "power-of-the-atom",
+    "supersonic": "supersonic",
+    "the_leaper": "the-leaper",
+    "s.h.i.e.l.d._executive_board": "shield-executive-board",
     "clan_akkaba": "clan-akkaba",
     "celestial_tech": "celestial-tech",
     "savage_land": "savage-land",
@@ -1179,6 +1259,7 @@
     }
   ],
   "optionalEncounters": {
+    "s.h.i.e.l.d._executive_board": "50181a",
     "longshot": "39071",
     "hope_summers": "40130"
   }

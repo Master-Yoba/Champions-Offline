@@ -40,9 +40,11 @@ internal abstract class CardScript
     // An ally that ignores the guard keyword for its attacks (Wasp, Nadia Van Dyne).
     public virtual bool IgnoresGuard => false;
     public virtual bool DiscardCapturedOnLeave => false;
+    public virtual bool CapturesDepartingAlly(GameEngine e, GameState s, string id, string ally) => false;
     public virtual bool KeepCapturedOnLeave => false;
     public virtual bool ResourceFor(GameEngine e,GameState s,string id,string? payingFor)=>true;
     // Resources this card generates from hand when its text counts them (Band Together); null: printed.
+    public virtual IEnumerable<string> PaymentExhaustions(GameEngine e, GameState s, string id) => [];
     public virtual Resource[]? DynamicResources(GameEngine e,GameState s,string id)=>null;
     // On an identity face: the identity has just changed to it, before the change is announced (SP//dr: Suit Up! and Return to
     // Base flip the other card).
@@ -80,6 +82,7 @@ internal abstract class CardScript
     public virtual bool ReplacesMinionDeparture(GameEngine e,GameState s,string source,string minion)=>false;
     public virtual bool RespondsFromDiscard => false;
     public virtual int DiscardedResourceCount(GameEngine e, GameState s, Resource resource) => resource.Amount;
+    public virtual bool OfferEncounterDiscardReplacement(GameEngine e, GameState s, string id, string card) => false;
     public virtual bool ReplacesDiscardFromPlay(GameEngine e, GameState s, string id, string card) => false;
     // On an attachment on your identity: the type each card in your hand's printed resource is treated as (Haywire: Energy).
     public virtual string? HandResourceSymbol(GameEngine e, GameState s, string id) => null;
@@ -150,18 +153,22 @@ internal abstract class CardScript
     // On the main scheme: a winning condition of its own ("If there is no threat here, the players win": The Great Escape).
     public virtual string? WinCondition(GameEngine e, GameState s, string id) => null;
     // On the main scheme: "When the last threat is removed from this scheme, advance" (The Missing Milano).
+    public virtual void MainSchemeCleared(GameEngine e, GameState s, string id) => e.AdvanceMainSchemeStage(s);
     public virtual bool AdvancesWhenCleared => false;
     public virtual bool RotatingActiveCounter => false;
     // A villain with infinite hit points (Collector A2 and B2): damage is still dealt, but it cannot be defeated by it.
     public virtual bool InfiniteHitPoints => false;
     // A villain whose own ability replaces its defeat (Collector A1: "flip this card instead"); true when it did.
     public virtual bool CountsAsHavingHitPoints(GameState s,string id) => false;
+    public virtual string? CounterType => null;
+    public virtual bool ReplacesZeroHealth => false;
     public virtual bool ReplacesVillainDefeat(GameEngine e, GameState s, string id) => false;
     // On a game area's main scheme (M1.5): every player in that game area was defeated.
     public virtual void AreaAbandoned(GameEngine e, GameState s, string id) { }
     // On the main scheme: a villain other than the last left play defeated (several villains).
     public virtual void VillainDefeated(GameEngine e, GameState s, string villainKey, bool wasActive) { }
     public virtual bool UsesVillainPhaseStepOne => false;
+    public virtual IEnumerable<Effect> EndPlayerPhase(GameEngine e,GameState s,string id) => [];
     public virtual void AfterVillainPhaseStepOne(GameEngine e, GameState s, string id) { }
     public virtual void BeforeEnvironmentEntered(GameEngine e, GameState s, string id, string environment) { }
     public virtual void AfterPhaseThreat(GameEngine e, GameState s, string id) { }
@@ -171,6 +178,9 @@ internal abstract class CardScript
     public virtual void EncounterDeckReset(GameEngine e, GameState s) { }
     public virtual bool BeforeDealing(GameEngine e, GameState s) => false;
     public virtual bool ChooseDamageReplacement(GameEngine e, GameState s, Effect packet) => false;
+    public virtual bool RedirectAttackToScheme(GameEngine e, GameState s, string id) => false;
+    public virtual int RedirectSchemeThreat(GameEngine e, GameState s, string id, int amount) => 0;
+    public virtual bool BeforeHeroAttack(GameEngine e, GameState s, string id, InterruptWindow window) => false;
     public virtual bool SchemesInsteadOfAttacking(GameState s, string id) => false;
     public virtual bool SetAsideOnDiscard(GameEngine e, GameState s, string source, string card) => false;
     public virtual bool PreventsDamage(GameEngine e, GameState s, string id, string source) => false;
@@ -179,6 +189,7 @@ internal abstract class CardScript
     // A card in play (`id`) preventing damage from some sources only (Sanctuary: "Thanos cannot take damage from player cards").
     public virtual bool BlocksDamageFrom(GameEngine e, GameState s, string id, string source, string target) => false;
     // A card in play (`id`) reducing any damage an enemy would take, attack or not (Thanos's Armor: "reduce that amount by 1").
+    public virtual int RedirectEnemyDamage(GameEngine e, GameState s, string id, string target, string source, int amount, bool attack) => amount;
     public virtual int ModifyDamageTaken(GameEngine e, GameState s, string id, string source, int amount, bool piercing) => amount;
     public virtual int EnemyDamageReduction(GameEngine e, GameState s, string id, string target) => 0;
     // A card in play increasing any amount of damage an enemy takes ("Increase all damage Venom takes by 1": the Ringing Bell
@@ -364,6 +375,8 @@ internal abstract class CardScript
     // An attachment on your hero that cancels the next event you play, then leaves (Counterspell).
     public virtual void AfterPlayerAbility(GameEngine e, GameState s, string id, string source) { }
     public virtual bool CounterPlayedEvent(GameEngine e, GameState s, string source, string card) => false;
+    public virtual bool CancelsAnyPlayedEvent => false;
+    public virtual bool InterruptIncomingAttack(GameEngine e, GameState s, string id, Effect damage) => false;
     public virtual bool CancelsPlayedEvents => false;
     // An attachment on your identity: you cannot resolve triggered abilities in your hero's printed text box (Induced Panic;
     // GameEngine.HeroTriggersBlocked).
@@ -380,6 +393,13 @@ internal abstract class CardScript
     public virtual bool BoostRevealsCard => false;
     public virtual void OnBoostRevealed(GameEngine e, GameState s, string id, Activation a) { }
     // The activation this treachery caused has started, before its boost cards are dealt (Biting Retort: +1 boost icon each).
+    public virtual bool BeforeSchemeResolution(GameEngine e,GameState s,string id,Activation a)=>false;
+    public virtual bool ChargesAllyPower(GameState s,string id)=>false;
+    public virtual string? WindowSymbol(GameState s,string id)=>WindowAbilityRequiredSymbol;
+    public virtual bool ReplacePhaseActivation(GameEngine e,GameState s,string id) => false;
+    public virtual bool CanDefendAgainst(GameEngine e,GameState s,string enemy,string defender) => true;
+    public virtual void Activating(GameEngine e,GameState s,string id,Activation a) { }
+    public virtual void RecordVictory(GameEngine e,GameState s,string id) { }
     public virtual void OnActivationStarted(GameEngine e, GameState s, string id, Activation a) { }
     // After an attack finished: `id` is the treachery that caused it, or one of its boost cards.
     public virtual void AfterActivation(GameEngine e, GameState s, string id, Activation a, bool asBoost) { }
@@ -407,6 +427,7 @@ internal abstract class CardScript
     // initiation interrupts (HandleEffect with Detail "attack-initiated"; FFG ruling 147).
     public virtual bool ResolvesAfterAttackInitiation => false;
     // "The engaged player must defend against this enemy's attacks with an ally they control, if able."
+    public virtual bool CannotDefend => false;
     public virtual bool MustDefendWithAlly(Activation a) => false;
     // On an attachment: no character may defend against attached enemy's attacks (Tracking Display).
     public virtual bool PreventsDefense => false;
@@ -443,6 +464,7 @@ internal abstract class CardScript
     public virtual void OnPaymentCards(GameEngine e, GameState s, string id, List<string> cards) { }
     public virtual void OnSpent(GameEngine e, GameState s, string id, string payingFor) { }
     // This ally does not count against your ally limit (Stinger).
+    public virtual List<string> ForcedAttackTargets(GameEngine e,GameState s,string source,string enemy)=>[];
     public virtual string? ForcedAttackTarget(GameEngine e, GameState s, string source, string enemy) => null;
     public virtual int AttachedAttackBonus(GameEngine e, GameState s, string source, Activation a) => 0;
     public virtual bool InterceptsDirectAttacks => false;
@@ -486,6 +508,7 @@ internal abstract class CardScript
     // True when the script paused; the reveal resumes once the decision resolves, without asking again.
     public virtual bool BeforeEncounterReveal(GameEngine e, GameState s, string id, string card) => false;
     // On a side scheme: threat was removed from it (Henchmen Heist), by `source` (a player card: a thwart).
+    public virtual void AfterRemovingThreat(GameEngine e, GameState s, string source, int removed) { }
     public virtual void OnThreatRemoved(GameEngine e, GameState s, string id, string source, int removed) { }
     // On a side scheme: a character's basic thwart against it may use ATK instead of THW (Rubble Rescue: the higher is used).
     public virtual int BasicThwartBonus(GameEngine e, GameState s, string id, string character) => 0;
@@ -522,6 +545,7 @@ internal abstract class CardScript
     public virtual void EnteredHand(GameEngine e, GameState s, string id) { }
     // A player's obligation held in hand: drawn into hand rather than put into play, and never chosen to be discarded
     // (System Shock). Its "action" from hand is taken by playing it (PlayedAsAction).
+    public virtual bool ActionFromHand => false;
     public virtual bool HeldInHand => false;
     public virtual bool PlayedAsAction => false;
     // The identity divides its basic attack or thwart among targets as it chooses (Giant Wasp).

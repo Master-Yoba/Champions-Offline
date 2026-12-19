@@ -50,7 +50,7 @@ public sealed partial class EngineProjection(GameEngine engine)
             health=d.Health>0?(int?)(MaxHp(s,id)-instance.Damage):null,maxHealth=d.Health>0?(int?)MaxHp(s,id):null,recovery=d.Recovery,handSize=d.HandSize,
             ready=instance.Ready||(instance.Zone==Zone.Allies&&s.Activation?.DefenderId==id&&s.Acknowledgment?.Kind=="BoostReveal"), faceUp=instance.FacedownSourceId is null,stunned=instance.Status.Stunned>0,confused=instance.Status.Confused>0,tough=instance.Status.Tough>0,stunnedCount=instance.Status.StunCards,confusedCount=instance.Status.ConfuseCards,toughCount=instance.Status.Tough,
             weakened=false,empowered=false,retaliate=engine.KeywordValue(s,id,Keyword.Retaliate),activeKeywords=d.Type=="ally"?CharacterActiveKeywords(s,id):System.Array.Empty<string>(),
-            tokens=instance.Counters.Where(c=>c.Value>0&&!IsHiddenCounter(c.Key)).Select(c=>c.Key==d.Rules.Get(Keyword.Uses)?.Detail||d.Type=="support"&&c.Key=="threat"||c.Key.StartsWith("space-",StringComparison.Ordinal)||c.Key is "arrow" or "boom" or "energy" or "infamy" or "madness" or "time" or "glory" or "mystic" or "ammo" or "delay" or "test" or "barrage" or "evasion" or "poison" or "charge" or "power" or "invocation" or "sand" or "chime" or "shift" or "momentum" or "ratings" or "teleport" or "stake" or "sword" or "fury" or "rage" or "speed" or "backup" or "snoop" or "medical" or "chi" or "command" or "assembly" or "safehouse" or "pouch" or "prep"?(object)new{type=Title(c.Key),count=c.Value}:new{name=c.Key,count=c.Value}).Concat(instance.Damage>0&&d.Type is "attachment" or "environment" or "support"?instance.Counters.Any(c=>c.Key.StartsWith("internal:damage:"))?instance.Counters.Where(c=>c.Key.StartsWith("internal:damage:")).Select(c=>(object)new{type="Damage",count=c.Value}):new[]{new{type="Damage",count=instance.Damage}}:System.Array.Empty<object>()),accelerationIcons=GameEngine.TextBlanked(s,id)?0:d.Acceleration,hideFlipSide=false,hasThirdSide=false,
+            tokens=instance.Counters.Where(c=>c.Value>0&&!IsHiddenCounter(c.Key)).Select(c=>c.Key==d.Rules.Get(Keyword.Uses)?.Detail||(d.Type is "support" or "upgrade")&&c.Key=="threat"||c.Key.StartsWith("space-",StringComparison.Ordinal)||c.Key is "arrow" or "boom" or "energy" or "infamy" or "madness" or "time" or "glory" or "mystic" or "ammo" or "delay" or "test" or "barrage" or "evasion" or "poison" or "charge" or "power" or "invocation" or "sand" or "chime" or "shift" or "momentum" or "ratings" or "teleport" or "stake" or "sword" or "fury" or "rage" or "speed" or "backup" or "snoop" or "medical" or "chi" or "command" or "assembly" or "safehouse" or "pouch" or "prep"?(object)new{type=Title(c.Key),count=c.Value}:new{name=c.Key,count=c.Value}).Concat(instance.Damage>0&&d.Type is "attachment" or "environment" or "support"?instance.Counters.Any(c=>c.Key.StartsWith("internal:damage:"))?instance.Counters.Where(c=>c.Key.StartsWith("internal:damage:")).Select(c=>(object)new{type="Damage",count=c.Value}):new[]{new{type="Damage",count=instance.Damage}}:System.Array.Empty<object>()),accelerationIcons=GameEngine.TextBlanked(s,id)?0:d.Acceleration,hideFlipSide=false,hasThirdSide=false,
             canPlay=playable,cannotPlayReason=playable?null:reason,variableCost=presentation.VariableCost,canOverpay=presentation.CanOverpay,isPhantom=false,canUseAbility=engine.CanUseAbility(s,id),
             forOther=presentation.ResourceBonusAspect is {} bonus?Title(bonus):null,otherAmount=presentation.ResourceBonusMultiplier,doubleResourcesWhenPaying=engine.DoubledResourceSymbols(s,id),extraResourcePotential=0,attachedCards=System.Array.Empty<object>()
         });
@@ -336,7 +336,9 @@ public sealed partial class EngineProjection(GameEngine engine)
         // The new tally accepts each additional symbol with its full amount. Do not also count the legacy extra type.
         // A source whose resources are spent one at a time (Spider-Ham's toon counters) is one entry per resource, told apart by
         // the client's AbilityKey ("card#n"), which the payment sends back.
-        player["availableResourceAbilities"]=Array(s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Attachments]).Prepend(s.Player.IdentityId)
+        var localResources=s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Attachments]).Prepend(s.Player.IdentityId);
+        var sharedSupports=generated.Keys.Select(GameEngine.ResourceCard).Where(id=>s.Cards[id].Zone is Zone.Supports or Zone.Allies);
+        player["availableResourceAbilities"]=Array(localResources.Union(sharedSupports)
             .Select(id=>(id,info:engine.Presentation(s.Cards[id].DefinitionId).ResourceAbility)).Where(x=>x.info is not null)
             .SelectMany(x=>engine.SpendsResourcesSeparately(s,x.id)&&generated.Keys.Where(k=>GameEngine.ResourceCard(k)==x.id&&k!=x.id).ToList() is {Count:>0} keys?keys.Select(k=>(x.id,x.info,key:(string?)k)):[(x.id,x.info,key:null)])
             .Select(x=>{var (id,info,key)=x;var identityCard=id==s.Player.IdentityId;var uses=engine.Definition(s,id).Rules.Get(Keyword.Uses)?.Detail;var source=key??id;var ability=new {
@@ -398,7 +400,7 @@ public sealed partial class EngineProjection(GameEngine engine)
             textBlankedCardIds=s.Cards.Values.Where(c=>c.Zone is Zone.Identity or Zone.Allies or Zone.Supports or Zone.Upgrades
                 or Zone.Villain or Zone.Minions or Zone.Attachments or Zone.SideSchemes or Zone.MainScheme or Zone.Environments)
                 .Where(c=>c.FacedownSourceId is null&&!c.Counters.ContainsKey(GameEngine.FacedownCounter)&&GameEngine.TextBlanked(s,c.Id)).Select(c=>c.Id),
-            collectionCount=s.Zones[Zone.Collection].Count,infinityStoneDeckCount=0,infinityStoneDiscardCount=0,holdingCellDeckCount=0
+            collectionCount=s.Zones[Zone.Collection].Count,infinityStoneDeckCount=0,infinityStoneDiscardCount=0,holdingCellDeckCount=s.Counters.GetValueOrDefault("holding-cell-deck")
         });
         // Sector Scan: the encounter deck's top card, sent only while a player may look at it.
         if(GameEngine.VisibleEncounterTop(s) is {} top)root["topEncounterCard"]=Card(s,top);
@@ -416,6 +418,17 @@ public sealed partial class EngineProjection(GameEngine engine)
         root["environments"]=new JsonArray(s.Zones[Zone.Environments].Where(id=>s.Cards[id].AttachedTo is null).Select(id=>{var card=Card(s,id);if(s.Players.Count>1&&s.Cards[id].AssignedTo is {} assigned&&s.Players.FindIndex(p=>p.Id==assigned) is var owner and >=0)card["ownerName"]=engine.Definition(s,s.Players[owner].IdentityId).Name;return (JsonNode)card;}).ToArray());
         // The Collection and the victory display (C8.2): out-of-play areas shared by all players, faceup.
         root["collection"]=Cards(s,Zone.Collection);root["victoryDisplay"]=Cards(s,Zone.VictoryDisplay);
+        if (s.Evidence is { } dossier)
+        {
+            // Derive the public grid from the catalog. Never iterate either shuffled envelope here.
+            var rows=engine.Catalog.Definitions.Values.Where(d=>d.Type.StartsWith("evidence_",StringComparison.Ordinal))
+                .OrderBy(d=>d.Id,StringComparer.Ordinal).GroupBy(d=>d.Type).Select(group=>new {
+                    category=Title(group.Key["evidence_".Length..]),
+                    items=group.Select(d=>new {name=d.Name,cardId=d.Id,imageUrl=Art(d.Id),ruledOut=dossier.RuledOut.Contains(d.Id)})
+                });
+            root["evidence"]=Obj(new {aimSealed=dossier.MoleName==null?dossier.Sealed.Count:0,
+                shieldRemaining=dossier.Remaining.Count,rows,moleName=dossier.MoleName});
+        }
         root["sideSchemes"]=SideSchemesDto(s);
         root["gameAreas"]=GameAreas(s);
         root["additionalVillains"]=new JsonArray(shownVillains.Skip(1).Select(v=>(JsonNode)Villain(s,v)).ToArray());

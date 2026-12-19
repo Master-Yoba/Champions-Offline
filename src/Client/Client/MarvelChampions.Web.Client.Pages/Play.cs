@@ -4526,7 +4526,7 @@ public class Play : ComponentBase, IDisposable
 				rolledRequestModuleIds.Remove(list2[num5]);
 			}
 			IEnumerable<string> collection = (from _ in rolledVillain.ModuleChoicePool
-				where !rolledRequestModuleIds.Contains(_)
+				where !rolledRequestModuleIds.Contains(_) && !randomizerConfig.DisabledModuleIds.Contains(_)
 				orderby Random.Shared.Next()
 				select _).Take(Math.Max(0, num4 - list2.Count));
 			rolledRequestModuleIds.AddRange(collection);
@@ -6190,7 +6190,7 @@ public class Play : ComponentBase, IDisposable
 		List<string> second = new List<string>();
 		if (simpleVillain.HasModuleChoice)
 		{
-			second = simpleVillain.ModuleChoicePool.OrderBy((string _) => Random.Shared.Next()).Take(simpleVillain.RequiredModuleChoices(PlayerCount)).ToList();
+			second = simpleVillain.ModuleChoicePool.Where(id => !randomizerConfig.DisabledModuleIds.Contains(id)).OrderBy((string _) => Random.Shared.Next()).Take(simpleVillain.RequiredModuleChoices(PlayerCount)).ToList();
 		}
 		int count;
 		if (RandomModuleCountOverrides.TryGetValue(simpleVillain.Id, out var value))

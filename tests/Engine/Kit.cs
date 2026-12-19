@@ -121,15 +121,16 @@ sealed class Kit(GameEngine e)
         for (var n = 0; n < limit && s.Phase != Phase.GameOver; n++)
         {
             if (s.Acknowledgment is not null) { s = Ack(s); continue; }
+            if(s.Payment is {ByEffect:true,Ability:true}) { s=Apply(s,new(CommandKind.CancelPayment,s.Player.Id)); continue; }
             if(s.Decision is {IndirectAmount: not null}){s=AllocateIndirect(s);continue;}
             if(s.Decision is {MinSelections:>1} multiple&&choose is null)
             {s=Apply(s,new(CommandKind.Choose,s.Player.Id,DecisionId:multiple.Id,ChoiceId:string.Join(',',multiple.Options.Take(multiple.MinSelections).Select(o=>o.Id))));continue;}
-            if (s.Decision is { } d) { s = Choose(s, choose?.Invoke(s) ?? d.Options.FirstOrDefault(o => o.Value == "pass")?.Value ?? d.Options[0].Value); continue; }
+            if (s.Decision is { } d) { s = Choose(s, choose?.Invoke(s) ?? d.Options.FirstOrDefault(o => o.Value is "pass" or "decline")?.Value ?? d.Options[0].Value); continue; }
             if (s.Activation?.AwaitingDefender == true) { s = Apply(s, new(CommandKind.Defend, s.Player.Id, TargetId: defender, DecisionId: s.Activation.Id)); continue; }
             if (s.Window is { } w) { s = Apply(s, new(CommandKind.Interrupt, s.Player.Id, SourceId: useInterrupt ? e.InterruptOptions(s).FirstOrDefault() : null, DecisionId: w.Id)); continue; }
             return s;
         }
-        Check(s.Phase == Phase.GameOver, "Resolution exceeded bounded steps"); return s;
+        Check(s.Phase == Phase.GameOver, $"Resolution exceeded bounded steps in {Name(s.Setup)} at {s.Decision?.Prompt} {s.Acknowledgment?.Message} {s.Window?.Kind} {s.Payment?.CardId}"); return s;
     }
 
     // Assign a pending indirect-damage packet in target order, as much as each can take.

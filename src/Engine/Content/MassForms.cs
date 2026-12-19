@@ -4,7 +4,7 @@ namespace MarvelChampions.Local.Engine.Content;
 // Generalized two-sided Permanent mass form upgrade (Vision C11.6, Shadowcat C14.7). Changing mass form flips the upgrade,
 // does not consume the once-per-turn change of form, and raises FormChanged with a MassForm detail.
 internal sealed record MassFormDef(string? DeckCard, string FaceA, string FaceB, string StartingFace, string HeroLabel,
-    Func<GameState, int, bool>? Blanked = null, Func<GameState, int, bool>? FlipBlocked = null)
+    Func<GameState, int, bool>? Blanked = null, Func<GameState, int, bool>? FlipBlocked = null, string Label = "mass form")
 {
     public bool Matches(string defId) => defId == DeckCard || defId == FaceA || defId == FaceB;
     public string Other(string defId) => defId == FaceB ? FaceA : FaceB;
@@ -14,6 +14,7 @@ internal static class MassForms
 {
     private static readonly MassFormDef[] Defs =
     [
+        new(null, "50035a", "50035b", "50035a", "Nick Fury", Label: "suit form"),
         new("26002", "26002a", "26002b", "26002a", "Vision",
             Blanked: (s, p) => s.ZonesOf(p)[Zone.Supports].Any(c => s.Cards[c].DefinitionId == "26028")),
         new(null, "32031a", "32031b", "32031a", "Shadowcat",
@@ -44,7 +45,7 @@ internal static class MassForms
         Move(s, form, Zone.Upgrades);
         s.Cards[form] = s.Cards[form] with { DefinitionId = def.StartingFace, Ready = true };
         e.EntersPlay(s, form);
-        Emit(s, "Setup", $"{def.HeroLabel}'s mass form begins the game in play, {e.Definition(s, form).Name} side faceup.", form);
+        Emit(s, "Setup", $"{def.HeroLabel}'s {def.Label} begins the game in play, {e.Definition(s, form).Name} side faceup.", form);
     }
 
     public static Effect? Change(GameEngine e, GameState s, string source, string? toFace = null)
@@ -55,7 +56,7 @@ internal static class MassForms
         if (toFace is not null && s.Cards[form].DefinitionId == toFace) return null;
         var face = toFace ?? def.Other(s.Cards[form].DefinitionId);
         s.Cards[form] = s.Cards[form] with { DefinitionId = face };
-        Emit(s, "MassForm", $"{def.HeroLabel} changes to {e.Definition(s, form).Name} mass form.", form);
+        Emit(s, "MassForm", $"{def.HeroLabel} changes to {e.Definition(s, form).Name} {def.Label}.", form);
         return new Effect(EffectKind.AfterWindow, s.Player.IdentityId, s.Player.IdentityId, Detail: nameof(WindowKind.FormChanged) + "|" + GameEngine.MassFormDetail + form);
     }
 }

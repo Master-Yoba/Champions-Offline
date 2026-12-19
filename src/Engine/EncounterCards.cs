@@ -12,9 +12,10 @@ public sealed partial class GameEngine
             case EffectKind.IndirectDamage:BeginIndirectDamage(s,e.SourceId,e.Amount,e.Detail==AmongPlayers);break;
             case EffectKind.Divide:DivideBasicPower(s,e);break;
             case EffectKind.CountBoost:CountBoost(s,e);break;
-            case EffectKind.CompleteScheme:AdvanceMainSchemeStage(s);break;
+            case EffectKind.CompleteScheme:Script(s,e.SourceId).MainSchemeCleared(this,s,e.SourceId);break;
             case EffectKind.RepeatReveal:RepeatWhenRevealed(s,e.SourceId);break;
             case EffectKind.StartVillainPhase:ReadyForVillainPhase(s);break;
+            case EffectKind.BeginVillainPhase:StartVillainPhase(s);break;
             case EffectKind.AddThreat:
                 if(MainSchemeOf(s,e.TargetId) is null&&!s.Zones[Zone.SideSchemes].Contains(e.TargetId!))break;
                 // Tower Defense: "Encounter cards that refer to 'the main scheme' refer to both main scheme cards" (rulebook p. 10).
@@ -53,7 +54,7 @@ public sealed partial class GameEngine
             case EffectKind.ActivateMinions:
                 var activated=e.Cards??[];
                 // The minions engaged with the player whose turn of the villain phase this is.
-                var next=s.Zones[Zone.Minions].FirstOrDefault(id=>!activated.Contains(id)&&EngagedPlayer(s,id)==s.Player);
+                var next=s.Zones[Zone.Minions].FirstOrDefault(id=>!activated.Contains(id)&&EngagedWithYou(s,id));
                 if(next is not null)Prepend(s,new Effect(EffectKind.Activate,next,Detail:"normal"),e with {Cards=activated.Append(next).ToList()});
                 else if(activated.Count==0)Prepend(s,new Effect(EffectKind.Acknowledge,s.Villain.CardId,Detail:"No minions to activate."));
                 break;
@@ -144,6 +145,8 @@ public sealed partial class GameEngine
                 // Discarding it can end the game (a hit point bonus lost with it defeats the last hero).
                 if(s.Phase==Phase.GameOver)break;
                 EnsureEncounterDeck(s);
+                if (Definition(s,e.SourceId).Type == "treachery" && !cancelledEffects)
+                    QueueTriggers(s,CollectTriggers(s,new(EventKind.TreacheryRevealed,e.SourceId,s.Player.IdentityId)),prepend:true);
                 var history=s.EncounterReveals.Count>0?s.EncounterReveals.ToList():e.Detail=="scheme"?[e.SourceId]:e.Cards??[e.SourceId];
                 for(var i=0;i<s.Queue.Count;i++)if(s.Queue[i].Kind==EffectKind.RevealNext)s.Queue[i]=s.Queue[i] with {Cards=history};
                 var surges=1+(s.Cards[e.SourceId].Counters.Remove("internal:surge-repeats",out var repeated)?repeated:0);

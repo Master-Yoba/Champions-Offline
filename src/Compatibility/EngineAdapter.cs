@@ -163,7 +163,8 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         // Names as the client's module picker shows them; every supported setup uses exactly one.
         moduleNames=OfferedModules.Concat(catalog.OptionalEncounters.Keys).Distinct().Select(ModuleLabel).ToArray()};
     // Every modular set some offered setup uses, in the order the setups list them.
-    private IEnumerable<string> OfferedModules=>OfferedScenarios.SelectMany(x=>x.Difficulties.SelectMany(_=>catalog.ScenarioModules[x.Scenario])).SelectMany(m=>m);
+    private IEnumerable<string> OfferedModules=>OfferedScenarios.SelectMany(x=>
+        x.ModulesByRule || x.ExtraModulePerSeat ? catalog.ModulePool(x) : catalog.ScenarioModules[x.Scenario].SelectMany(m=>m)).Distinct();
     // Why a requested setup is not offered, in the player's terms (the full list is tens of thousands long).
     private string Unsupported(PresetRequest? setup)
     {

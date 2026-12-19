@@ -604,6 +604,72 @@ Assert(stagesWire.GetProperty("setAsideCount").GetInt32()==stageGroups.Sum(g=>g.
 state=engine.Create("contract-rhino",2);Assert(Check().GetProperty("setAside").EnumerateArray().Select(g=>g.GetProperty("label").GetString()).SequenceEqual(new[]{"Villain Stages","Nemesis Set"}),"Rhino (one stage) has no stages group, as live");
 Console.WriteLine("Set-aside frozen DTO checks passed: main scheme stages by their A side, counted; none for a one-stage scheme.");
 
+// Exercise the staged support through the frozen snapshot without listing the new starter.
+state=engine.CreateSandbox("support-staff",new("support-staff","Support Staff","",new("spider-man","rhino"),Hand:[],Supports:["01091"]));
+var staffId=state.Zones[Zone.Supports].Single();
+state.Cards[staffId]=state.Cards[staffId] with {DefinitionId="50008"};
+state.Cards[staffId].Counters["staff"]=3;
+JsonElement StaffAbility() => Player(Check()).GetProperty("availableResourceAbilities").EnumerateArray().Single(a=>a.GetProperty("sourceCardUniqueId").GetString()==staffId);
+Assert(!StaffAbility().GetProperty("available").GetBoolean(),"Support Staff requires a S.H.I.E.L.D. identity");
+state.Cards[state.Player.IdentityId]=state.Cards[state.Player.IdentityId] with {DefinitionId="50001a"};
+var staffAbility=StaffAbility();
+Assert(staffAbility.GetProperty("available").GetBoolean()&&staffAbility.GetProperty("usesRemaining").GetInt32()==3&&staffAbility.GetProperty("resourceType").GetString()=="Wild","Support Staff wild resource and remaining uses");
+Console.WriteLine("C21.2 frozen DTO checks passed for Support Staff.");
+// One physical upgrade keeps its instance and threat on either face.
+state=engine.CreateSandbox("suit-form",new("suit-form","Suit form","",new("spider-man","rhino"),Hand:[],Upgrades:["01008"]));
+var suitInstance=state.Zones[Zone.Upgrades].Single();
+state.Cards[suitInstance].Counters.Clear();
+state.Cards[suitInstance].Counters["threat"]=4;
+foreach(var face in new[]{"50035a","50035b","50035a"})
+{
+    state.Cards[suitInstance]=state.Cards[suitInstance] with {DefinitionId=face};
+    state=engine.Restore(engine.Checkpoint(state));
+    var suitDto=Player(Check()).GetProperty("upgrades").EnumerateArray().Single();
+    Assert(suitDto.GetProperty("uniqueId").GetString()==suitInstance && suitDto.GetProperty("cardId").GetString()==face,"Suit instance and active face");
+    var token=suitDto.GetProperty("tokens").EnumerateArray().Single();
+    Assert(token.GetProperty("type").GetString()=="Threat" && token.GetProperty("count").GetInt32()==4,"Suit threat survives flip and restore");
+}
+Console.WriteLine("C21.3 frozen DTO checks passed for the two suit faces and threat.");
+state=engine.Create("c21-cells",7,setup:GameSetup.Default with {Scenario="modok",Modules=["scientist_supreme"]});
+var cellBoard=Check();
+Assert(cellBoard.GetProperty("holdingCellDeckCount").GetInt32()==4,"Holding Cell deck count");
+var topCell=cellBoard.GetProperty("environments").EnumerateArray().Single(c=>c.GetProperty("cardId").GetString() is "50105a" or "50106a" or "50107a" or "50108a");
+Assert(topCell.GetProperty("tokens").EnumerateArray().Single().GetProperty("count").GetInt32()==2,"Faceup cell has two locks");
+Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));
+SettleProjected();
+state.Queue.Insert(0,new(EffectKind.Damage,state.Player.IdentityId,state.Villain.CardId,40));
+state.Acknowledgment=new(Operations.NextId(state),"Test","Unlock",[]);
+Apply(new(CommandKind.Acknowledge,state.Player.Id,DecisionId:state.Acknowledgment.Id));
+SettleProjected();
+var freed=Player(Check()).GetProperty("allies").EnumerateArray().Single(a=>a.GetProperty("uniqueId").GetString()==topCell.GetProperty("uniqueId").GetString());
+Assert(freed.GetProperty("cardId").GetString()==topCell.GetProperty("cardId").GetString()![..^1]+"b" && Check().GetProperty("holdingCellDeckCount").GetInt32()==3,"Freed ally retains cell instance");
+Console.WriteLine("C21.6 Holding Cell projection passed.");
+state=engine.Create("c21-evidence",7,setup:GameSetup.Default with {Scenario="baron-zemo",Modules=["scientist_supreme","s.h.i.e.l.d."]});
+var publicDossier=Check().GetProperty("evidence");
+Assert(publicDossier.GetProperty("aimSealed").GetInt32()==3 && publicDossier.GetProperty("shieldRemaining").GetInt32()==6,"Envelope counts");
+Assert(publicDossier.GetProperty("moleName").ValueKind==JsonValueKind.Null && publicDossier.GetProperty("rows").GetArrayLength()==3 &&
+    publicDossier.GetProperty("rows").EnumerateArray().All(r=>r.GetProperty("items").GetArrayLength()==3 &&
+        r.GetProperty("items").EnumerateArray().All(i=>!i.GetProperty("ruledOut").GetBoolean())),"Three full evidence categories");
+var beforeSwap=projection.Snapshot(state).GetRawText();
+var evidence=state.Evidence!;
+(evidence.Sealed[0],evidence.Remaining[0])=(evidence.Remaining[0],evidence.Sealed[0]);
+Assert(projection.Snapshot(state).GetRawText()==beforeSwap,"Sealed choices do not affect public snapshot or log");
+(evidence.Sealed[0],evidence.Remaining[0])=(evidence.Remaining[0],evidence.Sealed[0]);
+var memberIds=Check().GetProperty("environments").EnumerateArray().Select(c=>c.GetProperty("uniqueId").GetString()).ToHashSet();
+Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));
+Apply(new(CommandKind.EndTurn,state.Player.Id));
+Apply(new(CommandKind.ConfirmDiscard,state.Player.Id));
+void ChooseEvidence(string value)
+{
+    var choice=state.Decision!;
+    Apply(new(CommandKind.Choose,state.Player.Id,DecisionId:choice.Id,ChoiceId:choice.Options.Single(o=>o.Value==value).Id));
+}
+ChooseEvidence("accuse");
+ChooseEvidence(string.Join("-",evidence.Sealed));
+var revealedBoard=Check();
+Assert(revealedBoard.GetProperty("evidence").GetProperty("moleName").GetString()!=null &&
+    revealedBoard.GetProperty("villain").GetProperty("attachments").EnumerateArray().Count(c=>memberIds.Contains(c.GetProperty("uniqueId").GetString()))==1,"Unmasked mole moved to villain attachments");
+Console.WriteLine("C21.8 Evidence dossier privacy passed.");
 // C20.1: Iceman's set-aside kit (six Frostbites) is its own pile, apart from the nemesis set; Ice Wall (a support)
 // shows its accumulated damage as a Damage token, and a Frostbite attached to an enemy shows on that enemy.
 state=engine.Create("contract-iceman",2,setup:engine.Catalog.FirstSetup((h,_)=>h=="iceman","rhino")!);
@@ -869,7 +935,7 @@ async Task CampaignContracts()
             Assert(reply.StatusCode==200,path+": "+reply.Payload);return reply.Payload;
         }
         T Decode<T>(JsonElement e)=>e.Deserialize<T>(strict)??throw new Exception("Missing "+typeof(T).Name);
-        Assert(Decode<List<MarvelChampions.Web.Shared.Contracts.CampaignSummaryDto>>(await Call("GET","/api/campaigns")) is {Count:8} summaries&&summaries.Count(x=>x.ChapterCount==5)==7&&summaries.Count(x=>x.ChapterCount==3)==1,"Campaign summaries");
+        Assert(Decode<List<MarvelChampions.Web.Shared.Contracts.CampaignSummaryDto>>(await Call("GET","/api/campaigns")) is {Count:9} summaries&&summaries.Count(x=>x.ChapterCount==5)==8&&summaries.Count(x=>x.ChapterCount==3)==1,"Campaign summaries");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/mutant-genesis")).Chapters.Count==5,"Mutant Genesis campaign detail");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/mojomania")).Chapters.Count==3,"MojoMania campaign detail");
         Assert(Decode<MarvelChampions.Web.Shared.Contracts.CampaignDetailDto>(await Call("GET","/api/campaigns/next-evolution")).Chapters.Count==5,"NeXt Evolution campaign detail");
@@ -894,6 +960,14 @@ async Task CampaignContracts()
         var bought=Decode<MarvelChampions.Web.Shared.Contracts.CampaignInterludeDto>(await Call("POST","/api/campaigns/runs/8/market",new{seat=1,action="buy",code="16166"}));
         Assert(bought.Market!.Seats.Single() is {Units:1} after&&after.Returnable.Single()=="16166"&&bought.Market.Cards.Single(c=>c.Code=="16166").OwnedBySeat==1,"Bought Ardent Resolve for 5 units; returnable");
         var healed=Decode<MarvelChampions.Web.Shared.Contracts.CampaignInterludeDto>(await Call("POST","/api/campaigns/runs/8/market",new{seat=1,action="heal",code=(string?)null}));
+        var agency=Decode<MarvelChampions.Web.Shared.Contracts.CampaignRunDto>(await Call("POST","/api/campaigns/start",new{campaignId="agents-of-shield",expert=false,standardTier=1,expertTier=0,anotherRun=true}));
+        using(var file=JsonDocument.Parse(agency.Log.Single(l=>l.Key.EndsWith("Dossier")).Value))
+        {
+            var view=file.RootElement;
+            Assert(view.GetProperty("ShieldRemaining").GetInt32()==6 && !view.GetProperty("Revealed").GetBoolean() &&
+                view.GetProperty("Solution").ValueKind==JsonValueKind.Null && view.GetProperty("Members").EnumerateArray().Sum(m=>m.GetProperty("Combos").GetArrayLength())==27,"Blind Executive Board dossier");
+        }
+
         Assert(healed.Market!.Seats.Single() is {Units:0,HealPaid:true}&&healed.Run.Seats.Single().Overlay.DeckLocked,"Healed for 1 unit; the deck is locked");
 
         // Offline Edition client pages: Cards library, Records, Achievements, Nameplates.

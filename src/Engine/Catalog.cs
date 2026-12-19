@@ -15,7 +15,7 @@ namespace MarvelChampions.Local.Engine;
 // Counter: the type of counter the identity card holds (Drax: vengeance), which a counter placed on "your identity" takes.
 // Versions: the later identity cards of a progressing identity, each its [hero face, alter-ego face] (Ironheart: Versions 2
 // and 3, set aside at setup and swapped in by Level Up!).
-public sealed record OffAspectCards(string Type, List<string> Traits, int? Count = null);
+public sealed record OffAspectCards(string Type, List<string> Traits, int? Count = null, int? OptionalFullTitles = null);
 // SetAsideSet: an identity-specific set MarvelCDB files separately from the hero set (Iceman's six Frostbite copies):
 // the copies begin the game set aside and are neither required by, nor rejected from, a decklist (DeckRules).
 public sealed record IdentityDefinition(string Id, string HeroFace, string AlterEgoFace, string Obligation, string NemesisSet, string? InvocationSet = null, int AspectCount = 1, string? SecondHeroFace = null,
@@ -78,7 +78,7 @@ public sealed record DeckDefinition(string Id, string Name, string Identity, str
 // PlayerCards false: the pack is loaded for its encounter content, and its player cards are not
 // reachable through deck import until its hero steps (C6: The Rise of Red Skull before Hawkeye).
 public sealed record AspectEncounter(string Aspect, string Set, string Entry);
-public sealed record PackDefinition(string Code, string Name, bool PlayerCards = true);
+public sealed record PackDefinition(string Code, string Name, bool PlayerCards = true, bool DirectAllyAttacks = false);
 // Supported identities with their decks, and scenarios with difficulties and allowed module
 // sets; every combination is an offered setup (content/supported.json, schema 2). A scenario
 // lists its module combinations (Modules) or takes any ModuleCount distinct sets from the
@@ -87,6 +87,20 @@ public sealed record PackDefinition(string Code, string Name, bool PlayerCards =
 public sealed record SupportedIdentity(string Identity, List<string> Decks);
 // ModulesByRule: the ModuleCount choices are too many to list (The Hood: 7 of the pool, millions); Setups lists the
 // default choice only, and Offers checks any other by rule (C11.3).
+// Rules can be staged before a scenario is offered. ModuleCount in the
+// existing setup model includes the first player's share.
+public sealed record ModuleChoiceRule(string Scenario, int ModuleChoiceCount, int ModuleChoiceCountPerPlayer, List<string> ModuleChoicePool)
+{
+    public int Required(int players) => ModuleChoiceCount + players * ModuleChoiceCountPerPlayer;
+    public SupportedScenario Apply(SupportedScenario scenario)
+    {
+        if (ModuleChoiceCount < 0 || ModuleChoiceCountPerPlayer is < 0 or > 1 ||
+            ModuleChoicePool.Distinct().Count() != ModuleChoicePool.Count || Required(4) > ModuleChoicePool.Count)
+            throw new InvalidDataException("Invalid module choice rule for " + Scenario);
+        return scenario with { ModuleCount = Required(1), ExtraModulePerSeat = ModuleChoiceCountPerPlayer == 1, AllowedModules = ModuleChoicePool };
+    }
+}
+
 public sealed record SupportedScenario(string Scenario, List<string> Difficulties, List<List<string>>? Modules = null, int? ModuleCount = null, List<string>? ExcludedModules = null,
     bool ModulesByRule = false, List<string>? AllowedModules = null, bool ExtraModulePerSeat = false);
 // An alternative encounter set used instead of another in any scenario requiring that one (The Hood insert: Standard II
@@ -138,6 +152,9 @@ public sealed record SeatSetup(string Identity, string Deck, PlayerDeckList? Dec
 public sealed class Catalog
 {
     // An encounter set's support (Ship Command's Milano) comes with its set; it begins the game in play (Setup).
+    // A linked attachment on the reverse of an environment enters play only by flipping.
+    private readonly HashSet<string> environmentBacks = [];
+    private bool EncounterFront(CardDefinition card) => EncounterTypes.Contains(card.Type) && !environmentBacks.Contains(card.Id);
     private static readonly HashSet<string> EncounterTypes = ["attachment", "minion", "treachery", "side_scheme", "environment", "obligation", "support"];
     private static readonly JsonSerializerOptions ContentJson = new() { PropertyNameCaseInsensitive = true };
 
@@ -154,6 +171,7 @@ public sealed class Catalog
     public IReadOnlyList<SupportedScenario> SupportedScenarioList { get; }
     // The modular sets a scenario may choose from (content/supported.json modularSets) and each
     // supported scenario's module combinations, its default first.
+    public Dictionary<string, ModuleChoiceRule> ModuleChoiceRules { get; }
     public Dictionary<string, string> OptionalEncounters { get; }
     public HashSet<string> PrintedCosts { get; } = [];
     public IReadOnlyList<string> ModularSets { get; }
@@ -209,6 +227,8 @@ public sealed class Catalog
             {
                 var c = corrections.Remove(Text(row, "code"), out var fields) ? Corrected(row, fields) : row;
                 var id = Text(c, "code");
+                if (Text(c,"type_code") == "environment" && Text(c,"linked_to_code") is {Length: > 0} back)
+                    environmentBacks.Add(back);
                 if (Text(c, "card_set_code") is { Length: > 0 } setCode) SetNames.TryAdd(setCode, Text(c, "card_set_name"));
                 var resources = new[] { "energy", "mental", "physical", "wild" }
                     .Where(r => Number(c, "resource_" + r) > 0)
@@ -225,10 +245,13 @@ public sealed class Catalog
                     Flag(c, "base_threat_fixed"), Flag(c, "escalation_threat_fixed"));
             }
         }
+        environmentBacks.RemoveWhere(code=>Definitions.GetValueOrDefault(code)?.Type != "attachment");
         if (corrections.Count > 0) throw new InvalidDataException("Card correction for a card outside the loaded packs: " + string.Join(", ", corrections.Keys));
         Identities = Load<IdentityDefinition>(bytes[1], "identities").ToDictionary(x => x.Id);
         Scenarios = Load<ScenarioDefinition>(bytes[2], "scenarios").ToDictionary(x => x.Id);
         Decks = Load<DeckDefinition>(bytes[3], "decks").ToDictionary(x => x.Id);
+        ModuleChoiceRules = Load<ModuleChoiceRule>(bytes[2], "moduleChoiceRules").ToDictionary(r=>r.Scenario);
+        supportedScenarios = supportedScenarios.Select(sc=>ModuleChoiceRules.TryGetValue(sc.Scenario,out var rule) ? rule.Apply(sc) : sc).ToList();
         SupportedScenarios = supportedScenarios.ToDictionary(sc => sc.Scenario);
         ScenarioModules = supportedScenarios.ToDictionary(sc => sc.Scenario, ModuleChoices);
         supportedIdentities = supportedIdentitiesList.ToDictionary(i => i.Identity, i => i.Decks);
@@ -288,6 +311,10 @@ public sealed class Catalog
         set.UnionWith(Definitions.Values.Where(d => d.Aspect == "campaign" && campaignPacks.Contains(d.PackCode)).Select(d => d.Id));
         set.UnionWith(campaigns.SelectMany(c => c.EncounterSets ?? []).SelectMany(EncounterSetCards).Select(x => x.Code));
         set.UnionWith(Scenarios.Values.SelectMany(sc => sc.SetAside ?? []));
+        // Recipes includes the optional entry and its whole encounter set.
+        // Include both before discovering reverse faces.
+        set.UnionWith(OptionalEncounters.Values);
+        set.UnionWith(OptionalEncounters.Keys.SelectMany(EncounterSetCards).Select(x => x.Code));
         foreach(var code in set.ToArray())
             if(Definitions[code].Type is "villain" or "environment" && code.EndsWith('a'))
                 foreach(var suffix in new[]{"b","c"}) if(Definitions.ContainsKey(code[..^1]+suffix))set.Add(code[..^1]+suffix);
@@ -297,7 +324,6 @@ public sealed class Catalog
                 throw new InvalidDataException("Invalid aspect encounter set " + rule.Set);
             set.UnionWith(EncounterSetCards(rule.Set).Select(c => c.Code));
         }
-        set.UnionWith(OptionalEncounters.Values);
         Supported = set;
         foreach (var d in Supported.Select(id => Definitions[id]))
             foreach (var k in d.Rules.Keywords.Where(k => !KeywordParser.Implemented.Contains(k.Kind)))
@@ -423,7 +449,7 @@ public sealed class Catalog
         var difficultySets = scenario.DifficultySets[setup.Difficulty].Select(set => alternatives.FirstOrDefault(a => a.Replaces == set)?.Set ?? set);
         var sets = scenario.EncounterSets.Concat(difficultySets).Concat(scenario.ModulesSetAside ? [] : setup.Modules)
             .Concat(scenario.VillainList.SelectMany(v => v.EncounterSets ?? [])).ToHashSet();
-        var encounter = Definitions.Values.Where(d => sets.Contains(d.SetCode) && EncounterTypes.Contains(d.Type)).ToDictionary(d => d.Id, d => d.Quantity);
+        var encounter = Definitions.Values.Where(d => sets.Contains(d.SetCode) && EncounterFront(d)).ToDictionary(d => d.Id, d => d.Quantity);
         foreach (var (code, quantity) in alternatives.SelectMany(a => a.CardQuantities?.GetValueOrDefault(setup.Difficulty) ?? []))
             if (quantity == 0) encounter.Remove(code); else encounter[code] = quantity;
         foreach (var (code,quantity) in scenario.EncounterCardQuantities ?? [])
@@ -448,7 +474,7 @@ public sealed class Catalog
 
     // The encounter cards of a set, with their quantities (a scenario's set-aside sets).
     public IEnumerable<(string Code, int Quantity)> EncounterSetCards(string set) =>
-        Definitions.Values.Where(d => d.SetCode == set && EncounterTypes.Contains(d.Type)).OrderBy(d => d.Id, StringComparer.Ordinal).Select(d => (d.Id, d.Quantity));
+        Definitions.Values.Where(d => d.SetCode == set && EncounterFront(d)).OrderBy(d => d.Id, StringComparer.Ordinal).Select(d => (d.Id, d.Quantity));
     private static List<T> Load<T>(byte[] data, string property)
     {
         using var doc = JsonDocument.Parse(data);

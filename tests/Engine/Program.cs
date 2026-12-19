@@ -6,6 +6,8 @@ var engine = new GameEngine(new Catalog(root));
 // Run reports go to the ignored .local/evidence/ (MC_EVIDENCE_DIR overrides); docs/legacy/evidence/ is frozen history.
 var evidenceDirectory=Environment.GetEnvironmentVariable("MC_EVIDENCE_DIR")??Path.Combine(root,".local/evidence");
 if (args.Contains("--cycle-eight-decks")) { CycleEightDecks.Run(engine); return; }
+if (args.Contains("--shield-decks")) { ShieldDecks.Run(engine); return; }
+if (args.Contains("--shield-seats")) { ShieldDecks.Seats(engine); return; }
 if (args.Contains("--cycle-eight-seats")) { CycleEightSeats.Run(engine, root); return; }
 if (args.Contains("--fuzz")) { Environment.ExitCode = FuzzChecks.Run(engine, args, evidenceDirectory); return; }
 // `--opening IDENTITY CODE [COUNT]`: first seeds whose opening hand holds CODE (for browser smokes).
@@ -279,6 +281,15 @@ MadTitanCampaignChecks.Register(engine,tests);
 NebulaHeroChecks.Register(engine,tests);
 WarMachineChecks.Register(engine,tests);
 HoodChecks.Register(engine,tests);
+ShieldFoundationChecks.Register(engine,tests,root);
+MariaHillChecks.Register(engine,tests);
+FurySuitChecks.Register(engine,tests,root);
+WidowChecks.Register(engine,tests);
+EmbassyChecks.Register(engine,tests);
+CellChecks.Register(engine,tests);
+ThunderboltChecks.Register(engine,tests);
+ZemoChecks.Register(engine,tests);
+ShieldScenarioChecks.Register(engine,tests);
 StandardIIIChecks.Register(engine,tests);
 BishopChecks.Register(engine,tests);
 MagikChecks.Register(engine,tests);
@@ -319,6 +330,7 @@ VenomGoblinChecks.Register(engine,tests);
 GhostSpiderChecks.Register(engine,tests);
 MilesMoralesChecks.Register(engine,tests);
 MotivesCampaignChecks.Register(engine,tests);
+AgencyCampaignChecks.Register(engine,tests);
 NovaChecks.Register(engine,tests);
 IronheartChecks.Register(engine,tests);
 SpiderHamChecks.Register(engine,tests);
