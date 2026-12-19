@@ -5,9 +5,9 @@ The playable setups are exactly those in [`content/supported.json`](../content/s
 ## Setups
 
 Every hero deck can play every scenario in Standard or Expert, with Standard II, Standard III or Expert II instead of Standard I or Expert I
-where the scenario uses them. Standard III uses Pursued by the Past to bring in your nemesis. Most scenarios take any one of the 86 modular sets that are not their own,
+where the scenario uses them. Standard III uses Pursued by the Past to bring in your nemesis. Most scenarios take any one of the 90 modular sets that are not their own,
 Crossbones any three, Red Skull, Ebony Maw, Thanos, Hela, Loki, Sabretooth, Morlock Siege, On the Run, Stryfe, Four Horsemen, Apocalypse and En Sabah Nur any two, The Hood any seven, and The Wrecking Crew and The Sinister Six none:
-14,955,597 listed setups with 51 decks, and 2,265,620,939,643 with The Hood's seven-set choices and the alternative difficulty
+18,248,175 listed setups with 55 decks, and 3,410,764,728,635 with The Hood's seven-set choices and the alternative difficulty
 sets, which the host checks by rule instead of listing:
 
 | Hero | Deck |
@@ -63,6 +63,13 @@ sets, which the host checks by rule instead of listing:
 | Deadpool | ’Pool starter, 40 cards (`deadpool-pool`, local ID 904401) |
 | Bishop | Leadership starter, 40 cards (`bishop-leadership`, local ID 904501) |
 | Magik | Aggression starter, 40 cards (`magik-aggression`, local ID 904502) |
+| Iceman | Aggression starter, 40 cards plus six set-aside Frostbites (`iceman-aggression`, local ID 904601) |
+| Jubilee | Justice starter, 40 cards (`jubilee-justice`, local ID 904701) |
+| Nightcrawler | Protection starter, 40 cards (`nightcrawler-protection`, local ID 904801) |
+| Magneto | Leadership starter, 40 cards plus four linked allies for New Recruits (`magneto-leadership`, local ID 904901) |
+
+The Cycle 8 packs add Sauron, Arcade, The Crazy Gang and Hellfire as selectable modular sets.
+Magneto can face the Magneto villain. His own nemesis is Exodus.
 
 | Scenario | Villain stages | Main scheme | Difficulty | Modular sets |
 | --- | --- | --- | --- | --- |
@@ -212,7 +219,7 @@ Clash of the Titans) is decided by the player acting, at the same screen (decisi
 
 ## Not supported yet
 
-Other heroes and scenarios beyond MC45, modular sets beyond the 86 supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the eight supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution and Age of Apocalypse), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
+Other heroes and scenarios beyond MC49, modular sets beyond the 90 supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the eight supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution and Age of Apocalypse), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
 
 ## Known differences from the live game
 

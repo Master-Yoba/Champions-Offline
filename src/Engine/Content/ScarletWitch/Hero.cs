@@ -350,7 +350,7 @@ internal sealed class BaitAndSwitch : CardScript
     { if (e.SchemeTargets(s, effect.SourceId).Contains(s.MainScheme.CardId)) e.Prepend(s, new Effect(EffectKind.RemoveThreat, effect.SourceId, s.MainScheme.CardId, 4)); }
 }
 // Alter-Ego Action: heal damage from your alter-ego equal to your REC.
-[Card("15031")]
+[Card("15031", "46022")]
 internal sealed class Recuperation : CardScript
 {
     public override bool CanPlayExtra(GameEngine e, GameState s, string id) => s.Player.Health < s.Player.MaxHealth;

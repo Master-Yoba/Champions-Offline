@@ -287,6 +287,30 @@
         "type_name": "Treachery"
       },
       "reason": "NeXt Evolution 154, High Ground. The printed Flight card is a treachery."
+    },
+    "46005": {
+      "fields": {
+        "text": "<b>Hero Response</b>: After you resolve your <i>\"Freeze!\"</i> ability, exhaust this card → draw 1 card. If that card has the [[Ice]] trait, ready Iceman."
+      },
+      "reason": "Iceman Hero Pack, Cryokinetic Perception. The card prints 'has the Ice trait'; MarvelCDB reads 'has an Ice trait'."
+    },
+    "48012": {
+      "fields": {
+        "text": "<b>Action</b>: Deal 1 damage to another friendly character → until the end of the round, Rogue gains each of that character's [[Traits]] and adds that character's base THW and ATK to her matching powers. (Limit once per round.)"
+      },
+      "reason": "Rules Reference v1.8 errata, Rogue."
+    },
+    "49010": {
+      "fields": {
+        "text": "<b>Hero Action</b>: Discard a minion with Wrapped in Metal attached. Then, deal 5 damage to an enemy and stun it."
+      },
+      "reason": "Rules Reference v1.8 errata, Magnetic Missile."
+    },
+    "49028": {
+      "fields": {
+        "text": "Steady. Toughness. Villainous.\n[star] <b>Forced Response</b>: After Exodus attacks you, discard cards from the top of your deck equal to his total ATK for that attack.\n<i>(Magneto's nemesis minion.)</i>"
+      },
+      "reason": "Rules Reference v1.8 errata, Exodus."
     }
   }
 }

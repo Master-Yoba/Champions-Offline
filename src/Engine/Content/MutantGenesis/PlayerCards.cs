@@ -58,13 +58,13 @@ internal abstract class Training(int hp, int attack) : CardScript
 [Card("32013")] internal sealed class ProtectiveTraining() : Training(3, 0);
 [Card("32043")] internal sealed class AttackTraining() : Training(2, 1);
 
-[Card("32014", "32021", "32050")]
+[Card("32014", "48017", "32021", "32050")]
 internal sealed class DefensiveAttack : CardScript
 {
     public override bool CanPlayExtra(GameEngine e, GameState s, string id) => false;
     public override bool UsesAttackInitiationWindow => true;
     public override bool InterruptEligible(GameEngine e, GameState s, string id, InterruptWindow w) =>
-        w.Kind == WindowKind.AttackInitiated && s.Player.Form == Form.Hero && s.Activation is { Attack: true };
+        w.Kind == WindowKind.AttackInitiated && s.Player.Form == Form.Hero && s.Activation is { Attack: true } && e.EnemyTargets(s).Contains(w.SourceId);
     public override bool ResolveInterrupt(GameEngine e, GameState s, string id, InterruptWindow w)
     {
         if (e.CancelLabelled(s, id)) return false;
@@ -74,7 +74,7 @@ internal sealed class DefensiveAttack : CardScript
             attack.TargetId = attack.DefenderId = s.Player.IdentityId;
             attack.DefenderSelected = true;
         }
-        if (s.Cards[id].DefinitionId != "32014") attack.PreventAll = true;
+        if (s.Cards[id].DefinitionId is not ("32014" or "48017")) attack.PreventAll = true;
         e.Prepend(s, new Effect(EffectKind.Damage, id, w.SourceId, 4, Detail: "attack"));
         return false;
     }

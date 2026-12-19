@@ -206,6 +206,26 @@
       "code": "aoa",
       "name": "Age of Apocalypse",
       "playerCards": true
+    },
+    {
+      "code": "iceman",
+      "name": "Iceman",
+      "playerCards": true
+    },
+    {
+      "code": "jubilee",
+      "name": "Jubilee",
+      "playerCards": true
+    },
+    {
+      "code": "ncrawler",
+      "name": "Nightcrawler",
+      "playerCards": true
+    },
+    {
+      "code": "magneto",
+      "name": "Magneto",
+      "playerCards": true
     }
   ],
   "modularSets": [
@@ -294,7 +314,11 @@
     "genosha",
     "savage_land",
     "celestial_tech",
-    "clan_akkaba"
+    "clan_akkaba",
+    "sauron",
+    "arcade",
+    "crazy_gang",
+    "hellfire"
   ],
   "identities": [
     {
@@ -601,6 +625,30 @@
       "identity": "magik",
       "decks": [
         "magik-aggression"
+      ]
+    },
+    {
+      "identity": "iceman",
+      "decks": [
+        "iceman-aggression"
+      ]
+    },
+    {
+      "identity": "jubilee",
+      "decks": [
+        "jubilee-justice"
+      ]
+    },
+    {
+      "identity": "nightcrawler",
+      "decks": [
+        "nightcrawler-protection"
+      ]
+    },
+    {
+      "identity": "magneto",
+      "decks": [
+        "magneto-leadership"
       ]
     }
   ],
@@ -1090,7 +1138,11 @@
     "super_strength": "super-strength",
     "telepathy": "telepathy",
     "extreme_measures": "extreme-measures",
-    "mutant_insurrection": "mutant-insurrection"
+    "mutant_insurrection": "mutant-insurrection",
+    "sauron": "sauron",
+    "arcade": "arcade",
+    "crazy_gang": "crazy-gang",
+    "hellfire": "hellfire"
   },
   "clientModuleNames": {
     "enchantress": "Enchantress (modular)",

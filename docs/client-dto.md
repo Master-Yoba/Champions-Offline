@@ -486,7 +486,9 @@ into "Back to the campaign". The game's own `campaignRunId` stays null, as it is
 ## Set-aside groups
 
 `setAside` lists "Villain Stages", then (when the scheme has later stages) "Main Scheme Stages" with `isSpoiler`
-true, then "Nemesis Set"; `setAsideCount` counts all of them, as live (Crossbones chapter 1, 2026-09-30: 8). A stage
+true, then "Nemesis Set", then a character's separately filed set-aside kit (Iceman's "Frostbite", C20.1 — labelled by
+its set name and kept out of "Nemesis Set"); `setAsideCount` counts all of them, as live (Crossbones chapter 1,
+2026-09-30: 8). A stage
 card is shown by its setup side, `cardId` `04062a` and `name` "The Infinity Stone 2A" (stage label appended, type
 `MainScheme`); the client draws the group face down until revealed. Recorded Rhino states have no stages group.
 
@@ -1163,3 +1165,16 @@ The frozen board shows one VillainStateDto for En Sabah Nur. Keep uniqueId, name
 GameStateSnapshot.Mission is absent outside a side mission. MissionAreaDto uses the scheme instance GUID, definition code, art, name, current threat, attempt count and maximum of four. Finished, Defeated and FinishedText record the reverse face. CostReductionPending reports Mission Team's phase discount. LastAttempt, Rules and AttemptSteps supply text for MissionZone.
 
 Enemies and Allies contain MissionCardDto rows. UniqueId identifies the physical card, CardId and ImageUrl identify its face, Health and MaxHealth reflect damage and upgrades, and Attack, Thwart, Icons and Attachments describe participation. Ally ownership uses one-based OwnerSeat and OwnerHero. IsOverseer, CannotTakeDamage, Ability, FacedownCount and Tough describe enemy restrictions and state. Mission Team itself remains a support under the first player's control. Assignment and damage choices use the ordinary pending decision and retain their decision and option GUIDs through restoration.
+
+## C20.1 Iceman and Sauron
+
+Iceman's six Frostbite copies are set aside at setup (Bobby Drake's SetupBeforeDraw moves them out of the deck) and project as their own `setAside` group labelled "Frostbite" (the set name), kept out of "Nemesis Set" (see Set-aside groups). Ice Wall (46008) is a support that accumulates damage; like an attachment or environment, its `Damage` now projects as a "Damage" token on the support card (the damage-token list covers `support` as well). A player upgrade attached to an enemy — Frostbite, Frozen Solid, Suppressing Fire — shows in that enemy's villain `attachments` (or a minion/target's `attachedCards`) through the ordinary attachment projection. Sauron is a standard modular encounter set (`clientModuleIds` "sauron"); no new DTO fields are required for it.
+
+### Cycle 8 attachments
+
+Gambit's captured encounter card appears in the ally's `attachedCards`.
+The engine opts this holder into `ShowsBoostField`. The projection sets
+`type` to `Tucked`, `name` to `Boost icons (N)`, `boostIcons` to the printed
+integer and `imageUrl` to `/images/encounter-card-back.svg`. The host and
+WASM share this projection. The Cycle Eight contract fixtures cover the
+attachment and the defense window of an exhausted Nightcrawler.

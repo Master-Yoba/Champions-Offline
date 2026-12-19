@@ -388,6 +388,35 @@
       "alterEgoFace": "45030b",
       "obligation": "45053",
       "nemesisSet": "magik_nemesis"
+    },
+    {
+      "id": "iceman",
+      "heroFace": "46001a",
+      "alterEgoFace": "46001b",
+      "obligation": "46024",
+      "nemesisSet": "iceman_nemesis",
+      "setAsideSet": "iceman_frostbite"
+    },
+    {
+      "id": "jubilee",
+      "heroFace": "47001a",
+      "alterEgoFace": "47001b",
+      "obligation": "47023",
+      "nemesisSet": "jubilee_nemesis"
+    },
+    {
+      "id": "nightcrawler",
+      "heroFace": "48001a",
+      "alterEgoFace": "48001b",
+      "obligation": "48026",
+      "nemesisSet": "nightcrawler_nemesis"
+    },
+    {
+      "id": "magneto",
+      "heroFace": "49001a",
+      "alterEgoFace": "49001b",
+      "obligation": "49027",
+      "nemesisSet": "magneto_nemesis"
     }
   ]
 }

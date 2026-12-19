@@ -22,6 +22,8 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         s.Mission is {} area && s.Cards[id].Zone==Zone.Mission && area.Allies(s).Contains(id) ||
         !CardRegistry.For(s.Cards[id].DefinitionId).CannotBeBlanked && HasBlankingEffect(s, id);
     private static bool HasBlankingEffect(GameState s, string id) =>
+        s.Cards[id].Zone == Zone.Minions && AreaPlayers(s).Any(p => s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades].Any(u =>
+            s.Cards[u].AttachedTo == id && CardRegistry.For(s.Cards[u].DefinitionId).BlanksHost)) ||
         s.Cards[id].Counters.ContainsKey("blank-until-villain-phase") ||
         s.Activation is { Attack:true } attack && (attack.DefenderId ?? attack.TargetId) == id &&
         s.Zones[Zone.Attachments].Any(a => s.Cards[a].AttachedTo == attack.EnemyId && CardRegistry.For(s.Cards[a].DefinitionId).BlanksAttackTarget) || s.RoundUses.ContainsKey(BlankedThisRound + id) ||
@@ -87,6 +89,9 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         foreach (var card in setup.Campaign?.EncounterCards ?? []) Add(card, Zone.EncounterDeck);
         foreach (var card in Catalog.InvocationCards(identity)) Add(card, Zone.InvocationDeck);
         foreach (var card in Catalog.WeatherCards(identity)) Add(card, Zone.WeatherDeck);
+        // An identity's separately filed set-aside kit (Iceman's Frostbite): the whole kit is set aside at the beginning
+        // of the game, unless the decklist lists the copies itself (then SetupBeforeDraw moves them from the deck).
+        foreach (var card in Catalog.SetAsideSetCards(identity)) if (!playerDeck.ContainsKey(card)) for (var i = 0; i < Catalog.Definitions[card].Quantity; i++) Add(card, Zone.SetAside);
         // An aspect is chosen per seat. An off-aspect card in a deck does not select its aspect.
         bool Uses(GameSetup seat, string aspect)
         {
@@ -152,6 +157,7 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
             foreach (var (code, quantity) in nemesis.OrderBy(p => p.Key, StringComparer.Ordinal)) for (var i = 0; i < quantity; i++) add(code, Zone.SetAside);
             foreach (var card in Catalog.InvocationCards(identity)) add(card, Zone.InvocationDeck);
             foreach (var card in Catalog.WeatherCards(identity)) add(card, Zone.WeatherDeck);
+            foreach (var card in Catalog.SetAsideSetCards(identity)) if (!deck.ContainsKey(card)) for (var i = 0; i < Catalog.Definitions[card].Quantity; i++) add(card, Zone.SetAside);
             Shuffle(s, Zone.PlayerDeck, random);
             if (s.Zones[Zone.InvocationDeck].Count > 0) Shuffle(s, Zone.InvocationDeck, random);
             if (s.Zones[Zone.WeatherDeck].Count > 0) Shuffle(s, Zone.WeatherDeck, random);

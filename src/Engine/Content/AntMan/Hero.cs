@@ -273,7 +273,7 @@ internal sealed class SwarmTactics : CardScript
 }
 // Hero Action: exhaust Team-Building Exercise → play a card from your hand that shares a trait with your hero, reducing
 // its resource cost by 1.
-[Card("12024", "30022")]
+[Card("12024", "30022", "46021")]
 internal sealed class TeamBuildingExercise : CardScript
 {
     static IEnumerable<string> Eligible(GameEngine e, GameState s) => e.PlayFromHandCandidates(s).Where(c =>

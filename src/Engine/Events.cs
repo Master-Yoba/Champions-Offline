@@ -2,7 +2,7 @@ using static MarvelChampions.Local.Engine.Operations;
 namespace MarvelChampions.Local.Engine;
 
 // Game events and triggered abilities (docs/architecture.md, "Events and triggered abilities").
-public enum EventKind { ObligationDiscarded, AttackInitiated, DamageWouldBeDealt, EnemyDefeated, CardEnteredPlay, RoundEnded, AttackResolved, EnemyAttacked, EnemySchemed, EnemyDamaged, EnemyWouldBeDefeated, SchemeInitiated, SchemeDefeated, PlayerTurnBegan, ThreatPlaced, AllyDefeated, PlayerTurnEnded, FormChanged, Recovered, BasicPowerUsed, AllyThwarted, VillainPhaseBegan, ExcessDamageDealt, ConsequentialDamage, PlayerDeckReset, AbilityResolved, EnemyDealtDamage, VillainStageDefeated, AllyLeftPlay, CardPlayed, CharacterDefending, ThreatCleared, IdentityDamaged, ResourcesGenerated, ToughDiscarded, GuardIgnored, PatrolIgnored, CrisisIgnored, HeroDefended, PlayerPhaseBegan, Recovering, MainSchemeWouldComplete, DeckDiscard, AllyDamaged }
+public enum EventKind { ObligationDiscarded, AttackInitiated, DamageWouldBeDealt, EnemyDefeated, CardEnteredPlay, RoundEnded, AttackResolved, EnemyAttacked, EnemySchemed, EnemyDamaged, EnemyWouldBeDefeated, SchemeInitiated, SchemeDefeated, PlayerTurnBegan, ThreatPlaced, AllyDefeated, PlayerTurnEnded, FormChanged, Recovered, BasicPowerUsed, AllyThwarted, VillainPhaseBegan, ExcessDamageDealt, ConsequentialDamage, PlayerDeckReset, AbilityResolved, EnemyDealtDamage, VillainStageDefeated, AllyLeftPlay, CardPlayed, CharacterDefending, ThreatCleared, IdentityDamaged, ResourcesGenerated, ToughDiscarded, GuardIgnored, PatrolIgnored, CrisisIgnored, HeroDefended, PlayerPhaseBegan, Recovering, MainSchemeWouldComplete, DeckDiscard, AllyDamaged, FrostbiteAttached, EnemyWouldActivate, DeckSearchResolved }
 
 // Rules Reference p. 5, Simultaneous Timing Priority, in order. Constant abilities and
 // lasting effects are applied through Value() and never appear here; status cards
@@ -19,6 +19,11 @@ public enum AbilityType { ForcedInterrupt, Interrupt, ForcedResponse, Response }
 // CardPlayed: the player acting played card SourceId, after it resolved or entered play (Sky-Destroyer).
 // CharacterDefending: ally TargetId was declared the defender against enemy SourceId's attack, before its damage (Spider-UK).
 // EnemyAttacked: enemy SourceId finished attacking; TargetId the character it damaged (or attacked); Amount 1 if it dealt damage.
+// FrostbiteAttached: a set-aside copy was attached to TargetId; SourceId the card that caused the attachment (Iceman's
+// "Freeze!" for his interrupt, the event card or the attachment itself for the others), so the recipient's obligations and
+// Iceman's Cryokinetic Perception can answer the attachment (C20.1).
+// EnemyWouldActivate: queued before the "would activate" window; a forced interrupt that replaces it (Frozen Solid) stops
+// the activation before anything else can answer it (RR: forced interrupts first).
 // AtAlly (AttackInitiated, EnemyAttacked): a card directed the attack at an ally (Clash of the Titans),
 // so the enemy did not attack "you", even though a defending ally also becomes the target.
 // Undefended (EnemyAttacked): no character defended the attack (Hydra Flame-Soldier).
@@ -29,7 +34,7 @@ public enum AbilityType { ForcedInterrupt, Interrupt, ForcedResponse, Response }
 // EnemyDealtDamage: SourceId dealt TargetId (an enemy) Amount damage, as dealt, whatever it took (Attack: from an attack).
 // ExcessDamageDealt: SourceId dealt TargetId Amount damage beyond its remaining hit points, counted before tough and
 // reductions (FFG rulings June 2023, January 2026).
-internal sealed record GameEvent(EventKind Kind, string? SourceId = null, string? TargetId = null, int Amount = 0, bool ByIdentity = false, bool AtAlly = false, bool Undefended = false, bool Attack = false, int Dealt = 0, bool Against = false, string? Defender = null);
+internal sealed record GameEvent(EventKind Kind, string? SourceId = null, string? TargetId = null, int Amount = 0, bool ByIdentity = false, bool AtAlly = false, bool Undefended = false, bool Attack = false, int Dealt = 0, bool Against = false, string? Defender = null, List<string>? Discarded = null);
 
 // A triggered ability collected for one event.
 // - Resolve: immediate resolution for forced abilities that need no player input.

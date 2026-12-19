@@ -6,6 +6,7 @@ using PinnedSnapshot = MarvelChampions.Web.Shared.Models.GameStateSnapshot;
 var root = args.Length>0?args[0]:Directory.GetCurrentDirectory();
 System.Runtime.Loader.AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(Path.Combine(root,"vendor/client/client-ab4d4c34a009b9b3/_framework/MarvelChampions.Web.Shared.wal9x781dg.dll")));
 var engine=new GameEngine(new Catalog(root));var projection=new EngineProjection(engine);var state=engine.Create("contract-game",2);
+if(args.Length==3 && args[1]=="--cycle-eight-fixtures") { await CycleEightFixtures.Write(engine,args[2]); return; }
 int snapshots=0;
 ProjectionChecks.Run(engine, projection);
 // The interrupt selector prints option text verbatim: no card markup or icon tokens.
@@ -602,6 +603,29 @@ Assert(stageCards.All(c=>c.GetProperty("type").GetString()=="MainScheme"&&c.GetP
 Assert(stagesWire.GetProperty("setAsideCount").GetInt32()==stageGroups.Sum(g=>g.GetProperty("cards").GetArrayLength()),"The set-aside count includes the stages");
 state=engine.Create("contract-rhino",2);Assert(Check().GetProperty("setAside").EnumerateArray().Select(g=>g.GetProperty("label").GetString()).SequenceEqual(new[]{"Villain Stages","Nemesis Set"}),"Rhino (one stage) has no stages group, as live");
 Console.WriteLine("Set-aside frozen DTO checks passed: main scheme stages by their A side, counted; none for a one-stage scheme.");
+
+// C20.1: Iceman's set-aside kit (six Frostbites) is its own pile, apart from the nemesis set; Ice Wall (a support)
+// shows its accumulated damage as a Damage token, and a Frostbite attached to an enemy shows on that enemy.
+state=engine.Create("contract-iceman",2,setup:engine.Catalog.FirstSetup((h,_)=>h=="iceman","rhino")!);
+var icemanAside=Check().GetProperty("setAside").EnumerateArray().ToList();
+Assert(icemanAside.Select(g=>g.GetProperty("label").GetString()).SequenceEqual(new[]{"Villain Stages","Nemesis Set","Frostbite"}),"Iceman set-aside splits the Frostbite kit from the nemesis set");
+Assert(icemanAside[1].GetProperty("cards").GetArrayLength()==5&&icemanAside[2].GetProperty("cards").GetArrayLength()==6,"Five nemesis cards and six Frostbites, in their piles");
+state=engine.CreateSandbox("iceman-wall",new("iceman-wall","Ice Wall","",new("iceman","rhino"),Hand:[],Supports:["46008"]));
+state.Cards[state.Zones[Zone.Supports][0]].Damage=5;
+Assert(Player(Check()).GetProperty("supports")[0].GetProperty("tokens").EnumerateArray().Single(t=>t.GetProperty("type").GetString()=="Damage").GetProperty("count").GetInt32()==5,"Ice Wall damage token");
+var frost=state.Zones[Zone.SetAside].First(id=>state.Cards[id].DefinitionId=="46002");
+Operations.Move(state,frost,Zone.Upgrades);state.Cards[frost].AttachedTo=state.Villain.CardId;
+Assert(Check().GetProperty("villain").GetProperty("attachments").EnumerateArray().Any(c=>c.GetProperty("cardId").GetString()=="46002"),"Frostbite attached to the enemy shows on it");
+Console.WriteLine("C20.1 frozen DTO checks passed: the Frostbite kit pile, Ice Wall damage tokens and an enemy-attached Frostbite.");
+state=engine.CreateSandbox("tuck",new("tuck","Gambit","",new("nightcrawler","rhino"),Hand:[],Allies:["48021"],Upgrades:["48006"]));
+var gambitTuckId=state.Zones[Zone.EncounterDeck][0];
+Operations.Move(state,gambitTuckId,Zone.Captured);
+state.Cards[gambitTuckId].AttachedTo=state.Zones[Zone.Allies][0];
+state.Cards[state.Zones[Zone.Upgrades][0]].AttachedTo=state.Villain.CardId;
+var tuckView=Check();
+var gambitField=Player(tuckView).GetProperty("allies")[0].GetProperty("attachedCards")[0];
+Assert(gambitField.GetProperty("boostIcons").GetInt32()==engine.Definition(state,gambitTuckId).Boost && gambitField.GetProperty("cardId").GetString()=="","Tuck projects printed boost icons without exposing encounter text");
+Assert(tuckView.GetProperty("villain").GetProperty("attachments").EnumerateArray().Any(c=>c.GetProperty("cardId").GetString()=="48006"),"Bamf projects on the enemy");
 
 // C7.1: an obligation that stays in your play area (Kang's Weakened) shows in the player's Obligations zone.
 state=engine.Create("contract-kang",5,setup:new GameSetup("spider-man","spider-man-justice-core","kang","standard",["temporal"]));

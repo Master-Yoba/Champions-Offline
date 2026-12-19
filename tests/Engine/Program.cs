@@ -5,6 +5,8 @@ var root = args.Length > 0 ? args[0] : Directory.GetCurrentDirectory();
 var engine = new GameEngine(new Catalog(root));
 // Run reports go to the ignored .local/evidence/ (MC_EVIDENCE_DIR overrides); docs/legacy/evidence/ is frozen history.
 var evidenceDirectory=Environment.GetEnvironmentVariable("MC_EVIDENCE_DIR")??Path.Combine(root,".local/evidence");
+if (args.Contains("--cycle-eight-decks")) { CycleEightDecks.Run(engine); return; }
+if (args.Contains("--cycle-eight-seats")) { CycleEightSeats.Run(engine, root); return; }
 if (args.Contains("--fuzz")) { Environment.ExitCode = FuzzChecks.Run(engine, args, evidenceDirectory); return; }
 // `--opening IDENTITY CODE [COUNT]`: first seeds whose opening hand holds CODE (for browser smokes).
 if (args.Contains("--opening"))
@@ -323,6 +325,10 @@ SpiderHamChecks.Register(engine,tests);
 SpdrChecks.Register(engine,tests);
 DeckResetChecks.Register(engine,tests);
 OpenQuestionsChecks.Register(engine,tests);
+IcemanChecks.Register(engine,tests);
+JubileeChecks.Register(engine,tests);
+NightcrawlerChecks.Register(engine,tests);
+MagnetoHeroChecks.Register(engine,tests);
 AuditChecks.Register(engine,tests);
 DecklistChecks.Register(engine,tests,root);
 if(Array.IndexOf(args,"--filter") is var filterIndex && filterIndex>=0)tests=tests.Where(t=>t.Name.Contains(args[filterIndex+1],StringComparison.OrdinalIgnoreCase)).ToList();

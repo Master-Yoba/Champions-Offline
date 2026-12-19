@@ -258,7 +258,7 @@ internal sealed class SpiderManChampion : CardScript
     }
 }
 // Double the resources this card generates when paying for a basic card.
-[Card("13024")]
+[Card("13024", "46023")]
 internal sealed class ThePowerInAllOfUs : CardScript
 {
     public override (string Aspect, int Multiplier)? ResourceBonus => ("basic", 2);

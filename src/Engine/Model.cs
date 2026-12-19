@@ -151,6 +151,9 @@ public enum WindowKind { AttackDamage, VillainScheme, ThreatPlacement, Treachery
 public sealed record WindowOption(string CardId, bool FromHand, int Cost, string? Required = null);
 public sealed class InterruptWindow
 {
+    // Distinct resources actually spent, before wild substitution or cost multipliers.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? PaidTypes { get; set; }
     public string Id { get; set; } = "";
     public WindowKind Kind { get; set; }
     public string SourceId { get; set; } = "";
@@ -287,6 +290,8 @@ public sealed class Activation
     public bool Attack { get; set; }
     public string TargetId { get; set; } = "";
     public string? DefenderId { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? DefenseSource { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<Effect>? UndamagedResponses { get; set; }
     public bool DefenderSelected { get; set; }
     public bool AwaitingDefender { get; set; }
     // The attacked player, while another player's hero or ally defends (M1.3): the attack resolves as the defender's
@@ -349,7 +354,7 @@ public sealed record Acknowledgment(string Id, string Kind, string Message, List
 // Printed values that constant abilities, attachments and lasting effects can modify.
 public enum Stat { Attack, Thwart, Defense, Recovery, Scheme, HandSize, HitPoints, AllyLimit, EscalationThreat, AttackConsequence, ThwartConsequence }
 // Ability: a lasting ability its source's script reads while it lasts (Schadenfreude: "until the end of the turn, each time…").
-public enum LastingKind { CostReduction, StatModifier, Trait, BlankText, Ability, IgnoreAllyConsequence }
+public enum LastingKind { CostReduction, StatModifier, Trait, BlankText, Ability, IgnoreAllyConsequence, AttackDamage }
 // NextPaidCard effects end when a card is paid for; other effects expire at their turn or phase boundary.
 // UntilUsed: kept until a matching card consumes it (ConsumeOnPlay; Physical Toll).
 public enum Expiry { NextPaidCard, EndOfTurn, EndOfPhase, EndOfRound, UntilUsed }
