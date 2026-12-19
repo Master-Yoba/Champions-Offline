@@ -37,6 +37,9 @@ public sealed partial class GameEngine
         .Concat(s.Zones[Zone.Environments].Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Minions])
             .Concat(AreaPlayers(s).Select(p => p.IdentityId))
             .Select(id=>(id,SuppressedIcons(s,id)?0:Script(s,id).AccelerationIcons(this,s,id)))).Where(x=>x.Item2>0);
+    private bool DirectAllyAttacks(GameState s) =>
+        Catalog.Packs.GetValueOrDefault(Definition(s,s.Villain.CardId).PackCode)?.DirectAllyAttacks == true;
+
     internal void Prepend(GameState s,params Effect[] effects)=>s.Queue.InsertRange(0,effects);
     internal void Notify(GameState s,string kind,string message,params string[] cards)
     {
@@ -51,6 +54,7 @@ public sealed partial class GameEngine
     }
     internal void EndGame(GameState s,string result,string message)
     {
+        if (result=="Victory") Script(s,s.Villain.CardId).RecordVictory(this,s,s.Villain.CardId);
         s.Phase=Phase.GameOver;s.Result=result;s.BoundaryReason=message;s.Queue.Clear();s.Decision=null;s.Window=null;s.Payment=null;s.Acknowledgment=null;s.Activation=null;
         Emit(s,"GameOver",message);
     }
@@ -114,7 +118,19 @@ public sealed partial class GameEngine
         var id=EncounterPile(s,Zone.EncounterDeck,pile).First();Move(s,id,destination);
         // A player card shuffled into the encounter deck (In-Betweener) is discarded to its owner's discard pile.
         if(destination==Zone.EncounterDiscard&&s.Cards[id].OwnerId!="encounter"){s.Cards[id].Pile=null;Move(s,id,Zone.PlayerDiscard);}
-        EnsureEncounterDeck(s,pile);return id;
+        EnsureEncounterDeck(s,pile);
+        if (destination == Zone.DealtEncounter) EncounterDealt(s,id,s.Player);
+        return id;
+    }
+    internal void DealEncounter(GameState s,string id,PlayerState? recipient=null)
+    {
+        Move(s,id,Zone.DealtEncounter);
+        EncounterDealt(s,id,recipient??s.Player);
+    }
+    private void EncounterDealt(GameState s,string id,PlayerState recipient)
+    {
+        s.Cards[id].AssignedTo=recipient.Id;
+        QueueTriggers(s,CollectTriggers(s,new(EventKind.EncounterDealt,id,recipient.IdentityId)),prepend:true);
     }
     internal void DealEncounter(GameState s)
     {
@@ -129,6 +145,7 @@ public sealed partial class GameEngine
     internal const string ActivatingOffered="internal:activating-offered";
     private void StartActivation(GameState s,Effect e)
     {
+        if (e.Detail=="active-villain" && Script(s,s.Villain.CardId).ReplacePhaseActivation(this,s,s.Villain.CardId)) return;
         if(e.Detail=="active-villain")e=e with {SourceId=s.Villain.CardId,Detail="normal"};
         // "When a villain would activate, if no villain is in play, resolve Ambush!; continue that activation" (The Sinister
         // Six's main schemes): a villain enters and activates instead.
@@ -159,6 +176,15 @@ public sealed partial class GameEngine
         var status=EnemyStatus(s,e.SourceId);
         if(attack&&status.Stunned>0){status.Stunned--;Emit(s,"Status","Stunned replaced the attack.",e.SourceId);if(IsVillain(s,e.SourceId))Notify(s,"ActivationPrevented",TargetName(s,e.SourceId)+" is stunned. Attack skipped.");return;}
         if(!attack&&status.Confused>0){status.Confused--;Emit(s,"Status","Confused replaced the scheme.",e.SourceId);return;}
+        if (attack && Script(s,s.MainScheme.CardId).ForcedAttackTargets(this,s,s.MainScheme.CardId,e.SourceId) is {Count:>0} forced &&
+            (e.Cards is not {Count:>0} || !forced.Contains(e.Cards[0])))
+        {
+            s.Cards[e.SourceId].Counters[ActivatingOffered]=1;
+            if (forced.Count==1) Prepend(s,[..AsCharacterPlayer(s,forced[0],e with {Cards=forced})]);
+            else Pause(s,e.SourceId,"Choose the ally attacked instead.",forced.Select(c=>
+                (c,TargetName(s,c),AsCharacterPlayer(s,c,e with {Cards=[c]}))).ToList());
+            return;
+        }
         if (attack && e.Cards is not {Count: > 0})
         {
             if (Script(s,s.MainScheme.CardId).ForcedAttackTarget(this,s,s.MainScheme.CardId,e.SourceId) is {} ally)
@@ -179,13 +205,27 @@ public sealed partial class GameEngine
         }
         // A card-directed attack can target an ally even when that ally does not defend.
         var atAlly=attack&&e.Cards is {Count:>0}&&e.Cards[0]!=s.Player.IdentityId;
-        // An attack aimed at an ally is an attack against its controller: "attacks you" abilities resolve against that player
-        // (RR v1.8 Attacks Against Allies; Q3.4 a), so the event no longer tells triggers it was aimed at an ally.
-        var triggers=CollectTriggers(s,new(attack?EventKind.AttackInitiated:EventKind.SchemeInitiated,e.SourceId));
+        string? replacement = null;
+        if (attack && !atAlly && s.Zones[Zone.Upgrades].FirstOrDefault(c =>
+            Script(s,c).RedirectAttackToScheme(this,s,c)) is { } redirect)
+        {
+            if (status.Confused > 0)
+            {
+                status.Confused--;
+                Emit(s,"Status","Confused replaced the new scheme activation.",e.SourceId);
+                return;
+            }
+            attack = false;
+            replacement = redirect;
+            e = e with {Detail="scheme",Amount=0};
+        }
+        // MC50 p. 4 differs from the later RRG controller ruling.
+        var triggers=CollectTriggers(s,new(attack?EventKind.AttackInitiated:EventKind.SchemeInitiated,e.SourceId,AtAlly:atAlly && DirectAllyAttacks(s)));
         if(ResolveReplacement(triggers)){if(IsVillain(s,e.SourceId))Notify(s,"ActivationPrevented",TargetName(s,e.SourceId)+"'s attack was prevented.");return;}
         var villain=IsVillain(s,e.SourceId);
         var a=new Activation{Id=NextId(s),EnemyId=e.SourceId,EncounterCardId=e.TargetId,Attack=attack,OnlyTargetDefends=e.Detail=="attack-self",TargetId=s.Player.IdentityId,
             Amount=Value(s,e.SourceId,attack?Stat.Attack:Stat.Scheme)+e.Amount,SkipBaseBoost=e.Optional||e.Detail=="attack-noboost",NoBoostCards=e.Detail=="attack-noboost",StunDamaged=e.Detail=="stampede"};
+        a.SchemeReplacement = replacement;
         if(atAlly){a.TargetId=e.Cards![0];a.AttackedAllyId=a.TargetId;a.AtAlly=true;}
         if(attack)a.Amount=Math.Max(0,a.Amount-s.LastingEffects.Where(l=>l.Kind==LastingKind.Ability && l.CardType=="attack-reduction" && l.TargetId==s.Player.IdentityId && (villain || EngagedPlayer(s,e.SourceId)==s.Player)).Sum(l=>l.Amount));
         if(attack)a.Overkill=HasKeyword(s,e.SourceId,Keyword.Overkill)||e.Detail=="attack-overkill";
@@ -194,6 +234,7 @@ public sealed partial class GameEngine
         s.Activation=a;
         if(a.EncounterCardId is {} cause&&s.Cards.ContainsKey(cause))Script(s,cause).OnActivationStarted(this,s,cause,a);
         Prepend(s,new Effect(attack?EffectKind.SelectDefender:EffectKind.RevealBoost,e.SourceId));
+        Script(s,a.EnemyId).Activating(this,s,a.EnemyId,a);
         // The causing card's later sentences run once the attack's initiation interrupts have
         // resolved, before the attack itself (FFG ruling 147: Weapon Master and Crossbones' Machine Gun).
         if(attack&&a.EncounterCardId is {} initiated&&Script(s,initiated).ResolvesAfterAttackInitiation)
@@ -211,9 +252,10 @@ public sealed partial class GameEngine
     // ally may defend instead. The original ally remains the target if the defender leaves play.
     public List<string> Defenders(GameState s)
     {
-        var others=OtherPlayers(s).Select(p=>AsPlayer(s,p,()=>(Hero:s.Player.Form==Form.Hero&&s.Cards[s.Player.IdentityId].Ready&&!IdentityCannotDefend(s)?s.Player.IdentityId:null,Allies:s.Zones[Zone.Allies].Where(id=>s.Cards[id].Ready).ToList()))).ToList();
+        bool Available(string id) => s.Cards[id].Ready && (AllyTax(s) is not {} tax || CanAfford(s,tax,1)) && (!Script(s,id).CannotDefend || TextBlanked(s,id));
+        var others=OtherPlayers(s).Select(p=>AsPlayer(s,p,()=>(Hero:s.Player.Form==Form.Hero&&s.Cards[s.Player.IdentityId].Ready&&!IdentityCannotDefend(s)?s.Player.IdentityId:null,Allies:s.Zones[Zone.Allies].Where(Available).ToList()))).ToList();
         if(s.Activation is {} tracked&&s.Zones[Zone.Attachments].Any(c=>s.Cards[c].AttachedTo==tracked.EnemyId&&Script(s,c).PreventsDefenseOf(this,s,c)))return ["none"];
-        var own=s.Zones[Zone.Allies].Where(id=>s.Cards[id].Ready).ToList();
+        var own=s.Zones[Zone.Allies].Where(Available).ToList();
         var ids=own.Concat(others.SelectMany(o=>o.Allies)).ToList();
         // "Must defend with an ally they control, if able" (Melter, Ramming Speed): the attacked player's own allies; with
         // none, any defender as usual (Q3.4 a).
@@ -221,6 +263,7 @@ public sealed partial class GameEngine
         if(s.Player.Form==Form.Hero&&s.Cards[s.Player.IdentityId].Ready&&!IdentityCannotDefend(s)){if(IsVillain(s,s.Activation?.EnemyId)||s.Activation?.EncounterCardId is not null)ids.Insert(0,s.Player.IdentityId);else ids.Add(s.Player.IdentityId);}
         ids.AddRange(others.Select(o=>o.Hero).OfType<string>());
         if(s.Activation is {OnlyTargetDefends:true})ids.RemoveAll(c=>c!=s.Player.IdentityId);
+        if (s.Activation is { } activation) ids.RemoveAll(c=>!Script(s,activation.EnemyId).CanDefendAgainst(this,s,activation.EnemyId,c));
         ids.Add("none");return ids;
     }
     // The player controlling a card (its controller, else its owner: Make the Call, the campaign's Cosmo and Odin), when it
@@ -244,6 +287,8 @@ public sealed partial class GameEngine
             if(c.TargetId==s.Player.IdentityId)a.Defense=Value(s,c.TargetId,Stat.Defense);
         }
         Prepend(s,new Effect(EffectKind.RevealBoost,a.EnemyId));
+        if(a.DefenderId is { } taxedAlly && s.Cards[taxedAlly].Zone==Zone.Allies && AllyTax(s) is { } tax)
+            Prepend(s,new Effect(EffectKind.Chosen,tax,taxedAlly,Detail:"defend"));
         if(a.DefenderId==s.Player.IdentityId)OpenAfterWindow(s,WindowKind.HeroDefending,a.EnemyId,s.Player.IdentityId);
         // "When [this ally] defends" interrupts (Spider-UK), as it is declared the defender.
         else if(a.DefenderId is {} ally)QueueTriggers(s,CollectTriggers(s,new(EventKind.CharacterDefending,a.EnemyId,ally)),prepend:true);
@@ -302,6 +347,7 @@ public sealed partial class GameEngine
         // RR Defense: an ally defeated by a boost leaves the attack undefended (against the attacked player).
         if(a.Attack && a.TargetId!=s.Player.IdentityId && !s.Zones[Zone.Allies].Contains(a.TargetId))
         {if(a.Home is {} home){s.CurrentPlayer=home;a.Home=null;}a.TargetId=a.AttackedAllyId is {} original && s.Zones[Zone.Allies].Contains(original) ? original : s.Player.IdentityId;a.DefenderId=null;a.Defense=0;}
+        if(!a.Attack && a.EncounterCardId is {} cause && Script(s,cause).BeforeSchemeResolution(this,s,cause,a)) return;
         if(!a.Attack&&a.EncounterCardId is {} encounter&&s.Cards[encounter].Zone==Zone.Resolving)Discard(s,encounter);
         if(a.Attack)foreach(var id in a.BoostIds.Where(id=>s.Cards[id].Zone==Zone.Boost).ToArray())DiscardBoost(s,id);
         // Discarding a boost can lower the attacked hero's hit points to 0: that player is eliminated and the attack ends.
@@ -372,7 +418,7 @@ public sealed partial class GameEngine
             Count(s,a.DefenderId is null?"attacksUndefended":"attacksDefended");
             // The result screen's Stats tab credits each defence to the player whose character defended (I9).
             if(a.DefenderId is {} defender&&s.Cards.TryGetValue(defender,out var defending))Count(s,"attacksDefended:"+defending.OwnerId);
-            QueueTriggers(s,CollectTriggers(s,new(EventKind.EnemyAttacked,a.EnemyId,a.Damaged.FirstOrDefault()??a.TargetId,a.DamageDealt,Undefended:a.DefenderId is null,Dealt:a.AmountDealt,Defender:a.DefenderId)),prepend:true);
+            QueueTriggers(s,CollectTriggers(s,new(EventKind.EnemyAttacked,a.EnemyId,a.Damaged.FirstOrDefault()??a.TargetId,a.DamageDealt,AtAlly:a.AtAlly && DirectAllyAttacks(s),Undefended:a.DefenderId is null,Dealt:a.AmountDealt,Defender:a.DefenderId)),prepend:true);
             // Retaliate belongs to the character actually attacked, even on an undefended attack.
             var target=a.TargetId;var alive=target==s.Player.IdentityId?s.Player.Health>0:s.Zones[Zone.Allies].Contains(target);
             // A ranged attack ignores retaliate (RR Ranged).
@@ -384,6 +430,7 @@ public sealed partial class GameEngine
         // The attacking enemy's own "if your identity takes damage from that attack" (Sandman's Sand Blast), before its retaliate
         // and the responses to the attack.
         if(a.Attack&&s.Cards.ContainsKey(a.EnemyId))Script(s,a.EnemyId).AfterAttacking(this,s,a.EnemyId,a);
+        if(s.Phase==Phase.GameOver)return;
         if(a.Delayed is {Count:>0})Prepend(s,a.Delayed.ToArray());
         if(a.EncounterCardId is null&&!prevented)Notify(s,!IsVillain(s,a.EnemyId)?"MinionComplete":!a.Attack?"SchemeComplete":"ActivationComplete",message,!a.Attack?a.BoostIds.ToArray():[]);
     }

@@ -417,6 +417,30 @@
       "alterEgoFace": "49001b",
       "obligation": "49027",
       "nemesisSet": "magneto_nemesis"
+    },
+    {
+      "id": "maria-hill",
+      "heroFace": "50001a",
+      "alterEgoFace": "50001b",
+      "obligation": "50029",
+      "nemesisSet": "maria_hill_nemesis",
+      "offAspectCards": {
+        "type": "support",
+        "traits": [
+          "S.H.I.E.L.D"
+        ],
+        "optionalFullTitles": 3
+      }
+    },
+    {
+      "id": "nick-fury",
+      "heroFace": "50034a",
+      "alterEgoFace": "50034b",
+      "obligation": "50059",
+      "nemesisSet": "nick_fury_nemesis",
+      "companion": [
+        "50035b"
+      ]
     }
   ]
 }

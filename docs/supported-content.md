@@ -5,9 +5,9 @@ The playable setups are exactly those in [`content/supported.json`](../content/s
 ## Setups
 
 Every hero deck can play every scenario in Standard or Expert, with Standard II, Standard III or Expert II instead of Standard I or Expert I
-where the scenario uses them. Standard III uses Pursued by the Past to bring in your nemesis. Most scenarios take any one of the 90 modular sets that are not their own,
+where the scenario uses them. Standard III uses Pursued by the Past to bring in your nemesis. Most scenarios take any one of the 101 regular modular sets that are not their own,
 Crossbones any three, Red Skull, Ebony Maw, Thanos, Hela, Loki, Sabretooth, Morlock Siege, On the Run, Stryfe, Four Horsemen, Apocalypse and En Sabah Nur any two, The Hood any seven, and The Wrecking Crew and The Sinister Six none:
-18,248,175 listed setups with 55 decks, and 3,410,764,728,635 with The Hood's seven-set choices and the alternative difficulty
+27,660,048 listed setups with 57 decks, and 8,212,002,727,929 with The Hood's seven-set choices and the alternative difficulty
 sets, which the host checks by rule instead of listing:
 
 | Hero | Deck |
@@ -67,6 +67,8 @@ sets, which the host checks by rule instead of listing:
 | Jubilee | Justice starter, 40 cards (`jubilee-justice`, local ID 904701) |
 | Nightcrawler | Protection starter, 40 cards (`nightcrawler-protection`, local ID 904801) |
 | Magneto | Leadership starter, 40 cards plus four linked allies for New Recruits (`magneto-leadership`, local ID 904901) |
+| Maria Hill | Leadership starter, 40 cards (`maria-hill-leadership`, local ID 905001) |
+| Nick Fury | Justice starter, 41 cards including the suit (`nick-fury-justice`, local ID 905002) |
 
 The Cycle 8 packs add Sauron, Arcade, The Crazy Gang and Hellfire as selectable modular sets.
 Magneto can face the Magneto villain. His own nemesis is Exodus.
@@ -121,6 +123,20 @@ Magneto can face the Magneto villain. His own nemesis is Exodus.
 | En Sabah Nur | I → II / II → III | Each stage has three forms with different abilities. |
 
 Longshot is an optional encounter ally and takes no modular slot. The setup counts exclude this optional addition and cover solo genre choices. In Sitcom, use the action on Watch Me Play to report a rule lookup.
+
+### Agents of S.H.I.E.L.D.
+
+| Scenario | What to watch for |
+| --- | --- |
+| Black Widow | Her Preparations trigger in response to player actions. |
+| Batroc | Rescue captives during the second stage. |
+| M.O.D.O.K. | Free prisoners from the Holding Cell deck. |
+| Thunderbolts | Choose one modular set plus one per player. Attack a Backup minion to engage it. |
+| Baron Zemo | Gather evidence and resolve The Accusation. |
+
+The S.H.I.E.L.D. Executive Board is fixed for Baron Zemo. In eligible standalone games such as Rhino, you can add the Board without using a required modular slot.
+
+The five-chapter campaign saves your investigation and the state of the Board between games. Resume the campaign to review the dossier. Expert play carries each hero’s remaining health into the next chapter.
 
 ### NeXt Evolution
 
@@ -219,7 +235,7 @@ Clash of the Titans) is decided by the player acting, at the same screen (decisi
 
 ## Not supported yet
 
-Other heroes and scenarios beyond MC49, modular sets beyond the 90 supported sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the eight supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution and Age of Apocalypse), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
+Other heroes and scenarios beyond MC50, modular sets beyond the 101 regular sets and three optional sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the nine supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution, Age of Apocalypse and Agents of S.H.I.E.L.D.), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
 
 ## Known differences from the live game
 

@@ -78,7 +78,7 @@ internal sealed class Measures : CardScript
 internal sealed class SeaWall : CardScript
 {
     public override bool BlocksDamageTo(GameEngine e,GameState s,string id,string target) => s.Villain.CardId==target;
-    public override void OnBoostRevealed(GameEngine e,GameState s,string id,Activation a) => Move(s,id,Zone.DealtEncounter);
+    public override void OnBoostRevealed(GameEngine e,GameState s,string id,Activation a) => e.DealEncounter(s,id);
 }
 
 [Card("45178")]

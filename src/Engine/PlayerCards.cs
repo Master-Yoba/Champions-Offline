@@ -10,7 +10,7 @@ public sealed partial class GameEngine
         var ids=s.Zones[Zone.Minions].ToList();
         // RR Guard: while a Guard minion is engaged with you, you cannot attack any villain; another player's Guard minion
         // does not stop you (Q3.3 E16).
-        if(!attack || ignoreGuard || !byAlly&&IdentityIgnores(s,"guard") || !ids.Any(id=>HasKeyword(s,id,Keyword.Guard)&&EngagedPlayer(s,id)==s.Player)) ids.InsertRange(0,VillainsInPlay(s).Where(v=>v.Health>0||Script(s,v.CardId).CountsAsHavingHitPoints(s,v.CardId)).OrderBy(v=>v.Order).Select(v=>v.CardId));
+        if(!attack || ignoreGuard || !byAlly&&IdentityIgnores(s,"guard") || !ids.Any(id=>HasKeyword(s,id,Keyword.Guard)&&EngagedWithYou(s,id))) ids.InsertRange(0,VillainsInPlay(s).Where(v=>v.Health>0||Script(s,v.CardId).CountsAsHavingHitPoints(s,v.CardId)).OrderBy(v=>v.Order).Select(v=>v.CardId));
         if(attack)ids.RemoveAll(target=>ModifierSources(s).Concat(LastingAbilitySources(s)).Any(source=>Script(s,source).PreventsAttack(this,s,source,target)||(byAlly?Script(s,source).PreventsAllyAttack(this,s,source,target):Script(s,source).PreventsIdentityAttack(this,s,source,target))));
         return ids;
     }
@@ -102,7 +102,8 @@ public sealed partial class GameEngine
     public List<string> PlayTargets(GameState s,string id)=>Script(s,id).PlayTargets(this,s,id).Where(t=>Definition(s,id).Type!="upgrade"||!s.Cards.ContainsKey(t)||!Script(s,t).RefusesPlayerAttachments(this,s,t)).ToList();
     // Cards whose actions the player acting now may use: their identity and play area, minions, and the encounter cards
     // with player actions (a First Player Action on a main or side scheme or an environment; the script checks who acts).
-    private IEnumerable<string> ActionSources(GameState s) => InPlay(s).Concat(OtherPlayers(s).SelectMany(p => s.ZonesOf(p)[Zone.Supports]).Where(id => Script(s,id).SharedAction)).Concat(s.Zones[Zone.Minions]).Concat(s.Zones[Zone.MainScheme]).Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments]).Prepend(s.Player.IdentityId);
+    private static IEnumerable<string> HandActions(GameState s) => s.Zones[Zone.Hand].Where(c => Script(s,c).ActionFromHand);
+    private IEnumerable<string> ActionSources(GameState s) => InPlay(s).Concat(HandActions(s)).Concat(OtherPlayers(s).SelectMany(p => s.ZonesOf(p)[Zone.Supports]).Where(id => Script(s,id).SharedAction)).Concat(s.Zones[Zone.Minions]).Concat(s.Zones[Zone.MainScheme]).Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments]).Prepend(s.Player.IdentityId);
     // A card in play forbids playing this card (Depowered: "You cannot play hero-specific cards").
     // Allies counting against the ally limit (not Stinger).
     // "You cannot choose to discard this card from your hand" (System Shock): not for a mulligan, the discard step or a cost.
@@ -286,7 +287,7 @@ public sealed partial class GameEngine
     private bool UniqueInPlayFor(GameState s,string id)=>InPlay(s).Any(c=>c!=id&&DeckRules.MatchesUnique(Definition(s,c),Definition(s,id)))||
         Identity(s).HeroFaces.Any(face => DeckRules.MatchesUnique(Definition(s,id),Catalog.Definitions[face],rightAlterEgo:Catalog.Definitions[Identity(s).AlterEgoFace].Name));
     internal bool CanPutAlly(GameState s,string id)=>!EntryPrevented(s,id)&&Definition(s,id).Type=="ally"&&(!Definition(s,id).Unique||!UniqueInPlay(s,id));
-    internal void PutAlly(GameState s,string id){Require(CanPutAlly(s,id),"Ally is not eligible");PlayPaid(s,id,null,[],played:false);}
+    internal void PutAlly(GameState s,string id,string? controller=null){Require(CanPutAlly(s,id),"Ally is not eligible");PlayPaid(s,id,null,[],played:false,controller:controller);}
     internal bool CanPutPermanent(GameState s, string id)
     {
         var d = Definition(s, id);
@@ -306,7 +307,7 @@ public sealed partial class GameEngine
         ||IdentityCards(s).Any(c=>Script(s,c).PreventsIdentityThwarting(s,c));
     // The enemies an ally can attack: Drax (Gamora pack) cannot attack minions.
     // An ally that ignores the guard keyword (Wasp, Nadia Van Dyne) may attack past a Guard minion.
-    public List<string> AllyAttackTargets(GameState s,string id)=>EnemyTargets(s,true,byAlly:true,ignoreGuard:Script(s,id).IgnoresGuard).Where(t=>Script(s,id).CanAttackTarget(this,s,id,t)).ToList();
+    public List<string> AllyAttackTargets(GameState s,string id)=>s.Zones[Zone.Attachments].Any(a => s.Cards[a].AttachedTo == id && Script(s,a).PreventsIdentityAttacking(s,a)) ? [] : EnemyTargets(s,true,byAlly:true,ignoreGuard:Script(s,id).IgnoresGuard).Where(t=>Script(s,id).CanAttackTarget(this,s,id,t)).ToList();
     public bool CanAllyAttack(GameState s,string id)=>s.Zones[Zone.Allies].Contains(id)&&s.Cards[id].Ready&&Script(s,id).CanAttack(this,s,id);
     private bool AbilityUsable(GameState s,string id,int index)=>!HeroTriggersBlocked(s,id)&&Script(s,id).CanUseAbility(this,s,id,index)&&!AttachmentDiscardBlocked(s,id)&&!AbilityLabelPrevented(s,id);
     // "Players cannot discard attachments that are attached to friendly characters" (Powerful Enchantments): an
@@ -404,8 +405,12 @@ public sealed partial class GameEngine
             // the power's amount; the window opens only when one can be used.
             var w=new InterruptWindow{Kind=WindowKind.BasicPower,SourceId=s.Player.IdentityId,TargetId=c.TargetId!,Amount=attack?AttackValue(s,s.Player.IdentityId,c.TargetId):HasKeyword(s,c.TargetId!,Keyword.Assault)?Value(s,s.Player.IdentityId,Stat.Attack):Script(s,c.TargetId!).BasicThwartMayUseAttack?Math.Max(Value(s,s.Player.IdentityId,Stat.Thwart),Value(s,s.Player.IdentityId,Stat.Attack)):Value(s,s.Player.IdentityId,Stat.Thwart),Detail=attack?"attack":"thwart"};
             if (!attack) w.Amount += Script(s,w.TargetId).BasicThwartBonus(this,s,w.TargetId,w.SourceId);
-            if(Options(s,w).Count>0){w.Id=NextId(s);s.Window=w;}
-            else s.Queue.AddRange(BasicPowerEffects(s,w));
+            var interrupted = attack && Script(s,w.SourceId).BeforeHeroAttack(this,s,w.SourceId,w);
+            if (!interrupted)
+            {
+                if(Options(s,w).Count>0){w.Id=NextId(s);s.Window=w;}
+                else s.Queue.AddRange(BasicPowerEffects(s,w));
+            }
             // "After you use a basic hero power" (Weakened), after the power resolves.
             QueueTriggers(s,CollectTriggers(s,new(EventKind.BasicPowerUsed,s.Player.IdentityId)),prepend:false);
             // "After [hero] uses a basic power" responses from hand (Ghost Kick, Phantom Flip), once the power has resolved.
@@ -428,12 +433,21 @@ public sealed partial class GameEngine
         if(Script(s,s.Player.IdentityId).DividesBasicPower(this,s,w.Detail=="attack"))return new(EffectKind.Divide,s.Player.IdentityId,w.TargetId,w.Amount,Detail:detail??"basic-thwart");
         return new(w.Detail=="attack"?EffectKind.Damage:EffectKind.RemoveThreat,s.Player.IdentityId,w.TargetId,w.Amount,Detail:detail??Thwarting);
     }
-    private void AllyPower(GameState s,Command c,bool paid=false)
+    private string? AllyTax(GameState s)=>s.Zones[Zone.SideSchemes].FirstOrDefault(c=>Script(s,c).ChargesAllyPower(s,c));
+    internal void ResumeTaxedPower(GameState s,string ally,string target,bool attack)=>
+        AllyPower(s,new(attack?CommandKind.AllyAttack:CommandKind.AllyThwart,s.Player.Id,SourceId:ally,TargetId:target),taxPaid:true);
+    private void AllyPower(GameState s,Command c,bool paid=false,bool taxPaid=false)
     {
         var id=c.SourceId;var attack=c.Kind==CommandKind.AllyAttack;
         Require(id is not null&&s.Zones[Zone.Allies].Contains(id)&&s.Cards[id].Ready,"Ally cannot act");
         Require(attack||Script(s,id!).HasStat(s,id!,Stat.Thwart),"Ally has no thwart power");
         Require(c.TargetId is not null&&((attack?AllyAttackTargets(s,id!):SchemeTargets(s,id)).Contains(c.TargetId)||!attack&&s.Cards[id!].Status.Confused>0&&c.TargetId==s.MainScheme.CardId),"Invalid ally target");
+        if(!paid && !taxPaid && AllyTax(s) is { } tax)
+        {
+            Require(CanAfford(s,tax,1),"Pay a resource to use an ally");
+            Prepend(s,new Effect(EffectKind.Chosen,tax,id,Detail:attack?"attack":"thwart",Cards:[c.TargetId!]));
+            return;
+        }
         if(attack){Require(Script(s,id!).CanAttack(this,s,id!)||paid,"Ally attack cost cannot be paid");if(!paid&&Script(s,id!).PayAttackCost(this,s,id!,c.TargetId!))return;}
         if(!paid&&Script(s,id!).OffersPowerCost(this,s,id!,c.TargetId!,attack))return;
         var d=Definition(s,id!);var status=s.Cards[id!].Status;

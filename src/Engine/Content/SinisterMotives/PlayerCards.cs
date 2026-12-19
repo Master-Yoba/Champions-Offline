@@ -301,7 +301,7 @@ internal sealed class HomelandIntervention : CardScript
 // Global Logistics. Action: exhaust 1 [[S.H.I.E.L.D.]] card you control → look at the top 4 cards of a player deck or the
 // encounter deck. Discard any number of those, and put the others on the top and/or bottom of that deck in any order. Each card
 // is placed in turn: on top (above those placed before), at the bottom, or discarded.
-[Card("27043")]
+[Card("27043","50049")]
 internal sealed class GlobalLogistics : CardScript
 {
     const string Encounter = "encounter";
@@ -389,7 +389,7 @@ internal sealed class Agent13 : CardScript
 }
 // Dum Dum Dugan. Interrupt: when you use one of his basic powers, exhaust up to 3 [[S.H.I.E.L.D.]] cards you control; he gets
 // +1 to that power for this use for each one (chosen before he exhausts, as Machine Man's).
-[Card("27047")]
+[Card("27047","50021")]
 internal sealed class DumDumDugan : CardScript
 {
     const string Boost = "internal:dum-dum";
@@ -475,7 +475,7 @@ internal sealed class GovernmentLiaison : CardScript
 }
 // Sky-Destroyer. Response: after you play a [[S.H.I.E.L.D.]] card (Sky-Destroyer itself included: ruling 139), exhaust
 // Sky-Destroyer → deal 2 damage to an enemy.
-[Card("27055")]
+[Card("27055","50057")]
 internal sealed class SkyDestroyer : CardScript
 {
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)

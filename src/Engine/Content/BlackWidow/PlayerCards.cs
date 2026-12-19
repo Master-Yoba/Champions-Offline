@@ -1,7 +1,7 @@
 using static MarvelChampions.Local.Engine.Operations;
 namespace MarvelChampions.Local.Engine.Content.BlackWidow;
 
-[Card("08011")]
+[Card("08011","50047")]
 internal sealed class AgentCoulson : CardScript
 {
     // Response: after Agent Coulson enters play, search your deck and discard pile for a Preparation card; shuffle.
@@ -16,7 +16,7 @@ internal sealed class AgentCoulson : CardScript
         Move(s,effect.TargetId!,Zone.Hand);Shuffle(s,Zone.PlayerDeck,e.Rng);
     }
 }
-[Card("08012")]
+[Card("08012","50048")]
 internal sealed class Quake : CardScript
 {
     // Response: after a minion schemes, exhaust Quake → deal 2 damage to that minion.

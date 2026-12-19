@@ -115,7 +115,7 @@ internal sealed class PsionicEncounter : CardScript
         {
             case "40177":
                 foreach (var c in e.DiscardEncounterCards(s,Stryfe.Common(e,s)).Where(c=>e.HasTrait(s,c,"Psionic")).ToList())
-                    Move(s,c,Zone.DealtEncounter);
+                    e.DealEncounter(s,c);
                 break;
             case "40178":
                 e.Pause(s,id,"Choose a card type to keep.",Stryfe.Types.Select(t=>(t,t.Replace('_',' '),

@@ -109,7 +109,7 @@ internal sealed class EvolutionGame : CampaignGame
             GameEngine.EachPlayer(s,s.MainScheme.CardId,()=>
             {
                 int pick=e.Rng.Next(s.Random,pool.Count);
-                Move(s,pool[pick],Zone.DealtEncounter);
+                e.DealEncounter(s,pool[pick]);
                 pool.RemoveAt(pick);
             });
             Shuffle(s,Zone.EncounterDeck,e.Rng);

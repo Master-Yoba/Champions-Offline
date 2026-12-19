@@ -168,7 +168,7 @@ internal sealed class GalaxysMostWantedGame : CampaignGame
                     var player = GalaxyCampaign.Number(value) - 1;
                     if (player >= 0 && player < s.Players.Count && Find(s, GalaxyCampaign.YouStandAccused, Zone.EncounterDeck, Zone.EncounterDiscard) is { } accused)
                     {
-                        AsPlayer(s, player, () => Move(s, accused, Zone.DealtEncounter));
+                        AsPlayer(s, player, () => e.DealEncounter(s,accused));
                         s.Cards[accused].AssignedTo = s.Players[player].Id;
                         Emit(s, "Campaign", "\"You Stand Accused!\" is dealt to " + e.DisplayName(s, s.Players[player].IdentityId) + " (Power Stone control).", accused);
                     }

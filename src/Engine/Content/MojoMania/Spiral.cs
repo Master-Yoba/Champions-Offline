@@ -187,7 +187,7 @@ internal sealed class SpiralEncounter : CardScript
                 else Shuffle(s, Zone.EncounterDeck, e.Rng);
                 break;
             case "deal":
-                Move(s, x.TargetId!, Zone.DealtEncounter);
+                e.DealEncounter(s,x.TargetId!);
                 Shuffle(s, Zone.EncounterDeck, e.Rng);
                 break;
         }

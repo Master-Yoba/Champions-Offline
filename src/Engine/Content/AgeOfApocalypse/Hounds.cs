@@ -43,7 +43,7 @@ internal sealed class ReleaseHounds : CardScript
         if (ev.Kind!=EventKind.SchemeDefeated || ev.TargetId!=id) yield break;
         yield return new(id,AbilityType.ForcedInterrupt,Resolve:()=>{
             if (s.Zones[Zone.EncounterDeck].Concat(s.Zones[Zone.EncounterDiscard]).FirstOrDefault(c=>s.Cards[c].DefinitionId=="45098") is {} hound)
-                Move(s,hound,Zone.DealtEncounter);
+                e.DealEncounter(s,hound);
             Shuffle(s,Zone.EncounterDeck,e.Rng);
         });
     }

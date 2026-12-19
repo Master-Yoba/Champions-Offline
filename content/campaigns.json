@@ -910,6 +910,92 @@
           ]
         }
       ]
+    },
+    {
+      "id": "agents-of-shield",
+      "title": "Agents of S.H.I.E.L.D.",
+      "pack": "aos",
+      "blurb": "Investigate A.I.M. and expose the mole on the Executive Board.",
+      "creator": "Fantasy Flight Games",
+      "origin": "Official campaign — Agents of S.H.I.E.L.D.",
+      "boxName": "Agents of S.H.I.E.L.D.",
+      "introduction": "Keep the Executive Board loyal while you gather evidence. Each clue eliminates possible combinations of means, motive and opportunity.",
+      "campaignRules": [
+        "Use the same identities in all five chapters. Board secrets and betrayals carry forward.",
+        "Win with a loyal Board Member at zero secrets to gain evidence for future chapters.",
+        "A defeat against Baron Zemo resets the evidence in Standard and ends the campaign in Expert.",
+        "Expert campaign: carry over remaining health. Place a secret on a loyal Board Member to recover."
+      ],
+      "logLabels": {
+        "investigationDossier": "Investigation dossier"
+      },
+      "chapters": [
+        {
+          "id": "black-widow-villain",
+          "scenario": "black-widow-villain",
+          "title": "Black Widow",
+          "prologue": "Uncover the plot against S.H.I.E.L.D.",
+          "setupInstructions": [
+            "Prepare both envelopes and give each Board Member two secrets.",
+            "Resolve previously gained evidence after mulligans."
+          ],
+          "victoryInstructions": [
+            "Count surviving minions and side schemes."
+          ]
+        },
+        {
+          "id": "batroc",
+          "scenario": "batroc",
+          "title": "Batroc",
+          "prologue": "Rescue the embassy captives.",
+          "setupInstructions": [
+            "Increase Alert Level for surviving minions and side schemes.",
+            "Resolve previously gained evidence after mulligans."
+          ],
+          "victoryInstructions": [
+            "Count rescued captives still in play."
+          ]
+        },
+        {
+          "id": "modok",
+          "scenario": "modok",
+          "title": "M.O.D.O.K.",
+          "prologue": "Free the Inhumans from the holding cells.",
+          "setupInstructions": [
+            "Adjust the first Holding Cell for rescued captives.",
+            "Resolve previously gained evidence after mulligans."
+          ],
+          "victoryInstructions": [
+            "Record active Adaptoid upgrades."
+          ]
+        },
+        {
+          "id": "thunderbolts",
+          "scenario": "thunderbolts",
+          "title": "Thunderbolts",
+          "prologue": "Bring in the rogue agents.",
+          "setupInstructions": [
+            "Select one Thunderbolt set plus one per player.",
+            "Resolve previously gained evidence after mulligans."
+          ],
+          "victoryInstructions": [
+            "Record the surviving Thunderbolts."
+          ]
+        },
+        {
+          "id": "baron-zemo",
+          "scenario": "baron-zemo",
+          "title": "Baron Zemo",
+          "prologue": "Identify the mole and defeat Baron Zemo.",
+          "setupInstructions": [
+            "Return recorded upgrades and surviving Thunderbolt sets.",
+            "Resolve previously gained evidence after mulligans."
+          ],
+          "victoryInstructions": [
+            "Close the investigation."
+          ]
+        }
+      ]
     }
   ]
 }

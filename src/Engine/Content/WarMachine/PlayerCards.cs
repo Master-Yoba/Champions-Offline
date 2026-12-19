@@ -89,7 +89,7 @@ internal sealed class CaptainMarvelAlly : CardScript
     }
 }
 // Command Team. Uses (3 command counters). Action: exhaust Command Team and remove 1 command counter from it → ready an ally.
-[Card("23016")]
+[Card("23016","50016")]
 internal sealed class CommandTeam : CardScript
 {
     static List<string> Exhausted(GameState s) => s.Zones[Zone.Allies].Where(a => !s.Cards[a].Ready).ToList();

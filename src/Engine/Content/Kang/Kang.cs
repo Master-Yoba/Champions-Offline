@@ -487,13 +487,21 @@ internal sealed class TimeTravelHijinks : KangObligation
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)
     {
         if (effect.Detail == "take") { Take(e, s, effect.SourceId, effect.TargetId!); return; }
+        if (effect.Detail == "tuck")
+        {
+            if (s.Zones[Zone.PlayerDiscard].Contains(effect.TargetId!))
+            {
+                PlaceUnder(s, effect.SourceId, effect.TargetId!);
+                Emit(s,"Obligation",$"Time-Travel Hijinks: {e.Definition(s,effect.TargetId!).Name} placed facedown under it.",effect.SourceId);
+            }
+            return;
+        }
         base.HandleEffect(e, s, effect);
     }
     static void Take(GameEngine e, GameState s, string obligation, string card)
     {
-        e.Discard(s, card);
-        if (s.Zones[Zone.PlayerDiscard].Contains(card)) PlaceUnder(s, obligation, card);
-        Emit(s, "Obligation", $"Time-Travel Hijinks: {e.Definition(s, card).Name} discarded and placed facedown under it.", obligation);
+        e.Prepend(s,new Effect(EffectKind.Discard,obligation,card),
+            new Effect(EffectKind.Chosen,obligation,card,Detail:"tuck"));
     }
 }
 

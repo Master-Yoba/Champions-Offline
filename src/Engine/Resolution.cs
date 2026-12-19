@@ -124,6 +124,7 @@ public sealed partial class GameEngine
             if(status.Stunned+status.HeldStun+status.Confused+status.HeldConfuse==0)return;
             var (stun,confuse)=(status.HeldStun,status.HeldConfuse);
             status.Hold(HasKeyword(s,id,Keyword.Steady));
+            if(DiscardVulnerable(s,id))return;
             if(status.HeldStun>stun)Emit(s,"Status",TargetName(s,id)+" is steady: 1 stunned card, not stunned yet.",id);
             if(status.HeldConfuse>confuse)Emit(s,"Status",TargetName(s,id)+" is steady: 1 confused card, not confused yet.",id);
         }
@@ -141,7 +142,7 @@ public sealed partial class GameEngine
         if(s.Queue.Any(e=>e.Detail is ReadyCostAsk or ReadyCostPay))return;
         for(var p=0;p<s.Players.Count;p++)
         {
-            var owed=AsPlayer(s,p,()=>s.Zones[Zone.Identity].Concat(s.Zones[Zone.Allies]).FirstOrDefault(c=>s.Cards[c].Counters.ContainsKey(ReadyCostOwed)));
+            var owed=AsPlayer(s,p,()=>s.Zones[Zone.Identity].Concat(s.Zones[Zone.Allies]).Concat(s.Zones[Zone.Supports]).FirstOrDefault(c=>s.Cards[c].Counters.ContainsKey(ReadyCostOwed)));
             if(owed is null)continue;
             s.Cards[owed].Counters.Remove(ReadyCostOwed);
             if(AsPlayer(s,p,()=>ReadyCost(s,owed)) is not {} enemy){AsPlayer(s,p,()=>{s.Cards[owed].Counters[ReadyCostPaid]=1;Ready(s,owed,byRules:true);});continue;}
@@ -233,7 +234,15 @@ public sealed partial class GameEngine
                 // became a minion since (Manipulated Mind on the Venom ally answering a reveal).
                 case var kind when IsCardContinuation(kind):
                     CardRegistry.For(s.Cards[e.SourceId].DefinitionId).HandleEffect(this,s,e);break;
-                case EffectKind.Damage:DealDamage(s,e.SourceId,e.TargetId!,e.Amount+(e.Detail=="overkill"?0:s.Cards[e.SourceId].Counters.GetValueOrDefault("event:damage")),e.Detail);break;
+                case EffectKind.FinishOverkillDefeat:
+                    DefeatMinion(s,e.TargetId!,e.SourceId,e.Amount==1,replacementChecked:true,attack:true);
+                    break;
+                case EffectKind.Damage:
+                    var damage = e.Amount + (e.Detail == "overkill" ? 0 : s.Cards[e.SourceId].Counters.GetValueOrDefault("event:damage"));
+                    if (!e.AttackChecked && e.Detail?.Replace("-piercing","") is "attack" or "attack-overkill" or "basic-attack" or "basic-attack-overkill" or "ally-attack" or "ally-attack-overkill" &&
+                        Script(s,e.TargetId!).InterruptIncomingAttack(this,s,e.TargetId!,e with {AttackChecked=true})) break;
+                    DealDamage(s,e.SourceId,e.TargetId!,damage,e.Detail);
+                    break;
                 case EffectKind.DividedRetaliate:
                 {
                     var left=(e.Cards??[]).Where(t=>EnemyTargets(s).Contains(t)&&KeywordValue(s,t,Keyword.Retaliate)>0).ToList();
@@ -296,7 +305,12 @@ public sealed partial class GameEngine
                         if(s.Zones[Zone.Allies].Contains(e.SourceId)&&s.Cards[e.SourceId].Damage<HitPoints(s,e.SourceId))s.Cards[e.SourceId].Counters.Remove(ExcessConsequentialDamage);
                         if(taken&&e.Detail==AfterDefeat)QueueTriggers(s,CollectTriggers(s,new(EventKind.ConsequentialDamage,e.SourceId,Amount:consequence)),prepend:true);
                     }break;
-                case EffectKind.Discard:if(InPlay(s).Contains(e.TargetId!))Discard(s,e.TargetId!);break;
+                case EffectKind.Discard:
+                    if (e.TargetId is not { } discarded || !InPlay(s).Contains(discarded)) break;
+                    if (s.Cards.TryGetValue(e.SourceId,out var cause) && cause.OwnerId == "encounter" &&
+                        ModifierSources(s).Any(m => m != discarded && Script(s,m).OfferEncounterDiscardReplacement(this,s,m,discarded))) break;
+                    Discard(s,discarded);
+                    break;
                 case EffectKind.DeckDiscardResponses:
                     if (s.Zones[Zone.PlayerDiscard].Contains(e.SourceId))
                     {
@@ -433,6 +447,8 @@ public sealed partial class GameEngine
         {
             if(raw>remaining)QueueTriggers(s,CollectTriggers(s,new(EventKind.ExcessDamageDealt,source,target,ExcessDamage(s,raw,remaining,attack is "basic" or "event"))),prepend:true);
         }
+        foreach (var m in ModifierSources(s).ToList())
+            if (amount > 0) amount = Script(s,m).RedirectEnemyDamage(this,s,m,target,source,amount,fromAttack);
         if (amount > 0) amount = Script(s,target).ModifyDamageTaken(this,s,target,source,amount,piercing);
         if(fromAttack)amount=Math.Max(0,amount-Script(s,target).ReduceAttackFrom(this,s,target,source)-ModifierSources(s).Sum(m=>Script(s,m).AttackDamageReduction(this,s,m,target)));
         amount=Math.Max(0,amount-ModifierSources(s).Sum(m=>Script(s,m).EnemyDamageReduction(this,s,m,target)));
@@ -468,7 +484,8 @@ public sealed partial class GameEngine
             var tough=villain.Status.Tough;if(ignoresTough)villain.Status.Tough=0;var before=villain.Health;
             var dealt=Damage(villain,amount);if(ignoresTough)villain.Status.Tough=tough;if(dealt>0)Script(s,target).TookDamage(this,s,target,dealt);Emit(s,"Damage",$"{TargetName(s,target)} took {dealt} damage. {villain.Health} health remaining.",source,target,dealt);
             ExcessDealt(before);
-            AfterAttack(villain.Health==0,Math.Max(0,amount-before));
+            var reset = villain.Health == 0 && Script(s,target).ReplacesZeroHealth;
+            AfterAttack(villain.Health==0 && !reset,Math.Max(0,amount-before));
             if(dealt>0)QueueTriggers(s,CollectTriggers(s,new(EventKind.EnemyDamaged,source,target,dealt,Attack:fromAttack,Dealt:raw,Against:attack is not null)),prepend:true);
             if(villain.Health==0)AdvanceVillain(s,villain,source,fromAttack);
             return;
@@ -490,14 +507,21 @@ public sealed partial class GameEngine
         var excessDealt=defeated?ExcessDamage(s,raw,remaining,attack is "basic" or "event"):0;
         AfterAttack(defeated,excessDealt);
         if(amount>0)QueueTriggers(s,CollectTriggers(s,new(EventKind.EnemyDamaged,source,target,amount,Attack:fromAttack,Dealt:raw,Against:attack is not null)),prepend:true);
+        var identityDefeat=defeated && (source==s.Player.IdentityId || Definition(s,source).Type is "event" or "upgrade");
         // Overkill: damage beyond a defeated minion's remaining hit points goes to the villain
         // (RR FAQ: with several villains, the one with the active counter).
-        if(defeated&&(marked||detail is "attack-overkill" or "basic-attack-overkill" or "ally-attack-overkill"||detail=="attack"&&s.Cards.ContainsKey(source)&&Script(s,source).OverkillAgainst(this,s,source,target))&&excess>0&&s.Villain.Health>0)Prepend(s,new Effect(EffectKind.Damage,source,s.Villain.CardId,excess,Detail:"overkill"));
-        if(defeated)
+        if(defeated&&(marked||detail is "attack-overkill" or "basic-attack-overkill" or "ally-attack-overkill"||detail=="attack"&&s.Cards.ContainsKey(source)&&Script(s,source).OverkillAgainst(this,s,source,target))&&excess>0&&s.Villain.Health>0)
         {
-            var identityDefeat=source==s.Player.IdentityId || Definition(s,source).Type is "event" or "upgrade";
-            DefeatMinion(s,target,source,identityDefeat,replacementChecked:true,attack:fromAttack);
+            // Resolve the zero-HP interrupt before collecting the minion's defeat responses.
+            var overflow = new Effect(EffectKind.Damage,source,s.Villain.CardId,excess,Detail:"overkill");
+            if (Script(s,s.Villain.CardId).ReplacesZeroHealth)
+            {
+                Prepend(s,overflow,new Effect(EffectKind.FinishOverkillDefeat,source,target,identityDefeat?1:0));
+                return;
+            }
+            Prepend(s,overflow);
         }
+        if(defeated)DefeatMinion(s,target,source,identityDefeat,replacementChecked:true,attack:fromAttack);
     }
     internal void DealResolvedVillainDamage(GameState s, string source, EnemyState villain, int amount, bool fromAttack = false)
     {
@@ -510,8 +534,20 @@ public sealed partial class GameEngine
     }
     private bool ReplaceMinionDeparture(GameState s,string target)=>s.Zones[Zone.Attachments].ToArray()
         .Any(a=>s.Cards[a].AttachedTo==target && Script(s,a).ReplacesMinionDeparture(this,s,a,target));
+    // MC50 p. 3. Check raw card counts too, since lethal damage can be
+    // resolved inside the same effect before the next Steady sweep.
+    private bool DiscardVulnerable(GameState s,string id)
+    {
+        var card=s.Cards[id];
+        if(card.Zone is not (Zone.Minions or Zone.Allies))return false;
+        var count=Math.Max(card.Status.StunCards,card.Status.ConfuseCards);
+        if(count==0||!HasKeyword(s,id,Keyword.Vulnerable)||HasKeyword(s,id,Keyword.Stalwart))return false;
+        if(count<2&&HasKeyword(s,id,Keyword.Steady))return false;
+        Discard(s,id);
+        return true;
+    }
     private bool MinionDefeatReplaced(GameState s,string target,string source)=>
-        ReplaceMinionDeparture(s,target)||ResolveReplacement(CollectTriggers(s,new(EventKind.EnemyWouldBeDefeated,source,target)));
+        DiscardVulnerable(s,target)||ReplaceMinionDeparture(s,target)||ResolveReplacement(CollectTriggers(s,new(EventKind.EnemyWouldBeDefeated,source,target)));
     // "Defeat a minion" by a card's ability (Nova Prime).
     internal void DefeatByAbility(GameState s,string minion,string source)=>DefeatMinion(s,minion,source,Definition(s,source).Type is "event" or "upgrade"||source==s.Player.IdentityId);
     private void DefeatMinion(GameState s,string target,string source,bool identityDefeat=false,bool replacementChecked=false,bool attack=false)
@@ -548,6 +584,7 @@ public sealed partial class GameEngine
         else {var card=s.Cards[target];removed=Math.Min(amount,card.Counters.GetValueOrDefault("threat"));card.Counters["threat"]-=removed;if(card.Counters["threat"]==0&&!Script(s,target).PersistsAtZeroThreat(this,s,target)&&!s.Queue.Any(e=>e.Kind==EffectKind.DefeatScheme&&e.TargetId==target)){Prepend(s,new Effect(EffectKind.DefeatScheme,source,target));
             QueueTriggers(s,CollectTriggers(s,new(EventKind.SchemeDefeated,source,target)).Where(t=>t.Type is AbilityType.Interrupt or AbilityType.ForcedInterrupt).ToList(),prepend:true);}}
         Emit(s,"Thwart",$"Removed {removed} threat.",source,target,removed);
+        if (s.Cards.ContainsKey(source)) Script(s,source).AfterRemovingThreat(this,s,source,removed);
         if(removed>0&&MainSchemeOf(s,target) is null)Script(s,target).OnThreatRemoved(this,s,target,source,removed);
         if(removed>0&&(thwart||ThwartEvent(s,source)))foreach(var card in ModifierSources(s).ToList())Script(s,card).ThreatThwarted(this,s,card,source,target,removed);
         if(target==s.MainScheme.CardId)MainSchemeThreatRemoved(s,removed);
@@ -666,6 +703,7 @@ public sealed partial class GameEngine
     // The villain whose forced interrupt puts cards leaving play for a discard pile into The Collection (Collector).
     internal string? Collector(GameState s)=>VillainsInPlay(s).Select(v=>v.CardId).FirstOrDefault(v=>Script(s,v).CollectsDiscards);
     // `defeated`: the card leaves play because it was defeated (a minion, an ally or a side scheme), so Victory X applies.
+    internal void RemoveFromPlay(GameState s,string id) => LeavePlay(s,id,false,Zone.Removed);
     internal void Discard(GameState s,string id,bool defeated=false)=>LeavePlay(s,id,defeated,null);
     // An attachment leaves with its host: discarded, unless its script sets itself aside instead — a permanent attachment
     // cannot be discarded (RR Permanent), so Frostbite returns to its set-aside pool instead of stranding unattached
@@ -692,7 +730,7 @@ public sealed partial class GameEngine
     internal void DealMinionFacedown(GameState s,string id,PlayerState recipient)
     {
         LeavePlay(s,id,false,Zone.DealtEncounter);
-        if(s.Cards[id].Zone==Zone.DealtEncounter) s.Cards[id].AssignedTo=recipient.Id;
+        if(s.Cards[id].Zone==Zone.DealtEncounter) EncounterDealt(s,id,recipient);
     }
     private void LeavePlay(GameState s,string id,bool defeated,Zone? into)
     {
@@ -724,7 +762,9 @@ public sealed partial class GameEngine
         // "When [this card] leaves play, remove him from the game" (Cosmo, Odin's King side). A two-sided card is removed from the
         // game entering any out-of-play area but the victory display (RR Double-Sided Card): defeated with Victory X, it goes
         // there (Jubilee; the Magneto ally, FFG ruling 259).
+        var captor = leavingAlly ? s.Zones[Zone.SideSchemes].FirstOrDefault(c => Script(s,c).CapturesDepartingAlly(this,s,c,id)) : null;
         var destination=into??(defeated&&HasKeyword(s,id,Keyword.Victory)?Zone.VictoryDisplay:Script(s,id).LeavesPlayRemoved?Zone.Removed:collector is not null?Zone.Collection:encounter?Zone.EncounterDiscard:Zone.PlayerDiscard);
+        if (captor != null) destination = Zone.Captured;
         if (destination == Zone.EncounterDiscard && card.Zone == Zone.Environments && Script(s,s.MainScheme.CardId).SetAsideOnDiscard(this,s,s.MainScheme.CardId,id)) destination = Zone.SetAside;
         // "When a player card would be placed into a discard pile from play, … shuffle that card into its owner's deck
         // instead" (Pinpoint): the current player's own cards.
@@ -740,8 +780,11 @@ public sealed partial class GameEngine
         s.Cards[id].AttachedTo=null;s.Cards[id].Counters.Clear();s.Cards[id].Damage=0;s.Cards[id].Status=new();
         Emit(s,destination==Zone.Collection?"Collection":destination==Zone.VictoryDisplay?"Victory":"Discard",
             destination==Zone.Collection?Definition(s,id).Name+" goes into The Collection.":destination==Zone.VictoryDisplay?Definition(s,id).Name+" goes to the victory display.":destination==Zone.Removed?Definition(s,id).Name+" is removed from the game.":"Discarded "+Definition(s,id).Name+".",id);
+        if (captor != null) s.Cards[id].AttachedTo = captor;
         if(collector is not null)Script(s,collector).OnCollected(this,s,collector,id);
         // Amount 1: it was defeated (Operation Zero Tolerance: "after an enemy attacks and defeats an ally", wherever it went).
+        if (destination == Zone.PlayerDiscard && card.Zone is Zone.Upgrades or Zone.Supports && s.Phase != Phase.GameOver)
+            QueueTriggers(s,CollectTriggers(s,new(EventKind.DiscardedFromPlay,id,card.ControllerId ?? card.OwnerId)),prepend:true);
         if(leavingAlly&&s.Phase!=Phase.GameOver)QueueTriggers(s,CollectTriggers(s,new(EventKind.AllyLeftPlay,id,Amount:defeated?1:0)),prepend:true);
         // A side scheme's or attachment's constant modifiers end as it leaves play (The "Immortal" Klaw, Distracting Taunts).
         if(scheme&&s.Phase!=Phase.GameOver)RefreshVillainHitPoints(s);
@@ -814,7 +857,7 @@ public sealed partial class GameEngine
     internal bool DealtFromDeck(GameState s,string card)
     {
         if(s.Cards[card].OwnerId!="encounter"||!Script(s,s.MainScheme.CardId).DealsEncounterCardsFromDeck)return false;
-        Move(s,card,Zone.DealtEncounter);s.Cards[card]=s.Cards[card] with {AssignedTo=s.Player.Id};
+        DealEncounter(s,card);
         Emit(s,"Deal",$"{Definition(s,s.MainScheme.CardId).Name}: an encounter card from your deck is dealt to you facedown.",s.MainScheme.CardId);
         return true;
     }

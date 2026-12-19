@@ -70,7 +70,7 @@ internal sealed class CyborgTech : CardScript
     public override void OnBoostRevealed(GameEngine e, GameState s, string id, Activation a)
     {
         if (s.Cards[id].Zone != Zone.Boost) return;
-        Move(s, id, Zone.DealtEncounter); s.Cards[id] = s.Cards[id] with { AssignedTo = s.Player.Id };
+        e.DealEncounter(s,id);
         Emit(s, "Deal", "Cyborg Tech is dealt to you facedown.", id);
     }
 }

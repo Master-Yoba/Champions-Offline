@@ -169,7 +169,7 @@ internal sealed class Fearmonger : EncounterPayment
     protected override void ResolveAlternative(GameEngine e, GameState s, Effect effect)
     {
         if (effect.Detail != "deal" || s.Cards[effect.SourceId].Zone != Zone.Boost) return;
-        Move(s, effect.SourceId, Zone.DealtEncounter); s.Cards[effect.SourceId] = s.Cards[effect.SourceId] with { AssignedTo = s.Player.Id };
+        e.DealEncounter(s,effect.SourceId);
         Emit(s, "Deal", "Fearmonger is dealt to you facedown.", effect.SourceId);
     }
 }

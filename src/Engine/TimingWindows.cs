@@ -85,8 +85,8 @@ public sealed partial class GameEngine
         // Cards played as if from hand count as hand cards (Jocasta's attached Defense event).
         PlayFromHandCandidates(s).Concat(DiscardPlayCards(s)).Where(id=>!w.UsedCards.Contains(id)&&!PlayPrevented(s,id)&&CanAfford(s,id)&&RequirementAvailable(s,id)&&Script(s,id).InterruptEligible(this,s,id,w))
             // An ally put into play by its own interrupt (Pip the Troll) pays that interrupt's symbols, not its cost.
-            .Select(id=>Definition(s,id).Type=="ally"&&Script(s,id).WindowAbilityRequiredSymbol is {} required?new WindowOption(id,true,required.Split(',').Length,required):new WindowOption(id,true,Cost(s,id)))
-        .Concat(sources.Where(id=>!w.UsedCards.Contains(id)&&!HeroTriggersBlocked(s,id)&&Script(s,id).WindowAbilityEligible(this,s,id,w)&&!AbilityLabelPrevented(s,id)).Select(id=>new WindowOption(id,false,Script(s,id).WindowCost(this,s,id,w),Script(s,id).WindowAbilityRequiredSymbol)));
+            .Select(id=>Definition(s,id).Type=="ally"&&Script(s,id).WindowSymbol(s,id) is {} required?new WindowOption(id,true,required.Split(',').Length,required):new WindowOption(id,true,Cost(s,id)))
+        .Concat(sources.Where(id=>!w.UsedCards.Contains(id)&&!HeroTriggersBlocked(s,id)&&Script(s,id).WindowAbilityEligible(this,s,id,w)&&!AbilityLabelPrevented(s,id)).Select(id=>new WindowOption(id,false,Script(s,id).WindowCost(this,s,id,w),Script(s,id).WindowSymbol(s,id))));
     // After windows open only when something can respond, so no identifier is consumed otherwise.
     // The FormChanged window's detail when an energy form changes, followed by the form's card id.
     public const string EnergyFormDetail = "EnergyForm:";
@@ -101,6 +101,9 @@ public sealed partial class GameEngine
         // hero form").
         if(kind==WindowKind.FormChanged)QueueTriggers(s,CollectTriggers(s,new(EventKind.FormChanged,source,target,AdditionalFormDetail(detail)?1:0)),prepend:true);
         var w=new InterruptWindow{Kind=kind,SourceId=source,TargetId=target,Detail=detail,Defeated=defeated,Amount=amount,PaidTypes=paidTypes};
+        if ((kind == WindowKind.AbilityAttack || kind == WindowKind.EventPlaying &&
+            (Script(s,source).PlayLabels(this,s,source) ?? Labels(Definition(s,source))).Contains("attack") && !LabelCancelled(s,source)) &&
+            Script(s,s.Player.IdentityId).BeforeHeroAttack(this,s,s.Player.IdentityId,w)) return;
         if(Options(s,w).Count==0){if(kind is WindowKind.HeroAttackResolved or WindowKind.HeroDefended)ClearFlippedToSolid(s);return;}
         w.Id=NextId(s);s.Window=w;
         if(SeatOptions(s,w).Count==0)AskNextSeat(s);
@@ -135,7 +138,7 @@ public sealed partial class GameEngine
                 w.UsedCards.Add(id);Prepend(s,offer.Effects.ToArray());ResumeAfterEffects(s,w,queueBefore);return;
             }
             // A single required symbol applies to every resource of the cost (Distracting Taunts: two physical).
-            if(option.Cost>0)Spend(s,id,option.Cost,c,Script(s,id).WindowAbilityRequiredSymbol,option.Cost);
+            if(option.Cost>0)Spend(s,id,option.Cost,c,Script(s,id).WindowSymbol(s,id),option.Cost);
             else Require((c.CardIds?.Count??0)==0&&(c.ResourceAbilityIds?.Count??0)==0,"This ability has no resource cost");
             w.UsedCards.Add(id);Emit(s,"Interrupt","Used "+Definition(s,id).Name+".",id);
             var resolved = Script(s,id).ResolveWindowAbility(this,s,id,w);
@@ -149,7 +152,7 @@ public sealed partial class GameEngine
         if (fromTop) Script(s,s.Player.IdentityId).DeckTopPlayed(s);
         if(Definition(s,id).Type=="ally")
         {
-            var required=Script(s,id).WindowAbilityRequiredSymbol;var paid=Spend(s,id,option.Cost,c,required,required?.Split(',').Length??1);CardPaid(s,id);
+            var required=Script(s,id).WindowSymbol(s,id);var paid=Spend(s,id,option.Cost,c,required,required?.Split(',').Length??1);CardPaid(s,id);
             var controller=s.Players.FirstOrDefault(p=>p.IdentityId==w.TargetId)?.Id;
             w.UsedCards.Add(id);PlayPaid(s,id,null,paid,played:Script(s,id).PlayedByInterrupt,controller:controller is null||controller==s.Player.Id?null:controller);
             if (fromTop) EnsurePlayerDeck(s);
@@ -199,6 +202,9 @@ public sealed partial class GameEngine
             case WindowKind.CharacterDamage:DamageCharacter(s,w.TargetId,w.Amount,resolved:true,indirect:w.Detail=="indirect");break;
             case WindowKind.CharacterDefeat:FinishCharacterDefeat(s,w.TargetId);break;
             case WindowKind.VillainScheme:
+                // A scheme can remove threat instead. Only redirect threat still being placed.
+                if (s.Activation?.SchemeReplacement is { } redirect && w.Amount>0 && s.Zones[Zone.Upgrades].Contains(redirect))
+                    w.Amount-=Script(s,redirect).RedirectSchemeThreat(this,s,redirect,w.Amount);
                 s.Window=new(){Id=NextId(s),Kind=WindowKind.ThreatPlacement,SourceId=w.SourceId,TargetId=w.TargetId,Amount=w.Amount};RefreshWindow(s);break;
             case WindowKind.ThreatPlacement:
                 if(MainSchemeOf(s,w.TargetId) is {} placedOn){PlaceThreat(placedOn,w.Amount);if(placedOn.Threat>=MainSchemeLimit(s,placedOn))CheckSchemeCompletion(s,placedOn);}
