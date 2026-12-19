@@ -1323,6 +1323,54 @@
    "name": "X-23",
    "published": "2026-09-12",
    "file": "marvelcdb-66260.json"
+  },
+  {
+   "id": 68284,
+   "identity": "nick-fury",
+   "hero": "50034a",
+   "name": "Nick Fury - Inevitable 2026 J.A.I.L Team",
+   "published": "2026-10-11",
+   "file": "c21/marvelcdb-68284.json"
+  },
+  {
+   "id": 67995,
+   "identity": "nick-fury",
+   "hero": "50034a",
+   "name": "Nick Fury The Spy Who Erased the Villain Phase",
+   "published": "2026-10-07",
+   "file": "c21/marvelcdb-67995.json"
+  },
+  {
+   "id": 67563,
+   "identity": "maria-hill",
+   "hero": "50001a",
+   "name": "Maria Hill (SHIELD Support)",
+   "published": "2026-10-01",
+   "file": "c21/marvelcdb-67563.json"
+  },
+  {
+   "id": 67466,
+   "identity": "maria-hill",
+   "hero": "50001a",
+   "name": "Maria Hill Sidekick Nick Fury",
+   "published": "2026-09-29",
+   "file": "c21/marvelcdb-67466.json"
+  },
+  {
+   "id": 66697,
+   "identity": "maria-hill",
+   "hero": "50001a",
+   "name": "Alter Ego - Huge Ships",
+   "published": "2026-09-18",
+   "file": "c21/marvelcdb-66697.json"
+  },
+  {
+   "id": 66056,
+   "identity": "nick-fury",
+   "hero": "50034a",
+   "name": "Nick Fury: Assets Are Expendable (expect for Maria)",
+   "published": "2026-09-10",
+   "file": "c21/marvelcdb-66056.json"
   }
  ]
 }

@@ -5,7 +5,7 @@ public enum Zone { Identity, Villain, MainScheme, PlayerDeck, Hand, PlayerDiscar
 public enum Form { AlterEgo, Hero }
 public enum Phase { Mulligan, Player, Discard, VillainBoundary, GameOver, Villain }
 public enum CommandKind { Mulligan, ChangeForm, Attack, Thwart, Recover, InitiatePlay, CancelPayment, PlayCard, Choose, UseAbility, AllyAttack, AllyThwart, EndTurn, DiscardCard, ConfirmDiscard, Interrupt, Defend, Acknowledge, Undo, Concede }
-public enum EffectKind { FuryResponse, FuryTarget, Damage, RemoveThreat, Draw, Heal, Stun, Target, BlackCat, Consequence, Discard, AllyLimit, Interrogation, ResolveWindow, BeginWindow, ReadyHero, AddThreat, Activate, SelectDefender, RevealBoost, ResolveActivation, FinishActivation, DealEncounters, RevealNext, RevealCard, WhenRevealed, FinishReveal, RoundEnd, StageSetup, DamageFriendly, ObligationChoice, ObligationResolve, ShuffleNemesis, AssignDamage, ResolveAssigned, RandomDiscard, Acknowledge, StartVillainPhase, AfterWindow, Chosen, DiscardFromHand, ResumeWindow, ActivateMinions, AttachEncounter, IndirectDamage, CompleteScheme, RepeatReveal, RestoreActivation, AllyAttackPaid, RestrictedLimit, DefeatScheme, OfferTriggers, ResolveEvent, FinishEvent, BoostCard, FinishBoostCard, FinishBoosts, CancelDefeatedAttack, OfferAttackInitiation, FinishInvocation, VillainPhaseStepOneEnded, Divide, CountBoost, SetPlayer, PlayerSetup, GiveControl, CampaignStep, DividedRetaliate, BasicRecovery, PlayerSchemeLimit, RecheckCompletion, DeckDiscardResponses, EndGrantedPower }
+public enum EffectKind { FuryResponse, FuryTarget, Damage, RemoveThreat, Draw, Heal, Stun, Target, BlackCat, Consequence, Discard, AllyLimit, Interrogation, ResolveWindow, BeginWindow, ReadyHero, AddThreat, Activate, SelectDefender, RevealBoost, ResolveActivation, FinishActivation, DealEncounters, RevealNext, RevealCard, WhenRevealed, FinishReveal, RoundEnd, StageSetup, DamageFriendly, ObligationChoice, ObligationResolve, ShuffleNemesis, AssignDamage, ResolveAssigned, RandomDiscard, Acknowledge, StartVillainPhase, AfterWindow, Chosen, DiscardFromHand, ResumeWindow, ActivateMinions, AttachEncounter, IndirectDamage, CompleteScheme, RepeatReveal, RestoreActivation, AllyAttackPaid, RestrictedLimit, DefeatScheme, OfferTriggers, ResolveEvent, FinishEvent, BoostCard, FinishBoostCard, FinishBoosts, CancelDefeatedAttack, OfferAttackInitiation, FinishInvocation, VillainPhaseStepOneEnded, Divide, CountBoost, SetPlayer, PlayerSetup, GiveControl, CampaignStep, DividedRetaliate, BasicRecovery, PlayerSchemeLimit, RecheckCompletion, DeckDiscardResponses, EndGrantedPower, FinishOverkillDefeat, BeginVillainPhase }
 public enum TimingWindow { Action, Response, Resolution }
 public sealed record Resource(string Symbol, int Amount);
 public sealed record CardDefinition(string Id, string Name, string Type, string Aspect, int Cost,
@@ -23,6 +23,7 @@ public sealed record CardInstance(string Id, string DefinitionId, string OwnerId
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? ControllerId { get; set; }
     // In a game area of its own (M1.5: index into GameState.Areas) when in one of its zones.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? Area { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<string>? PaymentExhaustions { get; set; }
     public string? FacedownSourceId { get; set; }
     // A faceup card treated as a minion while an attachment says so (Fallen Warrior: an ally as an Undead minion); that
     // attachment's script supplies its definition, and its own text is blank.
@@ -129,7 +130,10 @@ public sealed class RandomState
     public int[]? Tape { get; set; }
     public int Position { get; set; }
 }
-public sealed record Effect(EffectKind Kind, string SourceId, string? TargetId = null, int Amount = 0, TimingWindow Window = TimingWindow.Resolution, string? Detail = null, bool Optional = false, List<string>? Cards = null, InterruptWindow? Resume = null, Activation? Suspended = null, List<TriggerOffer>? Offers = null, List<string>? Symbols = null);
+public sealed record Effect(EffectKind Kind, string SourceId, string? TargetId = null, int Amount = 0, TimingWindow Window = TimingWindow.Resolution, string? Detail = null, bool Optional = false, List<string>? Cards = null, InterruptWindow? Resume = null, Activation? Suspended = null, List<TriggerOffer>? Offers = null, List<string>? Symbols = null)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool AttackChecked { get; init; }
+}
 public sealed record TriggerOffer(string SourceId, string Prompt, string Value, string Label, List<Effect> Effects);
 public sealed record DecisionOption(string Id, string Label, string Value, List<Effect>? Effects = null);
 // MaxSelections > 1: answered with comma-separated option ids; the chosen options' effects run in
@@ -183,8 +187,14 @@ public sealed record Command(CommandKind Kind, string PlayerId, string? SourceId
     List<string>? CardIds = null, string? DecisionId = null, string? ChoiceId = null, long? ExpectedRevision = null, List<string>? ResourceAbilityIds = null, int? AbilityIndex = null);
 public sealed record CommandEntry(long Revision, Command Command, int RandomPosition);
 public sealed record LegalAction(CommandKind Kind, string? SourceId = null, List<string>? Targets = null, string? Description = null, int? AbilityIndex = null);
+public sealed record EvidenceState(List<string> Sealed, List<string> Remaining, List<string> RuledOut)
+{
+    public string? MoleName { get; set; }
+}
+
 public sealed class GameState
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public EvidenceState? Evidence { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MissionState? Mission { get; set; }
     // A reference to the existing undo frame on a session read, never nested in a save.
     [JsonIgnore] public string? PreviousCheckpoint { get; internal set; }
@@ -307,6 +317,7 @@ public sealed class Activation
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? IdentityDamageLimit { get; set; }
     // A card directed this attack at an ally, so it is not an attack against the player (Clash of the Titans).
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? AttackedAllyId { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? SchemeReplacement { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool AtAlly { get; set; }
     // Boost icons each boost card turned faceup during this activation gets (Biting Retort: +1).
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public int ExtraBoostIcons { get; set; }

@@ -115,7 +115,7 @@ public sealed partial class EngineAdapter
     {
         var (allVillains, allModules) = LoadClientCatalogIds();
         var supportedVillains = OfferedScenarios.Select(x => x.Scenario).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var supportedModules = OfferedModules.Select(ClientModule).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var supportedModules = OfferedModules.Concat(catalog.OptionalEncounters.Keys).Select(ClientModule).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var supportedDifficulties = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (OfferedScenarios.Any(x => x.Difficulties.Contains("standard", StringComparer.OrdinalIgnoreCase)))

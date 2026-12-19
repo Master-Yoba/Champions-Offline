@@ -118,7 +118,7 @@ public sealed partial class GameEngine
         p < 0 || p == s.CurrentPlayer ? [.. effects] : [AsPerspective(p, effects[0].SourceId), .. effects, EndPerspective(effects[0].SourceId)];
     // "You" in a minion's text: the player it is engaged with (Q2 minion audit).
     internal static T AsEngagedPlayer<T>(GameState s, string minion, Func<T> read) => AsPlayer(s, s.Players.IndexOf(EngagedPlayer(s, minion)), read);
-    internal static bool EngagedWithYou(GameState s, string minion) => s.Zones[Zone.Minions].Contains(minion) && EngagedPlayer(s, minion) == s.Player;
+    internal static bool EngagedWithYou(GameState s, string minion) => s.Zones[Zone.Minions].Contains(minion) && s.Cards[minion].AttachedTo is null && EngagedPlayer(s, minion) == s.Player;
     // A character's status cards (its player's for an identity).
     internal static Statuses CharacterStatus(GameState s, string id) => OfCharacter(s, id, () => id == s.Player.IdentityId ? s.Player.Status : s.Cards[id].Status);
     // "The first player": as the player holding the first player token (a minion engaged with them).

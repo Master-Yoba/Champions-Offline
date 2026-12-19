@@ -38,7 +38,7 @@ internal sealed class Dreadpool : CardScript
     }
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)
     {
-        Move(s,effect.SourceId,Zone.DealtEncounter);
+        e.DealEncounter(s,effect.SourceId);
         s.Cards[effect.SourceId].AssignedTo = s.Player.Id;
     }
 }

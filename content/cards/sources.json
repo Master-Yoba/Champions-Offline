@@ -18,6 +18,12 @@
       "sha256": "2b01db126fe086453961ff34fc90b2ed0c5f769ebcd2f33c3738153e3b09b3be",
       "url": "https://marvelcdb.com/api/public/cards/aoa.json?encounter=1"
     },
+    "aos": {
+      "cards": 221,
+      "fetchedAt": "2026-12-19T13:06:12Z",
+      "sha256": "d97939245844838f820fbbb93f819be7a578063ac6d645658a5763c5e0c5ecaa",
+      "url": "https://marvelcdb.com/api/public/cards/aos.json?encounter=1"
+    },
     "bkw": {
       "cards": 34,
       "fetchedAt": "2026-09-29T14:49:25Z",

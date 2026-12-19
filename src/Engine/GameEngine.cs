@@ -271,7 +271,7 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         if (!s.Zones[Zone.MainScheme].Contains(s.MainScheme.CardId)) throw new InvalidDataException("Missing identity, villain or scheme");
         if (s.Players.Any(p => p.Health < 0 || p.Health > p.MaxHealth) || s.Villains.Any(v => v.Health < 0 || v.Health > v.MaxHealth) || s.MainScheme.Threat < 0) throw new InvalidDataException("Invalid health/threat");
         if (s.Decision is { } d && (d.OwnerId != s.Player.Id || !s.Cards.ContainsKey(d.SourceId) || d.Options.Count == 0 || d.Options.Select(o => o.Id).Distinct().Count() != d.Options.Count || d.Options.Any(o => !o.Id.StartsWith(d.Id + ":", StringComparison.Ordinal)))) throw new InvalidDataException("Invalid pending decision");
-        if (s.Payment is { } p && (p.OwnerId != s.Player.Id || !(p.Ability ? s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Allies]).Concat(s.Zones[Zone.Identity]).Concat(s.Zones[Zone.Minions]).Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments]).Concat(s.Zones[Zone.MainScheme]) : p.FromDeckTop ? s.Zones[Zone.Resolving].Where(c => s.Cards[c].OwnerId == s.Player.Id && ShowsDeckTop(s)) : p.RecruitSource is not null ? AllDiscards(s) : s.Zones[Zone.Hand].Concat(DiscardPlayCards(s))).Contains(p.CardId) || s.Decision is not null)) throw new InvalidDataException("Invalid pending payment");
+        if (s.Payment is { } p && (p.OwnerId != s.Player.Id || !(p.Ability ? s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Allies]).Concat(s.Zones[Zone.Identity]).Concat(s.Zones[Zone.Minions]).Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments]).Concat(s.Zones[Zone.MainScheme]).Concat(HandActions(s)).Concat(p.ByEffect?s.Zones[Zone.Resolving].Concat(s.Zones[Zone.Boost]).Concat(s.Zones[Zone.EncounterDiscard]):[]) : p.FromDeckTop ? s.Zones[Zone.Resolving].Where(c => s.Cards[c].OwnerId == s.Player.Id && ShowsDeckTop(s)) : p.RecruitSource is not null ? AllDiscards(s) : s.Zones[Zone.Hand].Concat(DiscardPlayCards(s))).Contains(p.CardId) || s.Decision is not null)) throw new InvalidDataException("Invalid pending payment");
         if (s.Acknowledgment is { } ack && (!Guid.TryParse(ack.Id,out _) || ack.Cards.Any(id=>!s.Cards.ContainsKey(id)) || s.Decision is not null || s.Window is not null || s.Payment is not null)) throw new InvalidDataException("Invalid acknowledgment continuation");
         if (s.Activation is { } a && (!Guid.TryParse(a.Id,out _) || !s.Cards.ContainsKey(a.EnemyId) || !s.Cards.ContainsKey(a.TargetId) || a.Defense<0 || a.Amount<0 || a.AwaitingDefender&&(!a.Attack||a.DefenderSelected) || a.BoostIds.Any(id=>!s.Cards.ContainsKey(id)) || a.ChargeIds.Any(id=>!s.Cards.ContainsKey(id)) || a.EncounterCardId is {} encounter&&!s.Cards.ContainsKey(encounter))) throw new InvalidDataException("Invalid activation continuation");
         if (s.Phase==Phase.GameOver && (s.Result is not ("Victory" or "Defeat") || s.Queue.Count>0 || s.Decision is not null || s.Window is not null || s.Payment is not null || s.Activation is not null || s.Acknowledgment is not null)) throw new InvalidDataException("Invalid terminal state");
@@ -299,7 +299,7 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
             else
             {
                 Require(s.Phase == Phase.Player || s.Payment is { ByEffect: true } && command.Kind is CommandKind.PlayCard or CommandKind.CancelPayment, "Not in the player phase");
-                Require(s.Decision is null && s.Window is null && s.Acknowledgment is null && s.Activation is null, "Resolve the pending decision first");
+                Require(s.Decision is null && s.Window is null && s.Acknowledgment is null && (s.Activation is null || s.Payment is {ByEffect:true,Ability:true}), "Resolve the pending decision first");
                 if (command.Kind is not (CommandKind.PlayCard or CommandKind.CancelPayment)) Require(s.Payment is null, "Finish or cancel the pending payment first");
                 switch (command.Kind)
                 {
@@ -320,6 +320,8 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
                     case CommandKind.InitiatePlay: BeginPayment(s, command); break;
                     case CommandKind.CancelPayment:
                         Require(s.Payment is not null, "No pending payment");
+                        if (s.Payment is {ByEffect:true,Ability:true} effectPayment)
+                            Script(s,effectPayment.CardId).PaymentCancelled(this,s,effectPayment.CardId,effectPayment.CardId);
                         // Make the Call returns to hand unplayed, so its resolution does not finish (Q3.1).
                         if(s.Payment!.RecruitSource is {} cancelled){Move(s,cancelled,Zone.Hand);s.Queue.RemoveAll(q=>q.Kind==EffectKind.FinishEvent&&q.SourceId==cancelled);}
                         else if(!s.Payment.Ability&&s.Cards[s.Payment.CardId] is {Zone:Zone.Captured,AttachedTo:{} holder}&&s.Cards.ContainsKey(holder))Script(s,holder).PaymentCancelled(this,s,holder,s.Payment.CardId);
@@ -444,7 +446,14 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         }
         if(s.Players.Count>1)s.CurrentPlayer=s.FirstPlayer;
         EndPhaseEffects(s);
-        StartVillainPhase(s);
+        var end=Script(s,s.MainScheme.CardId).EndPlayerPhase(this,s,s.MainScheme.CardId).ToList();
+        if(end.Count==0) StartVillainPhase(s);
+        else
+        {
+            // Discard and readying are finished. Resolve closing choices before villain step one.
+            s.Phase=Phase.Villain;
+            s.Queue.AddRange([..end,new(EffectKind.BeginVillainPhase,s.MainScheme.CardId)]);
+        }
     }
     // The next player after the one acting now, in player order from the first player; null after the last.
     internal static int? NextInOrder(GameState s)

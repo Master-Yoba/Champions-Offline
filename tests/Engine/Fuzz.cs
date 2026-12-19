@@ -210,7 +210,7 @@ sealed class Fuzzer(GameEngine e)
     private (List<string> Cards, List<string> Abilities)? Payment(GameState s, string payingFor, int cost, string? required, Random rng, bool sensible = false, bool variable = false)
     {
         var sources = s.Zones[Zone.Hand].Where(id => id != payingFor)
-            .Select(id => (Id: id, Ability: false, Symbols: e.Definition(s, id).Resources.SelectMany(r => Enumerable.Repeat(r.Symbol, r.Amount * e.ResourceValue(s, id, payingFor) / Math.Max(1, e.Definition(s, id).Resources.Sum(x => x.Amount)))).ToList()))
+            .Select(id => (Id: id, Ability: false, Symbols: e.HandResources(s,id).SelectMany(r => Enumerable.Repeat(r.Symbol, r.Amount * e.ResourceValue(s, id, payingFor) / Math.Max(1, e.HandResources(s,id).Sum(x => x.Amount)))).ToList()))
             // One entry per source, with every resource it generates (Pepper Potts: several).
             .Concat(e.ResourceAbilities(s,payingFor).GroupBy(a => a.Id).Select(g => (Id: g.Key, Ability: true, Symbols: g.Select(a => a.Symbol).ToList())))
             .Where(x => x.Symbols.Count > 0 && (e.RequiredPlaySymbol(s,payingFor) is not {} only||x.Symbols.All(v=>v==only||v=="Wild"))).OrderBy(x => sensible && (x.Ability || e.Definition(s, x.Id).Type == "resource") ? 0 : 1).ThenBy(_ => rng.Next()).ToList();
@@ -237,12 +237,16 @@ sealed class Fuzzer(GameEngine e)
             }
             sources = left;
         }
+        var exhausted = new HashSet<string>();
         foreach (var source in sources)
         {
             // A variable cost ("spend X") keeps adding sources at random past its minimum.
             if (paid >= cost && ((cost > 0 && !variable) || rng.Next(4) != 0)) break;
             var useful = source.Symbols.Count(Counts);
             if (useful == 0) continue;
+            var costs = source.Ability ? new List<string>{GameEngine.ResourceCard(source.Id)} : s.Cards[source.Id].PaymentExhaustions ?? [];
+            if (costs.Any(exhausted.Contains)) continue;
+            exhausted.UnionWith(costs);
             (source.Ability ? abilities : cards).Add(source.Id); paid += useful;
         }
         // A zero-cost event targeting a discard-pile card has a further payment for that

@@ -118,6 +118,18 @@ public static class DeckRules
             var main = aspect is { Length: > 0 } ? aspect : known.Keys.Where(c => Aspects.Contains(catalog.Definitions[c].Aspect) && !Eligible(c)).Select(c => catalog.Definitions[c].Aspect).Distinct().Order().FirstOrDefault()
                 ?? known.Where(c => Eligible(c.Key)).GroupBy(c => catalog.Definitions[c.Key].Aspect).OrderByDescending(g => g.Sum(c => c.Value)).ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key).FirstOrDefault();
             var off = known.Where(c => Eligible(c.Key) && catalog.Definitions[c.Key].Aspect != main).ToList();
+            if (offAspect.OptionalFullTitles is int required)
+            {
+                var titles = off.GroupBy(c => catalog.Definitions[c.Key].Name).ToList();
+                if (titles.Count != 0 && titles.Count != required)
+                    errors.Add($"{identity} allows zero or exactly {required} distinct {string.Join(" or ", offAspect.Traits)} {offAspect.Type}s from other aspects (found {titles.Count})");
+                foreach (var title in titles)
+                {
+                    var maximum = title.Min(c => catalog.Definitions[c.Key].DeckLimit);
+                    if (title.Sum(c => c.Value) != maximum)
+                        errors.Add($"{identity} requires the maximum {maximum} copies of {title.Key}");
+                }
+            }
             var allowed = off.Sum(c => c.Value);
             if (offAspect.Count is int limit && allowed > limit) errors.Add($"{identity} may include up to {offAspect.Count} {string.Join(" and/or ", offAspect.Traits.Select(t => t.ToLowerInvariant()))} {offAspect.Type}s from other aspects (found {allowed})");
             known = known.Where(c => !off.Any(o => o.Key == c.Key)).ToDictionary(c => c.Key, c => c.Value);

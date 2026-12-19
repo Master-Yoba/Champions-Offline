@@ -1,5 +1,13 @@
 {
   "schemaVersion": 1,
+  "moduleChoiceRules": [
+    {
+      "scenario": "thunderbolts",
+      "moduleChoiceCount": 1,
+      "moduleChoiceCountPerPlayer": 1,
+      "moduleChoicePool": ["gravitational_pull", "hard_sound", "pale_little_spider", "power_of_the_atom", "supersonic", "the_leaper"]
+    }
+  ],
   "scenarios": [
     {
       "id": "rhino",
@@ -1993,6 +2001,200 @@
       ],
       "name": "En Sabah Nur",
       "clientFixedModules": []
+    },
+    {
+      "id": "black-widow-villain",
+      "name": "Black Widow",
+      "villainStages": {
+        "standard": [
+          "50064",
+          "50065"
+        ],
+        "expert": [
+          "50065",
+          "50066"
+        ]
+      },
+      "mainSchemeStages": [
+        "50067b"
+      ],
+      "encounterSets": [
+        "black_widow_villain"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "a.i.m._abduction",
+        "a.i.m._science"
+      ],
+      "clientFixedModules": []
+    },
+    {
+      "id": "batroc",
+      "name": "Batroc",
+      "villainStages": {
+        "standard": [
+          "50086a"
+        ],
+        "expert": [
+          "50086b"
+        ]
+      },
+      "mainSchemeStages": [
+        "50087b",
+        "50088b",
+        "50089b"
+      ],
+      "encounterSets": [
+        "batroc"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "a.i.m._science",
+        "batrocs_brigade"
+      ],
+      "clientFixedModules": [],
+      "setAside": [
+        "50091",
+        "50091",
+        "50091",
+        "50091"
+      ]
+    },
+    {
+      "id": "modok",
+      "name": "M.O.D.O.K.",
+      "villainStages": {
+        "standard": [
+          "50103a"
+        ],
+        "expert": [
+          "50103b"
+        ]
+      },
+      "mainSchemeStages": [
+        "50104b"
+      ],
+      "encounterSets": [
+        "m.o.d.o.k."
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "scientist_supreme"
+      ],
+      "clientFixedModules": [],
+      "setAside": [
+        "50105a",
+        "50106a",
+        "50107a",
+        "50108a",
+        "50109",
+        "50110",
+        "50111",
+        "50112"
+      ]
+    },
+    {
+      "id": "thunderbolts",
+      "name": "Thunderbolts",
+      "villainStages": {
+        "standard": [
+          "50129a"
+        ],
+        "expert": [
+          "50129b"
+        ]
+      },
+      "mainSchemeStages": [
+        "50130b"
+      ],
+      "encounterSets": [
+        "thunderbolts"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "gravitational_pull",
+        "hard_sound"
+      ],
+      "clientFixedModules": []
+    },
+    {
+      "id": "baron-zemo",
+      "name": "Baron Zemo",
+      "villainStages": {
+        "standard": [
+          "50165a"
+        ],
+        "expert": [
+          "50166a"
+        ]
+      },
+      "mainSchemeStages": [
+        "50167b",
+        "50168b",
+        "50169b"
+      ],
+      "encounterSets": [
+        "baron_zemo",
+        "s.h.i.e.l.d._executive_board",
+        "executive_board_evidence"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "scientist_supreme",
+        "s.h.i.e.l.d."
+      ],
+      "clientFixedModules": [],
+      "setAside": [
+        "50185",
+        "50186",
+        "50187",
+        "50188",
+        "50189",
+        "50190",
+        "50191",
+        "50192",
+        "50193"
+      ]
     }
   ]
 }

@@ -5,6 +5,7 @@ public sealed partial class GameEngine
 {
     internal void DefeatCharacter(GameState s,string id)
     {
+        if(DiscardVulnerable(s,id))return;
         // A defeated ally may remain in play while its interrupt resolves. Removing an
         // unrelated HP modifier must not open the same defeat a second time.
         if(s.Window is {Kind:WindowKind.CharacterDefeat} current&&current.TargetId==id||s.Queue.Any(e=>e.Resume is {Kind:WindowKind.CharacterDefeat} pending&&pending.TargetId==id))return;

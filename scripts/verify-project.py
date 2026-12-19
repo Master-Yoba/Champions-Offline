@@ -88,7 +88,18 @@ for code, entry in corrections['cards'].items():
     require(any(pool[code].get(k) != v for k, v in entry['fields'].items()), 'Card correction no longer changes the pinned data: ' + code)
     pool[code] = {**pool[code], **entry['fields']}
 identities ={i['id']: i for i in load('content/identities.json')['identities']}
-scenarios = {x['id']: x for x in load('content/scenarios.json')['scenarios']}
+scenario_data = load('content/scenarios.json')
+scenarios = {x['id']: x for x in scenario_data['scenarios']}
+for rule in scenario_data['moduleChoiceRules']:
+    name = rule['scenario']
+    per_player = rule['moduleChoiceCountPerPlayer']
+    base = rule['moduleChoiceCount']
+    choices = rule['moduleChoicePool']
+    require(base >= 0 and per_player in (0, 1) and len(choices) == len(set(choices)) >= base + 4 * per_player, 'Invalid choice pool: ' + name)
+    require(all(m in supported['clientModuleIds'] and m not in supported['optionalEncounters'] and any(c.get('set_code') == m for c in pool.values()) for m in choices), 'Invalid modular set: ' + name)
+    for entry in supported['scenarios']:
+        if entry['scenario'] == name:
+            entry.update(moduleCount=base + per_player, extraModulePerSeat=bool(per_player), allowedModules=choices)
 decks = {d['id']: d for d in load('content/decks.json')['decks']}
 encounter_types = {'attachment', 'minion', 'treachery', 'side_scheme', 'environment', 'obligation', 'support'}
 reachable = set(supported['optionalEncounters'].values())
@@ -117,10 +128,25 @@ for entry in supported['identities']:
         by_title = {}
         # Some identities allow extra cards from other aspects by type and trait.
         off = identity.get('offAspectCards', {})
-        def off_aspect(card): return card['type_code'] == off.get('type') and (not off["traits"] or any(t.strip() in off['traits'] for t in (card.get('traits') or '').split('.')))
+        def off_aspect(card):
+            traits = (card.get('traits') or '').rstrip('.').split('. ')
+            return card['type_code'] == off.get('type') and (not off['traits'] or any(t in off['traits'] for t in traits))
         # An identity's separately filed set-aside kit (Iceman's Frostbite) is an identity card, not an aspect card.
         set_aside = {c for c, card in pool.items() if card.get('set_code') == identity.get('setAsideSet')}
         others = sum(q for c, q in cards.items() if c not in signature and c not in set_aside and pool[c].get('faction_code') not in (deck['aspect'], deck.get('aspect2'), 'basic') and off_aspect(pool[c]))
+        if others and off.get('optionalFullTitles'):
+            titles = {}
+            for code, copies in cards.items():
+                card = pool[code]
+                if card.get('faction_code') in ('basic', 'hero', deck['aspect']) or not off_aspect(card):
+                    continue
+                title = card['name']
+                titles[title] = titles.get(title, 0) + copies
+            require(len(titles) == off['optionalFullTitles'], 'Incorrect number of off-aspect titles: ' + deck_id)
+            for code in cards:
+                card = pool[code]
+                if card['name'] in titles:
+                    require(titles[card['name']] == card.get('deck_limit', 3), 'Incomplete off-aspect title: ' + code)
         require(off.get("count") is None or others <= off["count"], f'{others} off-aspect cards exceed limit: {deck_id}')
         for code, quantity in cards.items():
             card = pool[code]; faction = card.get('faction_code')
@@ -160,6 +186,8 @@ def module_choices(entry):
     scenario = scenarios[entry['scenario']]
     available = module_pool(entry)
     require(0 <= entry['moduleCount'] <= len(available), 'Too many modular sets for ' + entry['scenario'])
+    if entry.get('extraModulePerSeat'):
+        require(entry['moduleCount'] + 3 <= len(available), 'Too few modular sets for four seats: ' + entry['scenario'])
     if entry.get('modulesByRule'):
         default = scenario['defaultModules']
         require(len(set(default)) == len(default) == entry['moduleCount'] and set(default) <= set(available), 'Default modular sets outside the rule: ' + entry['scenario'])
@@ -168,10 +196,15 @@ def module_choices(entry):
     preferred = next((c for c in combos if sorted(c) == sorted(scenario.get('defaultModules', []))), None)
     return combos if preferred is None else [list(scenario['defaultModules'])] + [c for c in combos if c is not preferred]
 # Index once so each modular combination visits only its encounter cards.
+environment_backs = {c.get('linked_to_code') for c in pool.values() if c['type_code'] == 'environment'}
 encounters_by_set = {}
 for code, card in pool.items():
-    if card['type_code'] in encounter_types:
+    if card['type_code'] in encounter_types and not (code in environment_backs and card['type_code'] == 'attachment'):
         encounters_by_set.setdefault(card.get('set_code'), {})[code] = card['quantity']
+for optional in supported['optionalEncounters']:
+    require(optional in supported['clientModuleIds'], 'Optional set without client id: ' + optional)
+    require(optional not in supported['modularSets'], 'Optional set counted as required: ' + optional)
+    reachable.update(encounters_by_set.get(optional, {}))
 choices = {entry['scenario']: module_choices(entry) for entry in supported['scenarios']}
 # Alternative sets (Standard II, Expert II) replace a difficulty set in any scenario requiring it; checked by rule.
 alternatives = supported.get('alternativeSets', [])

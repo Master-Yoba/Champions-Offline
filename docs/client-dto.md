@@ -1178,3 +1178,51 @@ The engine opts this holder into `ShowsBoostField`. The projection sets
 integer and `imageUrl` to `/images/encounter-card-back.svg`. The host and
 WASM share this projection. The Cycle Eight contract fixtures cover the
 attachment and the defense window of an exhausted Nightcrawler.
+
+### C21.3 Suit form
+
+The player's `upgrades` array contains one permanent suit. Its `uniqueId`
+stays fixed when `cardId` changes between Assault (`50035a`) and Stealth
+(`50035b`). Render the active face using its current image and name. The
+upgrade's `tokens` array carries `type` equal to `Threat` and the current
+`count`. Omit the token at zero. This amount belongs to the upgrade and
+does not contribute to main scheme threat. The identity keeps its current
+hero or alter-ego face and its once-per-turn form change allowance. The
+frozen contract fixture restores the same instance across both faces.
+
+### C21.6 Holding Cell deck
+
+BoardV2 passes `GameStateSnapshot.HoldingCellDeckCount` to SideSchemes.
+The count includes the faceup top card. Only that card appears in
+`environments`, with its lock tokens. A rescue moves that same `uniqueId`
+to the controlling player's allies with the reverse `cardId`. Returning the
+ally to an empty deck restores the environment face and fresh locks.
+
+### C21.8 Evidence dossier
+
+The frozen EvidenceDossier renders three rows of three items in catalog order.
+Before the accusation, only the envelope counts and ruled-out items change.
+The hidden combination and draw order belong to the private checkpoint.
+The contract swaps sealed and remaining cards and compares the entire public
+snapshot, including its log. The mole name becomes public at the accusation.
+Board Members move from environments to villain attachments with the same
+instance identifier and secret tokens.
+
+### Agents of S.H.I.E.L.D. campaign dossier
+
+The campaign run log has one unseated entry named `investigationDossier`.
+The outer DTO uses web casing, but its `value` is a JSON string read with
+the default deserializer in `CampaignRun.cs`. Keep the nested member names
+in PascalCase. `Members` lists the three officers in campaign-log order,
+with `Secrets`, `JoinedVillain` and `Combos`. Each combination contains
+`Means`, `Motive`, `Opportunity`, `CrossedOut` and `Solution`. The client
+reads `Gained` as name, category and card ID, and reads `History` as scenario
+number, ordered secret counts and the evidence-gained flag.
+
+Before the accusation, `Revealed` and every combination's `Solution` flag
+are false. The root `Solution`, `Mole`, `Accused` and `Guess` values are
+null. Only `ShieldRemaining` exposes the size of the hidden draw pile.
+Keep the actual envelopes and retry seed in the private save. The contracts
+check all 27 combinations and the initial sealed state. The browser check
+in `tools/Observe/shield-campaign-smoke.mjs` reloads the dossier, launches
+chapter one and compares the game state across a second reload.

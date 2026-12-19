@@ -8,7 +8,7 @@ public sealed partial class GameEngine
     // The resources a card in hand generates: printed, unless its text counts them (Band Together: one per ally you control).
     // An attachment on your identity can treat each one's printed resource as another type (Haywire: [energy]), keeping
     // their number (FFG ruling, April 30, 2026).
-    internal Resource[] HandResources(GameState s,string id)=>HandResourceSymbol(s) is {} symbol?(Script(s,id).DynamicResources(this,s,id)??Definition(s,id).Resources).Select(r=>r with {Symbol=symbol}).ToArray():Script(s,id).DynamicResources(this,s,id)??Definition(s,id).Resources;
+    public Resource[] HandResources(GameState s,string id)=>HandResourceSymbol(s) is {} symbol?(Script(s,id).DynamicResources(this,s,id)??Definition(s,id).Resources).Select(r=>r with {Symbol=symbol}).ToArray():Script(s,id).DynamicResources(this,s,id)??Definition(s,id).Resources;
     private string? HandResourceSymbol(GameState s)=>s.Zones[Zone.Attachments].Where(a=>s.Cards[a].AttachedTo==s.Player.IdentityId).Select(a=>Script(s,a).HandResourceSymbol(this,s,a)).FirstOrDefault(x=>x is not null);
     // A card's resources as the client shows them: in hand, as converted (Haywire); otherwise printed.
     public IEnumerable<Resource> ShownResources(GameState s,string id)=>HandResourceSymbol(s) is {} symbol&&s.Zones[Zone.Hand].Contains(id)?Definition(s,id).Resources.Select(r=>r with {Symbol=symbol}):Definition(s,id).Resources;
@@ -101,6 +101,7 @@ public sealed partial class GameEngine
         foreach(var p in AllianceHelpers(s,payingFor))
             foreach(var g in AsPlayer(s,p,()=>ResourceAbilities(s,payingFor).ToList()).GroupBy(a=>a.Id))
                 if(abilities.TryAdd(g.Key,g.Select(a=>a.Symbol).ToList()))payer[g.Key]=p;
+        var exhaustions = new HashSet<string>();
         var sources=new List<List<string>>();
         foreach(var id in ids)
         {
@@ -113,6 +114,8 @@ public sealed partial class GameEngine
             {
                 AsPlayer(s,helper??s.CurrentPlayer,()=>{
                     Require(Script(s,id).CanSpendFromHand(s),"This card cannot be spent in this form");
+                    foreach (var card in Script(s,id).PaymentExhaustions(this,s,id))
+                        Require(exhaustions.Add(card) && !ids.Any(x => ResourceCard(x) == card),"Cannot exhaust a payment source twice");
                     foreach(var r in HandResources(s,id))
                         generated.AddRange(Enumerable.Repeat(r.Symbol,r.Amount*Script(s,id).ResourceMultiplier(this,s,id,payingFor)));
                 });
@@ -131,6 +134,7 @@ public sealed partial class GameEngine
         // a variable cost passes every paid resource, as in Energy Channel's "Spend X [energy]");
         // a comma list names each required symbol (Sonic Converter: energy, mental and physical).
         Require(required is null || (required=="Same"?SameResources(symbols):required=="Different"?DifferentResources(symbols):Covers(symbols,required.Contains(',')?required.Split(','):Enumerable.Repeat(required,Math.Min(requiredCount,symbols.Count)))),"Required resource symbol missing");
+        foreach (var card in exhaustions) Exhaust(s,card);
         foreach(var id in ids.OrderBy(id=>abilities.ContainsKey(id)?0:1))
             AsPlayer(s,payer.TryGetValue(id,out var p)?p:s.CurrentPlayer,()=>
             {
@@ -148,11 +152,11 @@ public sealed partial class GameEngine
     // An additional cost asked outside a payment, in any phase (Mister Fear's [mental] to ready): each hand card and resource
     // ability that pays one `symbol` alone. SpendOne spends it as a payment would, its "after you spend" ability included.
     internal List<(string Id,string Label)> SingleResourceSources(GameState s,string payingFor,string symbol)=>
-        s.Zones[Zone.Hand].Where(id=>CanSpendFromHand(s,id)&&HandResources(s,id).Any(r=>r.Amount>0&&(r.Symbol==symbol||r.Symbol=="Wild"))).Select(id=>(id,TargetName(s,id)))
-            .Concat(ResourceAbilities(s,payingFor).Where(a=>a.Symbol==symbol||a.Symbol=="Wild").Select(a=>a.Id).Distinct().Select(id=>(id,TargetName(s,id)+"'s resource"))).ToList();
+        s.Zones[Zone.Hand].Where(id=>CanSpendFromHand(s,id)&&HandResources(s,id).Any(r=>r.Amount>0&&(symbol=="Any"||r.Symbol==symbol||r.Symbol=="Wild"))).Select(id=>(id,TargetName(s,id)))
+            .Concat(ResourceAbilities(s,payingFor).Where(a=>symbol=="Any"||a.Symbol==symbol||a.Symbol=="Wild").Select(a=>a.Id).Distinct().Select(id=>(id,TargetName(s,id)+"'s resource"))).ToList();
     internal void SpendDifferent(GameState s, string source, List<string> cards) =>
         Spend(s, source, 2, new Command(CommandKind.PlayCard, s.Player.Id, CardIds: cards), "Different");
-    internal void SpendOne(GameState s,string payingFor,string source,string symbol)=>Spend(s,payingFor,1,new Command(CommandKind.PlayCard,s.Player.Id,CardIds:[source]),symbol);
+    internal void SpendOne(GameState s,string payingFor,string source,string symbol)=>Spend(s,payingFor,1,new Command(CommandKind.PlayCard,s.Player.Id,CardIds:[source]),symbol=="Any"?null:symbol);
     // A card played by another card's ability (Team-Building Exercise), its cost reduced by `discount`.
     internal void OpenPayment(GameState s,string id,int discount)
     {

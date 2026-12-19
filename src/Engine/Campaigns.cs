@@ -34,6 +34,7 @@ public sealed class CampaignRun
     public List<CampaignSeat> Seats { get; set; } = [new()];
     public List<CampaignLogEntry> Log { get; set; } = [];
     public List<CampaignChoice> Choices { get; set; } = [];
+    public string? PrivateState { get; set; }
     public CampaignResult? LastResult { get; set; }
     // Deck changes the interlude's decisions made at a launch; the next result reports them, as live.
     public List<CampaignDeckChange> CarriedDeckChanges { get; set; } = [];
@@ -113,6 +114,7 @@ internal abstract class CampaignRules
     // The victory instructions: log entries, deck changes and choices. Runs before the chapter index advances.
     public abstract void Victory(Catalog catalog, CampaignRun run, GameState game, CampaignResult result);
     // An expert Red Skull loss ends the campaign.
+    public virtual void Defeat(Catalog catalog, CampaignRun run, GameState game) { }
     public virtual bool LossEndsCampaign(CampaignRun run) => false;
     // Choices offered before the next chapter (expert campaign: an obligation to heal).
     public virtual IEnumerable<CampaignChoice> BeforeChapter(Catalog catalog, CampaignRun run) => [];
@@ -242,7 +244,7 @@ public static class CampaignPlay
         run.CarriedDeckChanges.Clear();
         var rules = RulesFor(campaign.Id);
         run.LastPlayedAt = now; run.CurrentGameId = null;
-        if (!won) run.Attempts++;
+        if (!won) { run.Attempts++; rules.Defeat(catalog,run,game); }
         if (won)
         {
             // Bought market cards stay in the decks now; a paid heal was used.

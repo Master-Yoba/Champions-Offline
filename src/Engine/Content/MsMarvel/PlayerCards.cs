@@ -16,7 +16,15 @@ internal sealed class PreemptiveStrike : CardScript
 {
     public override bool InterruptEligible(GameEngine e,GameState s,string id,InterruptWindow w)=>s.Player.Form==Form.Hero&&w.Kind==WindowKind.BoostRevealed&&w.Detail=="attack"&&w.Amount>0;
     public override bool ResolveInterrupt(GameEngine e,GameState s,string id,InterruptWindow w)
-    {var damage=w.Amount;w.Amount=0;s.Cards[w.SourceId].Counters["boost:cancelled"]=1;e.Prepend(s,new Effect(EffectKind.Damage,id,s.Villain.CardId,damage));return false;}
+    {
+        var damage=w.Amount;
+        w.Amount=0;
+        s.Cards[w.SourceId].Counters["boost:cancelled"]=1;
+        // A villain held at zero hit points can still activate and have its boost icons cancelled.
+        var attacker=s.Activation?.EnemyId??s.Villain.CardId;
+        if(e.EnemyTargets(s).Contains(attacker)) e.Prepend(s,new Effect(EffectKind.Damage,id,attacker,damage));
+        return false;
+    }
 }
 internal abstract class PaidStatus : CardScript
 {

@@ -421,7 +421,7 @@ internal sealed class SentinelMarkVI : CardScript
     {
         if (s.Zones[Zone.Attachments].FirstOrDefault(c => s.Cards[c].DefinitionId == Sentinels.Targeted && s.Players.Any(p => p.IdentityId == s.Cards[c].AttachedTo)) is not { } targeted) return;
         var player = s.Players.First(p => p.IdentityId == s.Cards[targeted].AttachedTo);
-        Move(s, id, Zone.DealtEncounter); s.Cards[id] = s.Cards[id] with { AssignedTo = player.Id };
+        e.DealEncounter(s,id,player);
         Emit(s, "Deal", $"Sentinel Mark VI is dealt to {e.DisplayName(s, player.IdentityId)} as a facedown encounter card.", id);
     }
 }

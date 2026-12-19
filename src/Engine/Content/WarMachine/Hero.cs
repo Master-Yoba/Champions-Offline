@@ -96,6 +96,7 @@ internal sealed class IronManAlly : CardScript
 [Card("23003")]
 internal sealed class MunitionsBunker : CardScript
 {
+    public override string CounterType => Ammo.Counter;
     public override int AbilityCount => 2;
     public override bool CanUseAbility(GameEngine e, GameState s, string id, int index) =>
         s.Zones[Zone.Supports].Contains(id) && Controls(s, id) && s.Cards[id].Ready && (index == 0 ? s.Player.Form == Form.AlterEgo : s.Player.Form == Form.Hero && s.Cards[id].Counters.GetValueOrDefault(Ammo.Counter) > 0);
