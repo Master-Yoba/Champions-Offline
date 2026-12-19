@@ -226,7 +226,7 @@ public sealed partial class GameEngine
             case WindowKind.AllyThwarting:AllyThwartEffects(s,w);s.Queue.AddRange(w.After);break;
             case WindowKind.AllyAttacking:if(EnemyTargets(s).Contains(w.TargetId))s.Queue.InsertRange(0,AllyAttackEffects(s,w.SourceId,w.TargetId,w.Amount,w.Overkill).Concat(w.After));break;
             // After windows resolve nothing themselves; responses already queued their effects.
-            case WindowKind.EventPlaying:case WindowKind.EventPlayed:case WindowKind.BoostRevealed:case WindowKind.AttackInitiated:case WindowKind.HeroAttackResolved:case WindowKind.HeroThwartResolved:case WindowKind.AllyAttackResolved:case WindowKind.FormChanged:case WindowKind.MinionEntered:case WindowKind.MinionEngaging:case WindowKind.HeroDefended:case WindowKind.HeroDefending:case WindowKind.PreparationResolved:case WindowKind.Surge:case WindowKind.AllyPlayed:case WindowKind.BasicPowerUsed:
+            case WindowKind.EventPlaying:case WindowKind.EventPlayed:case WindowKind.BoostRevealed:case WindowKind.MinionBoostRevealed:case WindowKind.AttackInitiated:case WindowKind.HeroAttackResolved:case WindowKind.HeroThwartResolved:case WindowKind.AllyAttackResolved:case WindowKind.FormChanged:case WindowKind.MinionEntered:case WindowKind.MinionEngaging:case WindowKind.HeroDefended:case WindowKind.HeroDefending:case WindowKind.PreparationResolved:case WindowKind.Surge:case WindowKind.AllyPlayed:case WindowKind.BasicPowerUsed:
                 if(w.Kind is WindowKind.HeroAttackResolved or WindowKind.HeroDefended)ClearFlippedToSolid(s);
                 s.Queue.InsertRange(0,w.After);break;
         }

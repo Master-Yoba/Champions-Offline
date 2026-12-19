@@ -8,6 +8,54 @@ static class NightcrawlerChecks
         void Test(string name,Action body)=>tests.Add(("C20.3 "+name,()=>{body();return Task.CompletedTask;}));
         GameState Start(bool hero=true)=>k.Start(e.Catalog.FirstSetup((h,_)=>h=="nightcrawler","rhino")!,hero:hero);
 
+        Test("Northstar cancels icons on villain and Villainous minion attacks",()=>{
+            foreach(var minion in new[]{false,true})
+            {
+                var s=Start();
+                k.ClearHand(s);
+                var attacker=minion?k.Put(s,"49038",Zone.Minions):s.Villain.CardId;
+                var ally=k.Put(s,"48013",Zone.Allies);
+                var boost=k.Top(s,Zone.EncounterDeck,"01101");
+                var hp=s.Player.Health;
+                var attack=e.Value(s,attacker,Stat.Attack);
+                Kit.Check(e.BoostIcons(s,boost)>0,"test boost");
+                s=k.Settle(e.ActivateEnemy(s,attacker,true),useInterrupt:true);
+                Kit.Check(s.Cards[ally].Damage==1 && s.Player.Health==hp-attack,"boost cancellation for "+attacker);
+            }
+        });
+        Test("Blocked activations still require a matching minion reveal",()=>{
+            foreach(var code in new[]{"48038","49032"})
+            {
+                var s=Start();
+                k.ClearHand(s);
+                var blocked=k.Put(s,"49031",Zone.Minions);
+                s.Cards[k.Put(s,"49007",Zone.Upgrades)].AttachedTo=blocked;
+                var next=k.Top(s,Zone.EncounterDeck,"49030");
+                var treachery=k.Put(s,code,Zone.EncounterDiscard);
+                s=k.Settle(e.RevealEncounter(s,treachery));
+                Kit.Check(s.Cards[next].Zone==Zone.Minions,"no fallback for "+code);
+                var spare=k.Top(s,Zone.EncounterDeck,"49028");
+                s=k.Settle(e.RevealEncounter(s,treachery));
+                Kit.Check(s.Cards[spare].Zone==Zone.EncounterDeck,"extra reveal for "+code);
+            }
+        });
+        Test("Daytripper offers deck and discard when both contain Bamf",()=>{
+            foreach(var origin in new[]{"deck","discard pile"})
+            {
+                var s=Start();
+                k.ClearHand(s);
+                var discard=k.Put(s,"48006",Zone.PlayerDiscard);
+                var ally=k.Put(s,"48002",Zone.Hand);
+                var pay=k.Put(s,"48023",Zone.Hand);
+                s=k.Apply(s,new(CommandKind.InitiatePlay,s.Player.Id,ally));
+                s=k.Apply(s,new(CommandKind.PlayCard,s.Player.Id,ally,CardIds:[pay]));
+                s=k.Settle(e.Restore(e.Checkpoint(s)),g=>g.Decision!.Options.FirstOrDefault(o=>o.Label.Contains("from "+origin))?.Value
+                    ?? g.Decision.Options.First(o=>o.Value!="pass").Value);
+                var attached=s.Zones[Zone.Upgrades].Single(c=>s.Cards[c].AttachedTo==s.Villain.CardId);
+                Kit.Check((attached==discard)==(origin=="discard pile"),"wrong origin "+origin);
+            }
+        });
+
         Test("Under Control tolerates the attacker leaving during defense",()=>{
             var setup=new GameSetup("nightcrawler","nightcrawler-protection","mutagen-formula","standard",["goblin_gimmicks"]);
             var result=new Fuzzer(e).Play(setup,78,new Fuzzer.Coverage());

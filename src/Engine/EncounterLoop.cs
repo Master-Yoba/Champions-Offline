@@ -261,10 +261,11 @@ public sealed partial class GameEngine
         // Boost cards are turned faceup one at a time when one of them can be interrupted
         // (Preemptive Strike on a villain attack; Attacrobatics and Target Acquired on any villain activation).
         var dealt=s.Activation!;
-        bool Interruptible(string id)=>Options(s,new InterruptWindow{Kind=WindowKind.BoostRevealed,SourceId=id,TargetId=dealt.EnemyId,Amount=BoostIcons(s,id),Detail=dealt.Attack?"attack":"scheme"}).Count>0;
+        bool Interruptible(string id)=>Options(s,RevealedBoostWindow(s,dealt,id)).Count>0;
         // The attack probe keeps the original one-icon test (Preemptive Strike), as before C5.6.
         var attackProbe=dealt.Attack&&Options(s,new InterruptWindow{Kind=WindowKind.BoostRevealed,SourceId=dealt.EnemyId,TargetId=dealt.EnemyId,Amount=1,Detail="attack"}).Count>0;
-        if(IsVillain(s,dealt.EnemyId)&&(attackProbe||dealt.BoostIds.Any(Interruptible)||dealt.BoostIds.Any(id=>Script(s,id).BoostRevealsCard))
+        if(IsVillain(s,dealt.EnemyId)&&(attackProbe||dealt.BoostIds.Any(id=>Script(s,id).BoostRevealsCard))
+            ||(dealt.Attack||IsVillain(s,dealt.EnemyId))&&dealt.BoostIds.Any(Interruptible)
             ||dealt.Attack&&dealt.BoostIds.Any(id=>Options(s,TurningWindow(s,id)).Count>0)){RefreshActivationAttack(s);Prepend(s,new Effect(EffectKind.BoostCard,dealt.EnemyId));return;}
         var a=s.Activation!;RefreshActivationAttack(s);var queuedBefore=s.Queue.Count;
         // Index loop: a boost ability may give the villain another boost card (Titania's Fury).

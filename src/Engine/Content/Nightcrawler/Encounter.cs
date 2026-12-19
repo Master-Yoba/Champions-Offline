@@ -127,13 +127,23 @@ internal sealed class Executioner : CardScript
 [Card("48038","49032")]
 internal sealed class MinionActivations : CardScript
 {
+    const string Activated = "internal:activated";
+    static bool Match(GameState s,string id,CardDefinition d) =>
+        d.Type=="minion" && (s.Cards[id].DefinitionId=="48038" || d.Traits.Contains("Acolyte"));
     public override void WhenRevealed(GameEngine e,GameState s,string id)
     {
-        bool Match(CardDefinition d) => d.Type=="minion" && (s.Cards[id].DefinitionId=="48038" || d.Traits.Contains("Acolyte"));
-        var activations=s.Zones[Zone.Minions].Where(m=>Match(e.Definition(s,m))).SelectMany(m=>
+        s.Cards[id].Counters.Remove(Activated);
+        var activations=s.Zones[Zone.Minions].Where(m=>Match(s,id,e.Definition(s,m))).SelectMany(m=>
             GameEngine.AsCharacterPlayerOf(s,s.Players.IndexOf(GameEngine.EngagedPlayer(s,m)),
                 new Effect(EffectKind.Activate,m,id,Detail:"normal"))).ToArray();
-        if(activations.Length>0) e.Prepend(s,activations);
-        else if(e.DiscardUntil(s,Match) is {} card) e.RevealEffects(s,card);
+        e.Prepend(s,[..activations,new Effect(EffectKind.Chosen,id)]);
+    }
+    public override void OnActivationStarted(GameEngine e,GameState s,string id,Activation a) =>
+        s.Cards[id].Counters[Activated]=1;
+    public override void HandleEffect(GameEngine e,GameState s,Effect effect)
+    {
+        var id=effect.SourceId;
+        if(!s.Cards[id].Counters.Remove(Activated) && e.DiscardUntil(s,d=>Match(s,id,d)) is {} card)
+            e.RevealEffects(s,card);
     }
 }

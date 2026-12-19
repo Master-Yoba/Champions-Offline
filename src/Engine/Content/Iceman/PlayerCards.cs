@@ -190,6 +190,7 @@ internal sealed class ChillOut : CardScript
 {
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)
     {
+        if (Wasp.Sting.Confused(s, id)) return;
         e.QueueTarget(s, id, EffectKind.Target, 3, "scheme");
         s.Queue.Add(new(EffectKind.Chosen, id, Detail: "chill-attach"));
     }
@@ -198,7 +199,7 @@ internal sealed class ChillOut : CardScript
     {
         if (effect.Detail == "chill-attach-done" && effect.TargetId is {} selected) { Frostbite.Attach(e, s, selected, effect.SourceId); return; }
         if (effect.Detail != "chill-attach" || Frostbite.Pool(s).Count == 0) return;
-        var enemies = e.EnemyTargets(s);
+        var enemies = e.EnemyTargets(s).Where(t => Frostbite.Accepts(e, s, t)).ToList();
         if (enemies.Count == 0) return;
         if (enemies.Count == 1) { Frostbite.Attach(e, s, enemies[0], effect.SourceId); return; }
         e.Pause(s, effect.SourceId, "Chill Out!: attach a Frostbite.",

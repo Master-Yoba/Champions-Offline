@@ -28,6 +28,44 @@ static class IcemanChecks
             return k.Apply(s, new(CommandKind.PlayCard, s.Player.Id, card, CardIds: paid));
         }
 
+        Test("Frostbite reduces attack and scheme across seats", () =>
+        {
+            var setup=new GameSetup("jubilee","jubilee-justice","rhino","standard",["sauron"],Seats:[new("iceman","iceman-aggression")]);
+            var s=e.Create("frost",7,setup:setup);
+            while(s.Phase==Phase.Mulligan) s=k.Apply(s,new(CommandKind.Mulligan,s.Player.Id,CardIds:[]));
+            s=k.Settle(s);
+            var villain=s.Villain.CardId;
+            var attack=e.Value(s,villain,Stat.Attack);
+            var scheme=e.Value(s,villain,Stat.Scheme);
+            var copy=k.Find(s,"46002");
+            s.CurrentPlayer=1;
+            Move(s,copy,Zone.Upgrades);
+            s.CurrentPlayer=0;
+            s.Cards[copy].AttachedTo=villain;
+            Kit.Check(!s.Zones[Zone.Upgrades].Contains(copy) && e.Value(s,villain,Stat.Attack)==attack-1 &&
+                e.Value(s,villain,Stat.Scheme)==scheme-1,"teammate modifier");
+        });
+
+        Test("Confusion replaces both effects of Chill Out", () =>
+        {
+            var s=Start();
+            s.MainScheme.Threat=4;
+            s.Player.Status.Confused=1;
+            s=k.Settle(Play(s,"46011",2));
+            Kit.Check(s.Player.Status.Confused==0 && s.MainScheme.Threat==4 && Frostbites(s)==6,"confused thwart");
+        });
+
+        Test("Azazel refuses Frostbite even when attached directly", () =>
+        {
+            var s=Start();
+            var m=k.Put(s,"48027",Zone.Minions);
+            s=k.Settle(k.Apply(s,new(CommandKind.Attack,s.Player.Id,TargetId:m)),useInterrupt:true);
+            Kit.Check(Frostbites(s)==6,"illegal attachment");
+            s.MainScheme.Threat=4;
+            s=k.Settle(Play(s,"46011",2),g=>g.Decision!.Options.FirstOrDefault(o=>o.Value==m)?.Value);
+            Kit.Check(s.Zones[Zone.Upgrades].Any(c=>s.Cards[c].AttachedTo==s.Villain.CardId),"illegal Chill Out choice");
+        });
+
         Test("Ice Wall protects a different seat's indirect attack allocation", () =>
         {
             var setup=new GameSetup("jubilee","jubilee-justice","rhino","standard",["sauron"],Seats:[new("iceman","iceman-aggression")]);

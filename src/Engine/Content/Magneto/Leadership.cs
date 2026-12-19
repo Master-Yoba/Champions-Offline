@@ -94,7 +94,7 @@ internal sealed class MutantAllies : CardScript
             foreach(var c in GameEngine.FriendlyCharacters(s).Concat(e.EnemyTargets(s)))
             {
                 var status=Status(e,s,c);
-                foreach(var (name,n) in new[]{("stunned",status.Stunned),("confused",status.Confused),("tough",status.Tough)})
+                foreach(var (name,n) in new[]{("stunned",status.StunCards),("confused",status.ConfuseCards),("tough",status.Tough)})
                     if(n>0) yield return (c+name,e.TargetName(s,c)+" — "+name,[new(EffectKind.Chosen,id,c,Detail:name)]);
             }
             yield break;
@@ -135,8 +135,17 @@ internal sealed class MutantAllies : CardScript
                 break;
             case "49021":
                 var status=Status(e,s,c);
-                if(effect.Detail=="stunned") status.Stunned--;
-                else if(effect.Detail=="confused") status.Confused--;
+                // Discard exactly one card. Decreasing the active status also clears its held card.
+                if(effect.Detail=="stunned")
+                {
+                    if(status.HeldStun>0) status.HeldStun--;
+                    else status.Stunned--;
+                }
+                else if(effect.Detail=="confused")
+                {
+                    if(status.HeldConfuse>0) status.HeldConfuse--;
+                    else status.Confused--;
+                }
                 else if(GameEngine.CharacterPlayer(s,c)>=0) e.DiscardTough(s,c);
                 else status.Tough--;
                 break;

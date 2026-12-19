@@ -189,7 +189,7 @@ public sealed partial class EngineProjection(GameEngine engine)
             WindowKind.CharacterDefeat=>$"{Name(w.TargetId)} would be defeated.",
             WindowKind.EventPlaying=>$"Playing {Name(w.SourceId)}.",
             WindowKind.EventPlayed=>$"Played {Name(w.SourceId)}.",
-            WindowKind.BoostRevealed=>$"{Name(w.SourceId)}: {w.Amount} boost icons.",
+            WindowKind.BoostRevealed or WindowKind.MinionBoostRevealed=>$"{Name(w.SourceId)}: {w.Amount} boost icons.",
             // Still facedown: the enemy, not the card (Defiance).
             WindowKind.BoostTurning=>$"A boost card on {Name(w.TargetId)} would be turned faceup.",
             WindowKind.AttackInitiated=>$"{Name(w.SourceId)} initiates an attack.",

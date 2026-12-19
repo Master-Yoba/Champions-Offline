@@ -14,9 +14,11 @@ internal static class Frostbite
         s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Any(a => s.Cards[a].AttachedTo == enemy && s.Cards[a].DefinitionId == Code);
     // "Attach a set-aside copy of Frostbite to [an enemy]": one copy from the pool, or nothing when the pool is empty
     // (then no attachment, no FrostbiteAttached event, and Cryokinetic Perception does not answer).
+    internal static bool Accepts(GameEngine e, GameState s, string enemy) =>
+        !GameEngine.Script(s, enemy).RefusesPlayerAttachments(e, s, enemy);
     internal static bool Attach(GameEngine e, GameState s, string enemy, string source)
     {
-        if (!e.EnemyTargets(s).Contains(enemy) || Pool(s).FirstOrDefault() is not {} copy) return false;
+        if (!e.EnemyTargets(s).Contains(enemy) || !Accepts(e, s, enemy) || Pool(s).FirstOrDefault() is not {} copy) return false;
         Move(s, copy, Zone.Upgrades);
         s.Cards[copy].AttachedTo = enemy;
         s.Cards[copy].Ready = true;
@@ -46,8 +48,8 @@ internal sealed class IcemanHero : CardScript
 {
     public override bool WindowAbilityEligible(GameEngine e, GameState s, string id, InterruptWindow w) =>
         id == s.Player.IdentityId && s.Player.Form == Form.Hero && Frostbite.Pool(s).Count > 0 &&
-        (w.Kind == WindowKind.BasicPower && w.Detail == "attack" ||
-         w.Kind == WindowKind.HeroDefending && s.Activation?.DefenderId == id);
+        (w.Kind == WindowKind.BasicPower && w.Detail == "attack" && Frostbite.Accepts(e, s, w.TargetId) ||
+         w.Kind == WindowKind.HeroDefending && s.Activation?.DefenderId == id && Frostbite.Accepts(e, s, w.SourceId));
 
     public override bool ResolveWindowAbility(GameEngine e, GameState s, string id, InterruptWindow w)
     {
@@ -112,7 +114,7 @@ internal sealed class BobbyDrake : CardScript
 internal sealed class FrostbiteCard : CardScript
 {
     public override int ModifyStat(GameEngine e, GameState s, string source, string target, Stat stat) =>
-        stat is Stat.Attack or Stat.Scheme && s.Cards[source].AttachedTo == target && s.Zones[Zone.Upgrades].Contains(source) ? -1 : 0;
+        stat is Stat.Attack or Stat.Scheme && s.Cards[source].AttachedTo == target && s.Cards[source].Zone == Zone.Upgrades ? -1 : 0;
 
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
     {

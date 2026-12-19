@@ -16,6 +16,29 @@ static class MagnetoHeroChecks
             s=k.Apply(s,new(CommandKind.InitiatePlay,s.Player.Id,card,target));
             return k.Apply(e.Restore(e.Checkpoint(s)),new(CommandKind.PlayCard,s.Player.Id,card,target,CardIds:pay));
         }
+        Test("White Queen removes one held or active status from a Steady character",()=>{
+            foreach(var stun in new[]{true,false})
+            foreach(var count in new[]{1,2})
+            {
+                var s=Start();
+                var m=k.Put(s,"49028",Zone.Minions);
+                var status=s.Cards[m].Status;
+                if(stun) {status.Stunned=count-1;status.HeldStun=1;}
+                else {status.Confused=count-1;status.HeldConfuse=1;}
+                s=k.Settle(Play(s,"49021",null,"49024","49004"),g=>g.Decision!.Options.First(o=>o.Value!="pass").Value);
+                status=s.Cards[m].Status;
+                Kit.Check(status.StunCards+status.ConfuseCards==count-1 && status.Stunned+status.Confused==0,"single status discard");
+            }
+        });
+        Test("Collector redirects Missile's discard without cancelling its damage",()=>{
+            var s=k.Start(e.Catalog.FirstSetup((h,_)=>h=="magneto","collector-infiltrate")!,hero:true);
+            var m=k.Put(s,"01101",Zone.Minions);
+            s.Cards[k.Put(s,"49007",Zone.Upgrades)].AttachedTo=m;
+            var hp=s.Villain.Health;
+            s=k.Settle(Play(s,"49010",m,"01087"));
+            Kit.Check(s.Cards[m].Zone==Zone.Collection && s.Villain.Health==hp-5 && s.Villain.Status.Stunned==1,"redirected discard");
+        });
+
         Test("Magnetic Pull counts the found card and Old Grievances damages once per discard",()=>{
             var s=Start();
             var me=s.Player.IdentityId;

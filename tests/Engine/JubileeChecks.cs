@@ -22,6 +22,25 @@ static class JubileeChecks
             return k.Apply(s, new(CommandKind.PlayCard, s.Player.Id, card, target, CardIds: paid));
         }
 
+        Test("Cell Phone bonus survives extra costs and is cleared on cancellation", () =>
+        {
+            var s=Start();
+            var me=s.Player.IdentityId;
+            var phone=k.Put(s,"47019",Zone.Supports);
+            s.Cards[phone].Counters["charge"]=3;
+            var cost=k.Put(s,"13027",Zone.SideSchemes);
+            var pay=k.Put(s,"49004",Zone.Hand);
+            var hp=s.Villain.Health;
+            var atk=e.Value(s,me,Stat.Attack);
+            s=k.Apply(s,new(CommandKind.UseAbility,s.Player.Id,phone));
+            s=k.Choose(s,me+"attack"+s.Villain.CardId);
+            s=e.Restore(e.Checkpoint(s));
+            var cancelled=k.Settle(k.Apply(s,new(CommandKind.CancelPayment,s.Player.Id)));
+            Kit.Check(e.Value(cancelled,me,Stat.Attack)==atk,"cancelled power bonus");
+            s=k.Settle(k.Apply(s,new(CommandKind.PlayCard,s.Player.Id,cost,CardIds:[pay])));
+            Kit.Check(s.Villain.Health==hp-atk-1 && e.Value(s,me,Stat.Attack)==atk,"paid power bonus");
+        });
+
         Test("Waylay remembers whether the thwart event cleared a scheme across restore", () =>
         {
             foreach (var threat in new[] { 3, 5 })

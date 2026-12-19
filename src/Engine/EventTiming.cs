@@ -183,13 +183,17 @@ public sealed partial class GameEngine
     }
     internal InterruptWindow TurningWindow(GameState s,string id)=>new(){Kind=WindowKind.BoostTurning,SourceId=id,TargetId=s.Activation!.EnemyId,Detail=s.Activation.Attack?"attack":"scheme"};
     // The boost card is faceup: its window, unless it was discarded instead (Defiance).
+    private InterruptWindow RevealedBoostWindow(GameState s,Activation a,string id) => new()
+    {
+        // Keep villain-only interrupts out of minion attacks.
+        Kind=IsVillain(s,a.EnemyId)?WindowKind.BoostRevealed:WindowKind.MinionBoostRevealed,
+        SourceId=id,TargetId=a.EnemyId,Amount=BoostIcons(s,id),Detail=a.Attack?"attack":"scheme"
+    };
     private void OpenBoostRevealed(GameState s,string id)
     {
-        var a=s.Activation!;
         if(s.Cards[id].Zone!=Zone.Boost)return;
-        // Detail says whether the villain attacks or schemes (Preemptive Strike: attacks only).
-        var w=new InterruptWindow{Kind=WindowKind.BoostRevealed,SourceId=id,TargetId=a.EnemyId,Amount=BoostIcons(s,id),Detail=a.Attack?"attack":"scheme"};
-        if(IsVillain(s,a.EnemyId)&&Options(s,w).Count>0){w.Id=NextId(s);s.Window=w;}
+        var w=RevealedBoostWindow(s,s.Activation!,id);
+        if(Options(s,w).Count>0){w.Id=NextId(s);s.Window=w;}
     }
     private void FinishBoostCard(GameState s,string id)
     {

@@ -29,10 +29,11 @@ internal sealed class RogueAlly : CardScript
 internal sealed class Northstar : CardScript
 {
     public override bool WindowAbilityEligible(GameEngine e,GameState s,string id,InterruptWindow w) =>
-        w.Kind==WindowKind.BoostRevealed && s.Activation is {Attack:true} && w.Amount>0 && s.Cards[id].Status.Tough==0;
+        w.Kind is WindowKind.BoostRevealed or WindowKind.MinionBoostRevealed && s.Activation is {Attack:true} && w.Amount>0 && s.Cards[id].Status.Tough==0;
     public override bool ResolveWindowAbility(GameEngine e,GameState s,string id,InterruptWindow w)
     {
         w.Amount=0;
+        s.Cards[w.SourceId].Counters["boost:cancelled"]=1;
         e.Prepend(s,new Effect(EffectKind.DamageFriendly,id,id,1));
         return false;
     }

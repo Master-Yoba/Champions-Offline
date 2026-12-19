@@ -38,7 +38,8 @@ internal sealed class Missile : CardScript
     {
         if(target==null || !e.CanLeavePlay(s,target)) return;
         e.Discard(s,target);
-        if(s.Cards[target].Zone!=Zone.EncounterDiscard) return;
+        // A replacement can redirect the discard to the Collection. Only stop if the minion stayed in play.
+        if(s.Cards[target].Zone==Zone.Minions || s.Phase==Phase.GameOver) return;
         var choices=e.EnemyTargets(s).Select(t=>(t,e.TargetName(s,t),new List<Effect>{
             new(EffectKind.Damage,id,t,5),new(EffectKind.Chosen,id,t)})).ToList();
         if(choices.Count>0) e.Pause(s,id,"Deal 5 damage and stun an enemy.",choices);

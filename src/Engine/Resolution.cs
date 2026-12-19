@@ -221,6 +221,7 @@ public sealed partial class GameEngine
                     Discard(s,e.TargetId!,defeated:true);
                     if(removed){Move(s,e.TargetId!,Zone.Removed);Emit(s,"Remove",Definition(s,e.TargetId!).Name+" was removed from the game.",e.TargetId);}
                     QueueTriggers(s,responses,prepend:true);break;
+                case EffectKind.EndGrantedPower:EndGrantedPower(s,e.SourceId,e.TargetId!);break;
                 case EffectKind.AllyAttackPaid:AllyPower(s,new(CommandKind.AllyAttack,s.Player.Id,e.SourceId,e.TargetId),paid:true);break;
                 case EffectKind.RestrictedLimit:
                     var restricted=InPlay(s).Where(id=>HasKeyword(s,id,Keyword.Restricted)).ToList();

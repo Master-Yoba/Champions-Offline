@@ -359,8 +359,8 @@ public sealed partial class GameEngine
     internal string? BasicAttackCostSource(GameState s)=>ModifierSources(s).FirstOrDefault(source=>Script(s,source).BasicAttackCost(this,s,source)>0);
     internal void GrantedBasicPower(GameState s,string source,string character,string target,bool attack)
     {
-        var bonus=new LastingEffect(LastingKind.StatModifier,source,1,Expiry.UntilUsed,character,attack?Stat.Attack:Stat.Thwart);
-        AddLastingEffect(s,bonus);
+        foreach(var stat in new[]{Stat.Attack,Stat.Thwart})
+            AddLastingEffect(s,new(LastingKind.StatModifier,source,1,Expiry.UntilUsed,character,stat,CardType:"granted-power"));
         var pending=s.Queue.ToArray();
         s.Queue.Clear();
         try
@@ -368,8 +368,17 @@ public sealed partial class GameEngine
             if(character==s.Player.IdentityId) BasicPower(s,new(attack?CommandKind.Attack:CommandKind.Thwart,s.Player.Id,TargetId:target));
             else AllyPower(s,new(attack?CommandKind.AllyAttack:CommandKind.AllyThwart,s.Player.Id,SourceId:character,TargetId:target));
         }
-        finally { s.LastingEffects.Remove(bonus); s.Queue.AddRange(pending); }
+        finally
+        {
+            // Additional costs may pause before the power reads its stats. Resume or cancel before cleanup.
+            if(s.Payment!=null || s.Decision!=null)
+                s.Queue.Add(new(EffectKind.EndGrantedPower,source,character));
+            else EndGrantedPower(s,source,character);
+            s.Queue.AddRange(pending);
+        }
     }
+    private static void EndGrantedPower(GameState s,string source,string character) =>
+        s.LastingEffects.RemoveAll(l=>l.SourceId==source && l.TargetId==character && l.CardType=="granted-power");
     internal void ResumeBasicAttack(GameState s,string target)=>BasicPower(s,new(CommandKind.Attack,s.Player.Id,TargetId:target),paid:true);
     internal void ResumeAllyPower(GameState s,string ally,string target,bool attack)=>AllyPower(s,new(attack?CommandKind.AllyAttack:CommandKind.AllyThwart,s.Player.Id,SourceId:ally,TargetId:target),paid:true);
     private void BasicPower(GameState s,Command c,bool paid=false)

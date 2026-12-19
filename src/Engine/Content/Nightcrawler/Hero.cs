@@ -72,17 +72,21 @@ internal sealed class Daytripper : CardScript
     public override void HandleEffect(GameEngine e,GameState s,Effect effect)
     {
         var id=effect.SourceId;
-        var copy=Bamf.Copy(s,Zone.PlayerDiscard) ?? Bamf.Copy(s,Zone.PlayerDeck);
-        if(effect.Detail==null && copy!=null && e.PlayTargets(s,copy) is {Count:>0} targets)
+        if(effect.Detail==null)
         {
-            e.Pause(s,id,"Attach Bamf! to an enemy.",targets.Select(t=>(t,e.TargetName(s,t),
-                new List<Effect>{effect with{TargetId=t,Detail="attach"}})).ToList());
-            return;
+            var choices = (from zone in new[]{Zone.PlayerDiscard,Zone.PlayerDeck}
+                           let copy=Bamf.Copy(s,zone)
+                           where copy!=null
+                           from target in e.PlayTargets(s,copy)
+                           let origin=zone==Zone.PlayerDiscard ? "discard pile" : "deck"
+                           select (copy+"+"+target,e.TargetName(s,target)+" (from "+origin+")",
+                               new List<Effect>{effect with{TargetId=target,Detail="attach",Cards=[copy]}})).ToList();
+            if(choices.Count>0) { e.Pause(s,id,"Attach Bamf! to an enemy.",choices); return; }
         }
-        if(effect.Detail=="attach" && copy!=null)
+        if(effect.Detail=="attach")
         {
             // PutPlayerCard queues attachment. Count the newly attached copy after that effect resolves.
-            e.PutPlayerCard(s,copy,effect.TargetId);
+            e.PutPlayerCard(s,effect.Cards![0],effect.TargetId);
             s.Queue.Add(new(EffectKind.Chosen,id,Detail:"damage"));
             return;
         }
