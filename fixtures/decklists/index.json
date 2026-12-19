@@ -509,6 +509,30 @@
    "file": "marvelcdb-67726.json"
   },
   {
+   "id": 68816,
+   "identity": "iceman",
+   "hero": "46001a",
+   "name": "Iceman agro",
+   "published": "2026-10-20",
+   "file": "marvelcdb-68816.json"
+  },
+  {
+   "id": 67586,
+   "identity": "iceman",
+   "hero": "46001a",
+   "name": "Iceman",
+   "published": "2026-10-01",
+   "file": "marvelcdb-67586.json"
+  },
+  {
+   "id": 67429,
+   "identity": "iceman",
+   "hero": "46001a",
+   "name": "Chillin’ by the ‘Pool",
+   "published": "2026-09-29",
+   "file": "marvelcdb-67429.json"
+  },
+  {
    "id": 68636,
    "identity": "iron-man",
    "hero": "01029a",
@@ -557,6 +581,30 @@
    "file": "marvelcdb-65870.json"
   },
   {
+   "id": 68779,
+   "identity": "jubilee",
+   "hero": "47001a",
+   "name": "Jubilee (No Aspect)",
+   "published": "2026-10-19",
+   "file": "marvelcdb-68779.json"
+  },
+  {
+   "id": 68608,
+   "identity": "jubilee",
+   "hero": "47001a",
+   "name": "Jubilee, leader of the new X-men",
+   "published": "2026-10-16",
+   "file": "marvelcdb-68608.json"
+  },
+  {
+   "id": 67109,
+   "identity": "jubilee",
+   "hero": "47001a",
+   "name": "Jubilee - Heroing and Shopping",
+   "published": "2026-09-23",
+   "file": "marvelcdb-67109.json"
+  },
+  {
    "id": 68476,
    "identity": "magik",
    "hero": "45030a",
@@ -579,6 +627,30 @@
    "name": "Magik value deck",
    "published": "2026-10-11",
    "file": "marvelcdb-68268.json"
+  },
+  {
+   "id": 68796,
+   "identity": "magneto",
+   "hero": "49001a",
+   "name": "Magneto",
+   "published": "2026-10-20",
+   "file": "marvelcdb-68796.json"
+  },
+  {
+   "id": 68797,
+   "identity": "magneto",
+   "hero": "49001a",
+   "name": "Magneto",
+   "published": "2026-10-20",
+   "file": "marvelcdb-68797.json"
+  },
+  {
+   "id": 68675,
+   "identity": "magneto",
+   "hero": "49001a",
+   "name": "Magneto",
+   "published": "2026-10-18",
+   "file": "marvelcdb-68675.json"
   },
   {
    "id": 67566,
@@ -627,6 +699,30 @@
    "name": "Nebula Amnesia",
    "published": "2026-08-22",
    "file": "marvelcdb-65154.json"
+  },
+  {
+   "id": 68830,
+   "identity": "nightcrawler",
+   "hero": "48001a",
+   "name": "Nightcrawler Has Two Toes (Per Foot)",
+   "published": "2026-10-21",
+   "file": "marvelcdb-68830.json"
+  },
+  {
+   "id": 68238,
+   "identity": "nightcrawler",
+   "hero": "48001a",
+   "name": "Nightcrawler-Justice 1",
+   "published": "2026-10-11",
+   "file": "marvelcdb-68238.json"
+  },
+  {
+   "id": 68293,
+   "identity": "nightcrawler",
+   "hero": "48001a",
+   "name": "Kurtesy of the Night",
+   "published": "2026-10-11",
+   "file": "marvelcdb-68293.json"
   },
   {
    "id": 61917,

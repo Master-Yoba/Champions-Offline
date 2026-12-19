@@ -71,14 +71,14 @@ public sealed partial class GameEngine
             s.Queue.RemoveRange(s.Queue.Count-appended.Count,appended.Count);
             var at=Math.Max(0,s.Queue.Count-before);
             s.Queue.InsertRange(at,appended);at+=appended.Count;
-            s.Queue.Insert(at,new(EffectKind.FinishEvent,effect.SourceId));
+            s.Queue.Insert(at,new(EffectKind.FinishEvent,effect.SourceId,Symbols:effect.Symbols?.Distinct().ToList()));
             if(!finished)s.Queue.Insert(at+1,new(EffectKind.ResumeWindow,w.SourceId,Resume:w));
             return;
         }
         var pending=s.Queue.ToList();s.Queue.Clear();
         Script(s,effect.SourceId).OnPlayed(this,s,effect.SourceId,effect.TargetId,effect.Symbols??[]);
         if(s.Phase==Phase.GameOver)return;
-        s.Queue.Add(new(EffectKind.FinishEvent,effect.SourceId));
+        s.Queue.Add(new(EffectKind.FinishEvent,effect.SourceId,Symbols:effect.Symbols?.Distinct().ToList()));
         s.Queue.AddRange(pending);
     }
     // A resolved event goes to its destination; one shuffled into the encounter deck (the Cosmic Entity events) joins the
@@ -96,14 +96,15 @@ public sealed partial class GameEngine
             Script(s, id).AfterPlayerAbility(this, s, id, source);
     }
 
-    private void FinishEvent(GameState s,string id)
+    private void FinishEvent(GameState s,string id,List<string>? paidTypes)
     {
+        var cleared=s.Cards[id].Counters.Remove("event:cleared");
         PlaceEvent(s,id,s.Cards[id].Counters.Remove("event:return")?Zone.Hand:Script(s,id).EventDestination(this,s,id));
         s.Cards[id].Counters.Remove("event:damage");s.Cards[id].Counters.Remove("event:threat");
         s.Cards[id].Counters.Remove("event:pierce-first");
         s.Cards[id].Counters.Remove("event:charges");
         AfterPlayerAbility(s,id);
-        OpenAfterWindow(s,WindowKind.EventPlayed,id,s.Player.IdentityId);
+        OpenAfterWindow(s,WindowKind.EventPlayed,id,s.Player.IdentityId,detail:cleared?"cleared":null,paidTypes:paidTypes);
     }
     // Counterspell: an attachment on your hero cancels an event you play, then is discarded. Status
     // cards come first: an attack event played while stunned only removes the stun and leaves
@@ -141,7 +142,7 @@ public sealed partial class GameEngine
     // activation ("Each boost card gains [boost]").
     public int AmplifyIcons(GameState s)=>AmplifySources(s).Sum(x=>x.Count);
     public IEnumerable<(string Id,int Count)> AmplifySources(GameState s)=>s.Zones[Zone.MainScheme].Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments])
-        .Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Villain]).Concat(s.Zones[Zone.Minions]).Concat(PlayerIconSources(s)).Select(id=>(id,Script(s,id).SuppressAmplify(s,id)?0:Definition(s,id).Amplify+Script(s,id).AdditionalAmplify(s,id))).Where(x=>x.Item2>0);
+        .Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Villain]).Concat(s.Zones[Zone.Minions]).Concat(PlayerIconSources(s)).Select(id=>(id,Script(s,id).SuppressAmplify(s,id)||SuppressedIcons(s,id)?0:Definition(s,id).Amplify+Script(s,id).AdditionalAmplify(s,id))).Where(x=>x.Item2>0);
     // The boost icons on an encounter card: printed, its own bonus (Time-Travel Tactics) and cards in play (The Next
     // Evolution).
     public int BoostIcons(GameState s,string id)=>Math.Max(0,Definition(s,id).Boost+Script(s,id).BoostIconBonus(this,s,id)+ModifierSources(s).Sum(m=>Script(s,m).BoostIconModifier(this,s,m,id)));
@@ -182,13 +183,17 @@ public sealed partial class GameEngine
     }
     internal InterruptWindow TurningWindow(GameState s,string id)=>new(){Kind=WindowKind.BoostTurning,SourceId=id,TargetId=s.Activation!.EnemyId,Detail=s.Activation.Attack?"attack":"scheme"};
     // The boost card is faceup: its window, unless it was discarded instead (Defiance).
+    private InterruptWindow RevealedBoostWindow(GameState s,Activation a,string id) => new()
+    {
+        // Keep villain-only interrupts out of minion attacks.
+        Kind=IsVillain(s,a.EnemyId)?WindowKind.BoostRevealed:WindowKind.MinionBoostRevealed,
+        SourceId=id,TargetId=a.EnemyId,Amount=BoostIcons(s,id),Detail=a.Attack?"attack":"scheme"
+    };
     private void OpenBoostRevealed(GameState s,string id)
     {
-        var a=s.Activation!;
         if(s.Cards[id].Zone!=Zone.Boost)return;
-        // Detail says whether the villain attacks or schemes (Preemptive Strike: attacks only).
-        var w=new InterruptWindow{Kind=WindowKind.BoostRevealed,SourceId=id,TargetId=a.EnemyId,Amount=BoostIcons(s,id),Detail=a.Attack?"attack":"scheme"};
-        if(IsVillain(s,a.EnemyId)&&Options(s,w).Count>0){w.Id=NextId(s);s.Window=w;}
+        var w=RevealedBoostWindow(s,s.Activation!,id);
+        if(Options(s,w).Count>0){w.Id=NextId(s);s.Window=w;}
     }
     private void FinishBoostCard(GameState s,string id)
     {

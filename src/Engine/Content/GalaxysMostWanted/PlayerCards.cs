@@ -100,7 +100,7 @@ internal sealed class FloraAndFauna : CardScript
 }
 // Max 1 per player. Hero Action: exhaust Deft Focus → reduce the resource cost of the next Superpower card you play this
 // turn by 1.
-[Card("16024")]
+[Card("16024","49023")]
 internal sealed class DeftFocus : CardScript
 {
     public override bool CanUseAbility(GameEngine e, GameState s, string id) => s.Player.Form == Form.Hero && s.Cards[id].Ready && s.Zones[Zone.Upgrades].Contains(id);
@@ -118,7 +118,7 @@ internal sealed class Bug : CardScript
 }
 // Hero Action (thwart): discard cards from the top of the encounter deck until you discard a minion. Put that minion into play
 // engaged with you → remove 3 threat from the main scheme.
-[Card("16043")]
+[Card("16043", "46017")]
 internal sealed class LookingForTrouble : CardScript
 {
     public override bool CanPlayExtra(GameEngine e, GameState s, string id) => e.SchemeTargets(s, id).Contains(s.MainScheme.CardId) || s.Player.Status.Confused > 0;

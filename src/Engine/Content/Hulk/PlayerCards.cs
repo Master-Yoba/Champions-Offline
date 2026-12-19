@@ -109,7 +109,9 @@ internal sealed class InspiringPresence : CardScript
         e.Pause(s,id,"Inspiring Presence: heal and ready an ally.",PlayTargets(e,s,id).Select(t=>(t,e.DisplayName(s,t),GameEngine.AsCharacterPlayer(s,t,new Effect(EffectKind.Chosen,id,t)))).ToList());
     }
     public override void HandleEffect(GameEngine e,GameState s,Effect effect)
-    {var target=effect.TargetId!;if(s.Cards[target].Damage>0)e.Heal(s,target,1);if(CanReady(s,target))Ready(s,target);}
+    // Heal only when the ally's healing is not blocked (Protect the Senator: Robert Kelly cannot be healed by player
+    // cards); Heal re-checks HealTargets and would reject it. The ready still applies either way.
+    {var target=effect.TargetId!;if(s.Cards[target].Damage>0&&e.HealTargets(s).Contains(target))e.Heal(s,target,1);if(CanReady(s,target))Ready(s,target);}
 }
 [Card("10031")]
 internal sealed class ElectrostaticArmor : CardScript

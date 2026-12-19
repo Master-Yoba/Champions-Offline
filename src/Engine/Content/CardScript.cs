@@ -31,6 +31,7 @@ internal abstract class CardScript
     public virtual bool PlaysSetAsideCard(GameEngine e, GameState s, string identity, string card) => false;
     // Cards held beneath this card (`Zone.Captured`) are faceup (Hawkeye's Quiver, Marked for Death).
     public virtual bool HoldsFaceUp => false;
+    public virtual bool ShowsBoostField => false;
     // This card's thwart ignores crisis icons (Cable Arrow): the main scheme stays a target.
     public virtual bool BypassSchemeProtection(GameState s, string id) => false;
     public virtual bool IgnoresCrisis => false;
@@ -131,6 +132,7 @@ internal abstract class CardScript
     public virtual bool BlocksReadyByEffects(GameState s, string target) => false;
     // While this side scheme is in play: the printed text box of the given card counts as blank (GameEngine.TextBlanked).
     public virtual bool BlanksAttackTarget => false;
+    public virtual bool BlanksHost => false;
     public virtual bool BlanksAttachedIdentity => false;
     public virtual bool BlanksPrintedText(CardDefinition card) => false;
     public virtual int ExtraWhenRevealed => 0;
@@ -198,6 +200,9 @@ internal abstract class CardScript
     // A card in play preventing damage an enemy's attack would deal to an identity, paying for it itself (the Ringing Bell
     // Tower removes a chime counter for each): the amount prevented.
     public virtual int PreventEnemyAttackDamage(GameEngine e, GameState s, string id, string enemy, int amount) => 0;
+    // "Each [[Attack]] event deals 1 additional damage" (Keep Up the Pressure): a constant read when an event deals its
+    // damage, through the lasting abilities of cards that left play (LastingAbilitySources).
+    public virtual int EventDamageBonus(GameEngine e, GameState s, string id, string source, string target) => 0;
     // A scheme an ally may thwart with ATK instead of THW (The Red House); the choice continues as this
     // scheme's HandleEffect (Chosen, TargetId the ally, Detail "ally-thw" or "ally-atk").
     public virtual bool AllyThwartMayUseAttack(GameEngine e, GameState s, string id, string ally) => false;
@@ -420,6 +425,7 @@ internal abstract class CardScript
     // A card in play preventing the players from attacking `target` (Distracting Taunts).
     public virtual bool PreventsAttack(GameEngine e, GameState s, string source, string target) => false;
     // Your identity cannot attack the target; allies still can (Fear of Kang, FFG ruling 65).
+    public virtual bool PreventsAllyAttack(GameEngine e,GameState s,string source,string target) => false;
     public virtual bool PreventsIdentityAttack(GameEngine e, GameState s, string source, string target) => false;
     // An upgrade of yours stopping your identity from attacking or defending at all (Intangible: "Vision cannot attack or
     // defend"); static, as the basic attack's availability is.
@@ -443,6 +449,7 @@ internal abstract class CardScript
     public virtual bool CannotBeBlanked => false;
     public virtual bool CannotBeRemovedByAbilities => false;
     public virtual bool IgnoresAllyLimit => false;
+    public virtual bool ExemptFromAllyLimit(GameEngine e,GameState s,string id) => IgnoresAllyLimit;
     // "While in hero form, Nebula ignores the guard keyword, the patrol keyword, and the crisis icon" (Evasive Maneuvering):
     // "guard", "patrol" or "crisis", for the identity's own attacks and thwarts (and its events') while this card is a
     // modifier source.
@@ -481,6 +488,7 @@ internal abstract class CardScript
     // On a side scheme: threat was removed from it (Henchmen Heist), by `source` (a player card: a thwart).
     public virtual void OnThreatRemoved(GameEngine e, GameState s, string id, string source, int removed) { }
     // On a side scheme: a character's basic thwart against it may use ATK instead of THW (Rubble Rescue: the higher is used).
+    public virtual int BasicThwartBonus(GameEngine e, GameState s, string id, string character) => 0;
     public virtual bool BasicThwartMayUseAttack => false;
     // On a card in play: your hero's basic thwart can only remove threat from the scheme with the most threat (Retinal Display).
     public virtual bool LimitsBasicThwartToMostThreat(GameEngine e, GameState s, string id) => false;
@@ -498,6 +506,9 @@ internal abstract class CardScript
     public virtual bool TakesUndefendedAttacks(GameEngine e, GameState s, string id) => false;
     // This card cannot have player cards attached (Robert Kelly): never a target of a player upgrade.
     public virtual bool RefusesPlayerAttachments(GameEngine e, GameState s, string id) => false;
+    // A permanent attachment whose host leaves play cannot be discarded (RR Permanent), so a script that returns true
+    // here (Frostbite: "set this card aside") is moved to the set-aside zone instead, never stranded unattached.
+    public virtual bool SetAsideWhenHostLeaves(GameEngine e, GameState s, string id) => false;
     // A card in play forbidding player card effects to heal `target` (Protect the Senator: Robert Kelly).
     public virtual bool BlocksHealing(GameEngine e, GameState s, string id, string target) => false;
     // An encounter card in a player's hand or deck goes to the encounter discard pile when discarded (Mystique's Shapeshifter

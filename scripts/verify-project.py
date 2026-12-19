@@ -99,7 +99,7 @@ for entry in supported['identities']:
     if identity.get('secondHeroFace'): faces.append(identity['secondHeroFace'])
     for face in faces: require(face in pool, 'Unknown identity card ' + face)
     reachable |= set(faces)
-    identity_sets = {identity[key] for key in ('nemesisSet', 'invocationSet', 'weatherSet') if identity.get(key)}
+    identity_sets = {identity[key] for key in ('nemesisSet', 'invocationSet', 'weatherSet', 'setAsideSet') if identity.get(key)}
     reachable |= {c for c, card in pool.items() if card.get('set_code') in identity_sets}
     hero_set = pool[identity['heroFace']]['set_code']
     for deck_id in entry['decks']:
@@ -107,7 +107,8 @@ for entry in supported['identities']:
         require(deck['identity'] == entry['identity'], 'Deck belongs to another identity: ' + deck_id)
         # Rules Reference Appendix I: 40-50 cards; the identity's own cards in their exact
         # quantities; one aspect plus basic cards; at most 3 copies by title, 1 of a unique card.
-        require(40 <= sum(cards.values()) <= 50, 'Deck size outside 40-50: ' + deck_id)
+        # Permanent cards do not count toward the size (Iceman's six Frostbite copies).
+        require(40 <= sum(q for c, q in cards.items() if not pool[c].get('permanent')) <= 50, 'Deck size outside 40-50: ' + deck_id)
         # A two-sided card listed as one row (Vision's mass form, 26002) counts once: its faces 26002a and 26002b are not deck cards;
         # nor is an identity's other card (SP//dr's Suit support and upgrade sides).
         signature = {c: card['quantity'] for c, card in pool.items() if card.get('set_code') == hero_set and card['type_code'] not in ('hero', 'alter_ego', 'obligation')
@@ -117,14 +118,16 @@ for entry in supported['identities']:
         # Some identities allow extra cards from other aspects by type and trait.
         off = identity.get('offAspectCards', {})
         def off_aspect(card): return card['type_code'] == off.get('type') and (not off["traits"] or any(t.strip() in off['traits'] for t in (card.get('traits') or '').split('.')))
-        others = sum(q for c, q in cards.items() if c not in signature and pool[c].get('faction_code') not in (deck['aspect'], deck.get('aspect2'), 'basic') and off_aspect(pool[c]))
+        # An identity's separately filed set-aside kit (Iceman's Frostbite) is an identity card, not an aspect card.
+        set_aside = {c for c, card in pool.items() if card.get('set_code') == identity.get('setAsideSet')}
+        others = sum(q for c, q in cards.items() if c not in signature and c not in set_aside and pool[c].get('faction_code') not in (deck['aspect'], deck.get('aspect2'), 'basic') and off_aspect(pool[c]))
         require(off.get("count") is None or others <= off["count"], f'{others} off-aspect cards exceed limit: {deck_id}')
         for code, quantity in cards.items():
             card = pool[code]; faction = card.get('faction_code')
             # A two-aspect deck (Spider-Woman) names its second aspect as aspect2.
             # Adam Warlock (aspectCount 4, deck aspect "all") takes cards of every aspect.
             all_aspects = identity.get('aspectCount') == 4
-            require(code in signature or faction in (deck['aspect'], deck.get('aspect2'), 'basic') or all_aspects and faction in ('aggression', 'justice', 'leadership', 'protection', 'pool') or off_aspect(card), f'{code} is neither {deck["aspect"]}, basic nor an identity card: {deck_id}')
+            require(code in signature or code in set_aside or faction in (deck['aspect'], deck.get('aspect2'), 'basic') or all_aspects and faction in ('aggression', 'justice', 'leadership', 'protection', 'pool') or off_aspect(card), f'{code} is neither {deck["aspect"]}, basic nor an identity card: {deck_id}')
             # Required identity quantities override the general title limit (Wakanda Forever: five).
             if code in signature: continue
             if card.get('is_unique'):
@@ -132,9 +135,14 @@ for entry in supported['identities']:
                 names = {hero.get('subname', ''), pool[identity['alterEgoFace']]['name']} - {''}
                 subtitle = card.get('subname', '')
                 require(not (card['name'] in names or subtitle and (subtitle in names or subtitle == hero['name'])), 'Unique ally matches identity: ' + deck_id)
+                require(quantity <= 1, 'Too many copies of ' + code)
+                # Unique cards are outside the title limit (DeckRules groups !Unique titles): two distinct
+                # uniques may share a title (Ghost-Spider's two Spider-Man allies).
+                continue
             by_title[card['name']] = by_title.get(card['name'], 0) + quantity
-            require(quantity <= (1 if card.get('is_unique') or all_aspects else 3) and quantity <= card.get('deck_limit', 3), 'Too many copies of ' + code)
-        require(all(n <= 3 for n in by_title.values()), 'More than 3 copies of a title: ' + deck_id)
+            require(quantity <= (1 if all_aspects else card.get('deck_limit', 3)), 'Too many copies of ' + code)
+        # The title limit is the printed deck limit of the title's non-unique codes (DeckRules: six Frostbite copies).
+        require(all(n <= min(pool[c].get('deck_limit', 3) for c in cards if pool[c]['name'] == t and not pool[c].get('is_unique')) for t, n in by_title.items()), 'More than the deck limit copies of a title: ' + deck_id)
         if identity.get('aspectCount') == 4:
             per = [sum(q for c, q in cards.items() if c not in signature and pool[c].get('faction_code') == a) for a in ('aggression', 'justice', 'leadership', 'protection', 'pool')]
             per = [n for n in per if n]

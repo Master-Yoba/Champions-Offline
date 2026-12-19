@@ -95,12 +95,12 @@ public sealed partial class GameEngine
     internal static bool AdditionalFormDetail(string? detail) => detail?.StartsWith(EnergyFormDetail) == true || detail?.StartsWith(MassFormDetail) == true;
     internal const string FlippedToSolid = "internal:flipped-to-solid";
     internal static void ClearFlippedToSolid(GameState s) { foreach (var u in s.Zones[Zone.Upgrades]) s.Cards[u].Counters.Remove(FlippedToSolid); }
-    internal void OpenAfterWindow(GameState s,WindowKind kind,string source,string target,string? detail=null,bool defeated=false,int amount=0)
+    internal void OpenAfterWindow(GameState s,WindowKind kind,string source,string target,string? detail=null,bool defeated=false,int amount=0,List<string>? paidTypes=null)
     {
         // Amount 1: an additional form changed (Spectrum's energy forms, Vision's mass forms: "after you change form", not "to
         // hero form").
         if(kind==WindowKind.FormChanged)QueueTriggers(s,CollectTriggers(s,new(EventKind.FormChanged,source,target,AdditionalFormDetail(detail)?1:0)),prepend:true);
-        var w=new InterruptWindow{Kind=kind,SourceId=source,TargetId=target,Detail=detail,Defeated=defeated,Amount=amount};
+        var w=new InterruptWindow{Kind=kind,SourceId=source,TargetId=target,Detail=detail,Defeated=defeated,Amount=amount,PaidTypes=paidTypes};
         if(Options(s,w).Count==0){if(kind is WindowKind.HeroAttackResolved or WindowKind.HeroDefended)ClearFlippedToSolid(s);return;}
         w.Id=NextId(s);s.Window=w;
         if(SeatOptions(s,w).Count==0)AskNextSeat(s);
@@ -223,10 +223,10 @@ public sealed partial class GameEngine
             case WindowKind.EnemyActivating:s.Queue.InsertRange(0,w.After);break;
             case WindowKind.BoostTurning:s.Queue.InsertRange(0,w.After);if(s.Activation is not null)OpenBoostRevealed(s,w.SourceId);break;
             case WindowKind.SchemeCleared:s.Queue.InsertRange(0,w.After);break;
-            case WindowKind.AllyThwarting:AllyThwartEffects(s,w);break;
+            case WindowKind.AllyThwarting:AllyThwartEffects(s,w);s.Queue.AddRange(w.After);break;
             case WindowKind.AllyAttacking:if(EnemyTargets(s).Contains(w.TargetId))s.Queue.InsertRange(0,AllyAttackEffects(s,w.SourceId,w.TargetId,w.Amount,w.Overkill).Concat(w.After));break;
             // After windows resolve nothing themselves; responses already queued their effects.
-            case WindowKind.EventPlaying:case WindowKind.EventPlayed:case WindowKind.BoostRevealed:case WindowKind.AttackInitiated:case WindowKind.HeroAttackResolved:case WindowKind.HeroThwartResolved:case WindowKind.AllyAttackResolved:case WindowKind.FormChanged:case WindowKind.MinionEntered:case WindowKind.MinionEngaging:case WindowKind.HeroDefended:case WindowKind.HeroDefending:case WindowKind.PreparationResolved:case WindowKind.Surge:case WindowKind.AllyPlayed:case WindowKind.BasicPowerUsed:
+            case WindowKind.EventPlaying:case WindowKind.EventPlayed:case WindowKind.BoostRevealed:case WindowKind.MinionBoostRevealed:case WindowKind.AttackInitiated:case WindowKind.HeroAttackResolved:case WindowKind.HeroThwartResolved:case WindowKind.AllyAttackResolved:case WindowKind.FormChanged:case WindowKind.MinionEntered:case WindowKind.MinionEngaging:case WindowKind.HeroDefended:case WindowKind.HeroDefending:case WindowKind.PreparationResolved:case WindowKind.Surge:case WindowKind.AllyPlayed:case WindowKind.BasicPowerUsed:
                 if(w.Kind is WindowKind.HeroAttackResolved or WindowKind.HeroDefended)ClearFlippedToSolid(s);
                 s.Queue.InsertRange(0,w.After);break;
         }

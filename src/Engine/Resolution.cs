@@ -206,7 +206,7 @@ public sealed partial class GameEngine
                     var initiation=new InterruptWindow{Kind=WindowKind.AttackInitiated,SourceId=e.SourceId,TargetId=s.Player.IdentityId,Offers=e.Offers??[]};
                     if(Options(s,initiation).Count>0){initiation.Id=NextId(s);s.Window=initiation;}break;
                 case EffectKind.ResolveEvent:ResolveEvent(s,e);break;
-                case EffectKind.FinishEvent:FinishEvent(s,e.SourceId);break;
+                case EffectKind.FinishEvent:FinishEvent(s,e.SourceId,e.Symbols);break;
                 case EffectKind.BoostCard:RevealNextBoost(s,e.Amount);break;
                 case EffectKind.FinishBoostCard:FinishBoostCard(s,e.SourceId);break;
                 case EffectKind.FinishBoosts:FinishBoosts(s);break;
@@ -221,6 +221,7 @@ public sealed partial class GameEngine
                     Discard(s,e.TargetId!,defeated:true);
                     if(removed){Move(s,e.TargetId!,Zone.Removed);Emit(s,"Remove",Definition(s,e.TargetId!).Name+" was removed from the game.",e.TargetId);}
                     QueueTriggers(s,responses,prepend:true);break;
+                case EffectKind.EndGrantedPower:EndGrantedPower(s,e.SourceId,e.TargetId!);break;
                 case EffectKind.AllyAttackPaid:AllyPower(s,new(CommandKind.AllyAttack,s.Player.Id,e.SourceId,e.TargetId),paid:true);break;
                 case EffectKind.RestrictedLimit:
                     var restricted=InPlay(s).Where(id=>HasKeyword(s,id,Keyword.Restricted)).ToList();
@@ -265,7 +266,9 @@ public sealed partial class GameEngine
                     if (Options(s, recovery).Count > 0) { recovery.Id = NextId(s); s.Window = recovery; }
                     else FinishRecovery(s, recovery);
                     break;
-                case EffectKind.Heal:Heal(s,e.TargetId!,e.Amount);break;
+                case EffectKind.Heal:
+                    if(!e.Optional || HealTargets(s).Contains(e.TargetId!)) Heal(s,e.TargetId!,e.Amount);
+                    break;
                 case EffectKind.Stun:
                     Require(EnemyTargets(s).Contains(e.TargetId!),"Enemy is no longer in play");
                     EnemyStatus(s,e.TargetId!).Stunned=1;Emit(s,"Status","Stunned "+TargetName(s,e.TargetId!)+".",e.SourceId,e.TargetId);break;
@@ -392,10 +395,16 @@ public sealed partial class GameEngine
         if(attack=="event" && s.Cards[source].Counters.Remove("event:pierce-first"))gainsPiercing=true;
         var piercing=attack is not null&&(gainsPiercing||HasKeyword(s,source,Keyword.Piercing));
         var ranged=attack is not null&&(HasKeyword(s,source,Keyword.Ranged)||Script(s,source).RangedAttack(s,source));
+        // "Each [[Attack]] event deals 1 additional damage" (Keep Up the Pressure, defeated): a lasting ability of the
+        // scheme read after it left play, added once per damage instance of the event.
+        if(attack=="event"&&amount>0)amount+=LastingAbilitySources(s).Sum(m=>Script(s,m).EventDamageBonus(this,s,m,source,target));
         // A defeating attack's after window carries its excess damage (Moment of Triumph) as Amount.
         void AfterAttack(bool defeated,int excess=0)
         {
             if(attack is null)return;
+            // "If this attack defeats that enemy, ready your hero" (Surprise Move): the interrupt marked the enemy it
+            // boosted; the marker is consumed here and readies the attacker only when the attack defeats that enemy.
+            if(attack=="basic"&&s.Cards.TryGetValue(target,out var surpriseMarked)&&surpriseMarked.Counters.Remove(SurpriseMarked)&&defeated)Ready(s,source);
             // Attacks made this turn ("if this is the first attack this turn": Venom (III)'s Retribution).
             s.TurnUses[PlayerAttacks]=s.TurnUses.GetValueOrDefault(PlayerAttacks)+1;
             // An ally's attack that defeated its target: its consequential damage says so (Martyr).
@@ -433,6 +442,7 @@ public sealed partial class GameEngine
         if(fromAttack && amount>0)
             increase+=s.Zones[Zone.Upgrades].Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades]))
                 .Sum(u=>Script(s,u).AttackDamageBonusAgainst(s,u,target,source));
+        if(fromAttack && amount>0) increase+=s.LastingEffects.Where(l=>l.Kind==LastingKind.AttackDamage && l.TargetId==target).Sum(l=>l.Amount);
         amount+=increase;
         dealtRaw+=increase;
         // Damage dealt to an enemy, after increases and before tough/prevention ("deals N or more damage": RR v1.8 Prevent).
@@ -545,6 +555,8 @@ public sealed partial class GameEngine
         if(removed>0&&(MainSchemeOf(s,target) is {} cleared?cleared.Threat:s.Cards[target].Counters.GetValueOrDefault("threat"))==0&&s.Cards.ContainsKey(source)
             &&(source==s.Player.IdentityId||ThwartEvent(s,source)))
         {
+            // Keep the outcome across the remaining targets and any intervening responses.
+            if(s.Cards[source].Zone==Zone.Resolving) s.Cards[source].Counters["event:cleared"]=1;
             Prepend(s,new Effect(EffectKind.AfterWindow,source,target,Detail:nameof(WindowKind.SchemeCleared)));
             Script(s,source).ClearedByThwart(this,s,source,target);
         }
@@ -567,7 +579,7 @@ public sealed partial class GameEngine
         return removed;
     }
     // One of your events with a (thwart) ability.
-    private bool ThwartEvent(GameState s,string source)=>s.Cards.ContainsKey(source)&&Definition(s,source).Type=="event"&&s.Cards[source].OwnerId==s.Player.Id&&Definition(s,source).Text.Contains("(thwart)",StringComparison.Ordinal);
+    private bool ThwartEvent(GameState s,string source)=>s.Cards.ContainsKey(source)&&Definition(s,source).Type=="event"&&s.Cards[source].OwnerId==s.Player.Id&&Labels(Definition(s,source)).Contains("thwart");
     // A main scheme whose last threat was just removed advances (The Missing Milano: "the players win by advancing").
     private void MainSchemeThreatRemoved(GameState s,int removed)
     {
@@ -655,6 +667,18 @@ public sealed partial class GameEngine
     internal string? Collector(GameState s)=>VillainsInPlay(s).Select(v=>v.CardId).FirstOrDefault(v=>Script(s,v).CollectsDiscards);
     // `defeated`: the card leaves play because it was defeated (a minion, an ally or a side scheme), so Victory X applies.
     internal void Discard(GameState s,string id,bool defeated=false)=>LeavePlay(s,id,defeated,null);
+    // An attachment leaves with its host: discarded, unless its script sets itself aside instead — a permanent attachment
+    // cannot be discarded (RR Permanent), so Frostbite returns to its set-aside pool instead of stranding unattached
+    // (changelog lead #311, MCDG #1297).
+    internal void LeavePlayWithHost(GameState s,string host,string attached)
+    {
+        if(Script(s,attached).SetAsideWhenHostLeaves(this,s,attached))
+        {
+            Move(s,attached,Zone.SetAside);s.Cards[attached].AttachedTo=null;s.Cards[attached].Counters.Clear();s.Cards[attached].Damage=0;
+            Emit(s,"SetAside",Definition(s,attached).Name+" is set aside as its host leaves play.",attached);
+        }
+        else Discard(s,attached);
+    }
     // "Put … faceup into The Collection" (Infiltrate the Museum): from play, as a card leaving play (its attachments go
     // with the usual rules); from a hand, deck or discard pile, moved directly.
     internal void PutIntoCollection(GameState s,string id)
@@ -665,6 +689,11 @@ public sealed partial class GameEngine
     }
     // RR Permanent: a permanent card cannot leave play, so effects that would discard it cannot choose it.
     internal bool CanLeavePlay(GameState s,string id)=>!Definition(s,id).Rules.Has(Keyword.Permanent)&&!Script(s,id).CannotBeRemovedByAbilities;
+    internal void DealMinionFacedown(GameState s,string id,PlayerState recipient)
+    {
+        LeavePlay(s,id,false,Zone.DealtEncounter);
+        if(s.Cards[id].Zone==Zone.DealtEncounter) s.Cards[id].AssignedTo=recipient.Id;
+    }
     private void LeavePlay(GameState s,string id,bool defeated,Zone? into)
     {
         if(!defeated && s.Cards[id].Zone==Zone.Minions && ReplaceMinionDeparture(s,id))return;
@@ -682,7 +711,7 @@ public sealed partial class GameEngine
         {Move(s,held,Script(s,id).DiscardCapturedOnLeave?Zone.PlayerDiscard:Zone.Hand);s.Cards[held].AttachedTo=null;Emit(s,"ReturnCard",Script(s,id).DiscardCapturedOnLeave?"Discarded an attached card.":Definition(s,id).Name+" returned a captured card.",held);}
         var returnMinion = s.Cards[id].Zone == Zone.Minions && s.Zones[Zone.Attachments].Any(a => s.Cards[a].AttachedTo == id && Script(s,a).ShuffleAttachedMinionOnDiscard);
         // Every player's upgrades: one attached to an enemy engaged with another player (Death-Glow, Spider-Tracer).
-        foreach(var attached in s.Players.SelectMany((_,p)=>s.ZonesOf(p)[Zone.Upgrades]).Concat(s.Zones[Zone.Attachments]).Where(c=>s.Cards[c].AttachedTo==id).ToArray())Discard(s,attached);
+        foreach(var attached in s.Players.SelectMany((_,p)=>s.ZonesOf(p)[Zone.Upgrades]).Concat(s.Zones[Zone.Attachments]).Where(c=>s.Cards[c].AttachedTo==id).ToArray())LeavePlayWithHost(s,id,attached);
         s.LastingEffects.RemoveAll(l=>l.TargetId==id);
         // A minion's facedown boost cards (Solus) are discarded with it.
         if(s.Cards[id].Zone==Zone.Minions)foreach(var boost in s.Zones[Zone.Boost].Where(c=>s.Cards[c].AttachedTo==id).ToArray()){s.Cards[boost].AttachedTo=null;Move(s,boost,Zone.EncounterDiscard);}

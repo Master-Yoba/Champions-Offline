@@ -189,6 +189,8 @@ static class NovaChecks
             var u = Start(); var fluid = Ready(u, Fluid, Zone.Upgrades); var shot = Hand(u, PotShot); var conn = Hand(u, Connection); var atk = e.Value(u, u.Player.IdentityId, Stat.Attack);
             u = k.Apply(Fresh(u), new(CommandKind.InitiatePlay, u.Player.Id, shot, u.Villain.CardId));
             u = UntilOffered(k.Apply(u, new(CommandKind.PlayCard, u.Player.Id, shot, u.Villain.CardId, CardIds: [conn])), fluid);
+            u = e.Restore(e.Checkpoint(u));
+            Check(u.Window?.PaidTypes is ["Wild"], "Doubled wild remains one resource type after restore");
             u = Settle(k.Apply(u, new(CommandKind.Interrupt, u.Player.Id, SourceId: fluid, DecisionId: u.Window!.Id)));
             Check(e.Value(u, u.Player.IdentityId, Stat.Attack) == atk + 1 && !u.Cards[fluid].Ready, "Fluid Motion: +1 ATK this phase");
             var w = Start(); var locust = Hand(w, Locust); var back = k.Put(w, NoQuarter, Zone.PlayerDiscard); var l1 = Hand(w, Energy); var l2 = Hand(w, Energy);

@@ -48,7 +48,7 @@ internal static class Six
     public static void SetVillainAside(GameEngine e, GameState s, EnemyState villain)
     {
         var id = villain.CardId; var wasActive = s.Villain == villain;
-        foreach (var attached in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c => s.Cards[c].AttachedTo == id).ToList()) e.Discard(s, attached);
+        foreach (var attached in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c => s.Cards[c].AttachedTo == id).ToList()) e.LeavePlayWithHost(s, id, attached);
         foreach (var boost in s.Zones[Zone.Boost].Where(c => s.Cards[c].AttachedTo == id).ToList()) { s.Cards[boost].AttachedTo = null; Move(s, boost, Zone.EncounterDiscard); }
         s.LastingEffects.RemoveAll(l => l.TargetId == id);
         villain.Status = new(); s.Cards[id].Counters.Clear();

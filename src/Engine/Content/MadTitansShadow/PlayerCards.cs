@@ -331,11 +331,13 @@ internal sealed class Determination : SpentResponse
 [Card("21058", "23021")]
 internal sealed class Innovation : SpentResponse
 {
-    static List<string> Damaged(GameState s) => s.Zones[Zone.Allies].Where(a => Controls(s, a) && s.Cards[a].Damage > 0).ToList();
+    // Heal only allies Heal will accept: Heal re-checks HealTargets, which drops a character whose healing a card effect
+    // blocks (Protect the Senator: Robert Kelly cannot be healed by player cards).
+    static List<string> Damaged(GameEngine e, GameState s) => s.Zones[Zone.Allies].Where(a => Controls(s, a) && s.Cards[a].Damage > 0 && e.HealTargets(s).Contains(a)).ToList();
     protected override string Label => "Heal 1 damage from an ally you control";
-    protected override bool Useful(GameEngine e, GameState s, string id) => Damaged(s).Count > 0;
+    protected override bool Useful(GameEngine e, GameState s, string id) => Damaged(e, s).Count > 0;
     protected override void Use(GameEngine e, GameState s, string id) =>
-        e.Pause(s, id, "Innovation: heal 1 damage from which ally?", Damaged(s).Select(a => (a, e.TargetName(s, a), new List<Effect> { new(EffectKind.Chosen, id, a, Detail: "heal") })).ToList());
+        e.Pause(s, id, "Innovation: heal 1 damage from which ally?", Damaged(e, s).Select(a => (a, e.TargetName(s, a), new List<Effect> { new(EffectKind.Chosen, id, a, Detail: "heal") })).ToList());
     protected override void HandleOther(GameEngine e, GameState s, Effect effect) { if (effect.Detail == "heal" && s.Zones[Zone.Allies].Contains(effect.TargetId!)) e.Heal(s, effect.TargetId!, 1); }
 }
 [Card("21064","26021")]

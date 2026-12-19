@@ -96,11 +96,29 @@
       "sha256": "b0aea28956fada93e350d40941f77367a3ad6482dba3d54e44c18e354dd9a5fb",
       "url": "https://marvelcdb.com/api/public/cards/hood.json?encounter=1"
     },
+    "iceman": {
+      "cards": 33,
+      "fetchedAt": "2026-12-18T14:48:10Z",
+      "sha256": "9f7a91e97be29eea386bbf90d8f3e74d898a9cdba956b9bde3ac67e06ab5206b",
+      "url": "https://marvelcdb.com/api/public/cards/iceman.json?encounter=1"
+    },
     "ironheart": {
       "cards": 43,
       "fetchedAt": "2026-10-28T09:51:20Z",
       "sha256": "5b49579a606211c8b44e2f77cb0151855c19656d930b0098cbbbd07987abc982",
       "url": "https://marvelcdb.com/api/public/cards/ironheart.json?encounter=1"
+    },
+    "jubilee": {
+      "cards": 41,
+      "fetchedAt": "2026-12-18T14:48:11Z",
+      "sha256": "b35ed96707e99e94a762ec329565802dedec7481ed74908443f016324b665a81",
+      "url": "https://marvelcdb.com/api/public/cards/jubilee.json?encounter=1"
+    },
+    "magneto": {
+      "cards": 43,
+      "fetchedAt": "2026-12-18T14:48:12Z",
+      "sha256": "58778781ae5accd0e4ab0144f3b6840198097ec8c834b7130d5cbe3716fc579a",
+      "url": "https://marvelcdb.com/api/public/cards/magneto.json?encounter=1"
     },
     "mojo": {
       "cards": 81,
@@ -125,6 +143,12 @@
       "fetchedAt": "2026-10-29T07:16:38Z",
       "sha256": "d8f6e19ffef63a8810f5024ded7e265cca9ae98885038d3844f7049b0361793d",
       "url": "https://marvelcdb.com/api/public/cards/mut_gen.json?encounter=1"
+    },
+    "ncrawler": {
+      "cards": 39,
+      "fetchedAt": "2026-12-18T14:48:11Z",
+      "sha256": "66984068d07aabe72b667a62274b95fc5ddfb7f2ee2389c324a9d01672a61d25",
+      "url": "https://marvelcdb.com/api/public/cards/ncrawler.json?encounter=1"
     },
     "nebu": {
       "cards": 36,

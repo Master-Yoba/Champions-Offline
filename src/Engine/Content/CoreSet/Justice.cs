@@ -48,7 +48,7 @@ internal sealed class GreatResponsibility : CardScript
     }
 }
 
-[Card("01062","08014","15016","20014","22017")]
+[Card("01062","08014","15016","20014","22017","47017")]
 internal sealed class ThePowerOfJustice : CardScript
 {
     public override (string Aspect, int Multiplier)? ResourceBonus => ("justice", 2);

@@ -246,5 +246,27 @@ static class SabretoothChecks
             two = Rescued(two); var kelly = KellyOf(two);
             Check(two.Cards[kelly].ControllerId == two.Players[two.FirstPlayer].Id, "The first player controls him");
         });
+        // Regression (found by the C20.1 gate fuzz, pre-existing): Protect the Senator blocks player healing of Robert
+        // Kelly, so a heal effect that offered him would let the player pick a choice the engine then rejects — a
+        // soft-lock when he is the only damaged ally. Heal steps offer only allies Heal will accept.
+        Test("heal effects do not offer healing-blocked Robert Kelly (Protect the Senator)", () =>
+        {
+            var s = Rescued(Start(Sabre("standard", "adam-warlock")));
+            var kelly = KellyOf(s); s.Cards[kelly].Damage = 2;
+            Check(!e.HealTargets(s).Contains(kelly), "Protect the Senator: Robert Kelly is not a heal target");
+            var protection = k.Put(s, "21062", Zone.Hand);
+            s = k.Apply(s, new(CommandKind.UseAbility, s.Player.Id, s.Player.IdentityId));
+            s = k.Choose(s, protection);
+            Check(s.Zones[Zone.PlayerDiscard].Contains(protection), "Battle Mage discarded the Protection card");
+            Check(s.Decision is null || !s.Decision.Options.Any(o => o.Value == kelly), "Battle Mage: no heal target offered for healing-blocked Robert Kelly");
+            // With a second, healable damaged ally, that ally is offered and Robert Kelly still is not.
+            var t = Rescued(Start(Sabre("standard", "adam-warlock")));
+            var kelly2 = KellyOf(t); t.Cards[kelly2].Damage = 2;
+            var other = k.Put(t, "01083", Zone.Allies); t.Cards[other].Damage = 2;
+            var protection2 = k.Put(t, "21062", Zone.Hand);
+            t = k.Apply(t, new(CommandKind.UseAbility, t.Player.Id, t.Player.IdentityId));
+            t = k.Choose(t, protection2);
+            Check(t.Decision is { } d && d.Options.Any(o => o.Value == other) && !d.Options.Any(o => o.Value == kelly2), "Battle Mage: the healable ally is offered, Robert Kelly is not");
+        });
     }
 }

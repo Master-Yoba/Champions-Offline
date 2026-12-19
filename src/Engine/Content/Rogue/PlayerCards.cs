@@ -62,7 +62,7 @@ internal sealed class NotToday : CardScript
     }
 }
 
-[Card("38018")]
+[Card("38018","48022")]
 internal sealed class Moira : CardScript
 {
     public override bool CanPlayExtra(GameEngine e,GameState s,string id)=>e.HasTrait(s,s.Player.IdentityId,"Mutant");
@@ -77,7 +77,7 @@ internal sealed class Moira : CardScript
     {Exhaust(s,x.SourceId);e.Prepend(s,GameEngine.AsCharacterPlayer(s,x.TargetId!,new Effect(EffectKind.Draw,x.SourceId,Amount:1)).ToArray());}
 }
 
-[Card("38019")]
+[Card("38019", "47020")]
 internal sealed class XGene : CardScript
 {
     public override bool CanPlayExtra(GameEngine e,GameState s,string id)=>e.HasTrait(s,s.Player.IdentityId,"Mutant");

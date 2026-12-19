@@ -11,7 +11,7 @@ public sealed partial class GameEngine
         // RR Guard: while a Guard minion is engaged with you, you cannot attack any villain; another player's Guard minion
         // does not stop you (Q3.3 E16).
         if(!attack || ignoreGuard || !byAlly&&IdentityIgnores(s,"guard") || !ids.Any(id=>HasKeyword(s,id,Keyword.Guard)&&EngagedPlayer(s,id)==s.Player)) ids.InsertRange(0,VillainsInPlay(s).Where(v=>v.Health>0||Script(s,v.CardId).CountsAsHavingHitPoints(s,v.CardId)).OrderBy(v=>v.Order).Select(v=>v.CardId));
-        if(attack)ids.RemoveAll(target=>ModifierSources(s).Any(source=>Script(s,source).PreventsAttack(this,s,source,target)||!byAlly&&Script(s,source).PreventsIdentityAttack(this,s,source,target)));
+        if(attack)ids.RemoveAll(target=>ModifierSources(s).Concat(LastingAbilitySources(s)).Any(source=>Script(s,source).PreventsAttack(this,s,source,target)||(byAlly?Script(s,source).PreventsAllyAttack(this,s,source,target):Script(s,source).PreventsIdentityAttack(this,s,source,target))));
         return ids;
     }
     // Printed keywords, plus keywords a card has gained (stored as a counter of that name, e.g. "surge").
@@ -88,6 +88,7 @@ public sealed partial class GameEngine
         .Concat(s.Zones[Zone.Captured].Where(id=>PlayableAttached(s,id))).Concat(s.Zones[Zone.SetAside].Where(id=>PlayableSetAside(s,id)));
     // A set-aside card of yours your identity lets you play as if it were in your hand (Valkyrie's Death-Glow).
     internal bool PlayableSetAside(GameState s,string id)=>s.Cards[id].Zone==Zone.SetAside&&s.Cards[id].OwnerId==s.Player.Id&&Script(s,s.Player.IdentityId).PlaysSetAsideCard(this,s,s.Player.IdentityId,id);
+    public bool ShowsBoostField(GameState s,string id)=>s.Cards[id].AttachedTo is {} holder&&Script(s,holder).ShowsBoostField;
     public bool HeldFaceUp(GameState s,string id)=>s.Cards[id].AttachedTo is {} holder&&s.Cards.ContainsKey(holder)&&Script(s,holder).HoldsFaceUp;
     internal bool PlayableAttached(GameState s,string id)=>s.Cards[id].Zone==Zone.Captured&&s.Cards[id].AttachedTo is {} holder&&s.Cards.ContainsKey(holder)&&InPlay(s).Contains(holder)&&Script(s,holder).PlaysAttachedCard(this,s,holder,id);
     // An upgrade is never attached to a card refusing player cards (Robert Kelly).
@@ -111,7 +112,7 @@ public sealed partial class GameEngine
     // The cards in hand that count toward hand size (Connection to the Worldmind does not), for drawing up to it and the
     // discard step.
     internal int HandCount(GameState s)=>s.Zones[Zone.Hand].Count(id=>Script(s,id).CountsTowardHandSize);
-    internal int CountedAllies(GameState s)=>s.Zones[Zone.Allies].Count(a=>!Script(s,a).IgnoresAllyLimit);
+    internal int CountedAllies(GameState s)=>s.Zones[Zone.Allies].Count(a=>!Script(s,a).ExemptFromAllyLimit(this,s,a));
     private bool EntryPrevented(GameState s,string id)=>CampaignGame.For(s.Setup.Campaign?.CampaignId)?.PreventsEntry(this,s,id)==true;
     internal bool PlayPrevented(GameState s,string id)=>EntryPrevented(s,id)||ModifierSources(s).Any(source=>Script(s,source).PreventsPlaying(this,s,source,id))||!TeamUpInPlay(s,id)||LabelPrevented(s,id);
     // An (attack) ability while your identity cannot attack; a (defense) ability during an attack while it cannot defend.
@@ -152,7 +153,7 @@ public sealed partial class GameEngine
         s.Cards[id].Zone == Zone.PlayerDeck && !Definition(s,id).Rules.Has(Keyword.Requirement) &&
         MeetsPlayRequirements(s, id, out _, false, true) && Script(s,id).PaidRequirementMet(this,s,id);
 
-    internal bool CanPlayByEffect(GameState s, string id) => s.Zones[Zone.Hand].Contains(id) && MeetsPlayRequirements(s, id, out _, false, false);
+    internal bool CanPlayByEffect(GameState s, string id, bool waiveResourceCost=false) => s.Zones[Zone.Hand].Contains(id) && MeetsPlayRequirements(s, id, out _, false, waiveResourceCost);
     private bool MeetsPlayRequirements(GameState s, string id, out string reason, bool ignorePayment, bool waiveResourceCost)
     {
         var d=Definition(s,id);var script=Script(s,id);
@@ -356,6 +357,28 @@ public sealed partial class GameEngine
     }
     // An additional cost for each basic attack (Mother's Orders): the card that imposes it.
     internal string? BasicAttackCostSource(GameState s)=>ModifierSources(s).FirstOrDefault(source=>Script(s,source).BasicAttackCost(this,s,source)>0);
+    internal void GrantedBasicPower(GameState s,string source,string character,string target,bool attack)
+    {
+        foreach(var stat in new[]{Stat.Attack,Stat.Thwart})
+            AddLastingEffect(s,new(LastingKind.StatModifier,source,1,Expiry.UntilUsed,character,stat,CardType:"granted-power"));
+        var pending=s.Queue.ToArray();
+        s.Queue.Clear();
+        try
+        {
+            if(character==s.Player.IdentityId) BasicPower(s,new(attack?CommandKind.Attack:CommandKind.Thwart,s.Player.Id,TargetId:target));
+            else AllyPower(s,new(attack?CommandKind.AllyAttack:CommandKind.AllyThwart,s.Player.Id,SourceId:character,TargetId:target));
+        }
+        finally
+        {
+            // Additional costs may pause before the power reads its stats. Resume or cancel before cleanup.
+            if(s.Payment!=null || s.Decision!=null)
+                s.Queue.Add(new(EffectKind.EndGrantedPower,source,character));
+            else EndGrantedPower(s,source,character);
+            s.Queue.AddRange(pending);
+        }
+    }
+    private static void EndGrantedPower(GameState s,string source,string character) =>
+        s.LastingEffects.RemoveAll(l=>l.SourceId==source && l.TargetId==character && l.CardType=="granted-power");
     internal void ResumeBasicAttack(GameState s,string target)=>BasicPower(s,new(CommandKind.Attack,s.Player.Id,TargetId:target),paid:true);
     internal void ResumeAllyPower(GameState s,string ally,string target,bool attack)=>AllyPower(s,new(attack?CommandKind.AllyAttack:CommandKind.AllyThwart,s.Player.Id,SourceId:ally,TargetId:target),paid:true);
     private void BasicPower(GameState s,Command c,bool paid=false)
@@ -380,6 +403,7 @@ public sealed partial class GameEngine
             // "When you use your basic attack/thwart power" interrupts (Mean Swing, Teamwork) change
             // the power's amount; the window opens only when one can be used.
             var w=new InterruptWindow{Kind=WindowKind.BasicPower,SourceId=s.Player.IdentityId,TargetId=c.TargetId!,Amount=attack?AttackValue(s,s.Player.IdentityId,c.TargetId):HasKeyword(s,c.TargetId!,Keyword.Assault)?Value(s,s.Player.IdentityId,Stat.Attack):Script(s,c.TargetId!).BasicThwartMayUseAttack?Math.Max(Value(s,s.Player.IdentityId,Stat.Thwart),Value(s,s.Player.IdentityId,Stat.Attack)):Value(s,s.Player.IdentityId,Stat.Thwart),Detail=attack?"attack":"thwart"};
+            if (!attack) w.Amount += Script(s,w.TargetId).BasicThwartBonus(this,s,w.TargetId,w.SourceId);
             if(Options(s,w).Count>0){w.Id=NextId(s);s.Window=w;}
             else s.Queue.AddRange(BasicPowerEffects(s,w));
             // "After you use a basic hero power" (Weakened), after the power resolves.
@@ -425,7 +449,12 @@ public sealed partial class GameEngine
             return;
         }
         var bonus=Script(s,id!).AllyPowerBonus(this,s,id!,attack);
-        var amount=Value(s,id!,attack || HasKeyword(s,c.TargetId!,Keyword.Assault) ? Stat.Attack : Stat.Thwart)+bonus;
+        // An attack's target is live while its ATK is computed (Dragonfang, Shark-Girl: +1 ATK per upgrade on the enemy
+        // it is attacking), as it is for a basic attack's AttackValue.
+        var stat=attack || HasKeyword(s,c.TargetId!,Keyword.Assault) ? Stat.Attack : Stat.Thwart;
+        var prevAttackingTarget=s.AttackingTarget;if(stat==Stat.Attack)s.AttackingTarget=c.TargetId;
+        int amount;try{amount=Value(s,id!,stat);}finally{s.AttackingTarget=prevAttackingTarget;}
+        amount+=bonus;
         s.LastingEffects.RemoveAll(l=>l.TargetId==id && l.Kind==LastingKind.StatModifier && l.CardType=="next-ally-power");
         if(attack)
         {
@@ -436,6 +465,7 @@ public sealed partial class GameEngine
         }
         else
         {
+            amount += Script(s,c.TargetId!).BasicThwartBonus(this,s,c.TargetId!,id!);
             var w=new InterruptWindow{Kind=WindowKind.AllyThwarting,SourceId=id!,TargetId=c.TargetId!,Amount=amount};
             if(Options(s,w).Count>0){w.Id=NextId(s);s.Window=w;}
             else AllyThwartEffects(s,w);

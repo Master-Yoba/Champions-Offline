@@ -10,6 +10,13 @@ public sealed partial class GameEngine
     // Per-player values count the players in the game area (M1.5).
     public static int PlayerCount(GameState s) => s.Areas is null ? s.Players.Count : s.Players.Count(p => p.Area == s.Player.Area);
 
+    internal int BasePower(GameState s,string id,Stat stat)
+    {
+        var d=Definition(s,id);
+        var printed=stat==Stat.Attack?d.Attack:d.Thwart;
+        return printed<0 ? Math.Max(0,Script(s,id).ModifyStat(this,s,id,id,stat)) : printed;
+    }
+
     public int Value(GameState s, string id, Stat stat)
     {
         var d = Definition(s, id);

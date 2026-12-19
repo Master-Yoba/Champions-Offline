@@ -42,7 +42,7 @@ internal sealed class GetBehindMe : CardScript
         e.Prepend(s,new Effect(EffectKind.Activate,s.Villain.CardId,Detail:"attack"));return true;
     }
 }
-[Card("01079","05016","09017","16015")]
+[Card("01079","48019","05016","09017","16015")]
 internal sealed class PowerOfProtection : CardScript
 {
     public override (string Aspect,int Multiplier)? ResourceBonus=>("protection",2);

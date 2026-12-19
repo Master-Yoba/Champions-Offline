@@ -53,7 +53,8 @@ public static class DeckRules
             if (d.Type is "hero" or "alter_ego") { errors.Add($"{d.Name} ({code}) is an identity card, not a deck card"); continue; }
             // A hero set's cards belong to that hero, whatever their aspect (Spider-Woman's Venom Blast).
             if (d.Rules.Has(Keyword.Linked)) errors.Add(d.Name + " is linked and cannot be included in a deck.");
-            if (d.Aspect == "hero" || HeroSets(catalog).Contains(d.SetCode) ? d.SetCode != hero.SetCode : d.Aspect != "basic" && !Aspects.Contains(d.Aspect))
+            // An identity's separately filed set-aside kit (Iceman's Frostbite) may be listed or left to the setup.
+            if (d.Aspect == "hero" || HeroSets(catalog).Contains(d.SetCode) ? d.SetCode != hero.SetCode && d.SetCode != id.SetAsideSet : d.Aspect != "basic" && !Aspects.Contains(d.Aspect))
             { errors.Add($"{d.Name} ({code}) cannot be included in a {hero.Name} deck"); continue; }
             if (!catalog.Supported.Contains(code)) { errors.Add($"{d.Name} ({code}) is not implemented yet"); continue; }
             known[code] = quantity;

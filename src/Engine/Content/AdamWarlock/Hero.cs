@@ -49,7 +49,11 @@ internal sealed class AdamWarlockHero : CardScript
                 e.Prepend(s, [.. follow, new Effect(EffectKind.Chosen, id, Detail: "resolved")]);
                 return;
             case "heal-ally":
-                var allies = GameEngine.FriendlyCharacters(s).Where(c => s.Cards[c].Zone == Zone.Allies && s.Cards[c].Damage > 0).ToList();
+                // Offer only allies Heal will accept: Heal re-checks HealTargets, which drops a character whose healing a
+                // card effect blocks (Protect the Senator: Robert Kelly cannot be healed by player cards). Offering a
+                // blocked ally would let the player pick a choice the engine then rejects.
+                var healable = e.HealTargets(s);
+                var allies = GameEngine.FriendlyCharacters(s).Where(c => s.Cards[c].Zone == Zone.Allies && s.Cards[c].Damage > 0 && healable.Contains(c)).ToList();
                 if (allies.Count > 0) e.Pause(s, id, "Battle Mage: heal 1 damage from which ally?", allies.Select(a => (a, e.TargetName(s, a), new List<Effect> { new(EffectKind.Chosen, id, a, Detail: "heal") })).ToList());
                 return;
             case "heal": e.Heal(s, effect.TargetId!, 1); return;

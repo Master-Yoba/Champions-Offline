@@ -22,14 +22,21 @@ public sealed partial class GameEngine
             var zones = s.ZonesOf(s.Players.IndexOf(p));
             return zones[Zone.Allies].Concat(zones[Zone.Upgrades]).Concat(zones[Zone.Supports]);
         }).Where(c => !TextBlanked(s,c));
+    // Shadowcat: a side scheme chosen while she enters play loses each acceleration, amplify, crisis and hazard icon
+    // until the end of the round (the marker is the round it was chosen).
+    internal const string IconsSuppressed = "internal:icons-suppressed";
+    internal static bool SuppressedIcons(GameState s,string id)=>s.Cards[id].Counters.GetValueOrDefault(IconsSuppressed)==s.Round;
+    // "If this attack defeats that enemy, ready your hero" (Surprise Move): the interrupt marks the enemy it boosted;
+    // the attack's resolution (DealDamage's AfterAttack) consumes the marker and readies the attacker on a defeat.
+    internal const string SurpriseMarked = "internal:surprise-marked";
     public IEnumerable<string> CrisisSources(GameState s) => s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments])
-        .Concat(PlayerIconSources(s)).Where(c => Definition(s,c).Crisis > 0);
+        .Concat(PlayerIconSources(s)).Where(c => !SuppressedIcons(s,c) && Definition(s,c).Crisis > 0);
     public int Acceleration(GameState s)=>s.Counters.GetValueOrDefault("acceleration")+AccelerationSources(s).Sum(x=>x.Count);
     public IEnumerable<(string Id,int Count)> AccelerationSources(GameState s)=>
-        s.Zones[Zone.SideSchemes].Concat(PlayerIconSources(s)).Select(id=>(id,Definition(s,id).Acceleration))
+        s.Zones[Zone.SideSchemes].Concat(PlayerIconSources(s)).Select(id=>(id,SuppressedIcons(s,id)?0:Definition(s,id).Acceleration))
         .Concat(s.Zones[Zone.Environments].Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Minions])
             .Concat(AreaPlayers(s).Select(p => p.IdentityId))
-            .Select(id=>(id,Script(s,id).AccelerationIcons(this,s,id)))).Where(x=>x.Item2>0);
+            .Select(id=>(id,SuppressedIcons(s,id)?0:Script(s,id).AccelerationIcons(this,s,id)))).Where(x=>x.Item2>0);
     internal void Prepend(GameState s,params Effect[] effects)=>s.Queue.InsertRange(0,effects);
     internal void Notify(GameState s,string kind,string message,params string[] cards)
     {
@@ -82,7 +89,7 @@ public sealed partial class GameEngine
         Notify(s,"VillainPhase","Villain phase: place threat, activate enemies, then reveal encounter cards.");
     }
     // The active villain's encounter deck unless a pile is named; each deck reshuffles its own discard.
-    private bool EnsureEncounterDeck(GameState s)=>EnsureEncounterDeck(s,s.Villain.Pile);
+    internal bool EnsureEncounterDeck(GameState s)=>EnsureEncounterDeck(s,s.Villain.Pile);
     private bool EnsureEncounterDeck(GameState s,string? pile)
     {
         if(EncounterPile(s,Zone.EncounterDeck,pile).Any())return true;
@@ -130,6 +137,11 @@ public sealed partial class GameEngine
         // remaining") is still in play: it still activates.
         if(!EnemyTargets(s).Contains(e.SourceId)&&VillainOf(s,e.SourceId) is not {Health:0})return;
         if(AreaPlayers(s).SelectMany(p=>s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades]).Any(u=>s.Cards[u].AttachedTo==e.SourceId && Script(s,u).BlocksActivation(s,u,e.SourceId)))return;
+        // "When the attached enemy would activate, discard this instead" (Frozen Solid): a forced interrupt, so it
+        // replaces the activation before the "would activate" window is offered (RR: forced interrupts first).
+        var wouldActivate=CollectTriggers(s,new(EventKind.EnemyWouldActivate,e.SourceId));
+        if(ResolveReplacement(wouldActivate))return;
+        QueueTriggers(s,wouldActivate.Where(t=>t.Type!=AbilityType.ForcedInterrupt).ToList(),prepend:true);
         // "When an enemy would activate" interrupts (Web Binding: cancel that activation), before anything of the activation.
         if(!s.Cards[e.SourceId].Counters.Remove(ActivatingOffered))
         {
@@ -249,10 +261,11 @@ public sealed partial class GameEngine
         // Boost cards are turned faceup one at a time when one of them can be interrupted
         // (Preemptive Strike on a villain attack; Attacrobatics and Target Acquired on any villain activation).
         var dealt=s.Activation!;
-        bool Interruptible(string id)=>Options(s,new InterruptWindow{Kind=WindowKind.BoostRevealed,SourceId=id,TargetId=dealt.EnemyId,Amount=BoostIcons(s,id),Detail=dealt.Attack?"attack":"scheme"}).Count>0;
+        bool Interruptible(string id)=>Options(s,RevealedBoostWindow(s,dealt,id)).Count>0;
         // The attack probe keeps the original one-icon test (Preemptive Strike), as before C5.6.
         var attackProbe=dealt.Attack&&Options(s,new InterruptWindow{Kind=WindowKind.BoostRevealed,SourceId=dealt.EnemyId,TargetId=dealt.EnemyId,Amount=1,Detail="attack"}).Count>0;
-        if(IsVillain(s,dealt.EnemyId)&&(attackProbe||dealt.BoostIds.Any(Interruptible)||dealt.BoostIds.Any(id=>Script(s,id).BoostRevealsCard))
+        if(IsVillain(s,dealt.EnemyId)&&(attackProbe||dealt.BoostIds.Any(id=>Script(s,id).BoostRevealsCard))
+            ||(dealt.Attack||IsVillain(s,dealt.EnemyId))&&dealt.BoostIds.Any(Interruptible)
             ||dealt.Attack&&dealt.BoostIds.Any(id=>Options(s,TurningWindow(s,id)).Count>0)){RefreshActivationAttack(s);Prepend(s,new Effect(EffectKind.BoostCard,dealt.EnemyId));return;}
         var a=s.Activation!;RefreshActivationAttack(s);var queuedBefore=s.Queue.Count;
         // Index loop: a boost ability may give the villain another boost card (Titania's Fury).
@@ -347,6 +360,7 @@ public sealed partial class GameEngine
             if(a.DefenderId==s.Player.IdentityId && s.Player.Form==Form.Hero)
             {
                 // Detail "undamaged": the attack dealt the hero no damage (tough counts; Unflappable ruling).
+                if (!a.Damaged.Contains(s.Player.IdentityId) && a.UndamagedResponses is {} effects) Prepend(s,[..effects]);
                 Prepend(s,new Effect(EffectKind.AfterWindow,a.EnemyId,s.Player.IdentityId,Detail:nameof(WindowKind.HeroDefended)+(a.Damaged.Contains(s.Player.IdentityId)?"":"|undamaged")));
                 QueueTriggers(s,CollectTriggers(s,new(EventKind.HeroDefended,a.EnemyId,s.Player.IdentityId,a.Damaged.Contains(s.Player.IdentityId)?1:0)),prepend:true);
             }
@@ -470,7 +484,7 @@ public sealed partial class GameEngine
         var keep=Script(s,old).KeepsStateOnStageChange;
         if(!keep)
         {
-            foreach(var attached in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c=>s.Cards[c].AttachedTo==old).ToArray())Discard(s,attached);
+            foreach(var attached in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c=>s.Cards[c].AttachedTo==old).ToArray())LeavePlayWithHost(s,old,attached);
             villain.Status=new();s.Cards[old].Counters.Clear();s.LastingEffects.RemoveAll(l=>l.TargetId==old);
         }
         Move(s,old,Zone.Removed);Move(s,next,Zone.Villain);villain.CardId=next;villain.Stage++;villain.MaxHealth=villain.Health=VillainHitPoints(s,next);
