@@ -1086,6 +1086,7 @@ async Task CampaignContracts()
         // Play something new: dynamic randomizer config, filtered vt-challenges, and local challenge progress.
         var rndCfg=Decode<MarvelChampions.Web.Shared.Contracts.RandomizerConfigDto>(await Call("GET","/api/randomizer/config"));
         Assert(!rndCfg.DisabledVillainIds.Contains("rhino")&&!rndCfg.DisabledModuleIds.Contains("bomb-scare"),"Supported villain/module enabled in randomizer");
+        Assert(!rndCfg.DisabledModuleIds.Contains("shield-executive-board"),"Executive Board is available as a bonus encounter");
         Assert(!rndCfg.DisabledVillainIds.Contains("apocalypse")&&!rndCfg.DisabledVillainIds.Contains("en-sabah-nur")&&!rndCfg.DisabledDifficulties.Contains("Standard III")&&!rndCfg.DisabledDifficulties.Contains("Standard II"),"MC45 scenarios and alternatives enabled in randomizer");
         var snapId=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"vendor/client/current.json"))).RootElement.GetProperty("snapshotId").GetString()!;
         var vtFiltered=JsonDocument.Parse(adapter.FilterVtChallenges(File.ReadAllText(Path.Combine(root,"vendor/client",snapId,"data/vt-challenges.json")))).RootElement.GetProperty("challenges");
