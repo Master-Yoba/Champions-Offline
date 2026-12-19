@@ -75,12 +75,29 @@ try {
     });
   }
   const button = name => page.getByRole('button', { name, exact: true }).filter({ visible: true }).first();
+  const villain = async name => {
+    const dialog = page.getByRole('dialog', { name: 'Choose a villain', exact: true });
+    await dialog.getByRole('searchbox').fill(name);
+    await dialog.getByRole('button', { name, exact: true }).click();
+    await page.locator('.build__picked').filter({ hasText: name }).first().waitFor();
+  };
+  if (process.env.BOARD_CAMPAIGN) {
+    await button('Build one').waitFor();
+    await page.goto(new URL('/campaigns', url).href);
+    await page.getByRole('link', { name: /Agents of S.H.I.E.L.D./ }).first().click();
+    await button('Start this campaign').click();
+    const dossier = page.getByText('Investigation dossier', { exact: true }).first();
+    await dossier.waitFor();
+    await page.reload();
+    await dossier.waitFor();
+    await page.goto(url);
+  }
   for (const name of ['Build one', 'Choose a precon', process.env.BOARD_HERO || 'Spider-Man', 'Choose', process.env.BOARD_SCENARIO || 'Rhino', 'Start this scenario']) {
     if (name === 'Start this scenario' && process.env.BOARD_STANDARD_III)
       await page.locator('.build__diff').filter({ hasText: 'Standard' }).getByRole('button', { name: 'III', exact: true }).click();
     // The landing page also has a quick-play picker above the custom scenario.
     if (name === 'Choose a precon') await page.getByRole('button', { name, exact: true }).last().click();
-    else if (name === process.env.BOARD_SCENARIO) await page.getByRole('dialog', { name: 'Choose a villain', exact: true }).getByRole('button', { name, exact: true }).click();
+    else if (name === (process.env.BOARD_SCENARIO || 'Rhino')) await villain(name);
     else await button(name).click();
   }
   await button('Keep this hand').waitFor();
@@ -111,13 +128,32 @@ try {
     await page.getByText(/^Adaptoid resolved\.$/i).first().waitFor();
     await button("Continue").click();
   }
-  await button('Hero').click();
-  await button('Attack').waitFor();
-  const after = await state();
   if (process.env.BOARD_HERO === 'Nick Fury') {
-    const suits = Object.values(after.players)[0].upgrades.filter(c => c.cardId === '50035a');
-    assert.equal(suits.length, 1, 'Assault setup');
     await page.getByText(/^Assault$/i).first().waitFor();
+    assert.ok(Object.values((await state()).players)[0].upgrades.some(c => c.cardId === '50035a'));
+    await button('Ability').click();
+    await page.getByText(/^Stealth$/i).first().waitFor();
+  }
+  if (process.env.BOARD_HERO === 'Maria Hill') {
+    assert.equal(Object.values(before.players)[0].identityCardId, '50001b');
+    await button('Ability').click();
+    await page.getByText('Choose a S.H.I.E.L.D. support to add to your hand.', { exact:true }).first().waitFor();
+    await page.getByText(/^The (Iliad|Circe|Bellerophon|Douglass|Pericles)$/i).first().click();
+  }
+  await button('Hero').click();
+  if (process.env.BOARD_HERO === 'Maria Hill') {
+    // The support search exhausts Maria, so there is no basic Attack button.
+    await page.getByText('Changed to Hero form.', { exact:true }).first().waitFor();
+  } else await button('Attack').waitFor();
+  const after = await state();
+  if (process.env.BOARD_HERO === 'Maria Hill') {
+    assert.equal(Object.values(after.players)[0].identityCardId, '50001a');
+    assert.equal(Object.values(after.players)[0].handCount, 7);
+  }
+  if (process.env.BOARD_HERO === 'Nick Fury') {
+    const suits = Object.values(after.players)[0].upgrades.filter(c => c.cardId === '50035b');
+    assert.equal(suits.length, 1, 'Stealth persists through the hero flip');
+    await page.getByText(/^Stealth$/i).first().waitFor();
   }
   if (process.env.BOARD_HERO === 'Magik') {
     assert.ok(after.players[Object.keys(after.players)[0]].revealedTopCard?.uniqueId);
@@ -253,6 +289,7 @@ try {
     await page.goto(url);
     for (const name of ['Build one', 'Choose a precon', 'Doctor Strange', 'Choose', 'Rhino', 'Start this scenario']) {
       if (name === 'Choose a precon') await page.getByRole('button', { name, exact: true }).last().click();
+      else if (name === 'Rhino') await villain(name);
       else await button(name).click();
     }
     await button('Keep this hand').waitFor();
