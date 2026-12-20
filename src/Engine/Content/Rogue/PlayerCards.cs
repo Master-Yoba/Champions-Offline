@@ -50,7 +50,7 @@ internal sealed class Judoka : CardScript
     {e.SpendCounter(s,id,"judo");s.Activation!.Amount=Math.Max(0,s.Activation.Amount-2);return false;}
 }
 
-[Card("38016")]
+[Card("38016","52015")]
 internal sealed class NotToday : CardScript
 {
     public override bool InterruptEligible(GameEngine e,GameState s,string id,InterruptWindow w)=>

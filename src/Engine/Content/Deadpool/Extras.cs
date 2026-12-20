@@ -5,7 +5,6 @@ namespace MarvelChampions.Local.Engine.Content.Deadpool;
 internal sealed class Break : CardScript
 {
     public override bool CanPlayExtra(GameEngine e,GameState s,string id) => s.Player.Form == Form.AlterEgo;
-    public override int OwnCostModifier(GameEngine e,GameState s,string id) => (s.Players.Count-1)*e.Definition(s,id).Cost;
     public override void OnPlayed(GameEngine e,GameState s,string id,string? target,List<string> symbols)
     {
         int max = GameEngine.AreaPlayers(s).Max(p => p.MaxHealth-p.Health);

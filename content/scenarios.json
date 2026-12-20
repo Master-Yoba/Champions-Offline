@@ -5,7 +5,7 @@
       "scenario": "thunderbolts",
       "moduleChoiceCount": 1,
       "moduleChoiceCountPerPlayer": 1,
-      "moduleChoicePool": ["gravitational_pull", "hard_sound", "pale_little_spider", "power_of_the_atom", "supersonic", "the_leaper"]
+      "moduleChoicePool": ["gravitational_pull", "hard_sound", "pale_little_spider", "power_of_the_atom", "supersonic", "the_leaper", "extreme_risk", "growing_strong", "techno", "whiteout"]
     }
   ],
   "scenarios": [

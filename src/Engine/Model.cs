@@ -5,7 +5,7 @@ public enum Zone { Identity, Villain, MainScheme, PlayerDeck, Hand, PlayerDiscar
 public enum Form { AlterEgo, Hero }
 public enum Phase { Mulligan, Player, Discard, VillainBoundary, GameOver, Villain }
 public enum CommandKind { Mulligan, ChangeForm, Attack, Thwart, Recover, InitiatePlay, CancelPayment, PlayCard, Choose, UseAbility, AllyAttack, AllyThwart, EndTurn, DiscardCard, ConfirmDiscard, Interrupt, Defend, Acknowledge, Undo, Concede }
-public enum EffectKind { FuryResponse, FuryTarget, Damage, RemoveThreat, Draw, Heal, Stun, Target, BlackCat, Consequence, Discard, AllyLimit, Interrogation, ResolveWindow, BeginWindow, ReadyHero, AddThreat, Activate, SelectDefender, RevealBoost, ResolveActivation, FinishActivation, DealEncounters, RevealNext, RevealCard, WhenRevealed, FinishReveal, RoundEnd, StageSetup, DamageFriendly, ObligationChoice, ObligationResolve, ShuffleNemesis, AssignDamage, ResolveAssigned, RandomDiscard, Acknowledge, StartVillainPhase, AfterWindow, Chosen, DiscardFromHand, ResumeWindow, ActivateMinions, AttachEncounter, IndirectDamage, CompleteScheme, RepeatReveal, RestoreActivation, AllyAttackPaid, RestrictedLimit, DefeatScheme, OfferTriggers, ResolveEvent, FinishEvent, BoostCard, FinishBoostCard, FinishBoosts, CancelDefeatedAttack, OfferAttackInitiation, FinishInvocation, VillainPhaseStepOneEnded, Divide, CountBoost, SetPlayer, PlayerSetup, GiveControl, CampaignStep, DividedRetaliate, BasicRecovery, PlayerSchemeLimit, RecheckCompletion, DeckDiscardResponses, EndGrantedPower, FinishOverkillDefeat, BeginVillainPhase }
+public enum EffectKind { FuryResponse, FuryTarget, Damage, RemoveThreat, Draw, Heal, Stun, Target, BlackCat, Consequence, Discard, AllyLimit, Interrogation, ResolveWindow, BeginWindow, ReadyHero, AddThreat, Activate, SelectDefender, RevealBoost, ResolveActivation, FinishActivation, DealEncounters, RevealNext, RevealCard, WhenRevealed, FinishReveal, RoundEnd, StageSetup, DamageFriendly, ObligationChoice, ObligationResolve, ShuffleNemesis, AssignDamage, ResolveAssigned, RandomDiscard, Acknowledge, StartVillainPhase, AfterWindow, Chosen, DiscardFromHand, ResumeWindow, ActivateMinions, AttachEncounter, IndirectDamage, CompleteScheme, RepeatReveal, RestoreActivation, AllyAttackPaid, RestrictedLimit, DefeatScheme, OfferTriggers, ResolveEvent, FinishEvent, BoostCard, FinishBoostCard, FinishBoosts, CancelDefeatedAttack, OfferAttackInitiation, FinishInvocation, VillainPhaseStepOneEnded, Divide, CountBoost, SetPlayer, PlayerSetup, GiveControl, CampaignStep, DividedRetaliate, BasicRecovery, PlayerSchemeLimit, RecheckCompletion, DeckDiscardResponses, EndGrantedPower, FinishOverkillDefeat, BeginVillainPhase, EnterMinion }
 public enum TimingWindow { Action, Response, Resolution }
 public sealed record Resource(string Symbol, int Amount);
 public sealed record CardDefinition(string Id, string Name, string Type, string Aspect, int Cost,
@@ -13,7 +13,7 @@ public sealed record CardDefinition(string Id, string Name, string Type, string 
     string Text, string[] Traits, Resource[] Resources, int AttackConsequence = 0, int ThwartConsequence = 0, int Scheme = 0, int Boost = 0, bool BoostStar = false, int BaseThreat = 0, int Hazard = 0, int Acceleration = 0, int Crisis = 0,
     bool HealthPerHero = false, int TargetThreat = 0, int EscalationThreat = 0, PrintedRules? Printed = null,
     string SetCode = "", int Quantity = 1, string Stage = "", string PackCode = "", string Subname = "",
-    int DeckLimit = 3, string OctgnId = "", bool Permanent = false, int Amplify = 0, bool BaseThreatFixed = false, bool EscalationFixed = false)
+    int DeckLimit = 3, string OctgnId = "", bool Permanent = false, int Amplify = 0, bool BaseThreatFixed = false, bool EscalationFixed = false, bool CostPerHero = false)
 {
     public PrintedRules Rules => Printed ?? PrintedRules.None;
 }
@@ -159,7 +159,7 @@ public sealed record PendingPayment(string Id, string OwnerId, string CardId, in
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool ToMission { get; init; }
 }
 // "Would" windows (before the event resolves) and "after" windows (responses once it has).
-public enum WindowKind { AttackDamage, VillainScheme, ThreatPlacement, Treachery, HeroAttackResolved, AllyAttackResolved, FormChanged, CharacterDamage, MinionEntered, EncounterReveal, HeroDefended, CharacterDefeat, HeroDefending, EventPlaying, EventPlayed, BoostRevealed, AttackInitiated, BasicPower, PreparationResolved, Surge, EnemyAttackResolved, AllyPlayed, BoostCounted, SchemeCleared, AllyAttacking, HeroThwartResolved, MinionEngaging, BoostTurning, EnemyActivating, BasicPowerUsed, AbilityAttack, AllyThwarting, MinionBoostRevealed }
+public enum WindowKind { AttackDamage, VillainScheme, ThreatPlacement, Treachery, HeroAttackResolved, AllyAttackResolved, FormChanged, CharacterDamage, MinionEntered, EncounterReveal, HeroDefended, CharacterDefeat, HeroDefending, EventPlaying, EventPlayed, BoostRevealed, AttackInitiated, BasicPower, PreparationResolved, Surge, EnemyAttackResolved, AllyPlayed, BoostCounted, SchemeCleared, AllyAttacking, HeroThwartResolved, MinionEngaging, BoostTurning, EnemyActivating, BasicPowerUsed, AbilityAttack, AllyThwarting, MinionBoostRevealed, MinionWouldEngage }
 // One option offered in the current window: a card in hand (paid when used) or an ability of
 // the identity or a card in play.
 public sealed record WindowOption(string CardId, bool FromHand, int Cost, string? Required = null);
@@ -180,6 +180,7 @@ public sealed class InterruptWindow
     public bool Cancelled { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Overkill { get; set; }
     // A basic attack that gains piercing (Knife Leap).
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Ranged { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Piercing { get; set; }
     // After windows: what happened ("basic"/"event" attack, new form) and whether the attack defeated its target.
     public string? Detail { get; set; }

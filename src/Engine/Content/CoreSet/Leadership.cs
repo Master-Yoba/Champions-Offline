@@ -95,7 +95,7 @@ internal sealed class ThePowerOfLeadership : CardScript
     public override (string Aspect, int Multiplier)? ResourceBonus => ("leadership", 2);
 }
 
-[Card("01073")]
+[Card("01073","53022")]
 internal sealed class TheTriskelion : CardScript
 {
     public override int ModifyStat(GameEngine e, GameState s, string source, string target, Stat stat) => target == s.Player.IdentityId && stat == Stat.AllyLimit ? 1 : 0;

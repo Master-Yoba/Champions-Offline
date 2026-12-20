@@ -131,7 +131,7 @@ internal sealed class FrontOrganization : CardScript
         if (!Controls(s,id) || !Controls(s,card) || !s.Zones[Zone.Supports].Contains(id)) return false;
         e.Pause(s,id,"Discard Front Organization instead of "+e.TargetName(s,card)+"?",
             [("replace","Discard Front Organization",[new(EffectKind.Discard,id,id)]),
-             ("pass","Discard "+e.TargetName(s,card),[new(EffectKind.Discard,id,card)])]);
+             ("pass","Discard "+e.TargetName(s,card),[new(s.Cards[card].Zone==Zone.Hand?EffectKind.DiscardFromHand:EffectKind.Discard,id,card)])]);
         return true;
     }
 }

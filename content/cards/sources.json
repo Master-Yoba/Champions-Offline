@@ -30,6 +30,12 @@
       "sha256": "735d0b1c50093c68213c7190283aa8ca24365975a937a0a35ee421aef7b5efd0",
       "url": "https://marvelcdb.com/api/public/cards/bkw.json?encounter=1"
     },
+    "bp": {
+      "cards": 43,
+      "fetchedAt": "2026-12-20T13:49:56Z",
+      "sha256": "7dbb72c9e012d1edc283683f97e55bc8c4fd5ec793a42ffd12e4329449114a26",
+      "url": "https://marvelcdb.com/api/public/cards/bp.json?encounter=1"
+    },
     "cap": {
       "cards": 35,
       "fetchedAt": "2026-09-28T07:08:31Z",
@@ -65,6 +71,12 @@
       "fetchedAt": "2026-10-03T12:32:48Z",
       "sha256": "db9233d77047fb3c3f49e0d49c4b2345723d4f62646b98f9156cc0ed9d789aa6",
       "url": "https://marvelcdb.com/api/public/cards/drs.json?encounter=1"
+    },
+    "falcon": {
+      "cards": 43,
+      "fetchedAt": "2026-12-20T13:49:57Z",
+      "sha256": "57dd2d5e135f6d9ebf3aa451854941d24453f7d2711c34e97088e0224f123fe4",
+      "url": "https://marvelcdb.com/api/public/cards/falcon.json?encounter=1"
     },
     "gam": {
       "cards": 33,
@@ -204,6 +216,12 @@
       "sha256": "433516c61bfb205dfdbb868a01713164be24ae6cebea9df40e5cef30afd05ead",
       "url": "https://marvelcdb.com/api/public/cards/scw.json?encounter=1"
     },
+    "silk": {
+      "cards": 39,
+      "fetchedAt": "2026-12-20T13:49:57Z",
+      "sha256": "d7d886a968f7ac80105c682704d351e0b0bac1819bb94605c61c9dfb8cc368c3",
+      "url": "https://marvelcdb.com/api/public/cards/silk.json?encounter=1"
+    },
     "sm": {
       "cards": 218,
       "fetchedAt": "2026-10-27T09:54:16Z",
@@ -281,6 +299,12 @@
       "fetchedAt": "2026-10-21T13:56:10Z",
       "sha256": "3c35feabc45e7816a57f505b12cc76841c071deaf76f4bb708b3a192de62ca29",
       "url": "https://marvelcdb.com/api/public/cards/warm.json?encounter=1"
+    },
+    "winter": {
+      "cards": 38,
+      "fetchedAt": "2026-12-20T13:49:58Z",
+      "sha256": "07a3c152fcd4b8aea365d13155f3e540ad8e3847e8774377649f9834fdc6f707",
+      "url": "https://marvelcdb.com/api/public/cards/winter.json?encounter=1"
     },
     "wolv": {
       "cards": 38,

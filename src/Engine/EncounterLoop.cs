@@ -118,6 +118,9 @@ public sealed partial class GameEngine
         var id=EncounterPile(s,Zone.EncounterDeck,pile).First();Move(s,id,destination);
         // A player card shuffled into the encounter deck (In-Betweener) is discarded to its owner's discard pile.
         if(destination==Zone.EncounterDiscard&&s.Cards[id].OwnerId!="encounter"){s.Cards[id].Pile=null;Move(s,id,Zone.PlayerDiscard);}
+        if(destination==Zone.EncounterDiscard && s.Cards[id].Zone==Zone.EncounterDiscard)
+            foreach(var scheme in s.Zones[Zone.SideSchemes].ToArray())
+                Script(s,scheme).EncounterDiscardedFromDeck(this,s,scheme,id);
         EnsureEncounterDeck(s,pile);
         if (destination == Zone.DealtEncounter) EncounterDealt(s,id,s.Player);
         return id;
@@ -133,6 +136,17 @@ public sealed partial class GameEngine
         QueueTriggers(s,CollectTriggers(s,new(EventKind.EncounterDealt,id,recipient.IdentityId)),prepend:true);
     }
     internal void DealEncounter(GameState s)
+    {
+        // Offer a replacement before looking at or removing the top card.
+        var guards=AllTriggerSources(s).Where(c=>Script(s,c).CanReplaceDeal(s,c)).ToList();
+        if(guards.Count>0)
+        {
+            Prepend(s,new Effect(EffectKind.DealEncounters,s.Player.IdentityId,s.Player.Id,Detail:"replace",Cards:guards));
+            return;
+        }
+        DealFromDeck(s);
+    }
+    private void DealFromDeck(GameState s)
     {
         if(TakeEncounter(s,Zone.DealtEncounter) is null)s.Counters["encounter-cards-owed"]=s.Counters.GetValueOrDefault("encounter-cards-owed")+1;
     }
@@ -153,6 +167,7 @@ public sealed partial class GameEngine
         // A villain held at 0 hit points (Proxima Midnight: "cannot be defeated while Corvus Glaive has any hit points
         // remaining") is still in play: it still activates.
         if(!EnemyTargets(s).Contains(e.SourceId)&&VillainOf(s,e.SourceId) is not {Health:0})return;
+        if (s.LastingEffects.Any(l=>l.Kind==LastingKind.Ability && l.TargetId==e.SourceId && l.CardType=="cannot-activate")) return;
         if(AreaPlayers(s).SelectMany(p=>s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades]).Any(u=>s.Cards[u].AttachedTo==e.SourceId && Script(s,u).BlocksActivation(s,u,e.SourceId)))return;
         // "When the attached enemy would activate, discard this instead" (Frozen Solid): a forced interrupt, so it
         // replaces the activation before the "would activate" window is offered (RR: forced interrupts first).
@@ -283,7 +298,9 @@ public sealed partial class GameEngine
         if(c.TargetId!="none"&&OtherController(s,c.TargetId!) is {} defending){a.Home=s.CurrentPlayer;s.CurrentPlayer=defending;}
         if(c.TargetId!="none")
         {
-            Exhaust(s,c.TargetId!);a.DefenderId=c.TargetId;a.TargetId=c.TargetId!;
+            if(!s.LastingEffects.Any(l=>l.Kind==LastingKind.Ability && l.CardType=="defend-ready" && l.TargetId==c.TargetId))
+                Exhaust(s,c.TargetId!);
+            a.DefenderId=c.TargetId;a.TargetId=c.TargetId!;
             if(c.TargetId==s.Player.IdentityId)a.Defense=Value(s,c.TargetId,Stat.Defense);
         }
         Prepend(s,new Effect(EffectKind.RevealBoost,a.EnemyId));
@@ -353,12 +370,14 @@ public sealed partial class GameEngine
         // Discarding a boost can lower the attacked hero's hit points to 0: that player is eliminated and the attack ends.
         if(s.Activation!=a||s.Phase==Phase.GameOver)return;
         Prepend(s,new Effect(EffectKind.FinishActivation,a.EnemyId));
-        s.Window=new(){Id=NextId(s),Kind=a.Attack?WindowKind.AttackDamage:WindowKind.VillainScheme,SourceId=a.EnemyId,TargetId=a.Attack?a.TargetId:SchemeActivationTarget(s,a.EnemyId),Amount=a.Attack&&a.PreventAll?0:Math.Max(0,a.Amount-a.Defense)};
+        s.Window=new(){Id=NextId(s),Kind=a.Attack?WindowKind.AttackDamage:WindowKind.VillainScheme,SourceId=a.EnemyId,TargetId=a.Attack?a.TargetId:SchemeActivationTarget(s,a.EnemyId),Amount=Math.Max(0,a.Amount-a.Defense)};
         // "When an enemy resolves an undefended attack against you, deal that damage to [this ally]" (Robert Kelly).
         if(a.Attack&&a.DefenderId is null&&!a.AtAlly&&a.TargetId==s.Player.IdentityId&&s.Window.Amount>0
             &&s.Zones[Zone.Allies].FirstOrDefault(c=>Controls(s,c)&&Script(s,c).TakesUndefendedAttacks(this,s,c)) is {} taker)
         {s.Window.TargetId=taker;Emit(s,"ForcedInterrupt",$"{TargetName(s,taker)} takes the damage of the undefended attack.",taker,taker,s.Window.Amount);}
         if(a.Attack&&s.Window.Amount>0)Dealt(a,s.Window.TargetId,s.Window.Amount);
+        // Damage dealt triggers boost effects even when prevention reduces damage taken to zero.
+        if(a.Attack&&a.PreventAll)s.Window.Amount=0;
         RefreshWindow(s);
     }
     private static void Dealt(Activation a,string target,int amount){a.AmountDealt+=amount;if(!(a.DealtTo??=[]).Contains(target))a.DealtTo.Add(target);}
@@ -407,7 +426,7 @@ public sealed partial class GameEngine
             {
                 // Detail "undamaged": the attack dealt the hero no damage (tough counts; Unflappable ruling).
                 if (!a.Damaged.Contains(s.Player.IdentityId) && a.UndamagedResponses is {} effects) Prepend(s,[..effects]);
-                Prepend(s,new Effect(EffectKind.AfterWindow,a.EnemyId,s.Player.IdentityId,Detail:nameof(WindowKind.HeroDefended)+(a.Damaged.Contains(s.Player.IdentityId)?"":"|undamaged")));
+                Prepend(s,new Effect(EffectKind.AfterWindow,a.EnemyId,s.Player.IdentityId,Amount:1+a.DefenseBonus,Detail:nameof(WindowKind.HeroDefended)+(a.Damaged.Contains(s.Player.IdentityId)?"":"|undamaged")));
                 QueueTriggers(s,CollectTriggers(s,new(EventKind.HeroDefended,a.EnemyId,s.Player.IdentityId,a.Damaged.Contains(s.Player.IdentityId)?1:0)),prepend:true);
             }
             if(s.Player.Form==Form.Hero)
@@ -622,6 +641,7 @@ public sealed partial class GameEngine
     private void EndRound(GameState s)
     {
         QueueTriggers(s,CollectTriggers(s,new(EventKind.RoundEnded)),prepend:false);
+        if(s.Phase==Phase.GameOver)return;
         // The villain phase ends with the round: its end-of-phase effects expire too.
         s.LastingEffects.RemoveAll(l=>l.Until==Expiry.EndOfRound);PassFirstPlayer(s);
         s.PrioritySeat=PlayerOrder(s).Select(p=>(int?)s.Players.IndexOf(p))

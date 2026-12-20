@@ -66,8 +66,6 @@ internal sealed class TeamInvestigation : CardScript
     public override bool RequiresPlayTarget => true;
     public override List<string> PlayTargets(GameEngine e, GameState s, string id) =>
         e.SchemeTargets(s, id).Where(c => s.Zones[Zone.SideSchemes].Contains(c)).ToList();
-    public override int OwnCostModifier(GameEngine e, GameState s, string id) =>
-        (GameEngine.PlayerCount(s) - 1) * e.Definition(s, id).Cost;
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols) =>
         e.QueueTarget(s, id, EffectKind.RemoveThreat, 3 * GameEngine.PlayerCount(s), "scheme", target);
 }
@@ -110,7 +108,7 @@ internal sealed class ThePosse : CardScript
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)
     {
         foreach (var c in GameEngine.FriendlyCharacters(s).Where(c => GameEngine.OfCharacter(s, c, () => e.HasTrait(s, c, "Posse"))))
-            s.Queue.AddRange(GameEngine.AsCharacterPlayer(s, c, new Effect(EffectKind.Heal, id, c, 1), new Effect(EffectKind.Chosen, id, c)));
+            s.Queue.AddRange(GameEngine.AsCharacterPlayer(s, c, new Effect(EffectKind.Heal, id, c, 1, Optional: true), new Effect(EffectKind.Chosen, id, c)));
     }
     public override void HandleEffect(GameEngine e, GameState s, Effect effect) => Ready(s, effect.TargetId!);
 }

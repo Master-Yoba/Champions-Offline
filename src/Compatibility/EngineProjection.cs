@@ -43,7 +43,7 @@ public sealed partial class EngineProjection(GameEngine engine)
         var instance = s.Cards[id]; var d = engine.Definition(s, id); var presentation = engine.Presentation(d.Id);
         var playable = engine.CanPlay(s, id, out var reason);
         var projected = Obj(new {
-            uniqueId=id, cardId=d.Id, name=d.Name, type=d.Type switch { "side_scheme"=>"SideScheme", "player_side_scheme"=>"PlayerSideScheme", _=>Title(d.Type) }, cardType="", aspect=d.Aspect=="hero"?null:Title(d.Aspect), cost=Math.Max(0,d.Cost),
+            uniqueId=id, cardId=d.Id, name=d.Name, type=d.Type switch { "side_scheme"=>"SideScheme", "player_side_scheme"=>"PlayerSideScheme", _=>Title(d.Type) }, cardType="", aspect=d.Aspect=="hero"?null:Title(d.Aspect), cost=Math.Max(0,d.Cost)*(d.CostPerHero?s.Players.Count:1),
             traits=engine.Traits(s,id), text=d.Text, hitPoints=d.Health>0?(int?)MaxHp(s,id):null, unique=d.Unique, maxPerDeck=3,
             resources=engine.ShownResources(s,id).Select(r=>new{symbol=r.Symbol,amount=r.Amount}), keywords=System.Array.Empty<string>(), set="Core", imageUrl=Art(s,id), abilityText=d.Text,
             released=true, tags=System.Array.Empty<string>(), attack=d.Type=="ally"?engine.Value(s,id,Stat.Attack):d.Attack, thwart=d.Type=="ally"?engine.AllyThwart(s,id):d.Thwart, defense=d.Defense,
@@ -69,10 +69,10 @@ public sealed partial class EngineProjection(GameEngine engine)
         // A facedown encounter-held card (a Captive ally beneath Captured by Hydra) is hidden: only its back shows.
         // Held beneath an identity (boost cards placed on it: Venom) or a player's ally (Noir's treacheries), an encounter card
         // shows the encounter back.
-        if(instance.Zone==Zone.Captured&&instance.OwnerId=="encounter"&&(s.Players.Any(p=>p.IdentityId==instance.AttachedTo)||!engine.HeldFaceUp(s,id)&&instance.AttachedTo is {} holder&&s.Cards.TryGetValue(holder,out var h)&&h.Zone==Zone.Allies))projected["imageUrl"]="/images/encounter-card-back.svg";
+        if(instance.Zone==Zone.Captured&&instance.OwnerId=="encounter"&&!engine.HeldFaceUp(s,id)&&(s.Players.Any(p=>p.IdentityId==instance.AttachedTo)||instance.AttachedTo is {} holder&&s.Cards.TryGetValue(holder,out var h)&&h.Zone==Zone.Allies))projected["imageUrl"]="/images/encounter-card-back.svg";
         // An encounter card in a player's deck (Mysterio): its back shows, and only its back (rulebook FAQ: backs are not hidden).
         if(instance.Zone==Zone.PlayerDeck&&instance.OwnerId=="encounter"){projected["faceUp"]=false;projected["imageUrl"]="/images/encounter-card-back.svg";}
-        if(instance.Zone is Zone.Captured or Zone.PlayerDeck&&instance.OwnerId=="encounter")
+        if(instance.OwnerId=="encounter" && (instance.Zone==Zone.PlayerDeck || instance.Zone==Zone.Captured && (!engine.HeldFaceUp(s,id) || engine.ShowsBoostField(s,id))))
             foreach(var (field,value) in new (string,JsonNode?)[]{("cardId",""),("name","Facedown card"),("text",""),("abilityText",""),("traits",new JsonArray()),("resources",new JsonArray()),("aspect",null),("cost",0),("attack",0),("thwart",0),("hitPoints",null),("health",null),("maxHealth",null),("unique",false)})
                 projected[field]=value;
         if(instance.Zone==Zone.Captured&&engine.ShowsBoostField(s,id))
@@ -199,6 +199,7 @@ public sealed partial class EngineProjection(GameEngine engine)
             WindowKind.EnemyAttackResolved=>$"{Name(w.SourceId)} attacked you and dealt {w.Amount} damage to your identity.",
             WindowKind.HeroDefended=>$"Your hero defended against {Name(w.SourceId)}.",
             WindowKind.MinionEntered=>$"{Name(w.TargetId)} entered play",
+            WindowKind.MinionWouldEngage=>$"{Name(w.TargetId)} would engage a player.",
             WindowKind.MinionEngaging=>$"{Name(w.TargetId)} engages you.",
             // A mass form changed (Vision): its new side, Intangible or Dense.
             WindowKind.FormChanged=>$"Changed to {(w.Detail?.StartsWith(GameEngine.MassFormDetail)==true?Name(w.Detail[GameEngine.MassFormDetail.Length..]):Name(s.Player.IdentityId))}",

@@ -14,7 +14,7 @@ internal static class Champions
 }
 // Cloud 9 (Abby Boylen). Hero Action: exhaust Cloud 9 → choose a player. Until the end of the phase, each Aerial character that
 // player controls gets +1 THW.
-[Card("29014")]
+[Card("29014","53016")]
 internal sealed class Cloud9 : CardScript
 {
     public override bool CanUseAbility(GameEngine e, GameState s, string id) => s.Player.Form == Form.Hero && s.Zones[Zone.Allies].Contains(id) && Controls(s, id) && s.Cards[id].Ready;

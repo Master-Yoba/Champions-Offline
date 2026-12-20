@@ -100,6 +100,17 @@ static class IcemanChecks
                 !s.Cards[a].Counters.ContainsKey("internal:icons-suppressed"), "wrong scheme suppressed");
         });
 
+        Test("Lethal Life Drain ends the game before Chimera can offer an attack choice", () =>
+        {
+            var s = Start(modules: ["sauron"]);
+            k.Put(s, "40096", Zone.Minions);
+            s.Player.Health = 2;
+            s = k.Settle(e.RevealEncounter(s, k.Find(s, "46031")));
+            Kit.Check(s.Phase == Phase.GameOver && s.Result == "Defeat" && s.Queue.Count == 0 &&
+                s.Activation is null && s.Decision is null, "Terminal state must have no attack continuation");
+            e.Restore(e.Checkpoint(s));
+        });
+
         Test("Direct Life Drain reveal limits ties and activates the chosen minion", () =>
         {
             var s = Start(modules: ["sauron"]);

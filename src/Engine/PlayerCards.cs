@@ -11,6 +11,7 @@ public sealed partial class GameEngine
         // RR Guard: while a Guard minion is engaged with you, you cannot attack any villain; another player's Guard minion
         // does not stop you (Q3.3 E16).
         if(!attack || ignoreGuard || !byAlly&&IdentityIgnores(s,"guard") || !ids.Any(id=>HasKeyword(s,id,Keyword.Guard)&&EngagedWithYou(s,id))) ids.InsertRange(0,VillainsInPlay(s).Where(v=>v.Health>0||Script(s,v.CardId).CountsAsHavingHitPoints(s,v.CardId)).OrderBy(v=>v.Order).Select(v=>v.CardId));
+        if(attack)ids.AddRange(s.Zones[Zone.Attachments].Where(a=>Script(s,a).AttackableAttachment));
         if(attack)ids.RemoveAll(target=>ModifierSources(s).Concat(LastingAbilitySources(s)).Any(source=>Script(s,source).PreventsAttack(this,s,source,target)||(byAlly?Script(s,source).PreventsAllyAttack(this,s,source,target):Script(s,source).PreventsIdentityAttack(this,s,source,target))));
         return ids;
     }
@@ -126,11 +127,21 @@ public sealed partial class GameEngine
         var labels=Script(s,id).PlayLabels(this,s,id)??Labels(Definition(s,id));
         return attack&&labels.Contains("attack")||defend&&labels.Contains("defense");
     }
-    // Team-Up: both named characters, as your hero or an ally, must be in play (Cycle 2 rulesheets).
-    // RR Team-Up: you control each named character, as your identity's current face (an alter-ego name too) or an ally by
-    // title or subtitle (FFG ruling, July 2025, on Sinister Motives' Team-Up event).
-    private bool TeamUpInPlay(GameState s,string id)=>DeckRules.TeamUp(Definition(s,id)) is not {} names||names.All(name=>
-        Definition(s,s.Player.IdentityId).Name==name||s.Zones[Zone.Allies].Any(a=>Controls(s,a)&&(Definition(s,a).Name==name||Definition(s,a).Subname==name)));
+    // RR Team-Up names friendly characters, including those at another seat in the same area.
+    private bool TeamUpInPlay(GameState s,string id)=>DeckRules.TeamUp(Definition(s,id)) is not {} names ||
+        names.All(name=>AreaPlayers(s).Any(player=>AsPlayer(s,s.Players.IndexOf(player),()=>MatchesTeamUp(s,name))));
+
+    private bool MatchesTeamUp(GameState s,string name)
+    {
+        var title=Definition(s,s.Player.IdentityId).Name;
+        var parts=name.Split('/',2);
+        if(parts.Length==2)
+            return s.Player.Form==Form.Hero && title==parts[0] && Catalog.Definitions[Identity(s).AlterEgoFace].Name==parts[1] ||
+                s.Zones[Zone.Allies].Any(a=>Controls(s,a) && (Definition(s,a).Name==parts[1] ||
+                    Definition(s,a).Name==parts[0] && Definition(s,a).Subname==parts[1]));
+        return title==name || s.Zones[Zone.Allies].Any(a=>Controls(s,a) &&
+            (Definition(s,a).Name==name || Definition(s,a).Subname==name));
+    }
     public bool ShowsDeckTop(GameState s) => Script(s,s.Player.IdentityId).RevealsDeckTop && !TextBlanked(s,s.Player.IdentityId);
     internal bool PlayableTop(GameState s,string id) =>
         s.Zones[Zone.PlayerDeck].FirstOrDefault() == id && s.Cards[id].OwnerId == s.Player.Id &&
@@ -307,7 +318,7 @@ public sealed partial class GameEngine
         ||IdentityCards(s).Any(c=>Script(s,c).PreventsIdentityThwarting(s,c));
     // The enemies an ally can attack: Drax (Gamora pack) cannot attack minions.
     // An ally that ignores the guard keyword (Wasp, Nadia Van Dyne) may attack past a Guard minion.
-    public List<string> AllyAttackTargets(GameState s,string id)=>s.Zones[Zone.Attachments].Any(a => s.Cards[a].AttachedTo == id && Script(s,a).PreventsIdentityAttacking(s,a)) ? [] : EnemyTargets(s,true,byAlly:true,ignoreGuard:Script(s,id).IgnoresGuard).Where(t=>Script(s,id).CanAttackTarget(this,s,id,t)).ToList();
+    public List<string> AllyAttackTargets(GameState s,string id)=>s.Zones[Zone.Attachments].Any(a => s.Cards[a].AttachedTo == id && Script(s,a).PreventsIdentityAttacking(s,a)) ? [] : EnemyTargets(s,true,byAlly:true,ignoreGuard:Script(s,id).IgnoresGuard).Where(t=>Script(s,id).CanAttackTarget(this,s,id,t)&&s.Zones[Zone.Attachments].All(a=>s.Cards[a].AttachedTo!=id||Script(s,a).AllowsAttachedAttack(s,a,t))).ToList();
     public bool CanAllyAttack(GameState s,string id)=>s.Zones[Zone.Allies].Contains(id)&&s.Cards[id].Ready&&Script(s,id).CanAttack(this,s,id);
     private bool AbilityUsable(GameState s,string id,int index)=>!HeroTriggersBlocked(s,id)&&Script(s,id).CanUseAbility(this,s,id,index)&&!AttachmentDiscardBlocked(s,id)&&!AbilityLabelPrevented(s,id);
     // "Players cannot discard attachments that are attached to friendly characters" (Powerful Enchantments): an
@@ -428,7 +439,7 @@ public sealed partial class GameEngine
     private Effect BasicPowerEffect(GameState s,InterruptWindow w)
     {
         var piercing=w.Piercing||HasKeyword(s,s.Player.IdentityId,Keyword.Piercing);
-        var ranged=HasKeyword(s,s.Player.IdentityId,Keyword.Ranged);
+        var ranged=w.Ranged||HasKeyword(s,s.Player.IdentityId,Keyword.Ranged);
         var attack=w.Detail=="attack" ? new DamageSpec(DamageOrigin.Basic,ranged,piercing,w.Overkill) : null;
         if(Script(s,s.Player.IdentityId).DividesBasicPower(this,s,attack!=null))
             return new Effect(EffectKind.Divide,s.Player.IdentityId,w.TargetId,w.Amount,Detail:attack!=null?"basic-attack":"basic-thwart"){Damage=attack};

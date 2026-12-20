@@ -62,7 +62,7 @@ internal sealed class MakingAnEntrance : CardScript
 }
 // Restricted. Uses (2 charge counters). Hero Action: exhaust Sonic Rifle and remove 1 charge counter from it → confuse an
 // enemy, or deal 3 damage to an already confused enemy (not to one that cannot be confused: FFG ruling, November 2022).
-[Card("20015")]
+[Card("20015","51020")]
 internal sealed class SonicRifle : CardScript
 {
     public override bool AbilityExhausts => false;

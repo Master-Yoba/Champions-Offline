@@ -10,6 +10,21 @@ static class DominoChecks
         GameState Start(bool hero = true) => k.Start(k.Setup("domino", "rhino"), 7, hero);
         GameState Use(GameState s, string source) => k.Apply(s, new(CommandKind.UseAbility, s.Player.Id, source));
 
+        Test("The Posse readies healthy characters and heals damaged characters", () =>
+        {
+            var s = Start();
+            var eventId = k.Put(s, "40058", Zone.Hand);
+            var payment = k.Put(s, "40061", Zone.Hand);
+            var healthy = k.Put(s, "40038", Zone.Allies);
+            var injured = k.Put(s, "40039", Zone.Allies);
+            s.Cards[injured].Damage = 1;
+            foreach (var c in new[] { healthy, injured, s.Player.IdentityId }) Exhaust(s, c);
+            s = k.Apply(s, new(CommandKind.InitiatePlay, s.Player.Id, eventId));
+            s = k.Settle(k.Apply(s, new(CommandKind.PlayCard, s.Player.Id, eventId, CardIds: [payment])));
+            Kit.Check(s.Cards[healthy].Ready && s.Cards[injured].Ready && s.Cards[s.Player.IdentityId].Ready, "Ready each character");
+            Kit.Check(s.Cards[injured].Damage == 0 && s.Player.Health == s.Player.MaxHealth, "Heal only existing damage");
+        });
+
         Test("Neena and Domino swap once each without triggering discard responses", () =>
         {
             var s = Start(false);

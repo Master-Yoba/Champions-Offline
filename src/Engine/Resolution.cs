@@ -303,10 +303,20 @@ public sealed partial class GameEngine
                     if(!e.Optional || HealTargets(s).Contains(e.TargetId!)) Heal(s,e.TargetId!,e.Amount);
                     break;
                 case EffectKind.Stun:
+                    if (e.Optional && !EnemyTargets(s).Contains(e.TargetId!)) break;
                     Require(EnemyTargets(s).Contains(e.TargetId!),"Enemy is no longer in play");
                     EnemyStatus(s,e.TargetId!).Stunned=1;Emit(s,"Status","Stunned "+TargetName(s,e.TargetId!)+".",e.SourceId,e.TargetId);break;
                 case EffectKind.Draw:DrawCards(s,e.Amount,e.Detail==UpToHandSize);break;
                 case EffectKind.Consequence:
+                    if(e.Amount>0 && !e.Optional && s.Zones[Zone.Allies].Contains(e.SourceId) &&
+                        ModifierSources(s).Where(c=>Script(s,c).CanPreventConsequence(this,s,c,e.SourceId)).ToList() is { Count:>0 } shields)
+                    {
+                        var options=shields.Select(c=>(c,TargetName(s,s.Cards[c].AttachedTo!),new List<Effect>{
+                            new(EffectKind.Chosen,c), e with {Amount=e.Amount-1}})).ToList();
+                        options.Add(("pass","Take damage",[e with {Optional=true}]));
+                        Pause(s,e.SourceId,"Exhaust a character to prevent one consequential damage?",options);
+                        break;
+                    }
                     // "Does not take consequential damage for this use" (Cosmo): a one-use marker on the ally.
                     if(s.Cards[e.SourceId].Counters.Remove(NoConsequentialDamage))break;
                     if (s.LastingEffects.Any(l => l.Kind == LastingKind.IgnoreAllyConsequence && l.TargetId == s.Player.IdentityId)) break;
@@ -423,7 +433,8 @@ public sealed partial class GameEngine
     private void DealDamage(GameState s,string source,string target,int baseAmount,string? detail,DamageSpec spec)
     {
         var amount=baseAmount;
-        Require(EnemyTargets(s).Contains(target),$"Invalid damage target for {Definition(s,source).Name} on {Definition(s,target).Name}");
+        var attachment=spec.Against&&s.Zones[Zone.Attachments].Contains(target)&&Script(s,target).AttackableAttachment;
+        Require(attachment||EnemyTargets(s).Contains(target),$"Invalid damage target for {Definition(s,source).Name} on {Definition(s,target).Name}");
         if(amount>0 && Script(s,target).ChooseDamageReplacement(this,s,new Effect(EffectKind.Damage,source,target,amount,Detail:detail){Damage=spec,AttackChecked=true}))return;
         // The answer to a card's offer to replace this damage ("|offer:<card>:yes|no", the Bell Tower), carried by the resumed damage.
         string? offerer=null;var accepted=false;
@@ -490,6 +501,7 @@ public sealed partial class GameEngine
             if(retaliate>0&&!defeated&&!ranged&&divided>=0)s.Queue[divided]=s.Queue[divided] with {Cards=[.. s.Queue[divided].Cards??[],target]};
             else if(retaliate>0&&!defeated&&!ranged)Prepend(s,new Effect(EffectKind.DamageFriendly,target,attack=="ally"?source:s.Player.IdentityId,retaliate));
         }
+        if(attachment){Script(s,target).TakeAttachmentDamage(this,s,target,amount);AfterAttack(false);return;}
         if(!CanDamage(s,source,target)){AfterAttack(false);return;}
         // "Reduce the damage attached enemy takes from each attack by 1" (Vibration Resistance).
         var raw=amount;
@@ -756,6 +768,12 @@ public sealed partial class GameEngine
     // The villain whose forced interrupt puts cards leaving play for a discard pile into The Collection (Collector).
     internal string? Collector(GameState s)=>VillainsInPlay(s).Select(v=>v.CardId).FirstOrDefault(v=>Script(s,v).CollectsDiscards);
     // `defeated`: the card leaves play because it was defeated (a minion, an ally or a side scheme), so Victory X applies.
+    internal void TuckPaymentCard(GameState s,string id,string host)
+    {
+        if(s.Cards[id].Zone==Zone.PlayerDiscard)Move(s,id,Zone.Captured);
+        else LeavePlay(s,id,false,Zone.Captured);
+        if(s.Cards[id].Zone==Zone.Captured&&s.Cards[id].AttachedTo==null)s.Cards[id].AttachedTo=host;
+    }
     internal void RemoveFromPlay(GameState s,string id) => LeavePlay(s,id,false,Zone.Removed);
     internal void Discard(GameState s,string id,bool defeated=false)=>LeavePlay(s,id,defeated,null);
     // Snapshot in storage order. A previous departure can move another
@@ -848,13 +866,16 @@ public sealed partial class GameEngine
             QueueTriggers(s,CollectTriggers(s,new(EventKind.ObligationDiscarded,id)),prepend:true);
         if(reshuffled){Shuffle(s,Zone.PlayerDeck,random);Emit(s,"Shuffle",Definition(s,id).Name+" is shuffled into its owner's deck instead of discarded.",id);}
         s.Cards[id].AttachedTo=null;s.Cards[id].Counters.Clear();s.Cards[id].Damage=0;s.Cards[id].Status=new();
-        Emit(s,destination==Zone.Collection?"Collection":destination==Zone.VictoryDisplay?"Victory":"Discard",
+        if(destination==Zone.Captured && into==Zone.Captured)Emit(s,"Capture","Tucked "+Definition(s,id).Name+".",id);
+        else Emit(s,destination==Zone.Collection?"Collection":destination==Zone.VictoryDisplay?"Victory":"Discard",
             destination==Zone.Collection?Definition(s,id).Name+" goes into The Collection.":destination==Zone.VictoryDisplay?Definition(s,id).Name+" goes to the victory display.":destination==Zone.Removed?Definition(s,id).Name+" is removed from the game.":"Discarded "+Definition(s,id).Name+".",id);
         if (captor != null) s.Cards[id].AttachedTo = captor;
         if(collector is not null)Script(s,collector).OnCollected(this,s,collector,id);
         // Amount 1: it was defeated (Operation Zero Tolerance: "after an enemy attacks and defeats an ally", wherever it went).
         if (destination == Zone.PlayerDiscard && card.Zone is Zone.Upgrades or Zone.Supports && s.Phase != Phase.GameOver)
             QueueTriggers(s,CollectTriggers(s,new(EventKind.DiscardedFromPlay,id,card.ControllerId ?? card.OwnerId)),prepend:true);
+        if (destination==Zone.EncounterDiscard && card.Zone==Zone.Minions && s.Phase!=Phase.GameOver)
+            QueueTriggers(s,CollectTriggers(s,new(EventKind.MinionDiscardedFromPlay,id)),prepend:true);
         if(leavingAlly&&s.Phase!=Phase.GameOver)QueueTriggers(s,CollectTriggers(s,new(EventKind.AllyLeftPlay,id,Amount:defeated?1:0)),prepend:true);
         // A side scheme's or attachment's constant modifiers end as it leaves play (The "Immortal" Klaw, Distracting Taunts).
         if(scheme&&s.Phase!=Phase.GameOver)RefreshVillainHitPoints(s);

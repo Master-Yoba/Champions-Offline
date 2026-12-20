@@ -1371,6 +1371,102 @@
    "name": "Nick Fury: Assets Are Expendable (expect for Maria)",
    "published": "2026-09-10",
    "file": "c21/marvelcdb-66056.json"
+  },
+  {
+   "id": 67134,
+   "identity": "black-panther-shuri",
+   "hero": "51001a",
+   "name": "Shuri's Ready to Rumble playmarvel",
+   "published": "2026-09-23",
+   "file": "c22/marvelcdb-67134.json"
+  },
+  {
+   "id": 66343,
+   "identity": "black-panther-shuri",
+   "hero": "51001a",
+   "name": "Black Panthers",
+   "published": "2026-09-13",
+   "file": "c22/marvelcdb-66343.json"
+  },
+  {
+   "id": 66112,
+   "identity": "black-panther-shuri",
+   "hero": "51001a",
+   "name": "Black Panther",
+   "published": "2026-09-11",
+   "file": "c22/marvelcdb-66112.json"
+  },
+  {
+   "id": 68653,
+   "identity": "silk",
+   "hero": "52001a",
+   "name": "Silk Versuch",
+   "published": "2026-10-17",
+   "file": "c22/marvelcdb-68653.json"
+  },
+  {
+   "id": 68151,
+   "identity": "silk",
+   "hero": "52001a",
+   "name": "Silk the Hero of Saloon ",
+   "published": "2026-10-09",
+   "file": "c22/marvelcdb-68151.json"
+  },
+  {
+   "id": 67187,
+   "identity": "silk",
+   "hero": "52001a",
+   "name": "2099 Bouncing",
+   "published": "2026-09-24",
+   "file": "c22/marvelcdb-67187.json"
+  },
+  {
+   "id": 68325,
+   "identity": "falcon",
+   "hero": "53001a",
+   "name": "Falcon Justice - vOct2026",
+   "published": "2026-10-12",
+   "file": "c22/marvelcdb-68325.json"
+  },
+  {
+   "id": 68322,
+   "identity": "falcon",
+   "hero": "53001a",
+   "name": "Falcon Justice - vOct2026",
+   "published": "2026-10-11",
+   "file": "c22/marvelcdb-68322.json"
+  },
+  {
+   "id": 68179,
+   "identity": "falcon",
+   "hero": "53001a",
+   "name": "Falcon-Leadership - updated 2",
+   "published": "2026-10-10",
+   "file": "c22/marvelcdb-68179.json"
+  },
+  {
+   "id": 68781,
+   "identity": "winter-soldier",
+   "hero": "54001a",
+   "name": "Winter Soldier - Weapons",
+   "published": "2026-10-20",
+   "file": "c22/marvelcdb-68781.json"
+  },
+  {
+   "id": 68711,
+   "identity": "winter-soldier",
+   "hero": "54001a",
+   "name": "Winter Soldier",
+   "published": "2026-10-18",
+   "file": "c22/marvelcdb-68711.json"
+  },
+  {
+   "id": 68402,
+   "identity": "winter-soldier",
+   "hero": "54001a",
+   "name": "Winter Soldier",
+   "published": "2026-10-13",
+   "file": "c22/marvelcdb-68402.json"
   }
  ]
 }

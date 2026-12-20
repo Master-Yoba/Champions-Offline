@@ -154,7 +154,7 @@ internal sealed class SpiderManHobie : CardScript
 // pile for a [[Web-Warrior]] ally and put it into play (its Requirement does not apply: ruling 90), then choose a player.
 // That player may spend 3 resources of any type to repeat this ability (an ability cost: ruling 17). The ally must be in the
 // discard pile before paying (ruling, December 2023). The repeat is offered to you.
-[Card("27018")]
+[Card("27018","52023")]
 internal sealed class AcrossTheSpiderVerse : CardScript
 {
     static List<string> Exhaustible(GameEngine e, GameState s) => Box.Yours(s).Where(c => s.Cards[c].Ready && Box.WebWarrior(e, s, c)).ToList();
@@ -441,7 +441,7 @@ internal sealed class GhostSpiderAlly : CardScript
 }
 // Spider-Man (Peter Parker). Requirement ([energy] [mental] [physical]). Response: after Spider-Man attacks or thwarts,
 // choose another [[Web-Warrior]] character → ready that character.
-[Card("27049")]
+[Card("27049","52022")]
 internal sealed class SpiderManPeterAlly : CardScript
 {
     static List<string> Others(GameEngine e, GameState s, string id) => GameEngine.FriendlyCharacters(s).Where(c => c != id && !s.Cards[c].Ready && Box.WebWarrior(e, s, c) && CanReady(s, c)).ToList();
