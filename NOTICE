@@ -2,10 +2,11 @@ Marvel Champions: Offline Edition
 =================================
 
 1. Original Code (AGPL-3.0)
+   Copyright (C) 2026 Marvel Champions: Offline Edition contributors
    The rules engine (src/Engine/), ASP.NET host (src/Host/), GUI launcher (src/Launcher/),
    compatibility/projection adapter (src/Compatibility/), host patches (client-patches/),
    build/packaging scripts (scripts/, tools/), and test suites (tests/) are licensed under
-   the GNU Affero General Public License v3.0 (see LICENSE).
+   the GNU Affero General Public License v3.0 or, at your option, any later version (see LICENSE).
 
 2. Browser Client (No License Granted)
    The recovered browser client C# sources (src/Client/) and pinned static/runtime files
