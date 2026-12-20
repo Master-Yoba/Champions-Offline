@@ -127,6 +127,38 @@ static class R8Checks
             s = kit.Settle(kit.Choose(engine.Restore(engine.Checkpoint(s)),"flip"));
             Report(hp - s.Villain.Health == 4 && s.TurnUses[GameEngine.PlayerAttacks] == 1, "Two hits, one attack");
         });
+        Test("R8.2 Flurry preserves defeat and excess per enemy through a saved target choice", () =>
+        {
+            var s=kit.Start(Setup("psylocke","rhino"),11,true);
+            kit.ClearHand(s);
+            s.MainScheme.Threat=3;
+            s.Player.Health-=2;
+            var first=kit.Put(s,"01103",Zone.Minions);
+            var second=kit.Put(s,"01110",Zone.Minions);
+            s.Cards[first].Damage=engine.HitPoints(s,first)-1;
+            s.Cards[second].Damage=engine.HitPoints(s,second)-2;
+            var knife=s.Zones[Zone.Upgrades].First(u=>s.Cards[u].DefinitionId=="41002a");
+            var card=kit.Put(s,"41004",Zone.Hand);
+            var pay=kit.Put(s,"41021",Zone.Hand);
+            var chase=kit.Put(s,"01052",Zone.Hand);
+            var triumph=kit.Put(s,"12030",Zone.Hand);
+            s=kit.Apply(s,new(CommandKind.InitiatePlay,s.Player.Id,card));
+            s=kit.Apply(s,new(CommandKind.PlayCard,s.Player.Id,card,first,CardIds:[pay],ResourceAbilityIds:[knife]));
+            s=kit.Choose(s,"flip");
+            Report(!s.Zones[Zone.Minions].Contains(first),"First hit defeated the wounded minion");
+            s=kit.Choose(engine.Restore(engine.Checkpoint(s)),s.Villain.CardId);
+            s=kit.Choose(s,second);
+            Report(s.Window is {Defeated:true,Amount:1} && s.Window.TargetId==first,"First defeat dealt one excess");
+            var options=engine.WindowOptions(s);
+            Report(options.Any(o=>o.CardId==chase) && options.Any(o=>o.CardId==triumph),"Both defeat responses offered");
+            var hp=s.Player.Health;
+            s=kit.Apply(s,new(CommandKind.Interrupt,s.Player.Id,triumph,DecisionId:s.Window!.Id));
+            Report(s.Player.Health==hp+1,"Moment of Triumph healed the excess");
+            if(s.Window?.TargetId==first) s=kit.Apply(s,new(CommandKind.Interrupt,s.Player.Id,DecisionId:s.Window.Id));
+            Report(s.Window is {Defeated:true,Amount:0} && s.Window.TargetId==second &&
+                engine.WindowOptions(s).Any(o=>o.CardId==chase),"Only the second minion was defeated exactly");
+            Report(s.TurnUses[GameEngine.PlayerAttacks]==1,"One attack across both defeats");
+        });
         Test("R8.3 optional response control", () =>
         {
             // RR v1.8 First Player and Response. Extend LC-86 by giving each seat a ready copy.

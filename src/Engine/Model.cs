@@ -24,6 +24,8 @@ public sealed record CardInstance(string Id, string DefinitionId, string OwnerId
     // In a game area of its own (M1.5: index into GameState.Areas) when in one of its zones.
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? Area { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<string>? PaymentExhaustions { get; set; }
+    // A deferred attack can pause between hits. Presence means defeated, even with zero excess.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? DeferredDefeats { get; set; }
     public string? FacedownSourceId { get; set; }
     // A faceup card treated as a minion while an attachment says so (Fallen Warrior: an ally as an Undead minion); that
     // attachment's script supplies its definition, and its own text is blank.

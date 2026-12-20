@@ -394,12 +394,23 @@ public sealed partial class GameEngine
     internal void FinishDividedAttack(GameState s, string source, List<string> targets)
     {
         s.TurnUses[PlayerAttacks] = s.TurnUses.GetValueOrDefault(PlayerAttacks) + 1;
+        var defeats = s.Cards[source].DeferredDefeats;
+        s.Cards[source].DeferredDefeats = null;
+        // A redirect can defeat a different enemy. Resolve stage changes before grouping repeated hits.
         var current = targets.Select(t => CurrentCharacter(s, t)).Distinct().ToList();
+        var outcomes = new Dictionary<string,int>();
+        if (defeats != null)
+            foreach (var (id, excess) in defeats)
+            {
+                var target = CurrentCharacter(s,id);
+                if (!current.Contains(target)) current.Add(target);
+                outcomes[target] = 1 + excess;
+            }
         // RR FAQ Jarnbjorn. One attack can open a response against each attacked enemy.
         foreach (var target in current.AsEnumerable().Reverse())
-            Prepend(s, new Effect(EffectKind.AfterWindow, source, target, Detail: nameof(WindowKind.HeroAttackResolved)+"|event"));
+            Prepend(s, new Effect(EffectKind.AfterWindow, source, target, outcomes.GetValueOrDefault(target), Detail: nameof(WindowKind.HeroAttackResolved)+"|event"));
         foreach (var target in current.AsEnumerable().Reverse())
-            QueueTriggers(s, CollectTriggers(s, new(EventKind.AttackResolved, source, target, ByIdentity:true)), prepend:true);
+            QueueTriggers(s, CollectTriggers(s, new(EventKind.AttackResolved, source, target, outcomes.ContainsKey(target) ? 1 : 0, ByIdentity:true)), prepend:true);
         if (!HasKeyword(s,source,Keyword.Ranged))
             Prepend(s, new Effect(EffectKind.DividedRetaliate, source, Cards:current));
     }
@@ -452,7 +463,12 @@ public sealed partial class GameEngine
         // A defeating attack's after window carries its excess damage (Moment of Triumph) as Amount.
         void AfterAttack(bool defeated,int excess=0)
         {
-            if(attack is null||spec.Deferred)return;
+            if(attack is null)return;
+            if(spec.Deferred)
+            {
+                if(defeated) (s.Cards[source].DeferredDefeats ??= [])[target] = excess;
+                return;
+            }
             // "If this attack defeats that enemy, ready your hero" (Surprise Move): the interrupt marked the enemy it
             // boosted; the marker is consumed here and readies the attacker only when the attack defeats that enemy.
             if(attack=="basic"&&s.Cards.TryGetValue(target,out var surpriseMarked)&&surpriseMarked.Counters.Remove(SurpriseMarked)&&defeated)Ready(s,source);
