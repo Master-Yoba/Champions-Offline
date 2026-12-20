@@ -171,7 +171,7 @@ npm run fuzz -- --all-setups --games 100     # opt-in extended full fuzz matrix
 The gate builds once, then runs the suites side by side and the browser runs in a pool.
 Worker counts follow the CPU count and available memory; `npm run gate -- --browser --jobs=N`
 sets the number of browser workers. Fuzz `--jobs` gives the same per-setup signatures as
-one process. The engine checks run as up to four shards (`EngineTests.dll . --shard I/N`: every Nth check from the
+one process. The engine checks run as up to eight shards (`EngineTests.dll . --shard I/N`: every Nth check from the
 Ith); the gate interleaves their check lists back into registration order, so the baseline compares the same list as one
 process. Keep any single check short enough to share a shard: split a long sweep into interleaved parts, as the Kit's
 setup sweep is. The runner's `--report` records each check's seconds.

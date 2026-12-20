@@ -111,7 +111,7 @@ internal sealed class SpecialFunding : CardScript
         if (e.Definition(s,payingFor).Type != "support" || !e.HasTrait(s,payingFor,"S.H.I.E.L.D")) return;
         var offer = new TriggerOffer(id,"Place a counter on "+e.TargetName(s,payingFor)+"?","fund","Place counter",
             [new(EffectKind.Chosen,id,payingFor)]);
-        e.Prepend(s,new Effect(EffectKind.OfferTriggers,id,payingFor,Detail:"single",Offers:[offer]));
+        e.PrependPaymentOffer(s, payingFor, offer);
     }
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)
     {

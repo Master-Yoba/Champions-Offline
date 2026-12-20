@@ -41,22 +41,37 @@ public sealed partial class GameEngine
     }
     internal void QueueTarget(GameState s,string source,EffectKind kind,int amount,string category,string? target=null,bool optional=false)
     {
+        if (kind == EffectKind.Damage && DamageSpec.Decode(category) is { Against:true } attack)
+        {
+            QueueAttack(s,source,amount,attack,target,optional);
+            return;
+        }
         if(target is not null)s.Queue.Add(new(kind,source,target,amount,Detail:category));
         else s.Queue.Add(new(EffectKind.Target,source,Amount:amount,Detail:category,Optional:optional));
     }
+    internal void QueueAttack(GameState s,string source,int amount,DamageSpec attack,string? target,bool optional=false)
+    {
+        if (!attack.Against) throw new RuleViolation("Expected a player attack");
+        s.Queue.Add(target is null
+            ? new Effect(EffectKind.Target,source,Amount:amount,Detail:"attack",Optional:optional) { Damage=attack }
+            : attack.Packet(source,target,amount));
+    }
+
     private void TargetDecision(GameState s,Effect e)
     {
-        var targets=e.Detail switch {
-            // Attack events choose among their own play targets (Relentless Assault: minions only).
-            "attack" or "attack-overkill"=>PlayTargets(s,e.SourceId),"damage"=>EnemyTargets(s),"stun"=>EnemyTargets(s).Where(id=>EnemyStatus(s,id).Stunned==0&&!HasKeyword(s,id,Keyword.Stalwart)).ToList(),
+        var attack = e.Damage ?? DamageSpec.Decode(e.Detail);
+        var targets=attack.Against ? PlayTargets(s,e.SourceId) : e.Detail switch {
+            "damage"=>EnemyTargets(s),"stun"=>EnemyTargets(s).Where(id=>EnemyStatus(s,id).Stunned==0&&!HasKeyword(s,id,Keyword.Stalwart)).ToList(),
             "scheme"=>SchemeTargets(s,e.SourceId),"heal"=>HealTargets(s),"attach"=>PlayTargets(s,e.SourceId),_=>new List<string>()};
-        var kind=e.Detail switch {"attack" or "attack-overkill" or "damage"=>EffectKind.Damage,"scheme"=>EffectKind.RemoveThreat,"heal"=>EffectKind.Heal,"stun"=>EffectKind.Stun,_=>EffectKind.Target};
+        var kind=attack.Against ? EffectKind.Damage : e.Detail switch {"damage"=>EffectKind.Damage,"scheme"=>EffectKind.RemoveThreat,"heal"=>EffectKind.Heal,"stun"=>EffectKind.Stun,_=>EffectKind.Target};
         if(targets.Count==0)return;
         var script=Script(s,e.SourceId);
         var detail=script.TargetDetail(e.Detail);
+        Effect ForTarget(string id) => attack.Against
+            ? attack.Packet(e.SourceId,id,e.Amount) : new(kind,e.SourceId,id,e.Amount,Detail:detail);
         if(targets.Count==1&&e.Detail!="attach"&&script.AutoSelectSoleTarget)
-        {Prepend(s,new Effect(kind,e.SourceId,targets[0],e.Amount,Detail:detail));return;}
-        Pause(s,e.SourceId,Definition(s,e.SourceId).Name+": choose a target.",targets.Select(id=>(id,TargetName(s,id),new List<Effect>{new(kind,e.SourceId,id,e.Amount,Detail:detail)})).ToList(),e.Optional);
+        {Prepend(s,ForTarget(targets[0]));return;}
+        Pause(s,e.SourceId,Definition(s,e.SourceId).Name+": choose a target.",targets.Select(id=>(id,TargetName(s,id),new List<Effect>{ForTarget(id)})).ToList(),e.Optional);
     }
     // Effects resolved by the source card's own script. A villain stage change keeps their
     // source, so an already-triggered ability still resolves with its original card text.
@@ -212,7 +227,11 @@ public sealed partial class GameEngine
                 case EffectKind.FinishBoostCard:FinishBoostCard(s,e.SourceId);break;
                 case EffectKind.FinishBoosts:FinishBoosts(s);break;
                 case EffectKind.CancelDefeatedAttack:CancelDefeatedAttack(s);break;
-                case EffectKind.OfferTriggers:if(e.Detail=="single"&&e.Offers is [var single])Pause(s,single.SourceId,single.Prompt,[(single.Value,single.Label,single.Effects)],true);else OfferTriggerOrder(s,e.Offers??[]);break;
+                case EffectKind.OfferTriggers:
+                    if(e.Detail=="single"&&e.Offers is [var single])
+                        Pause(s,single.SourceId,single.Prompt,[(single.Value,single.Label,single.Effects)],true,offered:single.Presentation);
+                    else OfferTriggerOrder(s,e);
+                    break;
                 case EffectKind.DefeatScheme:
                     // Interrupts may have left the scheme or put threat back on it.
                     if(!s.Zones[Zone.SideSchemes].Contains(e.TargetId!)||s.Cards[e.TargetId!].Counters.GetValueOrDefault("threat")>0)break;
@@ -238,10 +257,13 @@ public sealed partial class GameEngine
                     DefeatMinion(s,e.TargetId!,e.SourceId,e.Amount==1,replacementChecked:true,attack:true);
                     break;
                 case EffectKind.Damage:
-                    var damage = e.Amount + (e.Detail == "overkill" ? 0 : s.Cards[e.SourceId].Counters.GetValueOrDefault("event:damage"));
-                    if (!e.AttackChecked && e.Detail?.Replace("-piercing","") is "attack" or "attack-overkill" or "basic-attack" or "basic-attack-overkill" or "ally-attack" or "ally-attack-overkill" &&
-                        Script(s,e.TargetId!).InterruptIncomingAttack(this,s,e.TargetId!,e with {AttackChecked=true})) break;
-                    DealDamage(s,e.SourceId,e.TargetId!,damage,e.Detail);
+                    var spec = e.Damage ?? DamageSpec.Decode(e.Detail);
+                    if (e.Damage is null && spec.Ranged && CardRegistry.For(s.Cards[e.SourceId].DefinitionId).DeferredAttack)
+                        spec = spec with { Ranged = false, Deferred = true };
+                    spec.Validate();
+                    if (!e.AttackChecked && spec.Against &&
+                        Script(s,e.TargetId!).InterruptIncomingAttack(this,s,e.TargetId!,e with {AttackChecked=true, Damage=spec})) break;
+                    DealDamage(s,e.SourceId,e.TargetId!,e.Amount,e.Detail,spec);
                     break;
                 case EffectKind.DividedRetaliate:
                 {
@@ -261,6 +283,8 @@ public sealed partial class GameEngine
                     else if(s.Zones[Zone.SideSchemes].Contains(e.TargetId!)&&s.Cards[e.TargetId!].Counters.GetValueOrDefault("threat")>0)RemoveSchemeThreat(s,e.TargetId!,e.Amount,e.SourceId);
                     break;
                 case EffectKind.RemoveThreat:
+                    // An interrupt can clear the selected scheme before a committed thwart resolves.
+                    if(e.Detail==Thwarting && !SchemeTargets(s,e.SourceId).Contains(e.TargetId!))break;
                     if(e.Detail=="surveillance")SpendCounter(s,e.SourceId,"snoop");
                     RemoveSchemeThreat(s,e.TargetId!,e.Amount+s.Cards[e.SourceId].Counters.GetValueOrDefault("event:threat"),e.SourceId,thwart:e.Detail==Thwarting);break;
                 case EffectKind.BasicRecovery:
@@ -342,11 +366,13 @@ public sealed partial class GameEngine
     internal const string ResumeAttackDetail="resume-attack:",AttackedFirst="internal:attacked-first";
     // A player's attack held up by the enemy attacking first (Speed Demon): its damage, unless the enemy or the attacking
     // character has left play.
-    internal void ResumeAttack(GameState s,string enemy,string source,int amount,string attacker,string? detail)
+    internal void ResumeAttack(GameState s,string enemy,string source,int amount,string attacker,string? detail,DamageSpec? spec)
     {
         var present=attacker==s.Player.IdentityId?s.Player.Health>0:s.Zones[Zone.Allies].Contains(attacker);
         if(!EnemyTargets(s).Contains(enemy)||!present){Emit(s,"Attack","The attack ends: its attacker or target left play.",source,enemy);return;}
-        s.Cards[enemy].Counters[AttackedFirst]=1;DealDamage(s,source,enemy,amount,detail);
+        // Older speed-interrupt continuations already included this bonus.
+        if (spec is null) amount -= s.Cards[source].Counters.GetValueOrDefault("event:damage");
+        s.Cards[enemy].Counters[AttackedFirst]=1;DealDamage(s,source,enemy,amount,detail,spec ?? DamageSpec.Decode(detail));
     }
     // RR Restricted: 2 per player, plus what the player's cards allow (Venom), plus weapon-only slots (Side Holster) as
     // far as Weapons fill them.
@@ -365,32 +391,43 @@ public sealed partial class GameEngine
         if(status.Tough>0&&!(VillainOf(s,id) is null&&Script(s,id).StacksTough))return false;
         status.Tough++;return true;
     }
+    internal void FinishDividedAttack(GameState s, string source, List<string> targets)
+    {
+        s.TurnUses[PlayerAttacks] = s.TurnUses.GetValueOrDefault(PlayerAttacks) + 1;
+        var current = targets.Select(t => CurrentCharacter(s, t)).Distinct().ToList();
+        // RR FAQ Jarnbjorn. One attack can open a response against each attacked enemy.
+        foreach (var target in current.AsEnumerable().Reverse())
+            Prepend(s, new Effect(EffectKind.AfterWindow, source, target, Detail: nameof(WindowKind.HeroAttackResolved)+"|event"));
+        foreach (var target in current.AsEnumerable().Reverse())
+            QueueTriggers(s, CollectTriggers(s, new(EventKind.AttackResolved, source, target, ByIdentity:true)), prepend:true);
+        if (!HasKeyword(s,source,Keyword.Ranged))
+            Prepend(s, new Effect(EffectKind.DividedRetaliate, source, Cards:current));
+    }
     internal int ExcessDamage(GameState s,int amount,int remaining,bool heroAttack=true) =>
         amount<=remaining ? 0 : amount-remaining+(heroAttack ? ModifierSources(s).Sum(m=>Script(s,m).ExcessDamageBonus(this,s,m)) : 0);
 
     // Damage to an enemy. `detail` marks attacks ("basic-attack", event "attack", "ally-attack"):
     // after the attack, and after any forced responses to a defeat, an after window lets
     // responses such as One-Two Punch or Chase Them Down trigger.
-    private void DealDamage(GameState s,string source,string target,int amount,string? detail=null)
+    private void DealDamage(GameState s,string source,string target,int baseAmount,string? detail,DamageSpec spec)
     {
+        var amount=baseAmount;
         Require(EnemyTargets(s).Contains(target),$"Invalid damage target for {Definition(s,source).Name} on {Definition(s,target).Name}");
-        if(amount>0 && Script(s,target).ChooseDamageReplacement(this,s,new(EffectKind.Damage,source,target,amount,Detail:detail)))return;
+        if(amount>0 && Script(s,target).ChooseDamageReplacement(this,s,new Effect(EffectKind.Damage,source,target,amount,Detail:detail){Damage=spec,AttackChecked=true}))return;
         // The answer to a card's offer to replace this damage ("|offer:<card>:yes|no", the Bell Tower), carried by the resumed damage.
         string? offerer=null;var accepted=false;
         if(detail?.IndexOf(OfferSuffix,StringComparison.Ordinal) is int at and >=0){var answer=detail[(at+OfferSuffix.Length)..].Split(':');offerer=answer[0];accepted=answer[1]=="yes";detail=detail[..at];}
         var asGiven=detail;
-        // "This attack gains piercing" (Vibranium Arrow, Piercing Strike): a "-piercing" detail suffix.
-        var gainsPiercing=detail?.EndsWith("-piercing")==true;if(gainsPiercing)detail=detail![..^"-piercing".Length];
-        var attack=detail switch {"basic-attack" or "basic-attack-overkill"=>"basic","attack" or "attack-overkill"=>"event","ally-attack" or "ally-attack-overkill"=>"ally",_=>null};
-        // RR Overkill: the excess dealt to the villain is damage from an attack, but not an attack against it (Q3.3 E2).
-        // An enemy made to attack another enemy (Moondragon) deals damage from an attack too (Q3.3 P3).
-        var fromAttack=attack is not null||detail is "overkill" or "enemy-attack";
+        var gainsPiercing=spec.Piercing;
+        var attack=spec.Origin switch {DamageOrigin.Basic=>"basic",DamageOrigin.Ability=>"event",DamageOrigin.Ally=>"ally",_=>null};
+        var fromAttack=spec.FromAttack;
+        if(spec.Origin!=DamageOrigin.Spillover) amount+=s.Cards[source].Counters.GetValueOrDefault("event:damage");
         // "When a character attacks [this enemy], [it] attacks that character" first (Speed Demon); the attack's damage
         // resumes after (ResumeAttack).
         if(attack is not null&&Script(s,target).AttacksAttackerFirst&&!(s.Cards.TryGetValue(target,out var first)&&first.Counters.Remove(AttackedFirst)))
         {
             var attacker=attack=="ally"?source:s.Player.IdentityId;
-            Prepend(s,new Effect(EffectKind.Activate,target,target,Detail:"attack",Cards:[attacker]),new Effect(EffectKind.Chosen,target,source,amount,Detail:ResumeAttackDetail+asGiven,Cards:[attacker]));
+            Prepend(s,new Effect(EffectKind.Activate,target,target,Detail:"attack",Cards:[attacker]),new Effect(EffectKind.Chosen,target,source,baseAmount,Detail:ResumeAttackDetail+asGiven,Cards:[attacker]){Damage=spec});
             return;
         }
         // "When any amount of damage would be dealt to [this enemy] by an attack, (you may) … instead" (the Quiet Bell Tower): the
@@ -399,28 +436,28 @@ public sealed partial class GameEngine
         {
             var label=Script(s,offering).AttackDamageOffer(this,s,offering,target)!;
             // The damage effect adds an event's stored bonus again as it resumes (Damage below), so it is taken out here.
-            var resumed=amount-(s.Cards.TryGetValue(source,out var from)?from.Counters.GetValueOrDefault("event:damage"):0);
+            var resumed=baseAmount;
             Pause(s,offering,$"{Definition(s,offering).Name}: {label}",
-                [("no","Deal the damage",[new Effect(EffectKind.Damage,source,target,resumed,Detail:asGiven+OfferSuffix+offering+":no")]),("yes",label,[new Effect(EffectKind.Damage,source,target,resumed,Detail:asGiven+OfferSuffix+offering+":yes")])]);
+                [("no","Deal the damage",[new Effect(EffectKind.Damage,source,target,resumed,Detail:asGiven+OfferSuffix+offering+":no"){Damage=spec,AttackChecked=true}]),("yes",label,[new Effect(EffectKind.Damage,source,target,resumed,Detail:asGiven+OfferSuffix+offering+":yes"){Damage=spec,AttackChecked=true}])]);
             return;
         }
         // A player's attack gains piercing or ranged from its source (Black Knight, War Machine; Arrow
         // events through Hawkeye's Bow). Piercing discards the target's tough before damage; ranged ignores retaliate.
         if(attack=="event" && s.Cards[source].Counters.Remove("event:pierce-first"))gainsPiercing=true;
         var piercing=attack is not null&&(gainsPiercing||HasKeyword(s,source,Keyword.Piercing));
-        var ranged=attack is not null&&(HasKeyword(s,source,Keyword.Ranged)||Script(s,source).RangedAttack(s,source));
+        var ranged=attack is not null&&(spec.Ranged||HasKeyword(s,source,Keyword.Ranged)||Script(s,source).RangedAttack(s,source));
         // "Each [[Attack]] event deals 1 additional damage" (Keep Up the Pressure, defeated): a lasting ability of the
         // scheme read after it left play, added once per damage instance of the event.
         if(attack=="event"&&amount>0)amount+=LastingAbilitySources(s).Sum(m=>Script(s,m).EventDamageBonus(this,s,m,source,target));
         // A defeating attack's after window carries its excess damage (Moment of Triumph) as Amount.
         void AfterAttack(bool defeated,int excess=0)
         {
-            if(attack is null)return;
+            if(attack is null||spec.Deferred)return;
             // "If this attack defeats that enemy, ready your hero" (Surprise Move): the interrupt marked the enemy it
             // boosted; the marker is consumed here and readies the attacker only when the attack defeats that enemy.
             if(attack=="basic"&&s.Cards.TryGetValue(target,out var surpriseMarked)&&surpriseMarked.Counters.Remove(SurpriseMarked)&&defeated)Ready(s,source);
             // Attacks made this turn ("if this is the first attack this turn": Venom (III)'s Retribution).
-            s.TurnUses[PlayerAttacks]=s.TurnUses.GetValueOrDefault(PlayerAttacks)+1;
+            if (!spec.AdditionalTarget) s.TurnUses[PlayerAttacks]=s.TurnUses.GetValueOrDefault(PlayerAttacks)+1;
             // An ally's attack that defeated its target: its consequential damage says so (Martyr).
             if(attack=="ally"&&defeated&&s.Queue.FindIndex(q=>q.Kind==EffectKind.Consequence&&q.SourceId==source&&q.Detail is null) is var c and >=0)s.Queue[c]=s.Queue[c] with {Detail=AfterDefeat};
             // "After he attacks and defeats a minion" (Cannonball's lesser consequential damage), read by that consequence.
@@ -473,7 +510,7 @@ public sealed partial class GameEngine
         // damage taken, before the interrupts that redirect it (FFG ruling 205, Magnetic Bubble).
         if(ModifierSources(s).Select(m=>Script(s,m).EnemyDamageTakenCap(this,s,m,target)).Where(c=>c is not null).Min() is {} takenCap)amount=Math.Min(amount,Math.Max(0,takenCap));
         // "This damage ignores tough status cards" (Lightning Strike): dealt, and the tough card stays.
-        var ignoresTough=detail=="damage-ignoring-tough";
+        var ignoresTough=spec.IgnoreTough;
         // RR Piercing: discard the target's tough status card before the damage (only if damage would be dealt).
         if(piercing&&amount>0&&EnemyStatus(s,target).Tough>0){EnemyStatus(s,target).Tough=0;Emit(s,"Status","Piercing discarded "+TargetName(s,target)+"'s tough status card.",source,target);}
         if(accepted&&s.Cards.ContainsKey(offerer!)&&amount>0){Script(s,offerer!).ReplaceAttackDamage(this,s,offerer!,target,amount);AfterAttack(false);return;}
@@ -510,7 +547,7 @@ public sealed partial class GameEngine
         var identityDefeat=defeated && (source==s.Player.IdentityId || Definition(s,source).Type is "event" or "upgrade");
         // Overkill: damage beyond a defeated minion's remaining hit points goes to the villain
         // (RR FAQ: with several villains, the one with the active counter).
-        if(defeated&&(marked||detail is "attack-overkill" or "basic-attack-overkill" or "ally-attack-overkill"||detail=="attack"&&s.Cards.ContainsKey(source)&&Script(s,source).OverkillAgainst(this,s,source,target))&&excess>0&&s.Villain.Health>0)
+        if(defeated&&(marked||spec.Overkill||attack=="event"&&s.Cards.ContainsKey(source)&&Script(s,source).OverkillAgainst(this,s,source,target))&&excess>0&&s.Villain.Health>0)
         {
             // Resolve the zero-HP interrupt before collecting the minion's defeat responses.
             var overflow = new Effect(EffectKind.Damage,source,s.Villain.CardId,excess,Detail:"overkill");
@@ -705,6 +742,21 @@ public sealed partial class GameEngine
     // `defeated`: the card leaves play because it was defeated (a minion, an ally or a side scheme), so Victory X applies.
     internal void RemoveFromPlay(GameState s,string id) => LeavePlay(s,id,false,Zone.Removed);
     internal void Discard(GameState s,string id,bool defeated=false)=>LeavePlay(s,id,defeated,null);
+    // Snapshot in storage order. A previous departure can move another
+    // attachment or change its host. Captured and boost cards have their own rules.
+    internal void DetachFromHost(GameState s, string host)
+    {
+        var links = s.Players.SelectMany((_, p) => s.ZonesOf(p)[Zone.Upgrades])
+            .Concat(s.Zones[Zone.Attachments]).Where(id => s.Cards[id].AttachedTo == host).ToArray();
+        foreach (var id in links)
+        {
+            var card = s.Cards[id];
+            if (card.AttachedTo != host || card.Zone is not (Zone.Upgrades or Zone.Attachments)
+                || card.Counters.ContainsKey("internal:leaving-play")) continue;
+            LeavePlayWithHost(s, host, id);
+        }
+    }
+
     // An attachment leaves with its host: discarded, unless its script sets itself aside instead — a permanent attachment
     // cannot be discarded (RR Permanent), so Frostbite returns to its set-aside pool instead of stranding unattached
     // (changelog lead #311, MCDG #1297).
@@ -713,6 +765,8 @@ public sealed partial class GameEngine
         if(Script(s,attached).SetAsideWhenHostLeaves(this,s,attached))
         {
             Move(s,attached,Zone.SetAside);s.Cards[attached].AttachedTo=null;s.Cards[attached].Counters.Clear();s.Cards[attached].Damage=0;
+            s.Cards[attached].Status=new();
+            s.LastingEffects.RemoveAll(l=>l.TargetId==attached);
             Emit(s,"SetAside",Definition(s,attached).Name+" is set aside as its host leaves play.",attached);
         }
         else Discard(s,attached);
@@ -749,7 +803,7 @@ public sealed partial class GameEngine
         {Move(s,held,Script(s,id).DiscardCapturedOnLeave?Zone.PlayerDiscard:Zone.Hand);s.Cards[held].AttachedTo=null;Emit(s,"ReturnCard",Script(s,id).DiscardCapturedOnLeave?"Discarded an attached card.":Definition(s,id).Name+" returned a captured card.",held);}
         var returnMinion = s.Cards[id].Zone == Zone.Minions && s.Zones[Zone.Attachments].Any(a => s.Cards[a].AttachedTo == id && Script(s,a).ShuffleAttachedMinionOnDiscard);
         // Every player's upgrades: one attached to an enemy engaged with another player (Death-Glow, Spider-Tracer).
-        foreach(var attached in s.Players.SelectMany((_,p)=>s.ZonesOf(p)[Zone.Upgrades]).Concat(s.Zones[Zone.Attachments]).Where(c=>s.Cards[c].AttachedTo==id).ToArray())LeavePlayWithHost(s,id,attached);
+        DetachFromHost(s, id);
         s.LastingEffects.RemoveAll(l=>l.TargetId==id);
         // A minion's facedown boost cards (Solus) are discarded with it.
         if(s.Cards[id].Zone==Zone.Minions)foreach(var boost in s.Zones[Zone.Boost].Where(c=>s.Cards[c].AttachedTo==id).ToArray()){s.Cards[boost].AttachedTo=null;Move(s,boost,Zone.EncounterDiscard);}

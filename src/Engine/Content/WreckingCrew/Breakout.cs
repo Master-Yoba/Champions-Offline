@@ -75,7 +75,7 @@ internal sealed class Breakout : CardScript
     {
         if (Crew.SideScheme(e, s, villainKey) is { } scheme)
         {
-            foreach (var attached in s.Zones[Zone.Attachments].Where(c => s.Cards[c].AttachedTo == scheme).ToArray()) e.Discard(s, attached);
+            e.DetachFromHost(s, scheme);
             Move(s, scheme, Zone.Removed); s.Cards[scheme].Counters.Clear();
             Emit(s, "Removed", e.Definition(s, scheme).Name + " is removed from the game.", scheme);
         }

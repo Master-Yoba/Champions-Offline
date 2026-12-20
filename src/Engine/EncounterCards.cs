@@ -503,7 +503,7 @@ public sealed partial class GameEngine
         if(leavingAlly)Script(s,id).BeforeLeavingPlay(this,s,id);
         if(s.Phase!=Phase.GameOver&&CardRegistry.For(s.Cards[id].DefinitionId).LossMessageOnLeave is {} loss){EndGame(s,"Defeat",loss);return;}
         s.Cards[id].Counters["internal:leaving-play"]=1;
-        foreach(var attached in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c=>s.Cards[c].AttachedTo==id).ToArray())Discard(s,attached);
+        DetachFromHost(s, id);
         s.LastingEffects.RemoveAll(l=>l.TargetId==id);
         Move(s,id,Zone.Hand);s.Cards[id].AttachedTo=null;s.Cards[id].Counters.Clear();s.Cards[id].Damage=0;s.Cards[id].Status=new();s.Cards[id].Ready=true;
         Emit(s,"ReturnCard","Returned "+Definition(s,id).Name+" to hand.",id);

@@ -161,7 +161,7 @@ internal sealed class SolarBeam : CardScript
 internal sealed class SuperdenseStrike() : AttackEvent(5)
 {
     public override bool CanPlayExtra(GameEngine e, GameState s, string id) => MassForms.In(s, s.Player.IdentityId, VisionForms.Dense);
-    protected override string AttackDetail(List<string> symbols) => "attack-piercing";
+    protected override DamageSpec Attack(List<string> symbols) => new(DamageOrigin.Ability, Piercing: true);
 }
 // Just Passing Through. Play only if Vision is in Intangible mass form, even to remove a confused status card (FFG ruling,
 // April 17, 2025). Hero Action (thwart): remove 3 threat from a scheme, ignoring the patrol keyword and the crisis icon.

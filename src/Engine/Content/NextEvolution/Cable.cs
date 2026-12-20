@@ -13,14 +13,15 @@ internal sealed class Cable : CardScript
         source == target && s.Cards[source].DefinitionId == "40001a" &&
         stat is Stat.Thwart or Stat.Attack or Stat.Defense && Purged(s) ? 1 : 0;
 
+    public override bool CanStillRespond(GameState s, string id) =>
+        s.Player.Form == Form.Hero && !s.Cards[id].Ready && CanReady(s,id) && s.RoundUses.GetValueOrDefault(Limit(s,id)) == 0;
     static string Limit(GameState s, string id) => id + (s.Phase is Phase.Villain or Phase.VillainBoundary ? ":villain" : ":player");
 
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
     {
         if (ev.Kind != EventKind.SchemeDefeated || ev.TargetId is not {} scheme ||
             e.Definition(s, scheme).Type is not ("side_scheme" or "player_side_scheme") ||
-            s.Player.Form != Form.Hero || s.Cards[id].Ready || !CanReady(s, id) ||
-            s.RoundUses.GetValueOrDefault(Limit(s, id)) > 0 || ev.SourceId is not {} source) yield break;
+            !CanStillRespond(s, id) || ev.SourceId is not {} source) yield break;
         if (source != id && (!s.Cards.TryGetValue(source, out var card) ||
             (card.ControllerId ?? card.OwnerId) != s.Player.Id ||
             e.Definition(s, source).Type is not ("event" or "upgrade"))) yield break;
@@ -128,7 +129,7 @@ internal sealed class Precognition : CardScript
 }
 
 [Card("40005")]
-internal sealed class TelekineticBlast() : CoreSet.AttackEvent(6)
+internal sealed class TelekineticBlast() : AttackEvent(6)
 {
     protected override int Damage(GameEngine e, GameState s, string id) => 6 + e.VictorySchemes(s);
 }
@@ -136,13 +137,14 @@ internal sealed class TelekineticBlast() : CoreSet.AttackEvent(6)
 [Card("40007")]
 internal sealed class Graymalkin : CardScript
 {
+    public override bool CanStillRespond(GameState s, string id) => !s.Cards[id].Ready && CanReady(s,id);
     public override IEnumerable<string> ResourceAbilitySymbols(GameEngine e, GameState s, string id) =>
         s.Cards[id].Ready ? ["Energy"] : [];
     public override void SpendResourceAbility(GameEngine e, GameState s, string id) => Exhaust(s, id);
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
     {
         if (ev.Kind == EventKind.SchemeDefeated && ev.TargetId is {} scheme &&
-            e.Definition(s, scheme).Type is "side_scheme" or "player_side_scheme" && !s.Cards[id].Ready && CanReady(s, id))
+            e.Definition(s, scheme).Type is "side_scheme" or "player_side_scheme" && CanStillRespond(s,id))
             yield return new(id, AbilityType.Response, Offer: ("Ready Graymalkin?", "ready", "Ready Graymalkin"),
                 Effects: [new(EffectKind.Chosen, id, Detail: "ready")]);
     }

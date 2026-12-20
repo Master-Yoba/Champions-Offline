@@ -108,7 +108,7 @@ internal sealed class Rise : CardScript
 }
 
 [Card("34007")]
-internal sealed class Shield : Cyclops.EnemyUpgrade
+internal sealed class Shield : EnemyUpgrade
 {
     public override List<string> PlayTargets(GameEngine e,GameState s,string id)=>GameEngine.FriendlyCharacters(s).ToList();
     public override IEnumerable<Trigger> Triggers(GameEngine e,GameState s,string id,GameEvent ev)=>[];
@@ -121,7 +121,7 @@ internal sealed class Shield : Cyclops.EnemyUpgrade
 }
 
 [Card("34008","34009")]
-internal sealed class Mind : Cyclops.EnemyUpgrade
+internal sealed class Mind : EnemyUpgrade
 {
     public override List<string> PlayTargets(GameEngine e,GameState s,string id)=>
         s.Zones[Zone.Minions].Where(m=>!e.HasTrait(s,m,"Elite")).ToList();

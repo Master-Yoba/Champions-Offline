@@ -135,16 +135,16 @@ public sealed partial class EngineProjection(GameEngine engine)
                 return decision;
             }
             decision["minSelections"]=d.MinSelections;decision["maxSelections"]=d.MaxSelections;
-            var fury=d.Continuation==EffectKind.FuryResponse;
-            var options=fury?d.Options.OrderBy(o=>o.Value switch {"damage"=>0,"threat"=>1,_=>2}):d.Options.AsEnumerable();
             var sourcePresentation=engine.Presentation(Code(s,d.SourceId));
+            var options=sourcePresentation.ChoiceOrder is {} order
+                ? d.Options.OrderBy(o=>order.GetValueOrDefault(o.Value,int.MaxValue)) : d.Options.AsEnumerable();
             decision["cardChoiceOptions"]=Array(options.Select(o=>{
                 var physical=s.Cards.ContainsKey(o.Value);
                 var target=physical?TargetCard(s,o.Value):null;
                 var name=physical?engine.DisplayName(s,o.Value):o.Label;
                 var allyChoice=physical&&o.Effects?.FirstOrDefault()?.Kind is EffectKind.Heal or EffectKind.Discard;
                 var scheme=physical&&(o.Value==s.MainScheme.CardId||s.Zones[Zone.SideSchemes].Contains(o.Value));
-                var description=fury?o.Value switch {"damage"=>"Deal 4 damage to an enemy","threat"=>"Remove 2 threat from a scheme",_=>o.Label}:o.Label;
+                var description=o.Label;
                 if(physical){
                     description=allyChoice?$"{name} ({(o.Value==s.Player.IdentityId?s.Player.Health:MaxHp(s,o.Value)-s.Cards[o.Value].Damage)}/{(o.Value==s.Player.IdentityId?s.Player.MaxHealth:MaxHp(s,o.Value))} HP)":
                         GameEngine.IsVillain(s,o.Value)?name+" (Villain)":GameEngine.MainSchemeOf(s,o.Value) is not null?SchemeName(s,o.Value)+" (MainScheme)":name+" ("+(scheme?"SideScheme":Title(engine.Definition(s,o.Value).Type))+")";

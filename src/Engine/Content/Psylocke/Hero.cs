@@ -224,6 +224,7 @@ internal sealed class AngelAlly : CardScript
 [Card("41004")]
 internal sealed class FlurryOfBlades : CardScript
 {
+    public override bool DeferredAttack => true;
     public override bool CanPlayExtra(GameEngine e, GameState s, string id) =>
         s.Player.Form == Form.Hero && (s.Player.Status.Stunned > 0 || e.EnemyTargets(s, true).Count > 0);
 
@@ -268,7 +269,7 @@ internal sealed class FlurryOfBlades : CardScript
         if (effect.Detail == "do-damage" && effect.TargetId is {} dt)
         {
             RecordAttacked(s, id, dt);
-            e.Prepend(s, new Effect(EffectKind.Damage, id, dt, 2, Detail: "attack-ranged"));
+            e.Prepend(s, new Effect(EffectKind.Damage, id, dt, 2, Detail: "attack") { Damage = new(DamageOrigin.Ability, Deferred: true) });
             return;
         }
         if (effect.Detail == "do-confuse" && effect.TargetId is {} ct)
@@ -281,8 +282,7 @@ internal sealed class FlurryOfBlades : CardScript
             var attacked = s.Cards[id].Counters.Keys.Where(k => k.StartsWith("flurry:", StringComparison.Ordinal))
                 .Select(k => k["flurry:".Length..]).ToList();
             foreach (var k in attacked) s.Cards[id].Counters.Remove("flurry:" + k);
-            if (attacked.Count > 0)
-                e.Prepend(s, new Effect(EffectKind.DividedRetaliate, id, Cards: attacked));
+            if (attacked.Count > 0) e.FinishDividedAttack(s, id, attacked);
         }
     }
 
@@ -295,13 +295,13 @@ internal sealed class FlurryOfBlades : CardScript
         if (preselected is not null && targets.Contains(preselected))
         {
             RecordAttacked(s, id, preselected);
-            e.Prepend(s, new Effect(EffectKind.Damage, id, preselected, 2, Detail: "attack-ranged"));
+            e.Prepend(s, new Effect(EffectKind.Damage, id, preselected, 2, Detail: "attack") { Damage = new(DamageOrigin.Ability, Deferred: true) });
             return;
         }
         if (targets.Count == 1)
         {
             RecordAttacked(s, id, targets[0]);
-            e.Prepend(s, new Effect(EffectKind.Damage, id, targets[0], 2, Detail: "attack-ranged"));
+            e.Prepend(s, new Effect(EffectKind.Damage, id, targets[0], 2, Detail: "attack") { Damage = new(DamageOrigin.Ability, Deferred: true) });
             return;
         }
         e.Pause(s, id, "Flurry of Blades: choose an enemy to deal 2 damage.", targets.Select(t =>

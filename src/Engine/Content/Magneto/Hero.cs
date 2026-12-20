@@ -99,7 +99,7 @@ internal sealed class MagneticBubble : CardScript
 }
 
 [Card("49007")]
-internal sealed class Wrapped : Cyclops.EnemyUpgrade
+internal sealed class Wrapped : EnemyUpgrade
 {
     public override bool CanPlayExtra(GameEngine e,GameState s,string id) => s.Player.Form==Form.Hero;
     public override List<string> PlayTargets(GameEngine e,GameState s,string id) =>

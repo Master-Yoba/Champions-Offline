@@ -50,6 +50,7 @@ static class WaspChecks
             Check(e.AllocationTargets(s,s.Decision!).Values.All(v=>v==2),"Each may take all of it");
             s=Divide(s,new(){[m1]=1,[s.Villain.CardId]=1});s=Settle(s);
             Check(s.Cards[m1].Damage==1&&s.Villain.Health==hp-1&&s.Cards[m2].Damage==0,"1 to Shocker, 1 to the villain");
+            Check(s.TurnUses[GameEngine.PlayerAttacks]==1,"A divided basic attack counts once");
             var t=Start();t=Apply(t,new(CommandKind.ChangeForm,t.Player.Id,TargetId:Giant));t=Respond(t,null);t.MainScheme.Threat=5;
             var side=k.Put(t,"01107",Zone.SideSchemes);t.Cards[side].Counters["threat"]=3;
             t=Apply(t,new(CommandKind.Thwart,t.Player.Id,TargetId:t.MainScheme.CardId));t=Respond(t,null);

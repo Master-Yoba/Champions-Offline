@@ -15,3 +15,7 @@ To add a card, write a class in the right set file and override only the hooks i
 Stat changes from constant abilities use `ModifyStat`; temporary effects such as cost reductions are `LastingEffect`s in state. Triggered abilities (forced interrupts, interrupts, forced responses, responses) are declared with `Triggers(event)`; the engine orders them by the Rules Reference's timing priority (`src/Engine/Events.cs`). Events in hand use `InterruptEligible`/`ResolveInterrupt`; identity and play-area abilities use `WindowAbilityEligible`/`ResolveWindowAbility` on shared would/after windows. Code marked `OBSERVED` reproduces live behaviour that differs from the rules (D032); it is removed later with a rules citation.
 
 For a complete hero or hero pack, follow the [hero implementation workflow](../../../docs/hero-implementation-workflow.md).
+
+## Shared interaction checks
+
+Follow the [attack, controller, attachment and restart examples](../../../docs/architecture.md#interaction-checks-for-new-cards) before adding a pack-specific continuation. Test a teammate acting on the host as well as the card owner.

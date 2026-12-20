@@ -40,7 +40,7 @@ internal static class Mansion
     {
         if (GameEngine.VillainOf(s, id) is not { } villain) return false;
         var name = e.Definition(s, id).Name;
-        foreach (var attached in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c => s.Cards[c].AttachedTo == id).ToArray()) e.Discard(s, attached);
+        e.DetachFromHost(s, id);
         foreach (var boost in s.Zones[Zone.Boost].Where(c => s.Cards[c].AttachedTo == id).ToArray()) { s.Cards[boost].AttachedTo = null; Move(s, boost, Zone.EncounterDiscard); }
         s.LastingEffects.RemoveAll(l => l.TargetId == id);
         villain.Status = new(); s.Cards[id].Counters.Clear(); villain.Health = 0; villain.Defeated = true;

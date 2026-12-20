@@ -113,7 +113,7 @@ internal sealed class RunAndGun : CardScript
 [Card("20006")]
 internal sealed class SavageAttack() : AttackEvent(5)
 {
-    protected override string AttackDetail(List<string> symbols) => Symbiote.Only(symbols, "Energy") ? "attack-overkill" : "attack";
+    protected override DamageSpec Attack(List<string> symbols) => new(DamageOrigin.Ability, Overkill: Symbiote.Only(symbols, "Energy"));
 }
 // Alter-Ego Action: exhaust Project Rebirth 2.0 → choose to either draw 1 card or heal 3 damage from Flash Thompson.
 [Card("20007")]

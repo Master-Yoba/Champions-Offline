@@ -124,7 +124,7 @@ internal sealed class AspectEnergy : CardScript
         var label = attack ? "Deal 1 additional damage" : "Draw 1 card";
         var offer = new TriggerOffer(id, e.Definition(s, id).Name + " — " + label + "?", "use", label,
             [attack ? new(EffectKind.Chosen, id, payingFor) : new(EffectKind.Draw, id, Amount: 1)]);
-        e.Prepend(s, new Effect(EffectKind.OfferTriggers, id, payingFor, Detail: "single", Offers: [offer]));
+        e.PrependPaymentOffer(s, payingFor, offer);
     }
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)
     {

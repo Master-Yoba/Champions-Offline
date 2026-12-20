@@ -163,7 +163,7 @@ internal sealed class PressTheAdvantage : AttackEvent
 internal sealed class PiercingStrike : AttackEvent
 {
     public PiercingStrike() : base(3) { }
-    protected override string AttackDetail(List<string> symbols) => "attack-piercing";
+    protected override DamageSpec Attack(List<string> symbols) => new(DamageOrigin.Ability, Piercing: true);
 }
 // Response: after you play Spider-Man from your hand, remove 3 [per hero] threat from a side scheme.
 [Card("04045")]
@@ -183,9 +183,10 @@ internal sealed class SpiderManJustice : CardScript
 [Card("04047")]
 internal sealed class SkilledInvestigator : CardScript
 {
+    public override bool CanStillRespond(GameState s, string id) => s.Player.Form == Form.Hero && s.Cards[id].Ready;
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
     {
-        if (ev.Kind == EventKind.SchemeDefeated && ev.TargetId != s.MainScheme.CardId && s.Player.Form == Form.Hero && s.Cards[id].Ready && s.Zones[Zone.Upgrades].Contains(id))
+        if (ev.Kind == EventKind.SchemeDefeated && ev.TargetId != s.MainScheme.CardId && CanStillRespond(s, id) && s.Zones[Zone.Upgrades].Contains(id))
             yield return new(id, AbilityType.Response, Offer: ("Skilled Investigator: exhaust to draw 1 card?", "draw", "Draw 1 card"), Effects: [new(EffectKind.Chosen, id)]);
     }
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)

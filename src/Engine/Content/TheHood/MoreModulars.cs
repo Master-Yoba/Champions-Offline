@@ -164,7 +164,7 @@ internal sealed class SpeedDemon : CardScript
         if (effect.Detail?.StartsWith(GameEngine.ResumeAttackDetail, StringComparison.Ordinal) == true)
         {
             var detail = effect.Detail[GameEngine.ResumeAttackDetail.Length..];
-            e.ResumeAttack(s, effect.SourceId, effect.TargetId!, effect.Amount, effect.Cards![0], detail.Length == 0 ? null : detail);
+            e.ResumeAttack(s, effect.SourceId, effect.TargetId!, effect.Amount, effect.Cards![0], detail.Length == 0 ? null : detail, effect.Damage);
         }
         else base.HandleEffect(e, s, effect);
     }

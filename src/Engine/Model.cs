@@ -130,11 +130,19 @@ public sealed class RandomState
     public int[]? Tape { get; set; }
     public int Position { get; set; }
 }
+public sealed record ResponseRotation(string NextPlayerId, List<string> Passed);
 public sealed record Effect(EffectKind Kind, string SourceId, string? TargetId = null, int Amount = 0, TimingWindow Window = TimingWindow.Resolution, string? Detail = null, bool Optional = false, List<string>? Cards = null, InterruptWindow? Resume = null, Activation? Suspended = null, List<TriggerOffer>? Offers = null, List<string>? Symbols = null)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DamageSpec? Damage { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ResponseRotation? Rotation { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool AttackChecked { get; init; }
 }
-public sealed record TriggerOffer(string SourceId, string Prompt, string Value, string Label, List<Effect> Effects);
+public sealed record TriggerOffer(string SourceId, string Prompt, string Value, string Label, List<Effect> Effects)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? PlayerId { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public OfferedAbility? Presentation { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Zone? PersonalZone { get; init; }
+}
 public sealed record DecisionOption(string Id, string Label, string Value, List<Effect>? Effects = null);
 // MaxSelections > 1: answered with comma-separated option ids; the chosen options' effects run in
 // order, then an EffectKind.Chosen effect (Amount = number chosen) goes to the source card's script.

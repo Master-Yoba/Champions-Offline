@@ -174,7 +174,7 @@ internal sealed class Manhattan : GliderCard
         var name = e.Definition(s, id).Name;
         var tokens = s.Cards[id].Counters.Remove(GameEngine.SchemeAcceleration, out var held) ? held : 0;
         // RR Main Scheme: cards attached to a completed stage are discarded.
-        foreach (var attached in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c => s.Cards[c].AttachedTo == id).ToArray()) e.Discard(s, attached);
+        e.DetachFromHost(s, id);
         if (to is null) { e.EndGame(s, "Defeat", $"{name} is completed with no main scheme left. {e.OpponentName(s)} wins."); return; }
         if (s.MainScheme.CardId == id) e.MoveGlider(s, to);
         e.RemoveGliderlessMainScheme(s, id);

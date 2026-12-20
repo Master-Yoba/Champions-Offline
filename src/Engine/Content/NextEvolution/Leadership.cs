@@ -85,10 +85,11 @@ internal sealed class Sunspot : CardScript
 internal sealed class MissionLeader : CardScript
 {
     public override int OwnCostModifier(GameEngine e, GameState s, string id) => e.HasTrait(s, s.Player.IdentityId, "Soldier") ? -1 : 0;
+    public override bool CanStillRespond(GameState s, string id) => s.Player.Form == Form.Hero && s.Cards[id].Ready;
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
     {
         if (ev.Kind == EventKind.SchemeDefeated && ev.TargetId is {} scheme &&
-            e.Definition(s, scheme).Type is "side_scheme" or "player_side_scheme" && s.Player.Form == Form.Hero && s.Cards[id].Ready)
+            e.Definition(s, scheme).Type is "side_scheme" or "player_side_scheme" && CanStillRespond(s, id))
             yield return new(id, AbilityType.Response, Offer: ("Exhaust Mission Leader?", "leader", "Each player draws a card"),
                 Effects: [new(EffectKind.Chosen, id)]);
     }

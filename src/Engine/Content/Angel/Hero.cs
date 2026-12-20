@@ -150,7 +150,7 @@ internal sealed class AvianAnatomy : CardScript
         if (e.Definition(s, payingFor).Type != "event" || !e.HasTrait(s, payingFor, "Aerial")) return;
         var offer = new TriggerOffer(id, "Return the event to hand after resolution?", "return", "Return to hand",
             [new(EffectKind.Chosen, id, payingFor)]);
-        e.Prepend(s, new Effect(EffectKind.OfferTriggers, id, payingFor, Detail: "single", Offers: [offer]));
+        e.PrependPaymentOffer(s, payingFor, offer);
     }
     public override void HandleEffect(GameEngine e, GameState s, Effect effect) =>
         s.Cards[effect.TargetId!].Counters["event:return"] = 1;

@@ -47,7 +47,7 @@ internal sealed record GameEvent(EventKind Kind, string? SourceId = null, string
 //   true (Loki: "if that card is a treachery, heal all damage from Loki instead").
 internal sealed record Trigger(string SourceId, AbilityType Type, Action? Resolve = null, List<Effect>? Effects = null,
     (string Prompt, string Value, string Label)? Offer = null, List<Effect>? Notices = null, bool Replaces = false, bool BeforeStatusCards = false,
-    OfferedAbility? Presentation = null, Func<bool>? ReplaceIf = null);
+    OfferedAbility? Presentation = null, Func<bool>? ReplaceIf = null, string? PlayerId = null);
 
 public sealed partial class GameEngine
 {
@@ -107,6 +107,7 @@ public sealed partial class GameEngine
             Resolve = t.Resolve is { } resolve ? () => AsPlayer(s, player, resolve) : null,
             ReplaceIf = t.ReplaceIf is { } replaceIf ? () => AsPlayer(s, player, replaceIf) : null,
             Effects = effects,
+            PlayerId = s.Players[player].Id,
         };
     }
     internal static Effect AsPerspective(int player, string source) => new(EffectKind.SetPlayer, source, Amount: player, Detail: "perspective");
@@ -135,31 +136,44 @@ public sealed partial class GameEngine
             t.Resolve?.Invoke();
             effects.AddRange(t.Effects ?? []);
         }
+        var optional = triggers.Where(t => t.Offer is not null).ToList();
+        // A forced effect can suspend play even when there is just one response.
+        bool queueOffers = optional.Count > 1 || optional.Count == 1 && effects.Count > 0;
+        if (queueOffers)
+        {
+            // Do not open the question ahead of this occurrence's forced effects.
+            foreach (var group in optional.GroupBy(t => t.Type))
+            {
+                var offers = group.Select(t => new TriggerOffer(t.SourceId, t.Offer!.Value.Prompt,
+                    t.Offer.Value.Value, t.Offer.Value.Label, t.Effects ?? [])
+                    {
+                        PlayerId = t.PlayerId ?? s.Player.Id,
+                        Presentation = t.Presentation,
+                        PersonalZone = s.Cards[t.SourceId].Zone is Zone.Identity or Zone.Upgrades or Zone.Supports or Zone.Allies
+                            ? s.Cards[t.SourceId].Zone : null
+                    }).ToList();
+                effects.Add(new(EffectKind.OfferTriggers, offers[0].SourceId, Offers: offers));
+            }
+        }
         effects.AddRange(triggers.SelectMany(t => t.Notices ?? []));
         if (prepend) s.Queue.InsertRange(0, effects); else s.Queue.AddRange(effects);
-        OfferOptional(s, triggers.Where(t => t.Offer is not null).ToList());
+        if (!queueOffers && optional.Count == 1) OfferOptional(s, optional);
     }
 
     private void OfferOptional(GameState s, List<Trigger> offers)
     {
-        if (offers.Count == 0) return;
-        // Several simultaneous optional offers need an ordering decision; no supported card needs one yet.
-        if (offers.Count > 1)
-        {
-            Prepend(s,new Effect(EffectKind.OfferTriggers,offers[0].SourceId,Offers:offers.Select(t=>new TriggerOffer(t.SourceId,t.Offer!.Value.Prompt,t.Offer.Value.Value,t.Offer.Value.Label,t.Effects??[])).ToList()));return;
-        }
         var t = offers[0]; var (prompt, value, label) = t.Offer!.Value;
         // Another player's optional ability (Skilled Investigator on a team-mate's turn): that player is asked (Q2 LC-86).
         if (t.Effects is [{ Kind: EffectKind.SetPlayer, Detail: "perspective" } asked, ..])
         {
-            Prepend(s, asked, new Effect(EffectKind.OfferTriggers, t.SourceId, Detail: "single", Offers: [new TriggerOffer(t.SourceId, prompt, value, label, t.Effects)]), EndPerspective(t.SourceId));
+            Prepend(s, asked, new Effect(EffectKind.OfferTriggers, t.SourceId, Detail: "single", Offers: [new TriggerOffer(t.SourceId, prompt, value, label, t.Effects) { Presentation=t.Presentation }]), EndPerspective(t.SourceId));
             return;
         }
         // A forced ability of the same event already waits for the player (Rage of Ultron's acknowledgment before Drax's
         // response): the offer follows it.
         if (s.Acknowledgment is not null || s.Decision is not null)
         {
-            Prepend(s, new Effect(EffectKind.OfferTriggers, t.SourceId, Detail: "single", Offers: [new TriggerOffer(t.SourceId, prompt, value, label, t.Effects ?? [])]));
+            Prepend(s, new Effect(EffectKind.OfferTriggers, t.SourceId, Detail: "single", Offers: [new TriggerOffer(t.SourceId, prompt, value, label, t.Effects ?? []) { Presentation=t.Presentation }]));
             return;
         }
         Pause(s, t.SourceId, prompt, [(value, label, t.Effects ?? [])], true, offered: t.Presentation);

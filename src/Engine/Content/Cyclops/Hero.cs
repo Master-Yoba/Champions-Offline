@@ -4,7 +4,7 @@ namespace MarvelChampions.Local.Engine.Content.Cyclops;
 internal static class Team
 {
     internal static IEnumerable<string> Upgrades(GameState s) =>
-        GameEngine.AreaPlayers(s).SelectMany(p => s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades]);
+        EnemyUpgrade.AreaUpgrades(s);
     internal static List<string> Upgraded(GameEngine e, GameState s) =>
         e.EnemyTargets(s, true).Where(t => Upgrades(s).Any(u => s.Cards[u].AttachedTo == t)).ToList();
     internal static void Choose(GameEngine e, GameState s, string id, IEnumerable<string> cards, string action, string prompt, string? host = null)
@@ -103,34 +103,23 @@ internal sealed class FieldCommander : CardScript
         && e.Definition(s,target).SetCode=="cyclops";
 }
 
-internal abstract class EnemyUpgrade : CardScript
-{
-    public override bool RequiresPlayTarget => true;
-    public override List<string> PlayTargets(GameEngine e,GameState s,string id) =>
-        e.EnemyTargets(s).Where(t => (e.Definition(s,id).SetCode=="cyclops" || s.Zones[Zone.Minions].Contains(t))
-            && !Team.Upgrades(s).Any(u=>s.Cards[u].AttachedTo==t && e.Definition(s,u).Name==e.Definition(s,id).Name)).ToList();
-    public override void OnPlayed(GameEngine e,GameState s,string id,string? target,List<string> symbols) =>
-        e.QueueTarget(s,id,EffectKind.Target,0,"attach",target);
-    public override IEnumerable<Trigger> Triggers(GameEngine e,GameState s,string id,GameEvent ev)
-    {
-        if(ev.Kind==EventKind.RoundEnded && e.HasKeyword(s,id,Keyword.Temporary))
-            yield return new(id,AbilityType.ForcedInterrupt,Effects:[new(EffectKind.Discard,id,id)]);
-    }
-}
 [Card("33005")]
 internal sealed class ExploitWeakness : EnemyUpgrade
 {
+    protected override bool AllowsVillain(GameEngine e, GameState s, string id) => e.Definition(s,id).SetCode=="cyclops";
     public override int AttackDamageBonusAgainst(GameState s,string source,string target,string attacker) => s.Cards[source].AttachedTo==target ? 1 : 0;
 }
 [Card("33006","33034")]
 internal sealed class ReduceAttack : EnemyUpgrade
 {
+    protected override bool AllowsVillain(GameEngine e, GameState s, string id) => e.Definition(s,id).SetCode=="cyclops";
     public override int ModifyStat(GameEngine e,GameState s,string source,string target,Stat stat) =>
         stat==Stat.Attack && s.Cards[source].AttachedTo==target ? (s.Cards[source].DefinitionId=="33006"?-1:-2) : 0;
 }
 [Card("33007")]
 internal sealed class PriorityTarget : EnemyUpgrade
 {
+    protected override bool AllowsVillain(GameEngine e, GameState s, string id) => e.Definition(s,id).SetCode=="cyclops";
     public override IEnumerable<Trigger> Triggers(GameEngine e,GameState s,string id,GameEvent ev)
     {
         foreach(var trigger in base.Triggers(e,s,id,ev))yield return trigger;

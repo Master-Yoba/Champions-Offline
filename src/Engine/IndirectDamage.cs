@@ -37,9 +37,10 @@ public sealed partial class GameEngine
     // A basic power whose amount the identity divides (Giant Wasp): among the enemies she may attack or the schemes.
     private void DivideBasicPower(GameState s,Effect e)
     {
-        var attack=e.Detail!.StartsWith("basic-attack",StringComparison.Ordinal);
+        var spec=e.Damage ?? DamageSpec.Decode(e.Detail);
+        var attack=spec.Against;
         var targets=attack?EnemyTargets(s,true):SchemeTargets(s,s.Player.IdentityId);
-        Divide(s,e.SourceId,e.Amount,targets.Select(t=>new Effect(attack?EffectKind.Damage:EffectKind.RemoveThreat,e.SourceId,t,1,Detail:attack?e.Detail:Thwarting)).ToList(),
+        Divide(s,e.SourceId,e.Amount,targets.Select(t=>attack ? spec.Packet(e.SourceId,t,1) : new Effect(EffectKind.RemoveThreat,e.SourceId,t,1,Detail:Thwarting)).ToList(),
             attack?$"Divide {e.Amount} damage among enemies.":$"Divide {e.Amount} threat removal among schemes.");
     }
     // The characters or schemes of an allocation decision, with how much each may take.
@@ -69,7 +70,15 @@ public sealed partial class GameEngine
             var parts=d.Options.Where(o=>allocation.GetValueOrDefault(o.Value)>0).Select(o=>o.Effects![0] with {Amount=allocation[o.Value]}).ToList();
             // A divided attack damages its targets simultaneously; their retaliate follows, in the order she chooses (RR v1.8
             // FAQ, Wasp; Q3.3 P8). The closing effect collects the targets that retaliate.
-            if(parts.Any(p=>p.Kind==EffectKind.Damage&&p.Detail?.Contains("attack")==true))parts.Add(new Effect(EffectKind.DividedRetaliate,d.SourceId,Cards:[]));
+            bool attacked=false;
+            for (int i=0;i<parts.Count;i++)
+            {
+                var part=parts[i];
+                if (part.Kind!=EffectKind.Damage || (part.Damage ?? DamageSpec.Decode(part.Detail)) is not { Against:true } spec) continue;
+                parts[i]=part with { Damage=spec with { AdditionalTarget=attacked } };
+                attacked=true;
+            }
+            if(attacked)parts.Add(new Effect(EffectKind.DividedRetaliate,d.SourceId,Cards:[]));
             Prepend(s,parts.ToArray());
             return;
         }

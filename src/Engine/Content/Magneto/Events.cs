@@ -18,7 +18,7 @@ internal sealed class Blast : CardScript
 }
 
 [Card("49009")]
-internal sealed class Shards : CoreSet.AttackEvent
+internal sealed class Shards : AttackEvent
 {
     public Shards():base(7) {}
     public override IEnumerable<Trigger> Triggers(GameEngine e,GameState s,string id,GameEvent ev)

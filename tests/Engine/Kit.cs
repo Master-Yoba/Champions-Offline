@@ -13,45 +13,51 @@ sealed class Kit(GameEngine e)
 
     // A supported setup, chosen by identity and scenario ids (first match), or the default.
     public GameSetup Setup(string? identity = null, string? scenario = null) =>
-        e.Catalog.Setups.First(x => (identity is null || x.Identity == identity) && (scenario is null || x.Scenario == scenario));
+        e.Catalog.FirstSetup((i, _) => identity is null || i == identity, scenario)
+        ?? throw new InvalidOperationException("No matching setup");
     // Same form as tools/Observe/setups.mjs; a scenario played without a modular set is "none".
     // Setups for the exhaustive one-round checks: every deck, scenario and difficulty; every module
     // choice of a one-set scenario; for a several-set scenario its default combination, then further
     // combinations until each pool set has appeared once (Crossbones: about 4 of 165).
-    public static IEnumerable<GameSetup> OneRoundSlice(Catalog c)
+    public static IEnumerable<GameSetup> OneRoundSlice(Catalog c) =>
+        OneRoundSlice(c.SupportedIdentityList, c.SupportedScenarioList, c.ScenarioModules,
+            Environment.GetEnvironmentVariable("MC_KIT_EXHAUSTIVE") == "1" ? c.Setups : null);
+
+    internal static IEnumerable<GameSetup> OneRoundSlice(IReadOnlyList<SupportedIdentity> identities,
+        IReadOnlyList<SupportedScenario> scenarios, IReadOnlyDictionary<string,IReadOnlyList<List<string>>> modulesByScenario,
+        IEnumerable<GameSetup>? exhaustive)
     {
         var chosen = new Dictionary<string, HashSet<string>>();
-        foreach (var (scenario, choices) in c.ScenarioModules)
+        foreach (var (scenario, choices) in modulesByScenario)
         {
             if (choices.All(m => m.Count <= 1)) { chosen[scenario] = choices.Select(m => string.Join("+", m)).ToHashSet(); continue; }
             var keep = new HashSet<string>(); var seen = new HashSet<string>();
             foreach (var m in choices) if (keep.Count == 0 || m.Any(x => !seen.Contains(x))) { keep.Add(string.Join("+", m)); seen.UnionWith(m); }
             chosen[scenario] = keep;
         }
-        if (Environment.GetEnvironmentVariable("MC_KIT_EXHAUSTIVE") == "1")
-            return c.Setups.Where(s => chosen[s.Scenario].Contains(string.Join("+", s.Modules)));
+        if (exhaustive != null)
+            return exhaustive.Where(s => chosen[s.Scenario].Contains(string.Join("+", s.Modules)));
 
-        var defaults = new Dictionary<string, string>();
-        foreach (var (scenario, list) in c.ScenarioModules)
-            defaults[scenario] = string.Join("+", list[0]);
+        var decks = identities.SelectMany(i => i.Decks.Select(d => (i.Identity, Deck: d))).ToArray();
+        var segments = scenarios.Where(sc => modulesByScenario[sc.Scenario].Count > 0)
+            .SelectMany(sc => sc.Difficulties.Select(d => (sc.Scenario, Difficulty: d))).ToArray();
         var picked = new List<GameSetup>();
         var keys = new HashSet<string>();
-        foreach (var s in c.Setups)
+        void Pick((string Identity, string Deck) deck, string scenario, string difficulty, List<string> modules)
         {
-            if (string.Join("+", s.Modules) != defaults[s.Scenario]) continue;
-            if (keys.Add(Name(s))) picked.Add(s);
-        }
-        var decks = c.Setups.Select(x => (x.Identity, x.Deck)).Distinct().ToList();
-        var byModule = c.Setups
-            .Where(s => chosen[s.Scenario].Contains(string.Join("+", s.Modules)))
-            .GroupBy(s => (s.Scenario, s.Difficulty, Modules: string.Join("+", s.Modules)))
-            .ToList();
-        for (var i = 0; i < byModule.Count; i++)
-        {
-            var deck = decks[i % decks.Count];
-            var setup = byModule[i].FirstOrDefault(x => x.Deck == deck.Deck) ?? byModule[i].First();
+            var setup = new GameSetup(deck.Identity, deck.Deck, scenario, difficulty, modules);
             if (keys.Add(Name(setup))) picked.Add(setup);
         }
+        foreach (var deck in decks)
+            foreach (var (scenario, difficulty) in segments)
+                Pick(deck, scenario, difficulty, modulesByScenario[scenario][0]);
+
+        // Rotate even when a default has already been emitted.
+        int index = 0;
+        foreach (var (scenario, difficulty) in segments)
+            foreach (var modules in modulesByScenario[scenario])
+                if (chosen[scenario].Contains(string.Join("+", modules)))
+                    Pick(decks[index++ % decks.Length], scenario, difficulty, modules);
         return picked;
     }
     // The difficulty segment names any alternative sets after the difficulty: "expert+standard_ii" (C11.3).
@@ -61,7 +67,7 @@ sealed class Kit(GameEngine e)
     {
         if (name.Split('/') is not [var identity, var deck, var scenario, var difficulty, var modules]) return null;
         var editions = difficulty.Split('+');
-        var listed = c.Setups.FirstOrDefault(x => x.Identity == identity && x.Deck == deck && x.Scenario == scenario && x.Difficulty == editions[0]);
+        var listed = c.FirstSetup((i, d) => i == identity && d == deck, scenario, d => d == editions[0]);
         return listed is null ? null : c.WithChoices(listed, modules == "none" ? [] : modules.Split('+'), editions[1..]);
     }
 

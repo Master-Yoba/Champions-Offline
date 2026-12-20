@@ -24,7 +24,7 @@ internal sealed class Teleportation : CardScript
 }
 
 [Card("48006")]
-internal sealed class Bamf : Cyclops.EnemyUpgrade
+internal sealed class Bamf : EnemyUpgrade
 {
     internal static string? Copy(GameState s,Zone zone) => s.Zones[zone].FirstOrDefault(c=>s.Cards[c].DefinitionId=="48006");
     internal static string? On(GameState s,string enemy) => s.Cards.Values.FirstOrDefault(c=>

@@ -61,7 +61,7 @@ internal sealed class Malice : CardScript
         if (effect.TargetId is {} ally)
         {
             var controller=s.Cards[ally].ControllerId??s.Cards[ally].OwnerId;
-            foreach (var c in s.Cards.Values.Where(c=>c.AttachedTo==ally && c.Zone is Zone.Attachments or Zone.Upgrades).Select(c=>c.Id).ToList()) e.Discard(s,c);
+            e.DetachFromHost(s, ally);
             Move(s,ally,Zone.Minions);
             s.Cards[ally]=s.Cards[ally] with { AssignedTo=controller };
             s.Cards[ally].MinionSourceId=id;

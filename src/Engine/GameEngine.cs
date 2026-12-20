@@ -215,7 +215,25 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
     public GameState Restore(string json)
     {
         var state = JsonSerializer.Deserialize<GameState>(Migrate(json), CheckpointJson) ?? throw new InvalidDataException("Missing checkpoint");
-        Validate(state); return state;
+        Validate(state);
+        // Pre-R8 multi-villain saves could strand another seat's ordinary
+        // upgrade on the removed final stage. Repair storage without replaying triggers.
+        foreach (var villain in state.Villains.Where(v => v.Defeated && state.Cards[v.CardId].Zone == Zone.Removed))
+        {
+            foreach (var card in state.Cards.Values.Where(c => c.Zone == Zone.Upgrades && c.AttachedTo == villain.CardId
+                && c.OwnerId != "encounter" && (CanLeavePlay(state,c.Id) || Script(state,c.Id).SetAsideWhenHostLeaves(this,state,c.Id))).ToList())
+            {
+                Move(state,card.Id,Script(state,card.Id).SetAsideWhenHostLeaves(this,state,card.Id) ? Zone.SetAside : Zone.PlayerDiscard);
+                var moved = state.Cards[card.Id];
+                moved.AttachedTo = null;
+                moved.Counters.Clear();
+                moved.Damage = 0;
+                moved.Status = new();
+                state.LastingEffects.RemoveAll(l => l.TargetId == card.Id);
+            }
+        }
+        RestoreResponseGroup(state);
+        return state;
     }
     // Schema 6: no environment zone. Schemas 6 and 7: a single Player and Villain object. The
     // other R7 fields default to one player holding the first player token and the active villain.

@@ -14,7 +14,7 @@ if (args.Contains("--fuzz")) { Environment.ExitCode = FuzzChecks.Run(engine, arg
 if (args.Contains("--opening"))
 {
     var i = Array.IndexOf(args, "--opening"); var identity = args[i + 1]; var code = args[i + 2]; var wanted = args.Length > i + 3 ? int.Parse(args[i + 3]) : 5;
-    var setup = engine.Catalog.Setups.First(x => x.Identity == identity);
+    var setup = engine.Catalog.FirstSetup((i, _) => i == identity) ?? throw new ArgumentException("Unknown identity");
     for (uint seed = 1, found = 0; seed < 100000 && found < wanted; seed++)
     {
         var g = engine.Create("seed", seed, setup: setup);
@@ -342,6 +342,7 @@ JubileeChecks.Register(engine,tests);
 NightcrawlerChecks.Register(engine,tests);
 MagnetoHeroChecks.Register(engine,tests);
 AuditChecks.Register(engine,tests);
+R8Checks.Register(engine,tests);
 DecklistChecks.Register(engine,tests,root);
 if(Array.IndexOf(args,"--filter") is var filterIndex && filterIndex>=0)tests=tests.Where(t=>t.Name.Contains(args[filterIndex+1],StringComparison.OrdinalIgnoreCase)).ToList();
 // --shard I/N: splits checks across N processes (either round-robin by default, or balanced LPT when --shard-timings is passed).

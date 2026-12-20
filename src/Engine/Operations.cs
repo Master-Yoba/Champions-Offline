@@ -90,12 +90,6 @@ public static class Operations
         var cards = s.Zones[zone];
         for (var i = cards.Count - 1; i > 0; i--) { var j = random.Next(s.Random, i + 1); (cards[i], cards[j]) = (cards[j], cards[i]); }
     }
-    public static void Draw(GameState s, int count)
-    {
-        if (count < 0 || count > s.Zones[Zone.PlayerDeck].Count) throw new RuleViolation("Deck recycling requires the later encounter-phase implementation");
-        for (var i = 0; i < count; i++) Move(s, s.Zones[Zone.PlayerDeck][0], Zone.Hand);
-        Emit(s, "Draw", $"Drew {count} card(s).", amount: count);
-    }
     public static void Exhaust(GameState s, string id)
     {
         if (!s.Cards[id].Ready) throw new RuleViolation("Card is exhausted");
