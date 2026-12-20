@@ -87,7 +87,7 @@ internal sealed class ManipulatedMind : CardScript
     static void Turn(GameEngine e, GameState s, string id, string ally)
     {
         var name = e.Definition(s, ally).Name;
-        foreach (var upgrade in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c => s.Cards[c].AttachedTo == ally).ToList()) e.Discard(s, upgrade);
+        e.DetachFromHost(s, ally);
         Move(s, ally, Zone.Minions);
         s.Cards[ally] = s.Cards[ally] with { AssignedTo = s.Player.Id };
         s.Cards[ally].Counters.Clear(); s.Cards[ally].Ready = true; s.Cards[ally].AttachedTo = null;

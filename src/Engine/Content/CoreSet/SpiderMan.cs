@@ -74,22 +74,6 @@ internal sealed class EnhancedSpiderSense : CardScript
     public override bool ResolveInterrupt(GameEngine e, GameState s, string id, InterruptWindow w) { w.Cancelled = true; s.Cards[w.SourceId].Counters["internal:effects-cancelled"] = 1; return false; }
 }
 
-// Swinging Web Kick (8 damage) and Haymaker (3 damage) share the hero-form attack event rules.
-internal abstract class AttackEvent(int damage) : CardScript
-{
-    // OBSERVED: the live client tags these attack events' target choices as "Heal".
-    public override CardPresentation Presentation => new(TargetChoiceEffectType: "Heal");
-    public override bool RequiresPlayTarget => true;
-    public override List<string> PlayTargets(GameEngine e, GameState s, string id) => e.EnemyTargets(s, true);
-    public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)
-    {
-        if (s.Player.Status.Stunned > 0) { s.Player.Status.Stunned--; Emit(s, "Status", "Stunned replaced the attack.", id); }
-        else e.QueueTarget(s, id, EffectKind.Damage, Damage(e, s, id), AttackDetail(symbols), target);
-    }
-    protected virtual int Damage(GameEngine e, GameState s, string id) => damage;
-    // "attack", or "attack-overkill" when this attack gains overkill (excess to the villain).
-    protected virtual string AttackDetail(List<string> symbols) => "attack";
-}
 [Card("01005")] internal sealed class SwingingWebKick() : AttackEvent(8);
 
 [Card("01006")]

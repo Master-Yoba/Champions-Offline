@@ -221,7 +221,7 @@ public sealed partial class GameEngine
             // Then what an interrupt left for after the power (Leading Blow: "if that attack still deals damage").
             case WindowKind.AbilityAttack:
                 if(EnemyTargets(s,true).Contains(w.TargetId))
-                    Prepend(s,new Effect(EffectKind.Damage,w.SourceId,w.TargetId,w.Amount,Detail:w.Overkill?"attack-overkill":"attack"));
+                    Prepend(s,new DamageSpec(DamageOrigin.Ability,Overkill:w.Overkill).Packet(w.SourceId,w.TargetId!,w.Amount));
                 break;
             case WindowKind.BasicPower when w.Detail == "recovery": FinishRecovery(s, w); break;
             case WindowKind.BasicPower:s.Queue.InsertRange(0,BasicPowerEffects(s,w).Concat(w.After));break;

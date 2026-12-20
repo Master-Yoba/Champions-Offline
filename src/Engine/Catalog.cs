@@ -131,14 +131,13 @@ public sealed record PlayerDeckList(string Name, string Aspect, Dictionary<strin
 // deck are the first player's.
 // FirstPlayer: the player index (0 is this setup's own seat) the players chose as first player (RR Appendix II, step 3),
 // or RandomFirstPlayer.
-public sealed record GameSetup(string Identity, string Deck, string Scenario, string Difficulty, List<string> Modules, PlayerDeckList? DeckList = null, CampaignSetup? Campaign = null,
+public sealed partial record GameSetup(string Identity, string Deck, string Scenario, string Difficulty, List<string> Modules, PlayerDeckList? DeckList = null, CampaignSetup? Campaign = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<SeatSetup>? Seats = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] int FirstPlayer = 0,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<string>? AlternativeSets = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? TutorialId = null)
 {
     // AlternativeSets: the alternative encounter sets used instead of the difficulty's own (Standard II), in catalog order.
-    public static GameSetup Default => new("spider-man", "spider-man-justice-core", "rhino", "standard", ["bomb_scare"]);
     public const int RandomFirstPlayer = -1;
     // The setup as one seat would build its own player deck, obligation and nemesis set.
     public GameSetup ForSeat(SeatSetup seat) => this with { Identity = seat.Identity, Deck = seat.Deck, DeckList = seat.DeckList, Campaign = seat.Campaign, Seats = null };

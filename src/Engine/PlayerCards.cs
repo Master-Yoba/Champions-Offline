@@ -429,9 +429,12 @@ public sealed partial class GameEngine
     {
         var piercing=w.Piercing||HasKeyword(s,s.Player.IdentityId,Keyword.Piercing);
         var ranged=HasKeyword(s,s.Player.IdentityId,Keyword.Ranged);
-        var detail=w.Detail=="attack"?(w.Overkill?"basic-attack-overkill":"basic-attack")+(piercing?"-piercing":"")+(ranged?"-ranged":""):null;
-        if(Script(s,s.Player.IdentityId).DividesBasicPower(this,s,w.Detail=="attack"))return new(EffectKind.Divide,s.Player.IdentityId,w.TargetId,w.Amount,Detail:detail??"basic-thwart");
-        return new(w.Detail=="attack"?EffectKind.Damage:EffectKind.RemoveThreat,s.Player.IdentityId,w.TargetId,w.Amount,Detail:detail??Thwarting);
+        var attack=w.Detail=="attack" ? new DamageSpec(DamageOrigin.Basic,ranged,piercing,w.Overkill) : null;
+        if(Script(s,s.Player.IdentityId).DividesBasicPower(this,s,attack!=null))
+            return new Effect(EffectKind.Divide,s.Player.IdentityId,w.TargetId,w.Amount,Detail:attack!=null?"basic-attack":"basic-thwart"){Damage=attack};
+        return attack != null
+            ? attack.Packet(s.Player.IdentityId,w.TargetId!,w.Amount)
+            : new Effect(EffectKind.RemoveThreat,s.Player.IdentityId,w.TargetId,w.Amount,Detail:Thwarting);
     }
     private string? AllyTax(GameState s)=>s.Zones[Zone.SideSchemes].FirstOrDefault(c=>Script(s,c).ChargesAllyPower(s,c));
     internal void ResumeTaxedPower(GameState s,string ally,string target,bool attack)=>
@@ -503,7 +506,7 @@ public sealed partial class GameEngine
     }
     // Overkill from the attack (Hand Cannon's window) or the ally's own keyword (Laser Blaster).
     private List<Effect> AllyAttackEffects(GameState s,string ally,string target,int amount,bool overkill=false)=>
-        [new(EffectKind.Damage,ally,target,amount,Detail:overkill||HasKeyword(s,ally,Keyword.Overkill)?"ally-attack-overkill":"ally-attack"),new(EffectKind.Consequence,ally,Amount:Math.Max(0,Value(s,ally,Stat.AttackConsequence)+Script(s,ally).ExtraAttackConsequence(s,ally,target)
+        [new DamageSpec(DamageOrigin.Ally,Overkill:overkill||HasKeyword(s,ally,Keyword.Overkill)).Packet(ally,target,amount),new(EffectKind.Consequence,ally,Amount:Math.Max(0,Value(s,ally,Stat.AttackConsequence)+Script(s,ally).ExtraAttackConsequence(s,ally,target)
             -s.Zones[Zone.Environments].Concat(s.Zones[Zone.Upgrades]).Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades])).Sum(u=>Script(s,u).AllyAttackConsequenceReduction(s,u,target))))];
     public List<LegalAction> LegalActions(GameState s)
     {

@@ -18,6 +18,10 @@ internal sealed class Mockingbird : CardScript
 [Card("01084","08019")]
 internal sealed class NickFury : CardScript
 {
+    public override CardPresentation Presentation => new(
+        ChoiceOrder: new Dictionary<string, int> { ["damage"] = 0, ["threat"] = 1 },
+        ChoiceDescriptions: new Dictionary<string, string> {
+            ["damage"] = "Deal 4 damage to an enemy", ["threat"] = "Remove 2 threat from a scheme" });
     // Response: after Nick Fury enters play, choose one. Forced Response: at the end of the round, discard Nick Fury.
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
     {

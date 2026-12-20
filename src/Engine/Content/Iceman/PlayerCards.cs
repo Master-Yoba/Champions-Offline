@@ -81,7 +81,7 @@ internal sealed class IceSlide : CardScript
 // activate, discard Frozen Solid instead; then attach a set-aside copy of Frostbite to that enemy. The cancelled
 // activation never happens, so nothing answers "after it activates".
 [Card("46007")]
-internal sealed class FrozenSolid : Cyclops.EnemyUpgrade
+internal sealed class FrozenSolid : EnemyUpgrade
 {
     public override List<string> PlayTargets(GameEngine e, GameState s, string id) =>
         e.EnemyTargets(s).Where(t => !s.Cards.Values.Any(u => u.Id != id && u.AttachedTo == t && u.DefinitionId == "46007")).ToList();
@@ -245,7 +245,7 @@ internal sealed class Glob : CardScript
 // minion, heal 2 damage from your hero. The EnemyDefeated event is collected while the minion is still attached, and
 // "you" is the hero, so an ally's attack does not answer.
 [Card("46014")]
-internal sealed class SuppressingFire : Cyclops.EnemyUpgrade
+internal sealed class SuppressingFire : EnemyUpgrade
 {
     public override List<string> PlayTargets(GameEngine e, GameState s, string id) =>
         s.Zones[Zone.Minions].Where(m => !s.Cards.Values.Any(u => u.Id != id && u.AttachedTo == m && u.DefinitionId == "46014")).ToList();

@@ -80,6 +80,8 @@ internal sealed class BoltSchemes : CardScript
     {
         if (s.Cards[id].DefinitionId=="50146")
         {
+            // A second packet can arrive while defeat of the depleted scheme is queued.
+            if (s.Cards[id].Counters.GetValueOrDefault("threat") == 0) return amount;
             e.RemoveSchemeThreat(s,id,amount,id);
             return 0;
         }

@@ -334,6 +334,8 @@ internal abstract class CardScript
 
     // --- triggered abilities of the identity and cards in play (Events.cs) ------------------
     // Return the abilities of card `id` that trigger on `ev`, with their rules type.
+    // A prior response may have spent the cost or changed the responding player's form.
+    public virtual bool CanStillRespond(GameState s, string id) => true;
     public virtual IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev) => [];
 
     // A villain whose Forced Interrupt puts every card leaving play for a discard pile into The Collection instead
@@ -376,6 +378,7 @@ internal abstract class CardScript
     public virtual void AfterPlayerAbility(GameEngine e, GameState s, string id, string source) { }
     public virtual bool CounterPlayedEvent(GameEngine e, GameState s, string source, string card) => false;
     public virtual bool CancelsAnyPlayedEvent => false;
+    public virtual bool DeferredAttack => false;
     public virtual bool InterruptIncomingAttack(GameEngine e, GameState s, string id, Effect damage) => false;
     public virtual bool CancelsPlayedEvents => false;
     // An attachment on your identity: you cannot resolve triggered abilities in your hero's printed text box (Induced Panic;

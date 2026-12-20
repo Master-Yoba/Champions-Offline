@@ -531,7 +531,7 @@ public sealed partial class GameEngine
         var keep=Script(s,old).KeepsStateOnStageChange;
         if(!keep)
         {
-            foreach(var attached in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c=>s.Cards[c].AttachedTo==old).ToArray())LeavePlayWithHost(s,old,attached);
+            DetachFromHost(s, old);
             villain.Status=new();s.Cards[old].Counters.Clear();s.LastingEffects.RemoveAll(l=>l.TargetId==old);
         }
         Move(s,old,Zone.Removed);Move(s,next,Zone.Villain);villain.CardId=next;villain.Stage++;villain.MaxHealth=villain.Health=VillainHitPoints(s,next);
@@ -543,7 +543,16 @@ public sealed partial class GameEngine
         }
         foreach(var counter in s.Cards[old].Counters)s.Cards[next].Counters[counter.Key]=counter.Value;
         s.Cards[old].Counters.Clear();
-        foreach(var card in s.Cards.Values.Where(c=>c.AttachedTo==old))card.AttachedTo=next;
+        // Only live attachments can follow a stage. Boost and captured links
+        // belong to the ongoing activation or scenario and retain their host.
+        foreach(var card in s.Cards.Values.Where(c=>c.AttachedTo==old))
+        {
+            if (card.Zone is Zone.PlayerDiscard or Zone.EncounterDiscard or Zone.Removed or Zone.VictoryDisplay)
+                card.AttachedTo=null;
+            else if (!keep && card.Zone is (Zone.Upgrades or Zone.Attachments) && CanLeavePlay(s,card.Id))
+                card.AttachedTo=null;
+            else card.AttachedTo=next;
+        }
         for(var i=0;i<s.Queue.Count;i++)
         {
             var effect=s.Queue[i];
@@ -573,7 +582,7 @@ public sealed partial class GameEngine
         var old=Definition(s,s.MainScheme.CardId);
         if(s.Zones[Zone.MainSchemeDeck].Count==0){EndGame(s,"Defeat",$"{old.Name} reached {MainSchemeLimit(s)} threat. {OpponentName(s)} wins.");return;}
         // RR Main Scheme: cards attached to the completed stage are discarded.
-        foreach(var attached in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c=>s.Cards[c].AttachedTo==s.MainScheme.CardId).ToArray())Discard(s,attached);
+        DetachFromHost(s, s.MainScheme.CardId);
         var next=s.Zones[Zone.MainSchemeDeck][0];Move(s,s.MainScheme.CardId,Zone.Removed);Move(s,next,Zone.MainScheme);s.MainScheme.CardId=next;
         var d=Definition(s,next);s.MainScheme.Limit=d.TargetThreat*PlayerCount(s);s.MainScheme.Threat=StartingThreat(s,d);
         Emit(s,"MainSchemeStage",$"{d.Name} {d.Stage} is the new main scheme.",next);

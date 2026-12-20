@@ -56,7 +56,7 @@ internal sealed class ChangeOfFortune : CardScript
 }
 
 [Card("48015")]
-internal sealed class UnderControl : Cyclops.EnemyUpgrade
+internal sealed class UnderControl : EnemyUpgrade
 {
     public override List<string> PlayTargets(GameEngine e,GameState s,string id) => s.Zones[Zone.Minions]
         .Where(m=>!s.Cards.Values.Any(c=>c.AttachedTo==m && c.DefinitionId=="48015")).ToList();

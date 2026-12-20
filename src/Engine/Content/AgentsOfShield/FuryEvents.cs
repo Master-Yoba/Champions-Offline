@@ -18,7 +18,7 @@ internal sealed class HillAlly : CardScript
 }
 
 [Card("50037")]
-internal sealed class ConcentratedFire : CoreSet.AttackEvent
+internal sealed class ConcentratedFire : AttackEvent
 {
     public ConcentratedFire() : base(4) { }
     public override bool RangedAttack(GameState s, string id) => true;

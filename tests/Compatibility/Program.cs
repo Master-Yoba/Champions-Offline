@@ -7,6 +7,7 @@ var root = args.Length>0?args[0]:Directory.GetCurrentDirectory();
 System.Runtime.Loader.AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(Path.Combine(root,"vendor/client/client-ab4d4c34a009b9b3/_framework/MarvelChampions.Web.Shared.wal9x781dg.dll")));
 var engine=new GameEngine(new Catalog(root));var projection=new EngineProjection(engine);var state=engine.Create("contract-game",2);
 if(args.Length==3 && args[1]=="--cycle-eight-fixtures") { await CycleEightFixtures.Write(engine,args[2]); return; }
+if(args.Length==3 && args[1]=="--response-fixture") { await ResponseFixture.Write(engine,args[2]); return; }
 int snapshots=0;
 ProjectionChecks.Run(engine, projection);
 // The interrupt selector prints option text verbatim: no card markup or icon tokens.

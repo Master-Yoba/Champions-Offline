@@ -22,7 +22,7 @@ internal sealed class MarkedForDeath : CardScript
             .FirstOrDefault(c => s.Cards[c].DefinitionId == "04004" && s.Cards[c].OwnerId == s.Player.Id);
         if (bird is null) { Emit(s, "WhenRevealed", "Marked for Death found no Mockingbird.", id); return; }
         var fromPlay = s.Zones[Zone.Allies].Contains(bird);
-        if (fromPlay) { foreach (var attached in s.Zones[Zone.Upgrades].Where(c => s.Cards[c].AttachedTo == bird).ToArray()) e.Discard(s, attached); s.Cards[bird].Damage = 0; s.Cards[bird].Status = new(); s.Cards[bird].Counters.Clear(); }
+        if (fromPlay) { e.DetachFromHost(s, bird); s.Cards[bird].Damage = 0; s.Cards[bird].Status = new(); s.Cards[bird].Counters.Clear(); }
         Move(s, bird, Zone.Captured); s.Cards[bird].AttachedTo = id;
         if (s.Zones[Zone.PlayerDeck].Count > 0) Shuffle(s, Zone.PlayerDeck, e.Rng);
         Emit(s, "Captive", "Mockingbird is placed beneath Marked for Death.", bird);

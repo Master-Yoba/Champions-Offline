@@ -88,7 +88,7 @@ internal sealed class ChaseThemDown : CardScript
 internal sealed class RelentlessAssault() : AttackEvent(5)
 {
     public override List<string> PlayTargets(GameEngine e, GameState s, string id) => s.Zones[Zone.Minions].ToList();
-    protected override string AttackDetail(List<string> symbols) => symbols.Any(x => x is "Physical" or "Wild") ? "attack-overkill" : "attack";
+    protected override DamageSpec Attack(List<string> symbols) => new(DamageOrigin.Ability, Overkill: symbols.Any(x => x is "Physical" or "Wild"));
 }
 
 [Card("01054","18014","21044")] internal sealed class Uppercut() : AttackEvent(5);

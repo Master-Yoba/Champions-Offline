@@ -141,7 +141,7 @@ internal sealed class Outlaw : CardScript
 }
 
 [Card("40040")]
-internal sealed class GoodWorkout : CoreSet.AttackEvent
+internal sealed class GoodWorkout : AttackEvent
 {
     public GoodWorkout() : base(4) { }
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)

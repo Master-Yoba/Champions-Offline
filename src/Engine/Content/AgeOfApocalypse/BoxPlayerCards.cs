@@ -69,7 +69,7 @@ internal sealed class TestTheDefense : CardScript
 }
 
 [Card("45045")]
-internal sealed class FullBodyCharge() : CoreSet.AttackEvent(8)
+internal sealed class FullBodyCharge() : AttackEvent(8)
 {
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)
     {

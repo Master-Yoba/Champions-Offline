@@ -283,6 +283,7 @@ internal sealed class Telepathy : CardScript
 [Card("41030")]
 internal sealed class PsiBowAttack : CardScript
 {
+    public override bool RangedAttack(GameState s, string id) => true;
     public override bool RequiresPlayTarget => true;
     public override bool CanPlayExtra(GameEngine e, GameState s, string id) =>
         s.Player.Form == Form.Hero && e.HasTrait(s, s.Player.IdentityId, "Psionic") &&
@@ -291,7 +292,7 @@ internal sealed class PsiBowAttack : CardScript
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)
     {
         if (!Wasp.Sting.Stunned(s, id))
-            e.QueueTarget(s, id, EffectKind.Damage, 4, "attack-ranged", target);
+            e.QueueAttack(s, id, 4, new(DamageOrigin.Ability, Ranged:true), target);
     }
 }
 

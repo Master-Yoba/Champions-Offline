@@ -4,7 +4,7 @@ namespace MarvelChampions.Local.Engine;
 public sealed record ResourceAbilityInfo(string Symbol, string Description, string UnavailableReason);
 public sealed record CardPresentation(string? DisplayName = null, string TargetChoiceEffectType = "Select", ResourceAbilityInfo? ResourceAbility = null,
     string? BoostAbilityText = null, string? OfferDescription = null, IReadOnlyDictionary<string, string>? ChoiceDescriptions = null,
-    string? ResourceBonusAspect = null, int ResourceBonusMultiplier = 0, bool VariableCost = false, bool CanOverpay = false)
+    string? ResourceBonusAspect = null, int ResourceBonusMultiplier = 0, bool VariableCost = false, bool CanOverpay = false, IReadOnlyDictionary<string, int>? ChoiceOrder = null)
 {
     public static readonly CardPresentation Default = new();
 }

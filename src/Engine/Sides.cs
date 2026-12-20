@@ -43,7 +43,7 @@ public sealed partial class GameEngine
         if (VillainsInPlay(s).All(v => v == villain)) { EndGame(s, "Victory", $"{d.Name} {d.Stage} was defeated. You win!"); return; }
         Script(s, s.MainScheme.CardId).CharacterLeavingOrFlipping(this, s, villain.CardId);
         villain.Defeated = true; villain.Health = 0;
-        foreach (var attached in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Where(c => s.Cards[c].AttachedTo == villain.CardId).ToArray()) Discard(s, attached);
+        DetachFromHost(s, villain.CardId);
         foreach (var boost in s.Zones[Zone.Boost].Where(c => s.Cards[c].AttachedTo == villain.CardId).ToArray()) { s.Cards[boost].AttachedTo = null; Move(s, boost, Zone.EncounterDiscard); }
         s.LastingEffects.RemoveAll(l => l.TargetId == villain.CardId);
         Move(s, villain.CardId, Zone.Removed);

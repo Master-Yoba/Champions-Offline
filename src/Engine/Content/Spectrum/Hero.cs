@@ -141,7 +141,7 @@ internal sealed class EnergyDuplication : CardScript
 // Gamma Blast. Hero Action (attack): change to Gamma energy form and deal 7 damage to an enemy; already in Gamma, this attack
 // gains overkill. Gamma's response follows the whole first sentence (FFG ruling, December 2023).
 [Card("21007")]
-internal sealed class GammaBlast : CoreSet.AttackEvent
+internal sealed class GammaBlast : AttackEvent
 {
     public GammaBlast() : base(7) { }
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)
