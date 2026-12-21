@@ -330,6 +330,8 @@ internal abstract class CardScript
     public virtual bool WindowAbilityEligible(GameEngine e, GameState s, string id, InterruptWindow w) => false;
     // Returns true when the window has already been finished by the ability.
     public virtual bool ResolveWindowAbility(GameEngine e, GameState s, string id, InterruptWindow w) => false;
+    public virtual bool ResolveWindowAbility(GameEngine e, GameState s, string id, InterruptWindow w, List<string> symbols) =>
+        ResolveWindowAbility(e,s,id,w);
 
     // --- the Invocation deck ---------------------------------------------------------------
     // "Special" ability of an Invocation card, resolved (not played) by Spell Mastery or Master of

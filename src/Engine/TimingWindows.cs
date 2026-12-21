@@ -138,10 +138,12 @@ public sealed partial class GameEngine
                 w.UsedCards.Add(id);Prepend(s,offer.Effects.ToArray());ResumeAfterEffects(s,w,queueBefore);return;
             }
             // A single required symbol applies to every resource of the cost (Distracting Taunts: two physical).
-            if(option.Cost>0)Spend(s,id,option.Cost,c,Script(s,id).WindowSymbol(s,id),option.Cost);
+            var script=Script(s,id);
+            List<string> payment=[];
+            if(option.Cost>0)payment=Spend(s,id,option.Cost,c,script.WindowSymbol(s,id),script.VariableAbilityCost?int.MaxValue:option.Cost);
             else Require((c.CardIds?.Count??0)==0&&(c.ResourceAbilityIds?.Count??0)==0,"This ability has no resource cost");
             w.UsedCards.Add(id);Emit(s,"Interrupt","Used "+Definition(s,id).Name+".",id);
-            var resolved = Script(s,id).ResolveWindowAbility(this,s,id,w);
+            var resolved = script.ResolveWindowAbility(this,s,id,w,payment);
             AfterPlayerAbility(s,id);
             if(resolved)return;
             ResumeAfterEffects(s,w,queueBefore);return;

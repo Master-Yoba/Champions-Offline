@@ -71,15 +71,15 @@ internal sealed class EnergyShield : CardScript
         .Where(c=>!s.Cards.Values.Any(u=>u.Zone==Zone.Upgrades && u.AttachedTo==c && u.DefinitionId=="52018")).ToList();
     public override void OnPlayed(GameEngine e,GameState s,string id,string? target,List<string> symbols)=>
         e.QueueTarget(s,id,EffectKind.Target,0,"attach",target);
-    public override int WindowAbilityCost=>1;
+    public override int WindowAbilityCost=>1; // Minimum payment for X.
+    public override bool VariableAbilityCost=>true;
     public override string WindowAbilityRequiredSymbol=>"Energy";
     public override bool WindowAbilityEligible(GameEngine e,GameState s,string id,InterruptWindow w)=>
         w.Kind is WindowKind.AttackDamage or WindowKind.CharacterDamage && w.TargetId==s.Cards[id].AttachedTo &&
         w.Amount>0 && e.CanPaySymbol(s,"Energy",id);
-    public override bool ResolveWindowAbility(GameEngine e,GameState s,string id,InterruptWindow w)
+    public override bool ResolveWindowAbility(GameEngine e,GameState s,string id,InterruptWindow w,List<string> symbols)
     {
-        w.Amount--;
-        if(w.Amount>0)w.UsedCards.Remove(id);
+        w.Amount=Math.Max(0,w.Amount-symbols.Count);
         return false;
     }
 }

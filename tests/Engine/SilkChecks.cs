@@ -14,6 +14,40 @@ static class SilkChecks
             s.Cards[c].AttachedTo=s.Player.IdentityId;
             return c;
         }
+        foreach(var attack in new[]{true,false})
+        Test(attack?"Stunned cancels Swinging Silk Kick":"Confused cancels Wallcrawl",()=>{
+            var s=Stage();
+            var held=Tuck(s,"01101");
+            var card=k.Put(s,attack?"52003":"52004",Zone.Hand);
+            var target=attack?s.Villain.CardId:s.MainScheme.CardId;
+            var hp=s.Villain.Health;
+            s.MainScheme.Threat=5;
+            s.Player.Status.Stunned=s.Player.Status.Confused=1;
+            var payment=new List<string>{k.Put(s,"01093",Zone.Hand)};
+            if(attack)payment.Add(k.Put(s,"01088",Zone.Hand));
+            s=k.Apply(s,new(CommandKind.InitiatePlay,s.Player.Id,card,target));
+            s=k.Apply(s,new(CommandKind.PlayCard,s.Player.Id,card,target,CardIds:payment));
+            Kit.Check(s.Decision==null && s.Villain.Health==hp && s.MainScheme.Threat==5 && s.Cards[held].Zone==Zone.Captured,"No primary or tucked-card effect");
+            Kit.Check(s.Player.Status.Stunned==(attack?0:1) && s.Player.Status.Confused==(attack?1:0),"Only matching status removed");
+            Kit.Check(payment.Append(card).All(c=>s.Cards[c].Zone==Zone.PlayerDiscard),"Event and payment spent");
+        });
+        foreach(var amount in new[]{1,3,4})
+        Test("Energy Shield variable payment against "+amount+" damage",()=>{
+            var s=Stage();
+            var shield=k.Put(s,"52018",Zone.Upgrades);
+            s.Cards[shield].AttachedTo=s.Player.IdentityId;
+            var energy=k.Put(s,"01088",Zone.Hand);
+            var single=k.Put(s,"01093",Zone.Hand);
+            var mental=k.Put(s,"01089",Zone.Hand);
+            var hp=s.Player.Health;
+            s=e.BeginAttack(s,s.Villain.CardId,amount);
+            var pay=new Command(CommandKind.Interrupt,s.Player.Id,shield,DecisionId:s.Window!.Id,CardIds:[energy]);
+            if(amount==1)k.Reject(s,pay with {CardIds=[energy,mental]});
+            s=k.Apply(s,amount==4?pay with {CardIds=[energy,single]}:pay);
+            Kit.Check(s.Window==null || !e.InterruptOptions(s).Contains(shield),"Only one interrupt per damage instance");
+            s=k.Settle(s);
+            Kit.Check(s.Player.Health==hp-(amount==1?0:1) && s.Cards[energy].Zone==Zone.PlayerDiscard,"Count each energy and cap prevention at incoming damage");
+        });
         Test("Silk Sense tucks a defeated minion",()=>{
             var s=Stage();
             var m=k.Put(s,"01110",Zone.Minions);

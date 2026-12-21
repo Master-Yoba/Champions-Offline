@@ -14,6 +14,7 @@ internal sealed class SignatureEvents : CardScript
     };
     public override void OnPlayed(GameEngine e,GameState s,string id,string? target,List<string> symbols)
     {
+        if(e.CancelLabelled(s,id))return;
         if(target==null)
         {
             var choices=PlayTargets(e,s,id).Select(c=>(c,e.TargetName(s,c),new List<Effect>{
