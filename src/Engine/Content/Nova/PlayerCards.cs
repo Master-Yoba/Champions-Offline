@@ -79,7 +79,7 @@ internal sealed class NoQuarter : CardScript
 }
 // One by One. Hero Action (attack): deal 2 damage to an enemy. If this attack defeats that enemy, deal 2 damage to an enemy (a
 // second instance of the same attack).
-[Card("28014")]
+[Card("28014","54015")]
 internal sealed class OneByOne : CardScript
 {
     public override bool RequiresPlayTarget => true;

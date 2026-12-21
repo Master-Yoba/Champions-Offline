@@ -27,6 +27,69 @@ static class CycleEightFixtures
             }
             return await session.ReadAsync(s=>s);
         }
+        async Task Shuri(int n,bool capture)
+        {
+            var game=engine.CreateSandbox($"c2000000-0000-4000-8000-{n:D12}",new("shuri","Shuri","",
+                new("black-panther-shuri","rhino",["bomb_scare"]),Hand:[],Supports:capture?["51018"]:[],
+                Upgrades:["51011"],Minions:capture?["01110"]:[],MainSchemeThreat:2));
+            var target=capture?game.Zones[Zone.Minions].Single():game.Villain.CardId;
+            if (capture) game.Cards[target].Damage=engine.HitPoints(game,target)-1;
+            game=await Run(game,new Command(CommandKind.Attack,game.Player.Id,TargetId:target));
+            for (var step=0;step<12;step++)
+            {
+                if (capture && game.Zones[Zone.Captured].Contains(target)) return;
+                if (!capture && game.Decision?.Options.Any(o=>o.Value=="discard")==true) return;
+                if (game.Acknowledgment is {} ack)
+                    game=await Run(game,new Command(CommandKind.Acknowledge,game.Player.Id,DecisionId:ack.Id));
+                else if (game.Decision is {} decision)
+                {
+                    var option=decision.Options.FirstOrDefault(o=>o.Value=="tuck") ??
+                        decision.Options.FirstOrDefault(o=>o.Value==(capture?"pass":"special")) ?? decision.Options.First();
+                    game=await Run(game,new Command(CommandKind.Choose,game.Player.Id,DecisionId:decision.Id,ChoiceId:option.Id));
+                }
+                else if (game.Window is {} window)
+                    game=await Run(game,new Command(CommandKind.Interrupt,game.Player.Id,DecisionId:window.Id));
+                else break;
+            }
+            throw new Exception("Missing Shuri fixture boundary "+n);
+        }
+        await Shuri(9,true);
+        await Shuri(10,false);
+        var silk=engine.CreateSandbox("c2000000-0000-4000-8000-000000000011",new("silk","Silk","",
+            new("silk","rhino",["bomb_scare"]),Hand:[],Upgrades:["52008"]));
+        var memory=Card(silk,"52008",Zone.Upgrades);
+        var held=Card(silk,"01110",Zone.EncounterDeck);
+        Move(silk,held,Zone.Captured);
+        silk.Cards[held].AttachedTo=silk.Player.IdentityId;
+        silk=engine.RevealEncounter(silk,Card(silk,"01111",Zone.EncounterDeck));
+        while(silk.Acknowledgment is {} reveal)
+            silk=await Run(silk,new Command(CommandKind.Acknowledge,silk.Player.Id,DecisionId:reveal.Id));
+        silk=await Run(silk,new Command(CommandKind.Interrupt,silk.Player.Id,memory,DecisionId:silk.Window!.Id));
+        if(silk.Decision is {} swap)
+            silk=await Run(silk,new Command(CommandKind.Choose,silk.Player.Id,DecisionId:swap.Id,ChoiceId:swap.Options.Single().Id));
+        if(!silk.Zones[Zone.Captured].Any(c=>silk.Cards[c].DefinitionId=="01111"))throw new Exception("Swap");
+        var falcon=engine.CreateSandbox("c2000000-0000-4000-8000-000000000012",new("falcon","Falcon","",
+            new("falcon","rhino",Seats:["she-hulk"]),Hand:["53011","53025"],Upgrades:["53009"]));
+        falcon=await Run(falcon,new Command(CommandKind.InitiatePlay,falcon.Player.Id,Card(falcon,"53011",Zone.Hand)));
+        if(falcon.Payment?.Cost!=2 || GameEngine.VisibleEncounterTop(falcon)==null)throw new Exception("Falcon payment");
+        var recon=Stage(13,"falcon",[],["53009"]);
+        recon=await Run(recon,new Command(CommandKind.UseAbility,recon.Player.Id,Card(recon,"53009",Zone.Upgrades)));
+        if(recon.Zones[Zone.DealtEncounter].Count!=1)throw new Exception("Aerial Recon");
+        var winter=Stage(14,"winter-soldier",["54005","54024"],["54002"]);
+        var punch=Card(winter,"54005",Zone.Hand);
+        var arm=Card(winter,"54002",Zone.Upgrades);
+        var health=winter.Villain.Health;
+        winter=await Run(winter,new(CommandKind.InitiatePlay,winter.Player.Id,punch,winter.Villain.CardId),
+            new(CommandKind.PlayCard,winter.Player.Id,punch,winter.Villain.CardId,CardIds:[Card(winter,"54024",Zone.Hand),arm]));
+        if(winter.Cards[arm].Ready||winter.Villain.Health!=health-8)throw new Exception("Cybernetic Arm");
+        var weapons=Stage(15,"winter-soldier",["54014","54024"],["54011","54018"]);
+        var firepower=Card(weapons,"54014",Zone.Hand);
+        weapons=await Run(weapons,new(CommandKind.InitiatePlay,weapons.Player.Id,firepower),
+            new(CommandKind.PlayCard,weapons.Player.Id,firepower,CardIds:[Card(weapons,"54024",Zone.Hand)]));
+        var rifle=Card(weapons,"54011",Zone.Upgrades);
+        weapons=await Run(weapons,new Command(CommandKind.Choose,weapons.Player.Id,DecisionId:weapons.Decision!.Id,
+            ChoiceId:weapons.Decision.Options.Single(o=>o.Value==rifle).Id));
+        if(weapons.Cards[rifle].Ready||weapons.Decision==null)throw new Exception("Firepower");
         var s=Stage(1,"iceman",[]);
         s=await Run(s,new Command(CommandKind.Attack,s.Player.Id,TargetId:s.Villain.CardId));
         s=await Run(s,new Command(CommandKind.Interrupt,s.Player.Id,s.Player.IdentityId,DecisionId:s.Window!.Id));

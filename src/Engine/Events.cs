@@ -2,7 +2,7 @@ using static MarvelChampions.Local.Engine.Operations;
 namespace MarvelChampions.Local.Engine;
 
 // Game events and triggered abilities (docs/architecture.md, "Events and triggered abilities").
-public enum EventKind { ObligationDiscarded, AttackInitiated, DamageWouldBeDealt, EnemyDefeated, CardEnteredPlay, RoundEnded, AttackResolved, EnemyAttacked, EnemySchemed, EnemyDamaged, EnemyWouldBeDefeated, SchemeInitiated, SchemeDefeated, PlayerTurnBegan, ThreatPlaced, AllyDefeated, PlayerTurnEnded, FormChanged, Recovered, BasicPowerUsed, AllyThwarted, VillainPhaseBegan, ExcessDamageDealt, ConsequentialDamage, PlayerDeckReset, AbilityResolved, EnemyDealtDamage, VillainStageDefeated, AllyLeftPlay, CardPlayed, CharacterDefending, ThreatCleared, IdentityDamaged, ResourcesGenerated, ToughDiscarded, GuardIgnored, PatrolIgnored, CrisisIgnored, HeroDefended, PlayerPhaseBegan, Recovering, MainSchemeWouldComplete, DeckDiscard, AllyDamaged, FrostbiteAttached, EnemyWouldActivate, DeckSearchResolved, TreacheryRevealed, EncounterDealt, DiscardedFromPlay }
+public enum EventKind { ObligationDiscarded, AttackInitiated, DamageWouldBeDealt, EnemyDefeated, CardEnteredPlay, RoundEnded, AttackResolved, EnemyAttacked, EnemySchemed, EnemyDamaged, EnemyWouldBeDefeated, SchemeInitiated, SchemeDefeated, PlayerTurnBegan, ThreatPlaced, AllyDefeated, PlayerTurnEnded, FormChanged, Recovered, BasicPowerUsed, AllyThwarted, VillainPhaseBegan, ExcessDamageDealt, ConsequentialDamage, PlayerDeckReset, AbilityResolved, EnemyDealtDamage, VillainStageDefeated, AllyLeftPlay, CardPlayed, CharacterDefending, ThreatCleared, IdentityDamaged, ResourcesGenerated, ToughDiscarded, GuardIgnored, PatrolIgnored, CrisisIgnored, HeroDefended, PlayerPhaseBegan, Recovering, MainSchemeWouldComplete, DeckDiscard, AllyDamaged, FrostbiteAttached, EnemyWouldActivate, DeckSearchResolved, TreacheryRevealed, EncounterDealt, DiscardedFromPlay, MinionDiscardedFromPlay }
 
 // Rules Reference p. 5, Simultaneous Timing Priority, in order. Constant abilities and
 // lasting effects are applied through Value() and never appear here; status cards
@@ -134,6 +134,8 @@ public sealed partial class GameEngine
         foreach (var t in triggers.Where(t => t.Offer is null))
         {
             t.Resolve?.Invoke();
+            // A forced interrupt can end the game. Do not restore pending effects cleared by EndGame.
+            if (s.Phase == Phase.GameOver) return;
             effects.AddRange(t.Effects ?? []);
         }
         var optional = triggers.Where(t => t.Offer is not null).ToList();

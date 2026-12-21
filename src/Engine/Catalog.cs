@@ -241,7 +241,7 @@ public sealed class Catalog
                     Text(c, "set_code"), Math.Max(1, Number(c, "quantity")), Text(c, "stage"), Text(c, "pack_code"), Text(c, "subname"),
                     c.TryGetProperty("deck_limit", out var limit) && limit.ValueKind == JsonValueKind.Number ? limit.GetInt32() : 3, Text(c, "octgn_id"),
                     c.TryGetProperty("permanent", out var permanent) && permanent.ValueKind == JsonValueKind.True, Number(c, "scheme_amplify"),
-                    Flag(c, "base_threat_fixed"), Flag(c, "escalation_threat_fixed"));
+                    Flag(c, "base_threat_fixed"), Flag(c, "escalation_threat_fixed"), Flag(c, "cost_per_hero"));
             }
         }
         environmentBacks.RemoveWhere(code=>Definitions.GetValueOrDefault(code)?.Type != "attachment");

@@ -91,7 +91,7 @@ public static class DeckRules
             if (present > limit) errors.Add($"At most {limit}x {title.Key} (found {present})");
         }
         // Team-Up: the identity must be one of the two named characters (Cycle 2 rulesheets).
-        foreach (var code in known.Keys.Where(c => TeamUp(catalog.Definitions[c]) is { } names && !names.Contains(hero.Name) && !names.Contains(alterEgo.Name)))
+        foreach (var code in known.Keys.Where(c => TeamUp(catalog.Definitions[c]) is { } names && !names.Contains(hero.Name) && !names.Contains(alterEgo.Name) && !names.Contains(hero.Name+"/"+alterEgo.Name)))
             errors.Add($"{Title(code)} needs a {string.Join(" or ", TeamUp(catalog.Definitions[code])!)} identity (team-up)");
         // Uniqueness: no two matching unique cards (RR Unique Icon: title without subtitles, or a subtitle or alter-ego title),
         // including the identity's faces.

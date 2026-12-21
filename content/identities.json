@@ -441,6 +441,34 @@
       "companion": [
         "50035b"
       ]
+    },
+    {
+      "id": "black-panther-shuri",
+      "heroFace": "51001a",
+      "alterEgoFace": "51001b",
+      "obligation": "51031",
+      "nemesisSet": "black_panther_shuri_nemesis"
+    },
+    {
+      "id": "silk",
+      "heroFace": "52001a",
+      "alterEgoFace": "52001b",
+      "obligation": "52028",
+      "nemesisSet": "silk_nemesis"
+    },
+    {
+      "id": "falcon",
+      "heroFace": "53001a",
+      "alterEgoFace": "53001b",
+      "obligation": "53029",
+      "nemesisSet": "falcon_nemesis"
+    },
+    {
+      "id": "winter-soldier",
+      "heroFace": "54001a",
+      "alterEgoFace": "54001b",
+      "obligation": "54027",
+      "nemesisSet": "winter_soldier_nemesis"
     }
   ]
 }

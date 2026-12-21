@@ -231,6 +231,26 @@
       "code": "aos",
       "name": "Agents of S.H.I.E.L.D.",
       "directAllyAttacks": true
+    },
+    {
+      "code": "bp",
+      "name": "Black Panther",
+      "playerCards": true
+    },
+    {
+      "code": "silk",
+      "name": "Silk",
+      "playerCards": true
+    },
+    {
+      "code": "falcon",
+      "name": "Falcon",
+      "playerCards": true
+    },
+    {
+      "code": "winter",
+      "name": "Winter Soldier",
+      "playerCards": true
     }
   ],
   "modularSets": [
@@ -330,6 +350,10 @@
     "scientist_supreme",
     "gravitational_pull",
     "hard_sound",
+    "extreme_risk",
+    "whiteout",
+    "techno",
+    "growing_strong",
     "pale_little_spider",
     "power_of_the_atom",
     "supersonic",
@@ -677,6 +701,30 @@
       "identity": "nick-fury",
       "decks": [
         "nick-fury-justice"
+      ]
+    },
+    {
+      "identity": "black-panther-shuri",
+      "decks": [
+        "black-panther-shuri-justice"
+      ]
+    },
+    {
+      "identity": "silk",
+      "decks": [
+        "silk-protection"
+      ]
+    },
+    {
+      "identity": "falcon",
+      "decks": [
+        "falcon-leadership"
+      ]
+    },
+    {
+      "identity": "winter-soldier",
+      "decks": [
+        "winter-soldier-aggression"
       ]
     }
   ],
@@ -1126,6 +1174,10 @@
     "batrocs_brigade": "batrocs-brigade",
     "gravitational_pull": "gravitational-pull",
     "hard_sound": "hard-sound",
+    "extreme_risk": "extreme-risk",
+    "whiteout": "whiteout",
+    "techno": "techno",
+    "growing_strong": "growing-strong",
     "pale_little_spider": "pale-little-spider",
     "power_of_the_atom": "power-of-the-atom",
     "supersonic": "supersonic",

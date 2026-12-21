@@ -1,7 +1,7 @@
 using static MarvelChampions.Local.Engine.Operations;
 namespace MarvelChampions.Local.Engine.Content.Angel;
 
-[Card("42022")]
+[Card("42022","53028")]
 internal sealed class PowerOfFlight : CardScript
 {
     public override int ResourceMultiplier(GameEngine e, GameState s, string id, string payingFor) =>

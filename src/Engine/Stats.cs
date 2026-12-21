@@ -114,8 +114,8 @@ public sealed partial class GameEngine
     private static string HitPointBonusKey(GameState s) => s.CurrentPlayer == 0 ? HeroHitPointBonus : HeroHitPointBonus + ":" + s.Player.Id;
     // Every pending discount, whichever cards it applies to; Cost() decides what applies to a card.
     public int PendingCostReductions(GameState s) => s.LastingEffects.Where(l => l.Kind == LastingKind.CostReduction).Sum(l => l.Amount);
-    private bool DiscountMatches(GameState s,LastingEffect l,string id)=>(l.Player is null||l.Player==s.Player.Id)&&(l.Trait is null||HasTrait(s,id,l.Trait))&&(l.CardType is null||Definition(s,id).Type==l.CardType);
-    public int Cost(GameState s, string id) => Math.Max(0, Definition(s, id).Cost - s.LastingEffects.Where(l=>l.Kind==LastingKind.CostReduction&&DiscountMatches(s,l,id)).Sum(l=>l.Amount)+ModifierSources(s).Sum(source=>Script(s,source).PlayCostModifier(this,s,source,id))+Script(s,id).OwnCostModifier(this,s,id));
+    private bool DiscountMatches(GameState s,LastingEffect l,string id)=>(l.Player is null||l.Player==s.Player.Id)&&(l.Trait is null||HasTrait(s,id,l.Trait))&&(l.CardType is null||l.CardType.Split('|').Contains(Definition(s,id).Type));
+    public int Cost(GameState s, string id) => Math.Max(0, Definition(s, id).Cost * (Definition(s,id).CostPerHero ? s.Players.Count : 1) - s.LastingEffects.Where(l=>l.Kind==LastingKind.CostReduction&&DiscountMatches(s,l,id)).Sum(l=>l.Amount)+ModifierSources(s).Sum(source=>Script(s,source).PlayCostModifier(this,s,source,id))+Script(s,id).OwnCostModifier(this,s,id));
     // The cost to play a card onto a chosen target (Iron Man: upgrades on him cost 1 less).
     public int Cost(GameState s, string id, string? target) => target is null ? Cost(s, id) : Math.Max(0, Cost(s, id) + OfCharacter(s,target,()=>ModifierSources(s).Sum(source => Script(s, source).TargetCostModifier(this, s, source, id, target))));
     // The cheapest way to play a card: over its play targets when it needs one.

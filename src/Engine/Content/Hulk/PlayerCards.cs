@@ -94,7 +94,14 @@ internal sealed class BeatCop : CardScript
         }
     }
     public override void HandleEffect(GameEngine e,GameState s,Effect effect)
-    {var moved=e.RemoveSchemeThreat(s,effect.TargetId!,1,effect.SourceId);s.Cards[effect.SourceId].Counters["threat"]=s.Cards[effect.SourceId].Counters.GetValueOrDefault("threat")+moved;}
+    {
+        var scheme=effect.TargetId!;
+        var moved=e.RemoveSchemeThreat(s,scheme,1,effect.SourceId);
+        // Show of Empathy redirects the same token to a minion.
+        if(CardRegistry.For(s.Cards[scheme].DefinitionId) is Shuri.Empathy)return;
+        var counters=s.Cards[effect.SourceId].Counters;
+        counters["threat"]=counters.GetValueOrDefault("threat")+moved;
+    }
 }
 [Card("10030")]
 internal sealed class InspiringPresence : CardScript

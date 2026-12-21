@@ -43,7 +43,7 @@ internal sealed class TechnovirusResurgence : CardScript
     }
 }
 
-[Card("40018", "40019", "40020", "40027", "40054", "40059")]
+[Card("40018", "40019", "40020", "40027", "51026", "40054", "40059")]
 internal sealed class SchemeReward : CardScript
 {
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
@@ -81,7 +81,7 @@ internal sealed class SchemeReward : CardScript
                     "40018" => d.Type == "ally",
                     "40019" => d.Type == "upgrade" && d.Cost <= 3 && e.HasTrait(s, card, "Weapon"),
                     "40059" => d.Type == "upgrade" && d.SetCode == e.Catalog.Definitions[e.Identity(s).HeroFace].SetCode,
-                    "40027" => d.Type == "support" && d.Cost <= 3,
+                    "40027" or "51026" => d.Type == "support" && d.Cost <= 3,
                     _ => false
                 }) && e.CanPutPermanent(s, card);
             }

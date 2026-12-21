@@ -35,7 +35,9 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
     internal const string BlankedThisRound = "blanked:";
     // "You may look at the top card of the encounter deck at any time" this round (Sector Scan), for any player.
     internal const string PeekEncounterThisRound = "peek-encounter:";
-    public static bool EncounterTopVisible(GameState s) => s.RoundUses.Keys.Any(k => k.StartsWith(PeekEncounterThisRound, StringComparison.Ordinal));
+    public static bool EncounterTopVisible(GameState s) =>
+        s.Phase==Phase.Player && AreaPlayers(s).Any(p=>p.Form==Form.Hero && Script(s,p.IdentityId).RevealsEncounterTop) ||
+        s.RoundUses.Keys.Any(k => k.StartsWith(PeekEncounterThisRound, StringComparison.Ordinal));
     // The card a player may look at then: the top of the active villain's encounter deck.
     public static string? VisibleEncounterTop(GameState s) => EncounterTopVisible(s) ? EncounterPile(s, Zone.EncounterDeck, s.Villain.Pile).FirstOrDefault() : null;
     public static readonly JsonSerializerOptions CheckpointJson = new() { Converters = { new JsonStringEnumConverter() } };
@@ -115,7 +117,8 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         AddSeats(s, setup, Add);
         foreach (var linked in Catalog.Definitions.Values.Where(d => d.Rules.Has(Keyword.Linked)))
             foreach (var player in s.Players)
-                if (s.ZonesOf(s.Players.IndexOf(player))[Zone.PlayerDeck].Any(c => Definition(s,c).Name == linked.Rules.Get(Keyword.Linked)!.Detail))
+                if (s.ZonesOf(s.Players.IndexOf(player))[Zone.PlayerDeck].Any(c => linked.Rules.Get(Keyword.Linked)!.Detail is {} title &&
+                    (Definition(s,c).Name == title || Definition(s,c).Name+" "+Definition(s,c).Type == title)))
                 {
                     var card = Add(linked.Id, Zone.SetAside);
                     s.Cards[card] = s.Cards[card] with { OwnerId = player.Id };

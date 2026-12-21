@@ -684,6 +684,33 @@ var frost=state.Zones[Zone.SetAside].First(id=>state.Cards[id].DefinitionId=="46
 Operations.Move(state,frost,Zone.Upgrades);state.Cards[frost].AttachedTo=state.Villain.CardId;
 Assert(Check().GetProperty("villain").GetProperty("attachments").EnumerateArray().Any(c=>c.GetProperty("cardId").GetString()=="46002"),"Frostbite attached to the enemy shows on it");
 Console.WriteLine("C20.1 frozen DTO checks passed: the Frostbite kit pile, Ice Wall damage tokens and an enemy-attached Frostbite.");
+state=engine.CreateSandbox("falcon",new("falcon","Falcon","",new("falcon","rhino"),Hand:[]));
+var eagle=Check();
+Assert(eagle.GetProperty("canPeekEncounterTop").GetBoolean() &&
+    eagle.GetProperty("topEncounterCard").GetProperty("cardId").GetString()==state.Cards[state.Zones[Zone.EncounterDeck][0]].DefinitionId,
+    "Falcon sees the encounter top");
+state.Cards[state.Player.IdentityId].Counters["blank-until-villain-phase"]=1;
+Assert(!Check().GetProperty("canPeekEncounterTop").GetBoolean(),"Blanked Falcon");
+state.Cards[state.Player.IdentityId].Counters.Remove("blank-until-villain-phase");
+state.Phase=Phase.Villain;
+Assert(!Check().GetProperty("canPeekEncounterTop").GetBoolean(),"Villain phase hides the encounter top");
+state=engine.CreateSandbox("sam",new("sam","Sam","",new("falcon","rhino"),Form:"alter-ego",Hand:[]));
+Assert(!Check().GetProperty("canPeekEncounterTop").GetBoolean(),"Alter-ego hides the encounter top");
+state=engine.CreateSandbox("silk",new("silk","Silk","",new("silk","rhino",["bomb_scare"]),Hand:[]));
+var silkTuck=state.Zones[Zone.EncounterDeck].First();
+Operations.Move(state,silkTuck,Zone.Captured);state.Cards[silkTuck].AttachedTo=state.Player.IdentityId;
+var silkDto=Player(Check()).GetProperty("identityAttachments")[0];
+Assert(silkDto.GetProperty("faceUp").GetBoolean() && silkDto.GetProperty("cardId").GetString()==state.Cards[silkTuck].DefinitionId &&
+    !silkDto.GetProperty("imageUrl").GetString()!.Contains("card-back"),"Silk shows the tucked encounter face");
+state=engine.CreateSandbox("raft",new("raft","Raft","",new("black-panther-shuri","rhino",["bomb_scare"]),Hand:[],Supports:["51018"]));
+var raft=state.Zones[Zone.Supports].Single(c=>state.Cards[c].DefinitionId=="51018");
+var prisoner=state.Zones[Zone.EncounterDeck].First(c=>engine.Definition(state,c).Type=="minion");
+Operations.Move(state,prisoner,Zone.Captured);
+state.Cards[prisoner].AttachedTo=raft;
+var raftDto=Player(Check()).GetProperty("supports").EnumerateArray().Single(c=>c.GetProperty("cardId").GetString()=="51018");
+var tuckedMinion=raftDto.GetProperty("attachedCards")[0];
+Assert(tuckedMinion.GetProperty("faceUp").GetBoolean() && tuckedMinion.GetProperty("cardId").GetString()==state.Cards[prisoner].DefinitionId &&
+    tuckedMinion.GetProperty("name").GetString()==engine.Definition(state,prisoner).Name,"The Raft shows a faceup minion");
 state=engine.CreateSandbox("tuck",new("tuck","Gambit","",new("nightcrawler","rhino"),Hand:[],Allies:["48021"],Upgrades:["48006"]));
 var gambitTuckId=state.Zones[Zone.EncounterDeck][0];
 Operations.Move(state,gambitTuckId,Zone.Captured);

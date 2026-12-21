@@ -94,7 +94,7 @@ internal sealed class CaptainsHelmet : CardScript
     {s.Player.Health=1;w.Cancelled=true;e.Discard(s,id);return false;}
     public override CardPresentation Presentation=>new(OfferDescription:"Discard Captain America's Helmet to remain in play with 1 hit point.");
 }
-[Card("03009")]
+[Card("03009","53034")]
 internal sealed class CaptainsShield : CardScript
 {
     public override int ModifyStat(GameEngine e,GameState s,string source,string target,Stat stat)=>target==s.Player.IdentityId&&s.Player.Form==Form.Hero&&stat==Stat.Defense?1:0;

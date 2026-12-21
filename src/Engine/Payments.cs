@@ -139,7 +139,7 @@ public sealed partial class GameEngine
             AsPlayer(s,payer.TryGetValue(id,out var p)?p:s.CurrentPlayer,()=>
             {
                 if(s.Zones[Zone.Hand].Contains(id)) Move(s,id,Zone.PlayerDiscard);
-                else SpendAbilityResource(s,id);
+                else { SpendAbilityResource(s,id); Script(s,ResourceCard(id)).PaidWithAbility(this,s,ResourceCard(id),payingFor); }
             });
         foreach(var id in ids)
             AsPlayer(s,payer.TryGetValue(id,out var p)?p:s.CurrentPlayer,()=>{if(s.Cards.ContainsKey(id)&&s.Zones[Zone.PlayerDiscard].Contains(id))Script(s,id).OnSpent(this,s,id,payingFor);});
@@ -197,7 +197,7 @@ public sealed partial class GameEngine
         Require(p.TargetId is null || target==p.TargetId,"Payment target changed");
         Require(target is null || PlayTargets(s,id).Contains(target),"Invalid play target");
         var symbols=Spend(s,id,p.Cost,c,RequiredResources(s,id));
-        Script(s,id).OnPaymentCards(this,s,id,c.CardIds ?? []);
+        Script(s,id).OnPaymentCards(this,s,id,(c.CardIds ?? []).Concat(c.ResourceAbilityIds ?? []).Select(ResourceCard).Distinct().ToList());
         Require(Script(s,id).PaidRequirementMet(this,s,id),"The rest of this card's cost cannot be paid");
         // A variable cost's card reads what it paid beyond its cost ("spend X").
         if(p.Variable)s.Cards[id].Counters["internal:cost"]=p.Cost;

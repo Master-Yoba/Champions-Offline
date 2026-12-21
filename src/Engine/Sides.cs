@@ -212,6 +212,11 @@ public sealed partial class GameEngine
         if (s.Player == player) s.CurrentPlayer = s.Players.IndexOf(next);
         foreach (var minion in s.Zones[Zone.Minions].Where(m => EngagedPlayer(s, m) == player || s.Cards[m].AssignedTo == player.Id)) s.Cards[minion].AssignedTo = next.Id;
         EndActivationAgainst(s, player);
+        foreach (var held in s.Cards.Values.Where(c => c.Zone == Zone.Captured && c.AttachedTo == player.IdentityId && c.OwnerId == "encounter").ToArray())
+        {
+            held.AttachedTo = null;
+            Move(s, held.Id, Zone.EncounterDiscard);
+        }
         // Encounter attachments on the eliminated identity go to the encounter discard pile; a permanent one resolves its
         // "attach to" text instead (FFG ruling, March 2026, superseding FAQ 1.4: the Power Stone returns to the villain).
         foreach (var attached in s.Cards.Values.Where(c => c.Zone == Zone.Attachments && c.AttachedTo == player.IdentityId && c.OwnerId == "encounter").Select(c => c.Id).ToArray())

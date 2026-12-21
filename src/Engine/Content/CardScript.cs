@@ -17,6 +17,14 @@ internal abstract class CardScript
     // --- playing the card from hand -------------------------------------------------
     public virtual bool RequiresPlayTarget => false;
     public virtual bool UsesAttackInitiationWindow => false;
+    public virtual bool AttackableAttachment => false;
+    public virtual bool AllowsAttachedAttack(GameState s,string source,string target)=>true;
+    public virtual void TakeAttachmentDamage(GameEngine e,GameState s,string id,int amount) { }
+    public virtual bool TakesVillainAttachment(GameEngine e,GameState s,string source,string attachment)=>false;
+    public virtual void EncounterDiscardedFromDeck(GameEngine e,GameState s,string source,string card) { }
+    public virtual bool CanReplaceDeal(GameState s,string source)=>false;
+    public virtual bool CanPreventConsequence(GameEngine e,GameState s,string source,string ally)=>false;
+    public virtual bool RevealsEncounterTop => false;
     public virtual bool RevealsDeckTop => false;
     public virtual bool PlaysDeckTop(GameState s) => false;
     public virtual void DeckTopPlayed(GameState s) { }
@@ -282,6 +290,7 @@ internal abstract class CardScript
     public virtual bool AddsWildToMission => false;
     public virtual bool FollowsFirstPlayer => false;
     // `id` is the source as listed: the card, or "card#n" when its resources are spent one at a time.
+    public virtual void PaidWithAbility(GameEngine e, GameState s, string source, string card) { }
     public virtual void SpendResourceAbility(GameEngine e, GameState s, string id) { }
     // Each resource this card's ability generates is a source of its own, spent alone (Spider-Ham's toon counters).
     public virtual bool SpendsResourcesSeparately => false;
@@ -321,6 +330,8 @@ internal abstract class CardScript
     public virtual bool WindowAbilityEligible(GameEngine e, GameState s, string id, InterruptWindow w) => false;
     // Returns true when the window has already been finished by the ability.
     public virtual bool ResolveWindowAbility(GameEngine e, GameState s, string id, InterruptWindow w) => false;
+    public virtual bool ResolveWindowAbility(GameEngine e, GameState s, string id, InterruptWindow w, List<string> symbols) =>
+        ResolveWindowAbility(e,s,id,w);
 
     // --- the Invocation deck ---------------------------------------------------------------
     // "Special" ability of an Invocation card, resolved (not played) by Spell Mastery or Master of

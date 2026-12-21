@@ -138,10 +138,12 @@ public sealed partial class GameEngine
                 w.UsedCards.Add(id);Prepend(s,offer.Effects.ToArray());ResumeAfterEffects(s,w,queueBefore);return;
             }
             // A single required symbol applies to every resource of the cost (Distracting Taunts: two physical).
-            if(option.Cost>0)Spend(s,id,option.Cost,c,Script(s,id).WindowSymbol(s,id),option.Cost);
+            var script=Script(s,id);
+            List<string> payment=[];
+            if(option.Cost>0)payment=Spend(s,id,option.Cost,c,script.WindowSymbol(s,id),script.VariableAbilityCost?int.MaxValue:option.Cost);
             else Require((c.CardIds?.Count??0)==0&&(c.ResourceAbilityIds?.Count??0)==0,"This ability has no resource cost");
             w.UsedCards.Add(id);Emit(s,"Interrupt","Used "+Definition(s,id).Name+".",id);
-            var resolved = Script(s,id).ResolveWindowAbility(this,s,id,w);
+            var resolved = script.ResolveWindowAbility(this,s,id,w,payment);
             AfterPlayerAbility(s,id);
             if(resolved)return;
             ResumeAfterEffects(s,w,queueBefore);return;
@@ -230,9 +232,9 @@ public sealed partial class GameEngine
             case WindowKind.BoostTurning:s.Queue.InsertRange(0,w.After);if(s.Activation is not null)OpenBoostRevealed(s,w.SourceId);break;
             case WindowKind.SchemeCleared:s.Queue.InsertRange(0,w.After);break;
             case WindowKind.AllyThwarting:AllyThwartEffects(s,w);s.Queue.AddRange(w.After);break;
-            case WindowKind.AllyAttacking:if(EnemyTargets(s).Contains(w.TargetId))s.Queue.InsertRange(0,AllyAttackEffects(s,w.SourceId,w.TargetId,w.Amount,w.Overkill).Concat(w.After));break;
+            case WindowKind.AllyAttacking:if(EnemyTargets(s).Contains(w.TargetId)||s.Zones[Zone.Attachments].Contains(w.TargetId)&&Script(s,w.TargetId).AttackableAttachment)s.Queue.InsertRange(0,AllyAttackEffects(s,w.SourceId,w.TargetId,w.Amount,w.Overkill).Concat(w.After));break;
             // After windows resolve nothing themselves; responses already queued their effects.
-            case WindowKind.EventPlaying:case WindowKind.EventPlayed:case WindowKind.BoostRevealed:case WindowKind.MinionBoostRevealed:case WindowKind.AttackInitiated:case WindowKind.HeroAttackResolved:case WindowKind.HeroThwartResolved:case WindowKind.AllyAttackResolved:case WindowKind.FormChanged:case WindowKind.MinionEntered:case WindowKind.MinionEngaging:case WindowKind.HeroDefended:case WindowKind.HeroDefending:case WindowKind.PreparationResolved:case WindowKind.Surge:case WindowKind.AllyPlayed:case WindowKind.BasicPowerUsed:
+            case WindowKind.EventPlaying:case WindowKind.EventPlayed:case WindowKind.BoostRevealed:case WindowKind.MinionBoostRevealed:case WindowKind.AttackInitiated:case WindowKind.HeroAttackResolved:case WindowKind.HeroThwartResolved:case WindowKind.AllyAttackResolved:case WindowKind.FormChanged:case WindowKind.MinionEntered:case WindowKind.MinionWouldEngage:case WindowKind.MinionEngaging:case WindowKind.HeroDefended:case WindowKind.HeroDefending:case WindowKind.PreparationResolved:case WindowKind.Surge:case WindowKind.AllyPlayed:case WindowKind.BasicPowerUsed:
                 if(w.Kind is WindowKind.HeroAttackResolved or WindowKind.HeroDefended)ClearFlippedToSolid(s);
                 s.Queue.InsertRange(0,w.After);break;
         }

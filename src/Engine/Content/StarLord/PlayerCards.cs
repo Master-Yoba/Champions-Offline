@@ -16,7 +16,7 @@ internal static class Guardians
 // Response: after Adam Warlock attacks or thwarts, discard 1 card at random from your hand. If its printed resource has
 // [physical]: remove 3 threat from a scheme; [energy]: heal 3 damage from an identity; [mental]: deal 3 damage to an
 // enemy; [wild]: choose one of these. A card with several different resources resolves each (FFG ruling 125).
-[Card("17011")]
+[Card("17011","53014")]
 internal sealed class AdamWarlockAlly : CardScript
 {
     public override bool WindowAbilityEligible(GameEngine e, GameState s, string id, InterruptWindow w) => w.Kind == WindowKind.AllyAttackResolved && w.SourceId == id && s.Zones[Zone.Hand].Count > 0;

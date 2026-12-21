@@ -1226,3 +1226,16 @@ Keep the actual envelopes and retry seed in the private save. The contracts
 check all 27 combinations and the initial sealed state. The browser check
 in `tools/Observe/shield-campaign-smoke.mjs` reloads the dossier, launches
 chapter one and compares the game state across a second reload.
+
+### Cycle 9 identity cards
+
+Silk's encounter cards use the existing player `identityAttachments` array.
+An encounter card in `Captured` attached to a faceup holder keeps its own
+`cardId`, name, image and `faceUp: true`. A hidden encounter card still uses
+the encounter back. Venom and Gambit retain their existing concealment rules.
+The Eidetic Memory fixture exchanges a Hydra Bomber and Explosion, then
+compares host and WASM snapshots before and after undo.
+
+Falcon exposes the encounter deck's top card during the player phase through
+the existing visibility projection. Draw Their Fire uses the live player
+count in the projected cost before payment reductions.

@@ -100,7 +100,7 @@ public sealed partial class GameEngine
     {
         var cleared=s.Cards[id].Counters.Remove("event:cleared");
         PlaceEvent(s,id,s.Cards[id].Counters.Remove("event:return")?Zone.Hand:Script(s,id).EventDestination(this,s,id));
-        s.Cards[id].Counters.Remove("event:damage");s.Cards[id].Counters.Remove("event:threat");
+        s.Cards[id].Counters.Remove("event:attack-resource");s.Cards[id].Counters.Remove("event:damage");s.Cards[id].Counters.Remove("event:threat");
         s.Cards[id].Counters.Remove("event:pierce-first");
         s.Cards[id].Counters.Remove("event:charges");
         AfterPlayerAbility(s,id);

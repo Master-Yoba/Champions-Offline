@@ -58,6 +58,9 @@ public sealed partial class GameEngine
                 if(next is not null)Prepend(s,new Effect(EffectKind.Activate,next,Detail:"normal"),e with {Cards=activated.Append(next).ToList()});
                 else if(activated.Count==0)Prepend(s,new Effect(EffectKind.Acknowledge,s.Villain.CardId,Detail:"No minions to activate."));
                 break;
+            case EffectKind.EnterMinion:
+                EnterMinion(s,e.SourceId,e.Detail=="reveal",e.Optional,e.Amount!=0);
+                break;
             case EffectKind.Activate:StartActivation(s,e);break;
             case EffectKind.SelectDefender:
                 DealActivationBoost(s);
@@ -77,6 +80,22 @@ public sealed partial class GameEngine
             case EffectKind.RevealBoost:DealActivationBoost(s);RevealBoost(s);break;
             case EffectKind.ResolveActivation:ResolveActivation(s);break;
             case EffectKind.FinishActivation:FinishActivation(s,e.Detail=="prevented");break;
+            case EffectKind.DealEncounters when e.Detail=="replace":
+                var eligible=e.Cards!.Where(c=>Script(s,c).CanReplaceDeal(s,c)).ToList();
+                if(eligible.Count==0){Prepend(s,e with {Detail="unprevented"});break;}
+                var guard=eligible[0];
+                var controller=OtherController(s,guard)??s.CurrentPlayer;
+                AsPlayerFor(s,controller,guard,()=>Pause(s,guard,"Prevent the encounter card for "+TargetName(s,e.SourceId)+"?",[
+                    (guard,TargetName(s,guard),[new(EffectKind.Chosen,guard,e.SelectedEncounter,Detail:"prevent")]),
+                    ("pass","Pass",[e with {Cards=eligible.Skip(1).ToList()}])
+                ]));
+                break;
+            case EffectKind.DealEncounters when e.Detail=="unprevented":
+                AsPlayer(s,s.Players.FindIndex(p=>p.Id==e.TargetId),()=>{
+                    if(e.SelectedEncounter is {} card) DealSelected(s,card,s.Player);
+                    else DealFromDeck(s);
+                });
+                break;
             case EffectKind.DealEncounters when e.TargetId is { } dealRecipient:
                 AsPlayer(s,s.Players.FindIndex(p=>p.Id==dealRecipient),()=>DealEncounter(s));
                 break;
@@ -334,10 +353,14 @@ public sealed partial class GameEngine
         return true;
     }
     // A revealed attachment's legal hosts: its own targets, without a character that cannot have encounter cards attached.
-    private List<string> AttachmentHosts(GameState s,string id)=>Script(s,id).AttachmentTargets(this,s,id).Where(t=>!s.Cards.ContainsKey(t)||!Script(s,t).RefusesAttachments).ToList();
+    private string AttachmentHost(GameState s,string id,string host)=>IsVillain(s,host)
+        ?s.Zones[Zone.Minions].FirstOrDefault(c=>Script(s,c).TakesVillainAttachment(this,s,c,id))??host:host;
+    private List<string> AttachmentHosts(GameState s,string id)=>Script(s,id).AttachmentTargets(this,s,id)
+        .Select(t=>AttachmentHost(s,id,t)).Distinct().Where(t=>!s.Cards.ContainsKey(t)||!Script(s,t).RefusesAttachments).ToList();
     // An encounter attachment put into play attached to a card (setup's Power Stone, Nebula's Techniques): no reveal.
     internal void AttachEncounterCard(GameState s,string id,string host)
     {
+        host=AttachmentHost(s,id,host);
         Move(s,id,Zone.Attachments);s.Cards[id].AttachedTo=host;Script(s,id).InitializeInPlay(this,s,id);RefreshVillainHitPoints(s);
         Emit(s,"Attach",Definition(s,id).Name+" attached to "+TargetName(s,host)+".",id);
     }
@@ -396,12 +419,40 @@ public sealed partial class GameEngine
     {
         Script(s,id).BeforeEnteringPlay(this,s,id);
         if(UniqueClash(s,id,dealReplacement:false))return;
-        Move(s,id,Zone.Minions);s.Cards[id].Damage=0;s.Cards[id].Status=new();s.Cards[id].Counters.Clear();s.Cards[id].AttachedTo=null;
+        BeginMinionEntry(s,id,false,false,false);
+    }
+
+    // Resolve engagement replacements before entry, including the choice of
+    // player for entry triggers and Quickstrike. Ordinary interrupts follow.
+    private void BeginMinionEntry(GameState s,string id,bool reveal,bool deferQuickstrike,bool cancelled)
+    {
+        if (Options(s,new InterruptWindow{Kind=WindowKind.MinionWouldEngage,SourceId=id,TargetId=id}).Count>0)
+        {
+            Prepend(s,new Effect(EffectKind.AfterWindow,id,id,Detail:nameof(WindowKind.MinionWouldEngage)),
+                new(EffectKind.EnterMinion,id,Amount:cancelled?1:0,Detail:reveal?"reveal":"put",Optional:deferQuickstrike));
+            return;
+        }
+        EnterMinion(s,id,reveal,deferQuickstrike,cancelled);
+    }
+
+    private void EnterMinion(GameState s,string id,bool reveal,bool deferQuickstrike,bool cancelled)
+    {
+        Move(s,id,Zone.Minions);
+        var card=s.Cards[id];
+        card.Damage=0;
+        card.Status=new();
+        if (reveal) card.Counters.Remove("dealt-reveal");
+        else { card.Counters.Clear(); card.AttachedTo=null; }
         EntersPlay(s,id);
-        Emit(s,"Minion",Definition(s,id).Name+" enters play engaged with you.",id);
+        if (!reveal) Emit(s,"Minion",Definition(s,id).Name+" enters play engaged with you.",id);
         MinionEnteredResponse(s,id);
-        // Quickstrike: after this minion engages your hero, it attacks.
-        if(HasKeyword(s,id,Keyword.Quickstrike)&&s.Player.Form==Form.Hero)Prepend(s,new Effect(EffectKind.Activate,id,id,Detail:"quickstrike"));
+        if (reveal)
+        {
+            if (!cancelled) Script(s,id).OnMinionEntered(this,s,id,deferQuickstrike);
+            foreach (var watcher in ModifierSources(s).ToList()) Script(s,watcher).OnEncounterEntered(this,s,watcher,id);
+        }
+        if (!deferQuickstrike && HasKeyword(s,id,Keyword.Quickstrike) && EngagedPlayer(s,id).Form==Form.Hero)
+            Prepend(s,[.. AsCharacterPlayerOf(s,s.Players.IndexOf(EngagedPlayer(s,id)),new Effect(EffectKind.Activate,id,id,Detail:"quickstrike"))]);
         Teamwork(s,id);
         MinionEngaging(s,id);
     }
@@ -581,16 +632,7 @@ public sealed partial class GameEngine
         {
             Script(s,id).BeforeEnteringPlay(this,s,id);
             if(UniqueClash(s,id))return;
-            Move(s,id,Zone.Minions);s.Cards[id].Counters.Remove("dealt-reveal");s.Cards[id].Damage=0;s.Cards[id].Status=new();
-            EntersPlay(s,id);
-            MinionEnteredResponse(s,id);
-            if(!cancelled)Script(s,id).OnMinionEntered(this,s,id,deferQuickstrike);
-            foreach(var watcher in ModifierSources(s).ToList())Script(s,watcher).OnEncounterEntered(this,s,watcher,id);
-            // Quickstrike: after this minion engages your hero, it attacks.
-            if(!deferQuickstrike && HasKeyword(s,id,Keyword.Quickstrike) && EngagedPlayer(s,id).Form==Form.Hero)
-                Prepend(s,[.. AsCharacterPlayerOf(s,s.Players.IndexOf(EngagedPlayer(s,id)),new Effect(EffectKind.Activate,id,id,Detail:"quickstrike"))]);
-            Teamwork(s,id);
-            MinionEngaging(s,id);
+            BeginMinionEntry(s,id,true,deferQuickstrike,cancelled);
             return;
         }
         if(d.Type=="side_scheme")

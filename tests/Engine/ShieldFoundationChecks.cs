@@ -103,7 +103,7 @@ static class ShieldFoundationChecks
             var sc=rule.Apply(new(rule.Scenario,["standard"]));
             Kit.Check(sc.ExtraModulePerSeat && sc.ModuleCount==2 && rule.Required(4)==5,"Per-player choice count");
             Kit.Check(rule.ModuleChoicePool.Select(m=>catalog.ClientModuleIds[m]).SequenceEqual(
-                new[]{"gravitational-pull","hard-sound","pale-little-spider","power-of-the-atom","supersonic","the-leaper"}),"Elite pool");
+                new[]{"gravitational-pull","hard-sound","pale-little-spider","power-of-the-atom","supersonic","the-leaper","extreme-risk","growing-strong","techno","whiteout"}),"Elite pool");
             var board=catalog.Definitions["50181a"].SetCode;
             Kit.Check(catalog.ClientModuleIds[board]=="shield-executive-board" && !rule.ModuleChoicePool.Contains(board),"Non-counting board");
             Kit.Check(catalog.SupportedScenarios[rule.Scenario].AllowedModules!.SequenceEqual(rule.ModuleChoicePool),"Live module choices");
