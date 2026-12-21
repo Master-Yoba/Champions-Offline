@@ -1239,3 +1239,21 @@ compares host and WASM snapshots before and after undo.
 Falcon exposes the encounter deck's top card during the player phase through
 the existing visibility projection. Draw Their Fire uses the live player
 count in the projected cost before payment reductions.
+
+## MC55 attachment and villain projection
+
+The active player's `identityAttachments` carries a Gaze as `55007a` with
+`hideFlipSide` set and a `Charm` token when positive. A Trance replaces that
+front under the same `uniqueId`. The real face stays in the checkpoint.
+The client receives a separate indexed `UseAbility` action for each available
+forced action and alter-ego discard. The engine rejects passing while a forced
+action remains available.
+
+In single-group play, `villain` is the current avatar. The other three versions
+are omitted from the set-aside villain cards. A swap preserves the villain
+instance and changes its printed definition, image, statistics and name.
+`Shatter` appears on the villain and `Synergy` on each environment. The main
+scheme's token list carries the two global dials. Neither global card can be
+chosen as an enemy or scheme target. The `--trickster` mode of
+`tools/Observe/cycle-eight-smoke.mjs` compares the two boards after restore
+and undo using saves 16 and 17.

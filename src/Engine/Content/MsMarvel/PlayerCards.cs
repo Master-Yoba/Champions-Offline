@@ -38,7 +38,7 @@ internal abstract class PaidStatus : CardScript
         e.Pause(s,id,e.Definition(s,id).Name+": choose an enemy.",(target is null?PlayTargets(e,s,id):new List<string>{target}).Select(t=>(t,e.Definition(s,t).Name,new List<Effect>{new(EffectKind.Chosen,id,t),new(EffectKind.Chosen,id,t,symbols.Any(v=>v is "Physical" or "Wild")?3:0,Detail:"damage")})).ToList());
     }
     public override void HandleEffect(GameEngine e,GameState s,Effect effect)
-    {if(effect.Detail=="damage"){if(effect.Amount>0)e.Prepend(s,new Effect(EffectKind.Damage,effect.SourceId,effect.TargetId,effect.Amount,Detail:"attack"));}else if(Confuse)e.EnemyStatus(s,effect.TargetId!).Confused=1;else e.EnemyStatus(s,effect.TargetId!).Stunned=1;}
+    {if(effect.Detail=="damage"){if(effect.Amount>0&&e.EnemyTargets(s).Contains(effect.TargetId!))e.Prepend(s,new Effect(EffectKind.Damage,effect.SourceId,effect.TargetId,effect.Amount,Detail:"attack"));}else if(Confuse)e.EnemyStatus(s,effect.TargetId!).Confused=1;else e.EnemyStatus(s,effect.TargetId!).Stunned=1;}
 }
 [Card("05015")]internal sealed class Tackle : PaidStatus{protected override bool Confuse=>false;}
 [Card("05031","41014")]internal sealed class ConcussiveBlow : PaidStatus{protected override bool Confuse=>true;}

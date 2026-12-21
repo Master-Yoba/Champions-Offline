@@ -123,6 +123,9 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
                     var card = Add(linked.Id, Zone.SetAside);
                     s.Cards[card] = s.Cards[card] with { OwnerId = player.Id };
                 }
+        // Linked allies are set aside once per encounter set, even when the module itself starts set aside.
+        foreach (var linked in Catalog.Definitions.Values.Where(d => d.Rules.Has(Keyword.Linked) && setup.Modules.Contains(d.SetCode)))
+            Add(linked.Id, Zone.SetAside);
         // RR Appendix II, step 3: the players select a first player; setup steps "in player order" start with them,
         // and they mulligan first.
         // GameSetup.RandomFirstPlayer: chosen at random from the game's seed, after the shuffles, so a replay draws the same.
@@ -292,7 +295,7 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         if (!s.Zones[Zone.MainScheme].Contains(s.MainScheme.CardId)) throw new InvalidDataException("Missing identity, villain or scheme");
         if (s.Players.Any(p => p.Health < 0 || p.Health > p.MaxHealth) || s.Villains.Any(v => v.Health < 0 || v.Health > v.MaxHealth) || s.MainScheme.Threat < 0) throw new InvalidDataException("Invalid health/threat");
         if (s.Decision is { } d && (d.OwnerId != s.Player.Id || !s.Cards.ContainsKey(d.SourceId) || d.Options.Count == 0 || d.Options.Select(o => o.Id).Distinct().Count() != d.Options.Count || d.Options.Any(o => !o.Id.StartsWith(d.Id + ":", StringComparison.Ordinal)))) throw new InvalidDataException("Invalid pending decision");
-        if (s.Payment is { } p && (p.OwnerId != s.Player.Id || !(p.Ability ? s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Allies]).Concat(s.Zones[Zone.Identity]).Concat(s.Zones[Zone.Minions]).Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments]).Concat(s.Zones[Zone.MainScheme]).Concat(HandActions(s)).Concat(p.ByEffect?s.Zones[Zone.Resolving].Concat(s.Zones[Zone.Boost]).Concat(s.Zones[Zone.EncounterDiscard]):[]) : p.FromDeckTop ? s.Zones[Zone.Resolving].Where(c => s.Cards[c].OwnerId == s.Player.Id && ShowsDeckTop(s)) : p.RecruitSource is not null ? AllDiscards(s) : s.Zones[Zone.Hand].Concat(DiscardPlayCards(s))).Contains(p.CardId) || s.Decision is not null)) throw new InvalidDataException("Invalid pending payment");
+        if (s.Payment is { } p && (p.OwnerId != s.Player.Id || !(p.Ability ? s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Allies]).Concat(s.Zones[Zone.Identity]).Concat(s.Zones[Zone.Minions]).Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments]).Concat(s.Zones[Zone.MainScheme]).Concat(HandActions(s)).Concat(p.ByEffect?s.Zones[Zone.Resolving].Concat(s.Zones[Zone.Villain]).Concat(s.Zones[Zone.Boost]).Concat(s.Zones[Zone.EncounterDiscard]):[]) : p.FromDeckTop ? s.Zones[Zone.Resolving].Where(c => s.Cards[c].OwnerId == s.Player.Id && ShowsDeckTop(s)) : p.RecruitSource is not null ? AllDiscards(s) : s.Zones[Zone.Hand].Concat(DiscardPlayCards(s))).Contains(p.CardId) || s.Decision is not null)) throw new InvalidDataException("Invalid pending payment");
         if (s.Acknowledgment is { } ack && (!Guid.TryParse(ack.Id,out _) || ack.Cards.Any(id=>!s.Cards.ContainsKey(id)) || s.Decision is not null || s.Window is not null || s.Payment is not null)) throw new InvalidDataException("Invalid acknowledgment continuation");
         if (s.Activation is { } a && (!Guid.TryParse(a.Id,out _) || !s.Cards.ContainsKey(a.EnemyId) || !s.Cards.ContainsKey(a.TargetId) || a.Defense<0 || a.Amount<0 || a.AwaitingDefender&&(!a.Attack||a.DefenderSelected) || a.BoostIds.Any(id=>!s.Cards.ContainsKey(id)) || a.ChargeIds.Any(id=>!s.Cards.ContainsKey(id)) || a.EncounterCardId is {} encounter&&!s.Cards.ContainsKey(encounter))) throw new InvalidDataException("Invalid activation continuation");
         if (s.Phase==Phase.GameOver && (s.Result is not ("Victory" or "Defeat") || s.Queue.Count>0 || s.Decision is not null || s.Window is not null || s.Payment is not null || s.Activation is not null || s.Acknowledgment is not null)) throw new InvalidDataException("Invalid terminal state");
@@ -354,10 +357,16 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
                             s.Zones[Zone.PlayerDeck].Insert(0,card);
                         }
                         s.Cards[s.Payment.CardId].Counters.Remove("internal:play-area");
-                        s.Payment = null; Emit(s, "Payment", "Payment cancelled."); break;
+                        var cancelledPayment=s.Payment;
+                        s.Payment = null;
+                        Emit(s, "Payment", "Payment cancelled.");
+                        if(cancelledPayment.PlaySourceId is {} source)
+                            Script(s,source).PaymentCancelled(this,s,source,cancelledPayment.CardId);
+                        break;
                     case CommandKind.PlayCard: PayAndPlay(s, command); break;
                     case CommandKind.UseAbility: UseAbility(s, command); break;
                     case CommandKind.EndTurn:
+                        Require(!ForcedActionPending(s),"Perform the remaining forced actions before ending the turn.");
                         // Amount 1: the last turn, the end of the player phase.
                         QueueTriggers(s,CollectTriggers(s,new(EventKind.PlayerTurnEnded,s.Player.IdentityId,Amount:NextInOrder(s) is null?1:0)),prepend:false);
                         // The end of the player phase: lasting abilities that act as it ends (Blaze of Glory).
@@ -457,6 +466,7 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
     }
     private void ReadyForVillainPhase(GameState s)
     {
+        foreach(var id in s.Zones[Zone.Attachments].Where(c=>s.Cards[c].AttachedTo==s.Player.IdentityId && Script(s,c).ForcedAction)) Ready(s,id,byRules:true);
         foreach(var zone in new[]{Zone.Identity,Zone.Allies,Zone.Supports,Zone.Upgrades})foreach(var id in s.Zones[zone].ToArray())Ready(s,id,byRules:true);
         // Local multiplayer: the next player discards, draws up and readies.
         if(NextInOrder(s) is {} next)

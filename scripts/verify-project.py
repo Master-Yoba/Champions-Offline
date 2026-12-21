@@ -247,6 +247,7 @@ for rule in supported.get('aspectEncounters', []):
 reachable |= {c for c, card in pool.items() if card['type_code'] not in ('hero', 'alter_ego') and card.get('pack_code') not in encounter_only
               and (card.get('faction_code') in ('aggression', 'justice', 'leadership', 'protection', 'pool', 'basic') and card.get('set_code') not in all_hero_sets - hero_sets
                    or card.get('faction_code') in ('hero', 'aggression', 'justice', 'leadership', 'protection', 'pool') and card.get('set_code') in hero_sets)}
+reachable |= {c for c, card in pool.items() if card.get('set_code') in supported['modularSets'] and card.get('text', '').startswith('Linked (')}
 # Campaign mode (G2): the campaign-only cards of a pack with a campaign.
 campaigns_path = ROOT / 'content/campaigns.json'
 campaigns = json.loads(campaigns_path.read_text())['campaigns'] if campaigns_path.exists() else []
@@ -254,7 +255,7 @@ campaign_packs = {c['pack'] for c in campaigns}
 campaign_sets = {code for campaign in campaigns for code in campaign.get('encounterSets', [])}
 reachable |= {c for c, card in pool.items() if card.get('set_code') in campaign_sets and card['type_code'] in encounter_types}
 reachable |= {c for c, card in pool.items() if card.get('faction_code') == 'campaign' and card.get('pack_code') in campaign_packs}
-reachable |= {c[:-1] + suffix for c in list(reachable) for suffix in ('b', 'c') if pool[c]['type_code'] in ('villain', 'environment') and c.endswith('a') and c[:-1] + suffix in pool}
+reachable |= {c[:-1] + suffix for c in list(reachable) for suffix in ('b', 'c') if pool[c]['type_code'] in ('villain', 'environment', 'attachment') and c.endswith('a') and c[:-1] + suffix in pool}
 require(reachable <= set(pool), 'Supported cards outside the loaded packs')
 require(set(definitions) <= reachable, 'MVP cards no longer supported')
 if not args.no_art:

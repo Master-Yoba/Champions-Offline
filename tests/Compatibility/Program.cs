@@ -645,6 +645,25 @@ SettleProjected();
 var freed=Player(Check()).GetProperty("allies").EnumerateArray().Single(a=>a.GetProperty("uniqueId").GetString()==topCell.GetProperty("uniqueId").GetString());
 Assert(freed.GetProperty("cardId").GetString()==topCell.GetProperty("cardId").GetString()![..^1]+"b" && Check().GetProperty("holdingCellDeckCount").GetInt32()==3,"Freed ally retains cell instance");
 Console.WriteLine("C21.6 Holding Cell projection passed.");
+state=engine.Create("c23-gaze",55,setup:GameSetup.Default with {Scenario="enchantress",Modules=["trickster_magic"]});
+var gazeId=state.Zones[Zone.Attachments].Single();
+var gazeSnapshot=projection.Snapshot(state).GetRawText();
+var gazeCard=state.Cards[gazeId];
+state.Cards[gazeId]=gazeCard with {DefinitionId=gazeCard.DefinitionId=="55007a"?"55011a":"55007a"};
+Assert(gazeSnapshot==projection.Snapshot(state).GetRawText(),"Hidden reverse must not affect the public snapshot");
+state.Cards[gazeId]=gazeCard;
+gazeCard.Counters["charm"]=4;
+var gazeDto=Player(Check()).GetProperty("identityAttachments")[0];
+Assert(gazeDto.GetProperty("hideFlipSide").GetBoolean() && gazeDto.GetProperty("cardId").GetString()=="55007a" &&
+    gazeDto.GetProperty("tokens")[0].GetProperty("count").GetInt32()==4,"Hidden gaze and charm counters");
+Console.WriteLine("C23.2 hidden attachment projection passed.");
+state=engine.Create("c23-avatar",55,setup:GameSetup.Default with {Scenario="god-of-lies",Modules=["trickster_magic"]});
+var avatarWire=Check();
+var hiddenAvatars=state.Zones[Zone.SetAside].Where(c=>engine.Definition(state,c).Name.StartsWith("Loki the ")).ToList();
+Assert(hiddenAvatars.Count==3 && hiddenAvatars.All(c=>!avatarWire.GetRawText().Contains(state.Cards[c].DefinitionId) && !avatarWire.GetRawText().Contains(c)),"Set-aside avatars stay concealed");
+Assert(avatarWire.GetProperty("villain").GetProperty("health").GetInt32()==15 &&
+    avatarWire.GetProperty("environments").GetArrayLength()==4,"Only the active avatar and synergy environments are in play");
+Console.WriteLine("C23.3 avatar projection passed.");
 state=engine.Create("c21-evidence",7,setup:GameSetup.Default with {Scenario="baron-zemo",Modules=["scientist_supreme","s.h.i.e.l.d."]});
 var publicDossier=Check().GetProperty("evidence");
 Assert(publicDossier.GetProperty("aimSealed").GetInt32()==3 && publicDossier.GetProperty("shieldRemaining").GetInt32()==6,"Envelope counts");

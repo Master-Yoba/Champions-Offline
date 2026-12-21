@@ -315,7 +315,7 @@ public sealed class Catalog
         set.UnionWith(OptionalEncounters.Values);
         set.UnionWith(OptionalEncounters.Keys.SelectMany(EncounterSetCards).Select(x => x.Code));
         foreach(var code in set.ToArray())
-            if(Definitions[code].Type is "villain" or "environment" && code.EndsWith('a'))
+            if(Definitions[code].Type is "villain" or "environment" or "attachment" && code.EndsWith('a'))
                 foreach(var suffix in new[]{"b","c"}) if(Definitions.ContainsKey(code[..^1]+suffix))set.Add(code[..^1]+suffix);
         foreach (var rule in AspectEncounters)
         {
@@ -323,6 +323,7 @@ public sealed class Catalog
                 throw new InvalidDataException("Invalid aspect encounter set " + rule.Set);
             set.UnionWith(EncounterSetCards(rule.Set).Select(c => c.Code));
         }
+        set.UnionWith(Definitions.Values.Where(d => ModularSets.Contains(d.SetCode) && d.Rules.Has(Keyword.Linked)).Select(d => d.Id));
         Supported = set;
         foreach (var d in Supported.Select(id => Definitions[id]))
             foreach (var k in d.Rules.Keywords.Where(k => !KeywordParser.Implemented.Contains(k.Kind)))

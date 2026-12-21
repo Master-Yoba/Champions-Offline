@@ -50,10 +50,16 @@ public sealed partial class EngineProjection(GameEngine engine)
             health=d.Health>0?(int?)(MaxHp(s,id)-instance.Damage):null,maxHealth=d.Health>0?(int?)MaxHp(s,id):null,recovery=d.Recovery,handSize=d.HandSize,
             ready=instance.Ready||(instance.Zone==Zone.Allies&&s.Activation?.DefenderId==id&&s.Acknowledgment?.Kind=="BoostReveal"), faceUp=instance.FacedownSourceId is null,stunned=instance.Status.Stunned>0,confused=instance.Status.Confused>0,tough=instance.Status.Tough>0,stunnedCount=instance.Status.StunCards,confusedCount=instance.Status.ConfuseCards,toughCount=instance.Status.Tough,
             weakened=false,empowered=false,retaliate=engine.KeywordValue(s,id,Keyword.Retaliate),activeKeywords=d.Type=="ally"?CharacterActiveKeywords(s,id):System.Array.Empty<string>(),
-            tokens=instance.Counters.Where(c=>c.Value>0&&!IsHiddenCounter(c.Key)).Select(c=>c.Key==d.Rules.Get(Keyword.Uses)?.Detail||(d.Type is "support" or "upgrade")&&c.Key=="threat"||c.Key.StartsWith("space-",StringComparison.Ordinal)||c.Key is "arrow" or "boom" or "energy" or "infamy" or "madness" or "time" or "glory" or "mystic" or "ammo" or "delay" or "test" or "barrage" or "evasion" or "poison" or "charge" or "power" or "invocation" or "sand" or "chime" or "shift" or "momentum" or "ratings" or "teleport" or "stake" or "sword" or "fury" or "rage" or "speed" or "backup" or "snoop" or "medical" or "chi" or "command" or "assembly" or "safehouse" or "pouch" or "prep"?(object)new{type=Title(c.Key),count=c.Value}:new{name=c.Key,count=c.Value}).Concat(instance.Damage>0&&d.Type is "attachment" or "environment" or "support"?instance.Counters.Any(c=>c.Key.StartsWith("internal:damage:"))?instance.Counters.Where(c=>c.Key.StartsWith("internal:damage:")).Select(c=>(object)new{type="Damage",count=c.Value}):new[]{new{type="Damage",count=instance.Damage}}:System.Array.Empty<object>()),accelerationIcons=GameEngine.TextBlanked(s,id)?0:d.Acceleration,hideFlipSide=false,hasThirdSide=false,
+            tokens=instance.Counters.Where(c=>c.Value>0&&!IsHiddenCounter(c.Key)).Select(c=>c.Key==d.Rules.Get(Keyword.Uses)?.Detail||(d.Type is "support" or "upgrade")&&c.Key=="threat"||c.Key.StartsWith("space-",StringComparison.Ordinal)||c.Key is "arrow" or "boom" or "energy" or "infamy" or "madness" or "time" or "glory" or "mystic" or "ammo" or "delay" or "test" or "barrage" or "evasion" or "poison" or "charge" or "power" or "invocation" or "sand" or "chime" or "shift" or "momentum" or "ratings" or "teleport" or "stake" or "sword" or "fury" or "rage" or "speed" or "backup" or "snoop" or "medical" or "chi" or "command" or "assembly" or "safehouse" or "pouch" or "prep" or "charm" or "synergy" or "shatter"?(object)new{type=Title(c.Key),count=c.Value}:new{name=c.Key,count=c.Value}).Concat(instance.Damage>0&&d.Type is "attachment" or "environment" or "support"?instance.Counters.Any(c=>c.Key.StartsWith("internal:damage:"))?instance.Counters.Where(c=>c.Key.StartsWith("internal:damage:")).Select(c=>(object)new{type="Damage",count=c.Value}):new[]{new{type="Damage",count=instance.Damage}}:System.Array.Empty<object>()),accelerationIcons=GameEngine.TextBlanked(s,id)?0:d.Acceleration,hideFlipSide=false,hasThirdSide=false,
             canPlay=playable,cannotPlayReason=playable?null:reason,variableCost=presentation.VariableCost,canOverpay=presentation.CanOverpay,isPhantom=false,canUseAbility=engine.CanUseAbility(s,id),
             forOther=presentation.ResourceBonusAspect is {} bonus?Title(bonus):null,otherAmount=presentation.ResourceBonusMultiplier,doubleResourcesWhenPaying=engine.DoubledResourceSymbols(s,id),extraResourcePotential=0,attachedCards=System.Array.Empty<object>()
         });
+        if (presentation.HiddenFront is {} front)
+        {
+            projected["cardId"]=front;
+            projected["imageUrl"]=Art(front);
+            projected["hideFlipSide"]=true;
+        }
         if (d.Type == "player_side_scheme")
         {
             projected["baseThreat"] = d.BaseThreat;
@@ -337,7 +343,7 @@ public sealed partial class EngineProjection(GameEngine engine)
         // The new tally accepts each additional symbol with its full amount. Do not also count the legacy extra type.
         // A source whose resources are spent one at a time (Spider-Ham's toon counters) is one entry per resource, told apart by
         // the client's AbilityKey ("card#n"), which the payment sends back.
-        var localResources=s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Attachments]).Prepend(s.Player.IdentityId);
+        var localResources=s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Environments]).Prepend(s.Player.IdentityId);
         var sharedSupports=generated.Keys.Select(GameEngine.ResourceCard).Where(id=>s.Cards[id].Zone is Zone.Supports or Zone.Allies);
         player["availableResourceAbilities"]=Array(localResources.Union(sharedSupports)
             .Select(id=>(id,info:engine.Presentation(s.Cards[id].DefinitionId).ResourceAbility)).Where(x=>x.info is not null)
@@ -444,8 +450,8 @@ public sealed partial class EngineProjection(GameEngine engine)
         root["setAside"]=new JsonArray(new JsonNode?[]{
             // A villain deck (Mansion Attack) is facedown and shuffled: a spoiler group, in no telling order.
             engine.Catalog.Scenarios[s.Setup.Scenario].VillainDeck
-                ?new JsonObject{["label"]="Villain Deck",["isSpoiler"]=true,["cards"]=new JsonArray(s.Zones[Zone.SetAside].Where(id=>engine.Definition(s,id).Type=="villain").OrderBy(id=>engine.Definition(s,id).Id,StringComparer.Ordinal).Select(id=>(JsonNode)Card(s,id)).ToArray())}
-                :new JsonObject{["label"]="Villain Stages",["isSpoiler"]=false,["cards"]=new JsonArray(s.Zones[Zone.SetAside].Where(id=>engine.Definition(s,id).Type=="villain").Select(id=>(JsonNode)Card(s,id)).ToArray())},
+                ?new JsonObject{["label"]="Villain Deck",["isSpoiler"]=true,["cards"]=new JsonArray(s.Zones[Zone.SetAside].Where(id=>engine.Definition(s,id).Type=="villain"&&!engine.Presentation(s.Cards[id].DefinitionId).ConcealSetAside).OrderBy(id=>engine.Definition(s,id).Id,StringComparer.Ordinal).Select(id=>(JsonNode)Card(s,id)).ToArray())}
+                :new JsonObject{["label"]="Villain Stages",["isSpoiler"]=false,["cards"]=new JsonArray(s.Zones[Zone.SetAside].Where(id=>engine.Definition(s,id).Type=="villain"&&!engine.Presentation(s.Cards[id].DefinitionId).ConcealSetAside).Select(id=>(JsonNode)Card(s,id)).ToArray())},
             // Live lists later main scheme stages only when the scenario has some (not for a single-stage main scheme).
             s.Zones[Zone.MainSchemeDeck].Count==0?null:new JsonObject{["label"]="Main Scheme Stages",["isSpoiler"]=true,["cards"]=new JsonArray(s.Zones[Zone.MainSchemeDeck].Select(id=>(JsonNode)StageCard(s,id)).ToArray())},
             new JsonObject{["label"]="Nemesis Set",["isSpoiler"]=false,["cards"]=new JsonArray(s.Zones[Zone.SetAside].Where(id=>engine.Definition(s,id).Type!="villain"&&engine.SetAsidePile(s,id) is null&&!kitSets.Contains(engine.Definition(s,id).SetCode)).OrderBy(id=>engine.Definition(s,id).Type=="minion"?0:1).Select(id=>(JsonNode)Card(s,id)).ToArray())}}

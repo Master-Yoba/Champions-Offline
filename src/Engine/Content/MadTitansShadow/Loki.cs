@@ -235,7 +235,7 @@ internal sealed class Beguiled : CardScript
 }
 // Seduced. Attach to your identity. You cannot make basic attacks or play Attack events. Alter-Ego Action: spend
 // [energy][mental] → discard this card.
-[Card("21179", "25032")]
+[Card("21179", "25032", "55015")]
 internal sealed class Seduced : RemoveAttachment
 {
     // The Mad Titan's Shadow card and the Valkyrie pack's reprint.

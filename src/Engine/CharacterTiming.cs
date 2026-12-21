@@ -16,7 +16,7 @@ public sealed partial class GameEngine
             return;
         }
         if (id == s.Player.IdentityId && s.Player.Health == 0 &&
-            AreaPlayers(s).SelectMany(p => s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades]).Prepend(id).ToList()
+            AreaPlayers(s).SelectMany(p => s.ZonesOf(s.Players.IndexOf(p))[Zone.Upgrades]).Prepend(id).Append(s.MainScheme.CardId).ToList()
                 .Any(source => Script(s,source).ReplaceIdentityDefeat(this,s,source,id))) return;
         var w=new InterruptWindow{Kind=WindowKind.CharacterDefeat,SourceId=id,TargetId=id};
         if(Options(s,w).Count==0){FinishCharacterDefeat(s,id);return;}

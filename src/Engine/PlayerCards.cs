@@ -154,6 +154,7 @@ public sealed partial class GameEngine
     public bool CanPlay(GameState s,string id,out string reason,bool ignorePayment=false,bool waiveResourceCost=false)
     {
         reason="Card is not in your hand.";
+        if(!s.Cards.ContainsKey(id))return false;
         if(!s.Zones[Zone.Hand].Contains(id)&&!(s.Zones[Zone.PlayerDiscard].Contains(id)&&Script(s,id).PlayFromDiscard)&&!PlayableAttached(s,id)&&!PlayableSetAside(s,id)
             && !PlayableTop(s,id) && !(ignorePayment && s.Payment is {FromDeckTop:true} pending && pending.CardId == id))return false;
         reason="Resolve the pending operation first.";
@@ -432,6 +433,8 @@ public sealed partial class GameEngine
     // Plan); the attack's opens with its damage.
     private IEnumerable<Effect> BasicPowerEffects(GameState s,InterruptWindow w)
     {
+        // An interrupt may have defeated the chosen minion before basic attack damage.
+        if(w.Detail=="attack" && !EnemyTargets(s).Contains(w.TargetId) && !s.Zones[Zone.Attachments].Contains(w.TargetId))yield break;
         yield return BasicPowerEffect(s,w);
         if(w.Detail!="attack")yield return new(EffectKind.AfterWindow,s.Player.IdentityId,w.TargetId,Detail:nameof(WindowKind.HeroThwartResolved));
     }
@@ -519,6 +522,7 @@ public sealed partial class GameEngine
     private List<Effect> AllyAttackEffects(GameState s,string ally,string target,int amount,bool overkill=false)=>
         [new DamageSpec(DamageOrigin.Ally,Overkill:overkill||HasKeyword(s,ally,Keyword.Overkill)).Packet(ally,target,amount),new(EffectKind.Consequence,ally,Amount:Math.Max(0,Value(s,ally,Stat.AttackConsequence)+Script(s,ally).ExtraAttackConsequence(s,ally,target)
             -s.Zones[Zone.Environments].Concat(s.Zones[Zone.Upgrades]).Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades])).Sum(u=>Script(s,u).AllyAttackConsequenceReduction(s,u,target))))];
+    private bool ForcedActionPending(GameState s)=>s.Zones[Zone.Attachments].Any(c=>Script(s,c).ForcedAction && AbilityUsable(s,c,0));
     public List<LegalAction> LegalActions(GameState s)
     {
         var actions=new List<LegalAction>();
@@ -541,6 +545,6 @@ public sealed partial class GameEngine
         foreach(var id in ActionSources(s))
             for(var index=0;index<Script(s,id).AbilityCount;index++)
                 if(AbilityUsable(s,id,index))actions.Add(new(CommandKind.UseAbility,id,Description:Script(s,id).AbilityDescription(this,s,id,index),AbilityIndex:index));
-        actions.Add(new(CommandKind.EndTurn));return actions;
+        if(!ForcedActionPending(s))actions.Add(new(CommandKind.EndTurn));return actions;
     }
 }

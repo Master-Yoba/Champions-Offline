@@ -157,6 +157,7 @@ public sealed record PendingPayment(string Id, string OwnerId, string CardId, in
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool FromDeckTop { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool ByEffect { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? PlaySourceId { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool ToMission { get; init; }
 }
 // "Would" windows (before the event resolves) and "after" windows (responses once it has).

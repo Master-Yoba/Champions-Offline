@@ -105,6 +105,17 @@ try {
   const state = () => page.evaluate(async () =>
     (await fetch('/api/game/' + location.pathname.split('/').at(-1) + '/state')).json());
   const before = await state();
+  if (process.env.BOARD_SCENARIO === "God of Lies") {
+    assert.match(before.villain.name, /^Loki the /);
+    assert.equal(before.villain.health, 15);
+    assert.equal(before.environments.length, 4);
+    assert.equal(new Set(JSON.stringify(before).match(/550(29|30|31|32)a/gi)?.map(id => id.toLowerCase())).size, 1);
+  }
+  if (process.env.BOARD_SCENARIO === "Enchantress") {
+    const gaze = Object.values(before.players)[0].identityAttachments.find(c => c.name === "Hypnotic Gaze");
+    assert.equal(gaze.cardId, "55007a");
+    assert.equal(gaze.hideFlipSide, true);
+  }
   if (process.env.BOARD_SCENARIO === "Baron Zemo") {
     assert.equal(before.evidence.aimSealed, 3);
     assert.equal(before.evidence.shieldRemaining, 6);

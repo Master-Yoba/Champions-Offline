@@ -135,11 +135,11 @@ public sealed partial class GameEngine
                 // Its "When Revealed" effects cancelled as it was revealed (Cosmic Ward): nothing resolves; it is discarded.
                 if(s.Cards[e.SourceId].Counters.ContainsKey("internal:effects-cancelled"))break;
                 // Every ability on this window cancels the revealed card, so a card that cannot be canceled opens none (Q3.3 E11).
-                if(e.Detail=="open" && !Script(s,e.SourceId).CannotBeCanceled && Options(s,new InterruptWindow{Kind=WindowKind.EncounterReveal,SourceId=e.SourceId,TargetId=s.Player.IdentityId}).Count>0)
+                if(e.Detail=="open" && Cancelable(s,e.SourceId) && Options(s,new InterruptWindow{Kind=WindowKind.EncounterReveal,SourceId=e.SourceId,TargetId=s.Player.IdentityId}).Count>0)
                 {
                     s.Window=new(){Id=NextId(s),Kind=WindowKind.EncounterReveal,SourceId=e.SourceId,TargetId=s.Player.IdentityId,After=[e with {Detail="after-reveal"}]};RefreshWindow(s);
                 }
-                else if(e.Detail is "open" or "after-reveal"&&Definition(s,e.SourceId).Type=="treachery"&&!Script(s,e.SourceId).CannotBeCanceled)
+                else if(e.Detail is "open" or "after-reveal"&&Definition(s,e.SourceId).Type=="treachery"&&Cancelable(s,e.SourceId))
                 {
                     s.Window=new(){Id=NextId(s),Kind=WindowKind.Treachery,SourceId=e.SourceId,TargetId=s.Player.IdentityId,After=[e with {Detail="resolve"}]};RefreshWindow(s);
                 }
@@ -355,6 +355,8 @@ public sealed partial class GameEngine
     // A revealed attachment's legal hosts: its own targets, without a character that cannot have encounter cards attached.
     private string AttachmentHost(GameState s,string id,string host)=>IsVillain(s,host)
         ?s.Zones[Zone.Minions].FirstOrDefault(c=>Script(s,c).TakesVillainAttachment(this,s,c,id))??host:host;
+    private bool Cancelable(GameState s,string id)=>!Script(s,id).CannotBeCanceled &&
+        (Definition(s,id).Type!="treachery"||!s.Zones[Zone.Attachments].Any(c=>Script(s,c).PreventsTreacheryCancellation));
     private List<string> AttachmentHosts(GameState s,string id)=>Script(s,id).AttachmentTargets(this,s,id)
         .Select(t=>AttachmentHost(s,id,t)).Distinct().Where(t=>!s.Cards.ContainsKey(t)||!Script(s,t).RefusesAttachments).ToList();
     // An encounter attachment put into play attached to a card (setup's Power Stone, Nebula's Techniques): no reveal.
@@ -391,7 +393,7 @@ public sealed partial class GameEngine
         }
     }
     // The modular sets a scenario set aside (The Hood) that are still set aside, in the setup's order.
-    internal List<string> SetAsideModules(GameState s)=>Catalog.Scenarios[s.Setup.Scenario].ModulesSetAside?s.Setup.Modules.Where(set=>s.Zones[Zone.SetAside].Any(c=>s.Cards[c].OwnerId=="encounter"&&Definition(s,c).SetCode==set)).ToList():[];
+    internal List<string> SetAsideModules(GameState s)=>Catalog.Scenarios[s.Setup.Scenario].ModulesSetAside?s.Setup.Modules.Where(set=>s.Zones[Zone.SetAside].Any(c=>s.Cards[c].OwnerId=="encounter"&&!Definition(s,c).Rules.Has(Keyword.Linked)&&Definition(s,c).SetCode==set)).ToList():[];
     // "Choose 1 set-aside modular encounter set at random, then shuffle it into the encounter deck" (The Hood). Its setup
     // cards enter play as the set is added (FFG ruling, Apr 2025: "Setup and Permanent cards come into play when that set
     // is added to the encounter deck"). Nothing happens once every set is in.
@@ -400,7 +402,7 @@ public sealed partial class GameEngine
         var sets=SetAsideModules(s);
         if(sets.Count==0){Emit(s,"Shuffle","No modular encounter set is left set aside.",source);return;}
         var set=sets[random.Next(s.Random,sets.Count)];
-        var cards=s.Zones[Zone.SetAside].Where(c=>s.Cards[c].OwnerId=="encounter"&&Definition(s,c).SetCode==set).ToList();
+        var cards=s.Zones[Zone.SetAside].Where(c=>s.Cards[c].OwnerId=="encounter"&&!Definition(s,c).Rules.Has(Keyword.Linked)&&Definition(s,c).SetCode==set).ToList();
         foreach(var c in cards)Move(s,c,Zone.EncounterDeck);
         Emit(s,"Shuffle",$"{Catalog.SetNames.GetValueOrDefault(set,set)} is shuffled into the encounter deck.",source);
         foreach(var c in cards.Where(c=>Definition(s,c).Rules.Has(Keyword.Setup)))PutSetupCardIntoPlay(s,c);

@@ -5,9 +5,9 @@ The playable setups are exactly those in [`content/supported.json`](../content/s
 ## Setups
 
 Every hero deck can play every scenario in Standard or Expert, with Standard II, Standard III or Expert II instead of Standard I or Expert I
-where the scenario uses them. Standard III uses Pursued by the Past to bring in your nemesis. Most scenarios take any one of the 105 regular modular sets that are not their own,
+where the scenario uses them. Standard III uses Pursued by the Past to bring in your nemesis. Most scenarios take any one of the 106 regular modular sets that are not their own,
 Crossbones any three, Red Skull, Ebony Maw, Thanos, Hela, Loki, Sabretooth, Morlock Siege, On the Run, Stryfe, Four Horsemen, Apocalypse and En Sabah Nur any two, The Hood any seven, and The Wrecking Crew and The Sinister Six none:
-32,882,050 listed setups with 61 decks, and 11,662,742,292,539 with The Hood's seven-set choices and the alternative difficulty
+33,763,073 listed setups with 61 decks, and 12,495,788,734,955 with The Hood's seven-set choices and the alternative difficulty
 sets, which the host checks by rule instead of listing:
 
 | Hero | Deck |
@@ -132,6 +132,17 @@ Magneto can face the Magneto villain. His own nemesis is Exodus.
 
 Longshot is an optional encounter ally and takes no modular slot. The setup counts exclude this optional addition and cover solo genre choices. In Sitcom, use the action on Watch Me Play to report a rule lookup.
 
+### Trickster Takeover
+
+Both scenarios recommend Trickster Magic. Its four Linked allies enter play through encounter effects and cannot be added to player decks.
+
+| Scenario | What to watch for |
+| --- | --- |
+| Enchantress | Each identity has its own Hypnotic Gaze. The fifth charm counter flips it to a Trance. Clear Future of Despair before attacking Enchantress again. |
+| God of Lies | Track the two dials, shatter Fading Figments and spend Synergy. This is a separate scenario from Loki in The Mad Titan’s Shadow. |
+
+God of Lies supports a single group of one to four heroes. Epic Multiplayer is outside this edition.
+
 ### Agents of S.H.I.E.L.D.
 
 | Scenario | What to watch for |
@@ -243,7 +254,7 @@ Clash of the Titans) is decided by the player acting, at the same screen (decisi
 
 ## Not supported yet
 
-Other heroes and scenarios beyond MC54, modular sets beyond the 105 regular sets and three optional sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the nine supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution, Age of Apocalypse and Agents of S.H.I.E.L.D.), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
+Other heroes and scenarios beyond MC55, modular sets beyond the 106 regular sets and three optional sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the nine supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution, Age of Apocalypse and Agents of S.H.I.E.L.D.), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
 
 ## Known differences from the live game
 

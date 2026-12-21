@@ -277,7 +277,8 @@ public sealed partial class GameEngine
     // ally may defend instead. The original ally remains the target if the defender leaves play.
     public List<string> Defenders(GameState s)
     {
-        bool Available(string id) => s.Cards[id].Ready && (AllyTax(s) is not {} tax || CanAfford(s,tax,1)) && (!Script(s,id).CannotDefend || TextBlanked(s,id));
+        bool Available(string id) => s.Cards[id].Ready &&
+            (s.Activation is not {} a || !s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments]).Any(c => Script(s,c).BlocksAllyDefense(this,s,c,id,a.EnemyId))) && (AllyTax(s) is not {} tax || CanAfford(s,tax,1)) && (!Script(s,id).CannotDefend || TextBlanked(s,id));
         var others=OtherPlayers(s).Select(p=>AsPlayer(s,p,()=>(Hero:s.Player.Form==Form.Hero&&s.Cards[s.Player.IdentityId].Ready&&!IdentityCannotDefend(s)?s.Player.IdentityId:null,Allies:s.Zones[Zone.Allies].Where(Available).ToList()))).ToList();
         if(s.Activation is {} tracked&&s.Zones[Zone.Attachments].Any(c=>s.Cards[c].AttachedTo==tracked.EnemyId&&Script(s,c).PreventsDefenseOf(this,s,c)))return ["none"];
         var own=s.Zones[Zone.Allies].Where(Available).ToList();
@@ -585,6 +586,7 @@ public sealed partial class GameEngine
         for(var i=0;i<s.Queue.Count;i++)
         {
             var effect=s.Queue[i];
+            if(effect.Resume is {Kind:WindowKind.BasicPower or WindowKind.AllyAttacking or WindowKind.AbilityAttack} power && power.TargetId==old)power.TargetId=next;
             // An already-triggered card ability still resolves using its original script.
             // For example, Retaliate can defeat Ultron I before his queued Drone choice.
             s.Queue[i]=effect with {SourceId=effect.SourceId==old&&!IsCardContinuation(effect.Kind)?next:effect.SourceId,TargetId=effect.TargetId==old?next:effect.TargetId};

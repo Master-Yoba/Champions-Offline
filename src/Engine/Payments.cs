@@ -15,7 +15,7 @@ public sealed partial class GameEngine
     public IEnumerable<(string Id, string Symbol)> ResourceAbilities(GameState s,string? payingFor=null)
     {
         // One entry per resource generated; a source can generate several (Pepper Potts).
-        foreach (var id in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Allies]).Prepend(s.Player.IdentityId)
+        foreach (var id in s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Allies]).Concat(s.Zones[Zone.Environments]).Prepend(s.Player.IdentityId)
             .Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Supports]).Where(id=>Script(s,id).ResourceForAnyPlayer)))
         {
             var n=0;
@@ -158,10 +158,11 @@ public sealed partial class GameEngine
         Spend(s, source, 2, new Command(CommandKind.PlayCard, s.Player.Id, CardIds: cards), "Different");
     internal void SpendOne(GameState s,string payingFor,string source,string symbol)=>Spend(s,payingFor,1,new Command(CommandKind.PlayCard,s.Player.Id,CardIds:[source]),symbol=="Any"?null:symbol);
     // A card played by another card's ability (Team-Building Exercise), its cost reduced by `discount`.
-    internal void OpenPayment(GameState s,string id,int discount)
+    internal void OpenPayment(GameState s,string id,int discount,string? target=null,string? playSourceId=null)
     {
-        var target=Script(s,id).RequiresPlayTarget?PlayTargets(s,id).Single():null;
-        s.Payment=new(NextId(s),s.Player.Id,id,Math.Max(0,Cost(s,id,target)-discount),target,Variable:Script(s,id).SpendXSymbol is not null||Definition(s,id).Cost<0);
+        target??=Script(s,id).RequiresPlayTarget?PlayTargets(s,id).Single():null;
+        s.Payment=new(NextId(s),s.Player.Id,id,Math.Max(0,Cost(s,id,target)-discount),target,Variable:Script(s,id).SpendXSymbol is not null||Definition(s,id).Cost<0)
+            {ByEffect=playSourceId!=null,PlaySourceId=playSourceId};
         Emit(s,"Payment",$"Pay {s.Payment.Cost} to play {Definition(s,id).Name}.",id);
     }
     private void PayAndPlay(GameState s, Command c)

@@ -232,6 +232,7 @@ internal abstract class CardScript
     public virtual void OnCardPlaying(GameEngine e, GameState s, string id, string card) { }
 
     // --- action abilities on cards in play ---------------------------------------------
+    public virtual bool ForcedAction => false;
     public virtual bool CanUseAbility(GameEngine e, GameState s, string id) => false;
     public virtual bool IsValidAbilityTarget(GameEngine e, GameState s, string id, string target) => false;
     // Abilities with a resource cost open a payment instead of exhausting (Tenacity, Ivory Horn);
@@ -357,6 +358,7 @@ internal abstract class CardScript
     public virtual string? SideSchemeDiscardPile(GameEngine e, GameState s, string id) => null;
     // "This effect cannot be canceled" on a revealed card (the Cosmic Entity events): no cancel is offered as it is revealed.
     public virtual bool CannotBeCanceled => false;
+    public virtual bool PreventsTreacheryCancellation => false;
     // The main scheme in play naming where acceleration tokens placed on "another scheme" go instead (The Master of
     // Time 2B, held while the stage 3 schemes are in play): a state counter, or null for the main scheme's own tokens.
     public virtual string? AccelerationCounter(GameEngine e, GameState s, string id) => null;
@@ -441,6 +443,7 @@ internal abstract class CardScript
     // initiation interrupts (HandleEffect with Detail "attack-initiated"; FFG ruling 147).
     public virtual bool ResolvesAfterAttackInitiation => false;
     // "The engaged player must defend against this enemy's attacks with an ally they control, if able."
+    public virtual bool BlocksAllyDefense(GameEngine e, GameState s, string source, string ally, string enemy) => false;
     public virtual bool CannotDefend => false;
     public virtual bool MustDefendWithAlly(Activation a) => false;
     // On an attachment: no character may defend against attached enemy's attacks (Tracking Display).
