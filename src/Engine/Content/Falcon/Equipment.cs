@@ -151,6 +151,11 @@ internal sealed class Recon : CardScript
             e.Prepend(s,x with {Detail="add"});
             e.DealEncounter(s);
         }
-        else counters["recon"]=counters.GetValueOrDefault("recon")+(x.Detail=="add"?1:-1);
+        else
+        {
+            counters["recon"]=counters.GetValueOrDefault("recon")+(x.Detail=="add"?1:-1);
+            if(x.Detail=="prevent" && x.TargetId is {} card && s.Cards[card].Zone==Zone.Resolving)
+                Move(s,card,Zone.EncounterDiscard);
+        }
     }
 }

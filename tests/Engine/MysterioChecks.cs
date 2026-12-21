@@ -55,6 +55,18 @@ static class MysterioChecks
             var x2 = k.Start(Mysterio("expert"), 7);
             Check(e.Definition(x2, x2.Villain.CardId).Id == "27085" && EncounterInDeck(x2) + Dealt(x2) == 1 && x2.Zones[Zone.Hand].All(h => x2.Cards[h].OwnerId != "encounter"), "Expert: Mysterio (II) shuffles 1 encounter card into the deck at setup; never in the opening hand");
         });
+        Test("Maze of Mirrors reserves each draw once while Aerial Recon interrupts", () =>
+        {
+            var s=Start();
+            var recon=k.Put(s,"53009",Zone.Upgrades);
+            s.Cards[recon].Counters["recon"]=1;
+            var card=InDeck(s,"01186",0);
+            s=Run(s,new Effect(EffectKind.Draw,s.Player.IdentityId,Amount:2));
+            var pass=Settle(s);
+            Check(pass.Cards[card].Zone==Zone.DealtEncounter && pass.Zones[Zone.Hand].Count==2,"Pass replaces the draw once");
+            s=Settle(s,recon);
+            Check(s.Cards[card].Zone==Zone.EncounterDiscard && s.Zones[Zone.Hand].Count==2 && Dealt(s)==0,"Prevention finishes the draw");
+        });
         Test("Maze of Mirrors: an encounter card you would draw is dealt to you facedown and replaced; cards drawn together end at the same hand size", () =>
         {
             var s = Start(); var a = InDeck(s, "01186", 0); var b = InDeck(s, "01187", 2);

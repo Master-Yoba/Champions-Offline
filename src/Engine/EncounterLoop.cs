@@ -127,8 +127,14 @@ public sealed partial class GameEngine
     }
     internal void DealEncounter(GameState s,string id,PlayerState? recipient=null)
     {
+        recipient??=s.Player;
+        if(!OfferDealReplacement(s,recipient,id)) DealSelected(s,id,recipient);
+    }
+    private void DealSelected(GameState s,string id,PlayerState recipient)
+    {
+        if(s.Cards[id].Zone==Zone.Captured) s.Cards[id].AttachedTo=null;
         Move(s,id,Zone.DealtEncounter);
-        EncounterDealt(s,id,recipient??s.Player);
+        EncounterDealt(s,id,recipient);
     }
     private void EncounterDealt(GameState s,string id,PlayerState recipient)
     {
@@ -137,14 +143,18 @@ public sealed partial class GameEngine
     }
     internal void DealEncounter(GameState s)
     {
-        // Offer a replacement before looking at or removing the top card.
+        if(!OfferDealReplacement(s,s.Player,null)) DealFromDeck(s);
+    }
+    private bool OfferDealReplacement(GameState s,PlayerState recipient,string? selected)
+    {
         var guards=AllTriggerSources(s).Where(c=>Script(s,c).CanReplaceDeal(s,c)).ToList();
-        if(guards.Count>0)
-        {
-            Prepend(s,new Effect(EffectKind.DealEncounters,s.Player.IdentityId,s.Player.Id,Detail:"replace",Cards:guards));
-            return;
-        }
-        DealFromDeck(s);
+        if(guards.Count==0)return false;
+        // Draw/discard loops continue immediately. Reserve a selected player-deck card
+        // so the next iteration cannot select the same card again.
+        if(selected!=null && s.Cards[selected].Zone==Zone.PlayerDeck) Move(s,selected,Zone.Resolving);
+        Prepend(s,new Effect(EffectKind.DealEncounters,recipient.IdentityId,recipient.Id,Detail:"replace",Cards:guards)
+            {SelectedEncounter=selected});
+        return true;
     }
     private void DealFromDeck(GameState s)
     {

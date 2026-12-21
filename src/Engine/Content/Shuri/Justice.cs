@@ -25,7 +25,6 @@ internal sealed class Raft : CardScript
             var held=s.Zones[Zone.Captured].Where(c=>s.Cards[c].AttachedTo==id).ToList();
             if (held.Count<4) return;
             var random=held[e.Rng.Next(s.Random,held.Count)];
-            s.Cards[random].AttachedTo=null;
             e.DealEncounter(s,random);
             return;
         }

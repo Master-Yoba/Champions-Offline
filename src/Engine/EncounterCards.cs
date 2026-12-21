@@ -82,14 +82,19 @@ public sealed partial class GameEngine
             case EffectKind.FinishActivation:FinishActivation(s,e.Detail=="prevented");break;
             case EffectKind.DealEncounters when e.Detail=="replace":
                 var eligible=e.Cards!.Where(c=>Script(s,c).CanReplaceDeal(s,c)).ToList();
-                var choices=eligible.Select(c=>(c,TargetName(s,c),new List<Effect>{new(EffectKind.Chosen,c,Detail:"prevent")})).ToList();
-                var deal=e with {Detail="unprevented"};
-                if(choices.Count==0){Prepend(s,deal);break;}
-                choices.Add(("pass","Deal the card",[deal]));
-                Pause(s,e.SourceId,"Prevent the encounter card for "+TargetName(s,e.SourceId)+"?",choices);
+                if(eligible.Count==0){Prepend(s,e with {Detail="unprevented"});break;}
+                var guard=eligible[0];
+                var controller=OtherController(s,guard)??s.CurrentPlayer;
+                AsPlayerFor(s,controller,guard,()=>Pause(s,guard,"Prevent the encounter card for "+TargetName(s,e.SourceId)+"?",[
+                    (guard,TargetName(s,guard),[new(EffectKind.Chosen,guard,e.SelectedEncounter,Detail:"prevent")]),
+                    ("pass","Pass",[e with {Cards=eligible.Skip(1).ToList()}])
+                ]));
                 break;
             case EffectKind.DealEncounters when e.Detail=="unprevented":
-                AsPlayer(s,s.Players.FindIndex(p=>p.Id==e.TargetId),()=>DealFromDeck(s));
+                AsPlayer(s,s.Players.FindIndex(p=>p.Id==e.TargetId),()=>{
+                    if(e.SelectedEncounter is {} card) DealSelected(s,card,s.Player);
+                    else DealFromDeck(s);
+                });
                 break;
             case EffectKind.DealEncounters when e.TargetId is { } dealRecipient:
                 AsPlayer(s,s.Players.FindIndex(p=>p.Id==dealRecipient),()=>DealEncounter(s));

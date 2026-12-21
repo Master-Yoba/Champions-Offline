@@ -51,6 +51,45 @@ static class FalconChecks
             s=k.Settle(k.Ack(s),_=>recon);
             Kit.Check(s.Cards[recon].Counters["recon"]==0 && s.Zones[Zone.EncounterDeck].Count==deck,"Prevent before drawing");
         });
+        Test("Aerial Recon preserves Cruel Intentions deal order and controller",()=>{
+            var setup=GameSetup.Default with {Seats=[new("falcon","falcon-leadership")]};
+            var s=e.Create("recon",53,setup:setup);
+            while(s.Phase==Phase.Mulligan)s=k.Apply(s,new(CommandKind.Mulligan,s.Player.Id,CardIds:[]));
+            s=k.Settle(s);
+            var recon=AsPlayer(s,1,()=>k.Put(s,"53009",Zone.Upgrades));
+            s.Cards[recon].Counters["recon"]=1;
+            var cruel=k.Put(s,"24029",Zone.Resolving);
+            var top=s.Zones[Zone.EncounterDeck].Take(3).ToArray();
+            s.Queue.Insert(0,new(EffectKind.WhenRevealed,cruel));
+            s.Acknowledgment=new(NextId(s),"Test","Deal",[]);
+            s=k.Ack(s);
+            Kit.Check(s.Decision?.OwnerId==s.Players[1].Id && s.CurrentPlayer==1,"Falcon decides for the first player");
+            Kit.Check(s.Zones[Zone.EncounterDeck][0]==top[0],"Boost waits for both deals");
+            var saved=e.Checkpoint(s);
+            s=k.Settle(e.Restore(saved));
+            Kit.Check(s.Cards[top[0]].AssignedTo==s.Players[0].Id && s.Cards[top[1]].AssignedTo==s.Players[1].Id &&
+                s.Cards[top[2]].Zone==Zone.Boost && s.CurrentPlayer==0,"Pass preserves order and returns to first player");
+            s=k.Settle(k.Choose(e.Restore(saved),recon));
+            Kit.Check(s.Cards[top[0]].AssignedTo==s.Players[1].Id && s.Cards[top[1]].Zone==Zone.Boost &&
+                s.Cards[recon].Counters["recon"]==0 && s.CurrentPlayer==0,"Prevent first deal only");
+        });
+        Test("Aerial Recon can prevent The Raft dealing a selected prisoner",()=>{
+            var s=Stage();
+            var recon=k.Put(s,"53009",Zone.Upgrades);
+            s.Cards[recon].Counters["recon"]=1;
+            var raft=k.Put(s,"51018",Zone.Supports);
+            var held=new[]{"01110","01121","01103","01132"}.Select(code=>k.Put(s,code,Zone.Captured)).ToArray();
+            foreach(var c in held)s.Cards[c].AttachedTo=raft;
+            s.Queue.Insert(0,new(EffectKind.Chosen,raft,Detail:"deal"));
+            s.Acknowledgment=new(NextId(s),"Test","Deal",[]);
+            s=k.Ack(s);
+            var saved=e.Checkpoint(s);
+            var selected=s.Decision!.Options.Single(o=>o.Value=="pass").Effects!.Single().SelectedEncounter!;
+            s=k.Settle(k.Choose(e.Restore(saved),recon));
+            Kit.Check(held.All(c=>s.Cards[c].Zone==Zone.Captured && s.Cards[c].AttachedTo==raft),"Prevention keeps prisoners tucked");
+            s=k.Settle(e.Restore(saved));
+            Kit.Check(s.Cards[selected].Zone==Zone.DealtEncounter && s.Cards[selected].AttachedTo==null,"Pass deals the selected prisoner");
+        });
         Test("Bird of Prey resolves before Eagle-Eyed",()=>{
             var s=Stage();
             var card=k.Put(s,"53003",Zone.Hand);

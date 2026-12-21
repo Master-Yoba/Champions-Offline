@@ -81,7 +81,13 @@ internal sealed class CruelIntentions : CardScript
 {
     public override void WhenRevealed(GameEngine e, GameState s, string id)
     {
-        foreach (var p in GameEngine.PlayerOrder(s).Select(p => s.Players.IndexOf(p)).ToList()) AsPlayer(s, p, () => e.DealEncounter(s));
+        // Each deal can pause for an interrupt. Draw the boost only after all deals resolve.
+        e.Prepend(s,[.. GameEngine.PlayerOrder(s).Select(p=>new Effect(EffectKind.DealEncounters,id,p.Id)),
+            new(EffectKind.Chosen,id)]);
+    }
+    public override void HandleEffect(GameEngine e,GameState s,Effect x)
+    {
+        var id=x.SourceId;
         e.GiveFacedownBoost(s);
         Emit(s, "Deal", "Cruel Intentions deals each player a facedown encounter card and gives the villain a facedown boost card.", id);
     }
