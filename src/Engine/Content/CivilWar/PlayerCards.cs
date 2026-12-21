@@ -87,21 +87,40 @@ internal sealed class Excelsior : CardScript
     }
 }
 
-[Card("56047", "56050")]
-internal sealed class DefensiveInterrupt : CardScript
+// A defense ability establishes the defender. Only an explicit declaration
+// also completes the basic defense choice (Rules Reference, Defense).
+internal abstract class AttackDefense : CardScript
 {
     public override bool UsesAttackInitiationWindow => true;
     public override bool InterruptEligible(GameEngine e, GameState s, string id, InterruptWindow w) =>
         w.Kind == WindowKind.AttackInitiated && s.Player.Form == Form.Hero &&
-        s.Activation is { Attack: true, DefenderSelected: false } a && a.EnemyId == w.SourceId;
-    public override bool ResolveInterrupt(GameEngine e, GameState s, string id, InterruptWindow w)
+        s.Activation is { Attack: true } a && a.EnemyId == w.SourceId && e.EnemyTargets(s).Contains(w.SourceId) &&
+        (a.DefenderId == null || a.DefenderId == s.Player.IdentityId);
+
+    public sealed override bool ResolveInterrupt(GameEngine e, GameState s, string id, InterruptWindow w)
     {
-        if (s.Activation is not {} a) return false;
-        a.DefenderSelected = true;
-        a.DefenderId = a.TargetId = s.Player.IdentityId;
-        if (s.Cards[id].DefinitionId == "56047") a.Defense = e.Value(s, a.DefenderId, Stat.Defense);
-        else GameEngine.AddLastingEffect(s, new(LastingKind.Ability, id, 1, Expiry.EndOfPhase, a.DefenderId));
+        var attack = s.Activation!;
+        attack.DefenderId = attack.TargetId = s.Player.IdentityId;
+        Defend(e, s, id, attack);
         return false;
+    }
+    protected abstract void Defend(GameEngine e, GameState s, string id, Activation attack);
+}
+
+[Card("56047", "56050")]
+internal sealed class DefensiveInterrupt : AttackDefense
+{
+    public override bool InterruptEligible(GameEngine e, GameState s, string id, InterruptWindow w) =>
+        base.InterruptEligible(e, s, id, w) && (s.Cards[id].DefinitionId != "56047" || !s.Activation!.DefenderSelected);
+
+    protected override void Defend(GameEngine e, GameState s, string id, Activation attack)
+    {
+        if (s.Cards[id].DefinitionId == "56047")
+        {
+            attack.DefenderSelected = true;
+            attack.Defense = e.Value(s, s.Player.IdentityId, Stat.Defense);
+        }
+        else GameEngine.AddLastingEffect(s, new(LastingKind.Ability, id, 1, Expiry.EndOfPhase, s.Player.IdentityId));
     }
     public override int GrantedKeyword(GameEngine e, GameState s, string source, string target, Keyword keyword) =>
         keyword == Keyword.Retaliate && s.Cards[source].DefinitionId == "56050" ? 1 : 0;

@@ -185,16 +185,12 @@ internal sealed class ShapeshifterStrike : CardScript
 }
 
 [Card("56038")]
-internal sealed class ArmoredDefense : CardScript
+internal sealed class ArmoredDefense : AttackDefense
 {
-    public override bool UsesAttackInitiationWindow => true;
-    public override bool InterruptEligible(GameEngine e, GameState s, string id, InterruptWindow w) =>
-        w.Kind == WindowKind.AttackInitiated && s.Player.Form == Form.Hero && e.EnemyTargets(s).Contains(w.SourceId);
-    public override bool ResolveInterrupt(GameEngine e, GameState s, string id, InterruptWindow w)
+    protected override void Defend(GameEngine e, GameState s, string id, Activation attack)
     {
-        e.Prepend(s, new Effect(EffectKind.Damage, id, w.SourceId, e.Value(s, s.Player.IdentityId, Stat.Defense), Detail: "damage"),
+        e.Prepend(s, new Effect(EffectKind.Damage, id, attack.EnemyId, e.Value(s, s.Player.IdentityId, Stat.Defense), Detail: "damage"),
             new(EffectKind.Chosen, id, s.Player.IdentityId, Detail: "after-damage"));
-        return false;
     }
 
     public override void HandleEffect(GameEngine e, GameState s, Effect effect)

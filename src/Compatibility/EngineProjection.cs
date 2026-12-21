@@ -257,6 +257,11 @@ public sealed partial class EngineProjection(GameEngine engine)
     {
         var a=s.Activation!;var current=s.CurrentPlayer;var d=Decision(s);d["decisionId"]=a.Id;d["decisionType"]="DefendDecision";d["ownerPlayerNumber"]=s.CurrentPlayer+1;
         d["prompt"]=a.TargetId!=s.Player.IdentityId?$"{engine.DisplayName(s,a.TargetId)} is being attacked. Choose a defender or let that ally take the hit.":"Choose a defender or take the hit.";d["attackerUniqueId"]=a.EnemyId;d["attackerName"]=engine.Definition(s,a.EnemyId).Name;d["incomingDamage"]=a.Amount;d["pendingBoostCount"]=a.DefenderSelected?0:a.BoostIds.Count;d["defenderSelected"]=a.DefenderSelected;d["boostIconsMax"]=a.DefenderSelected?0:s.Zones[Zone.EncounterDeck].Concat(s.Zones[Zone.Boost]).Select(id=>engine.Definition(s,id).Boost).DefaultIfEmpty().Max();
+        if (a.AwaitingDefender && a.DefenderId != null)
+        {
+            d["attackAlreadyDefended"] = true;
+            d["prompt"] = "Already defended. Use your hero’s basic defense as well?";
+        }
         d["attackSourceName"]=a.EncounterCardId is {} cause?engine.Definition(s,cause).Name:null;
         if(a.EncounterCardId is {} trigger&&engine.Definition(s,trigger).Type=="treachery"){d["attackTriggerKind"]="Treachery";d["attackerName"]=engine.Definition(s,a.EnemyId).Name+" (from "+engine.Definition(s,trigger).Name+")";}
         d["attackPiercing"]=engine.Piercing(s,a);

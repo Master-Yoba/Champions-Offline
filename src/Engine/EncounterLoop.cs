@@ -281,6 +281,12 @@ public sealed partial class GameEngine
             (s.Activation is not {} a || !s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments]).Any(c => Script(s,c).BlocksAllyDefense(this,s,c,id,a.EnemyId))) && (AllyTax(s) is not {} tax || CanAfford(s,tax,1)) && (!Script(s,id).CannotDefend || TextBlanked(s,id));
         var others=OtherPlayers(s).Select(p=>AsPlayer(s,p,()=>(Hero:s.Player.Form==Form.Hero&&s.Cards[s.Player.IdentityId].Ready&&!IdentityCannotDefend(s)?s.Player.IdentityId:null,Allies:s.Zones[Zone.Allies].Where(Available).ToList()))).ToList();
         if(s.Activation is {} tracked&&s.Zones[Zone.Attachments].Any(c=>s.Cards[c].AttachedTo==tracked.EnemyId&&Script(s,c).PreventsDefenseOf(this,s,c)))return ["none"];
+        // After a defense ability only that hero may add a basic defense.
+        // Passing preserves the ability's defender and does not apply DEF.
+        if (s.Activation is { DefenderSelected: false, DefenderId: {} hero } active)
+            return hero == s.Player.IdentityId && s.Player.Form == Form.Hero && s.Cards[hero].Ready &&
+                !IdentityCannotDefend(s) && Script(s,active.EnemyId).CanDefendAgainst(this,s,active.EnemyId,hero)
+                ? [hero, "none"] : ["none"];
         var own=s.Zones[Zone.Allies].Where(Available).ToList();
         var ids=own.Concat(others.SelectMany(o=>o.Allies)).ToList();
         // "Must defend with an ally they control, if able" (Melter, Ramming Speed): the attacked player's own allies; with

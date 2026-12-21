@@ -139,6 +139,48 @@ static class HulklingChecks
             Kit.Check(s.Cards[enemy].Zone == Zone.EncounterDiscard && s.Player.Status.Tough == 1 && s.Player.Health == 13,
                 "Defeat before damage and gain tough");
         });
+        Test("Taunt blocks other heroes and Armored Defense redirects an ordinary attack", () =>
+        {
+            var s = e.Create("defense", 56, setup: setup with { Seats = [new("hulk", "hulk-aggression")] });
+            while (s.Phase == Phase.Mulligan)
+                s = k.Apply(s, new(CommandKind.Mulligan, s.Player.Id, CardIds: []));
+            s = k.Settle(s);
+            k.ClearHand(s);
+            var hero = s.Player.IdentityId;
+            var defense = k.Put(s, "56038", Zone.Hand);
+            var declare = k.Put(s, "56047", Zone.Hand);
+            var cuts = k.Put(s, "56050", Zone.Hand);
+            var pay = k.Put(s, "56037", Zone.Hand);
+            s = k.Apply(s, new(CommandKind.ChangeForm, s.Player.Id));
+            s = k.Settle(k.Apply(s, new(CommandKind.EndTurn, s.Player.Id)));
+            s = k.Settle(k.Apply(s, new(CommandKind.ChangeForm, s.Player.Id)));
+            k.ClearHand(s);
+            var attacked = s.Player.IdentityId;
+            var hp = s.Player.Health;
+            GameState Attack(string detail)
+            {
+                var game = e.Restore(e.Checkpoint(s));
+                game.Queue.Insert(0, new(EffectKind.Activate, game.Villain.CardId, Detail: detail));
+                game.Acknowledgment = new(NextId(game), "Test", "Attack", []);
+                while (game.Acknowledgment != null) game = k.Ack(game);
+                return game;
+            }
+            var taunt = Attack("attack-self");
+            Kit.Check(taunt.Window == null && taunt.Activation is { AwaitingDefender: true, OnlyTargetDefends: true } &&
+                taunt.Player.IdentityId == attacked, "No other hero can interrupt to defend Taunt");
+            s = Attack("attack-noboost");
+            Kit.Check(new[] { defense, declare, cuts }.All(e.InterruptOptions(s).Contains), "All three available normally");
+            s = k.Apply(s, new(CommandKind.Interrupt, s.Player.Id, defense, DecisionId: s.Window!.Id, CardIds: [pay]));
+            while (s.Window != null)
+                s = k.Apply(s, new(CommandKind.Interrupt, s.Player.Id, DecisionId: s.Window.Id));
+            s = e.Restore(e.Checkpoint(s));
+            Kit.Check(s.Player.IdentityId == hero && s.Activation is { AwaitingDefender: true, Defense: 0 } a &&
+                a.DefenderId == hero && a.TargetId == hero && e.Defenders(s).SequenceEqual([hero, "none"]),
+                "Hulkling owns the optional basic defense");
+            s = k.Settle(k.Apply(s, new(CommandKind.Defend, s.Player.Id, TargetId: "none", DecisionId: s.Activation!.Id)));
+            Kit.Check(s.Player.IdentityId == attacked && s.Player.Health == hp && s.Players[0].Health < 13 &&
+                s.Players[0].Status.Tough == 1 && s.Cards[hero].Ready, "Hulkling takes damage, gains tough and returns control");
+        });
         Test("Hulkling and an existing hero cannot both control Wiccan", () =>
         {
             var s = e.Create("unique", 56, setup: setup with { Seats = [new("spider-man", "spider-man-justice-core")] });

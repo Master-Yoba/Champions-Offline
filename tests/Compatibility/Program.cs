@@ -28,6 +28,22 @@ void Assert(bool value,string description){if(!value)throw new Exception(descrip
 string Put(string code,Zone zone){var id=state.Cards.Values.First(c=>c.DefinitionId==code&&c.Zone is Zone.PlayerDeck or Zone.Hand or Zone.EncounterDeck).Id;Operations.Move(state,id,zone);return id;}
 void Reset(params string[] hand){state=engine.Create("contract-m5",2);Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));foreach(var id in state.Zones[Zone.Hand].ToArray())Operations.Move(state,id,Zone.PlayerDeck);foreach(var code in hand)Put(code,Zone.Hand);}
 JsonElement Player(JsonElement wire)=>wire.GetProperty("players").EnumerateObject().Single().Value;
+// A defense ability leaves an optional basic defense in the pinned client.
+{
+    state = engine.CreateSandbox("contract-defense", new("defense", "hulkling", "",
+        new("hulkling", "rhino"), Hand: ["56050"], Form: "hero"));
+    var cuts = state.Zones[Zone.Hand].Single();
+    state.Queue.Add(new(EffectKind.Activate, state.Villain.CardId, Detail: "attack-noboost"));
+    state.Acknowledgment = new(Operations.NextId(state), "Test", "Attack", []);
+    Apply(new(CommandKind.Acknowledge, state.Player.Id, DecisionId: state.Acknowledgment.Id));
+    Apply(new(CommandKind.Interrupt, state.Player.Id, cuts, DecisionId: state.Window!.Id));
+    state = engine.Restore(engine.Checkpoint(state));
+    var defense = Check().GetProperty("pendingDecision");
+    Assert(defense.GetProperty("attackAlreadyDefended").GetBoolean() &&
+        !defense.GetProperty("defenderSelected").GetBoolean() &&
+        defense.GetProperty("options").EnumerateArray().Select(o => o.GetProperty("id").GetString())
+            .SequenceEqual(["identity", "no_defend"]), "Optional basic defense lost in pinned DTO");
+}
 // C17.1 uses the ordinary hand, payment, player choice and shared scheme DTOs.
 {
     Reset();

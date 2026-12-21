@@ -64,15 +64,16 @@ public sealed partial class GameEngine
             case EffectKind.Activate:StartActivation(s,e);break;
             case EffectKind.SelectDefender:
                 DealActivationBoost(s);
-                // A defender declared as the attack was initiated (Shieldmaiden): the defense is made, without the choice.
-                if(s.Activation!.DefenderSelected)
+                // A defense ability may change seats before the basic defense choice.
+                // An explicit declaration (Shieldmaiden) also completes that choice.
+                if(s.Activation!.DefenderId is {} declared && OtherController(s,declared) is {} defending)
+                {
+                    s.Activation.Home=s.CurrentPlayer;
+                    s.CurrentPlayer=defending;
+                }
+                if(s.Activation.DefenderSelected)
                 {
                     Prepend(s,new Effect(EffectKind.RevealBoost,s.Activation.EnemyId));
-                    if(s.Activation.DefenderId is {} declared && OtherController(s,declared) is {} defending)
-                    {
-                        s.Activation.Home=s.CurrentPlayer;
-                        s.CurrentPlayer=defending;
-                    }
                     if(s.Activation.DefenderId==s.Player.IdentityId)OpenAfterWindow(s,WindowKind.HeroDefending,s.Activation.EnemyId,s.Player.IdentityId);
                     break;
                 }

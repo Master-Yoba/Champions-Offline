@@ -113,6 +113,13 @@ static class CivilWarInteractions
                 s = k.Apply(e.Restore(e.Checkpoint(s)), new(CommandKind.Interrupt, s.Player.Id, defense,
                     DecisionId: s.Window!.Id, CardIds: basic ? [pay] : []));
                 while (s.Acknowledgment != null) s = k.Ack(s);
+                if (!basic)
+                {
+                    Kit.Check(s.Activation?.DefenderId == s.Player.IdentityId, "Cuts Both Ways already defends");
+                    s = k.Apply(e.Restore(e.Checkpoint(s)), new(CommandKind.Defend, s.Player.Id,
+                        TargetId: "none", DecisionId: s.Activation!.Id));
+                    while (s.Acknowledgment != null) s = k.Ack(s);
+                }
                 Kit.Check(s.Cards[s.Player.IdentityId].Ready && s.Player.Health == hp - (basic ? 0 : 1) &&
                     s.Cards[enemy].Damage == (basic ? 0 : 1), "Defense and retaliation");
                 Kit.Check(e.InterruptOptions(s).Contains(weapon), "Excelsior response after defending");
@@ -120,6 +127,26 @@ static class CivilWarInteractions
                 s = k.Settle(s, state => state.Decision?.Options.FirstOrDefault(o => o.Value == enemy)?.Value);
                 Kit.Check(s.Cards[enemy].Damage == 2 || s.Cards[enemy].Zone == Zone.EncounterDiscard, "Two more damage");
             }
+        });
+        Test("Cuts Both Ways permits a basic defense by the same hero", () =>
+        {
+            var s = k.Start(seed: 56, hero: true);
+            k.ClearHand(s);
+            var hero = s.Player.IdentityId;
+            var defense = k.Put(s, "56050", Zone.Hand);
+            var enemy = k.Put(s, "01101", Zone.Minions);
+            k.Put(s, "01002", Zone.Allies);
+            var hp = s.Player.Health;
+            s.Queue.Add(new(EffectKind.Activate, enemy, Detail: "attack"));
+            s.Acknowledgment = new(Operations.NextId(s), "Test", "Attack", []);
+            while (s.Acknowledgment != null) s = k.Ack(s);
+            s = Interrupt(s, defense);
+            Kit.Check(s.Activation is { AwaitingDefender: true, Defense: 0 } && e.Defenders(s).SequenceEqual([hero, "none"]),
+                "Only the defending hero may add DEF");
+            s = k.Settle(k.Apply(e.Restore(e.Checkpoint(s)), new(CommandKind.Defend, s.Player.Id,
+                TargetId: hero, DecisionId: s.Activation!.Id)));
+            Kit.Check(!s.Cards[hero].Ready && s.Player.Health == hp && s.Cards[enemy].Damage == 1,
+                "Exhaust for DEF and retain retaliate");
         });
         Test("MC56 reprint costs, powers and resource symbols match the earlier printings", () =>
         {

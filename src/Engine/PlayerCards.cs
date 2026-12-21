@@ -126,7 +126,12 @@ public sealed partial class GameEngine
     internal bool AbilityLabelPrevented(GameState s,string id)=>s.Cards[id].Zone is Zone.Upgrades or Zone.Supports&&s.Cards[id].OwnerId!="encounter"&&LabelPrevented(s,id);
     private bool LabelPrevented(GameState s,string id)
     {
-        var attack=IdentityCannotAttack(s);var defend=s.Activation is {Attack:true}&&IdentityCannotDefend(s);
+        var attack=IdentityCannotAttack(s);
+        // A defense ability can establish a defender before the basic defense choice.
+        // Another seat cannot take over that defense or defend a target-only attack.
+        var defend = s.Activation is { Attack: true } a && (IdentityCannotDefend(s) ||
+            a.OnlyTargetDefends && a.TargetId != s.Player.IdentityId ||
+            a.DefenderId is {} defender && OtherController(s, defender) != null);
         if(!attack&&!defend)return false;
         var labels=Script(s,id).PlayLabels(this,s,id)??Labels(Definition(s,id));
         return attack&&labels.Contains("attack")||defend&&labels.Contains("defense");
