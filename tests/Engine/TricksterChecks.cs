@@ -193,6 +193,49 @@ static class TricksterChecks
         });
         GameState Stage(string scenario="enchantress",string mode="standard",bool hero=false)=>
             k.Start(GameSetup.Default with {Scenario=scenario,Difficulty=mode,Modules=["trickster_magic"]},55,hero);
+        foreach(var attack in new[]{true,false})
+        Test("Synergy event "+(attack?"Swinging Web Kick":"For Justice!"),()=>{
+            var s=Stage("god-of-lies",hero:true);
+            k.ClearHand(s);
+            var force=k.Find(s,"55052");
+            var resistance=k.Find(s,"55054");
+            var synergy=attack?force:resistance;
+            var other=attack?resistance:force;
+            s.Cards[force].Counters["synergy"]=s.Cards[resistance].Counters["synergy"]=1;
+            var card=k.Put(s,attack?"01005":"01060",Zone.Hand);
+            var energy=k.Put(s,"01088",Zone.Hand);
+            var extra=k.Put(s,"01007",Zone.Hand);
+            s.MainScheme.Threat=7;
+            var hp=s.Villain.Health;
+            var target=attack?s.Villain.CardId:s.MainScheme.CardId;
+            s=k.Apply(s,new(CommandKind.InitiatePlay,s.Player.Id,card,TargetId:target));
+            s=k.Apply(s,new(CommandKind.PlayCard,s.Player.Id,card,TargetId:target,CardIds:attack?[energy,extra]:[energy]));
+            Kit.Check(s.Window?.Kind==WindowKind.EventPlaying && e.InterruptOptions(s).Contains(synergy)
+                && !e.InterruptOptions(s).Contains(other),"only matching event interrupt");
+            var saved=e.Checkpoint(s);
+            var passed=k.Settle(e.Restore(saved));
+            Kit.Check((attack?hp-passed.Villain.Health:7-passed.MainScheme.Threat)==(attack?8:3),"ordinary event amount");
+            s=k.Settle(k.Apply(e.Restore(saved),new(CommandKind.Interrupt,s.Player.Id,synergy,DecisionId:s.Window!.Id)));
+            Kit.Check((attack?hp-s.Villain.Health:7-s.MainScheme.Threat)==(attack?12:7),"boost event by four");
+            Kit.Check(s.Cards[synergy].Counters.GetValueOrDefault("synergy")==0 && s.Cards[other].Counters["synergy"]==1,"spend matching counter once");
+            Kit.Check(!s.Cards[card].Counters.ContainsKey("event:damage") && !s.Cards[card].Counters.ContainsKey("event:threat"),"bonus ends with event");
+        });
+        Test("Whirlwind removes threat from Puppet Master without thwarting",()=>{
+            var s=Stage("rhino",hero:true);
+            var ally=k.Find(s,"55065");
+            var minion=k.Find(s,"55058");
+            Move(s,minion,Zone.Minions);
+            s=Resolve(s,new Effect(EffectKind.Damage,s.Player.IdentityId,minion,6));
+            var scheme=k.Find(s,"55061");
+            s=Resolve(s,new Effect(EffectKind.RevealCard,scheme));
+            s.MainScheme.Threat=1;
+            Kit.Check(!e.Apply(s,new(CommandKind.AllyThwart,s.Player.Id,ally,TargetId:scheme)).Accepted,"ally thwart forbidden");
+            var hp=s.Villain.Health;
+            s=k.Apply(s,new(CommandKind.AllyAttack,s.Player.Id,ally,TargetId:s.Villain.CardId));
+            s=k.Settle(k.Choose(s,"wind"));
+            Kit.Check(s.Cards[scheme].Counters["threat"]==1 && s.MainScheme.Threat==0,"remove one from each scheme");
+            Kit.Check(s.Villain.Health==hp-2,"one ATK per threat actually removed");
+        });
         foreach(var code in new[]{"55052","55053","55054","55055"})
         Test("Spend synergy "+code,()=>{
             var s=Stage("god-of-lies",hero:true);

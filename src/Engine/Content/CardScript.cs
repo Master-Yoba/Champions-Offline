@@ -460,6 +460,7 @@ internal abstract class CardScript
     // An attachment on a scheme: threat cannot be removed from that scheme by thwarting (Held Hostage); or the scheme itself
     // ("You cannot thwart this scheme": Volunteer Work).
     public virtual bool BlocksThwarting => false;
+    public virtual bool BlocksAllyThwarting => false;
     // A card in play preventing the players from attacking `target` (Distracting Taunts).
     public virtual bool PreventsAttack(GameEngine e, GameState s, string source, string target) => false;
     // Your identity cannot attack the target; allies still can (Fear of Kang, FFG ruling 65).

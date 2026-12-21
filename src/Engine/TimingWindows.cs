@@ -95,6 +95,9 @@ public sealed partial class GameEngine
     internal static bool AdditionalFormDetail(string? detail) => detail?.StartsWith(EnergyFormDetail) == true || detail?.StartsWith(MassFormDetail) == true;
     internal const string FlippedToSolid = "internal:flipped-to-solid";
     internal static void ClearFlippedToSolid(GameState s) { foreach (var u in s.Zones[Zone.Upgrades]) s.Cards[u].Counters.Remove(FlippedToSolid); }
+    internal bool IsEventAction(GameState s,string source,string label)=>
+        (Script(s,source).PlayLabels(this,s,source) ?? Labels(Definition(s,source))).Contains(label) && !LabelCancelled(s,source);
+
     internal void OpenAfterWindow(GameState s,WindowKind kind,string source,string target,string? detail=null,bool defeated=false,int amount=0,List<string>? paidTypes=null)
     {
         // Amount 1: an additional form changed (Spectrum's energy forms, Vision's mass forms: "after you change form", not "to
@@ -102,7 +105,7 @@ public sealed partial class GameEngine
         if(kind==WindowKind.FormChanged)QueueTriggers(s,CollectTriggers(s,new(EventKind.FormChanged,source,target,AdditionalFormDetail(detail)?1:0)),prepend:true);
         var w=new InterruptWindow{Kind=kind,SourceId=source,TargetId=target,Detail=detail,Defeated=defeated,Amount=amount,PaidTypes=paidTypes};
         if ((kind == WindowKind.AbilityAttack || kind == WindowKind.EventPlaying &&
-            (Script(s,source).PlayLabels(this,s,source) ?? Labels(Definition(s,source))).Contains("attack") && !LabelCancelled(s,source)) &&
+            IsEventAction(s,source,"attack")) &&
             Script(s,s.Player.IdentityId).BeforeHeroAttack(this,s,s.Player.IdentityId,w)) return;
         if(Options(s,w).Count==0){if(kind is WindowKind.HeroAttackResolved or WindowKind.HeroDefended)ClearFlippedToSolid(s);return;}
         w.Id=NextId(s);s.Window=w;

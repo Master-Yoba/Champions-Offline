@@ -52,7 +52,7 @@ internal sealed class PuppetMaster : CardScript
     {
         if(s.Setup.Difficulty=="expert")s.Cards[id].Counters["threat"]+=GameEngine.PlayerCount(s);
     }
-    public override bool AllowsThreatRemovalFrom(GameEngine e,GameState s,string source)=>!s.Zones[Zone.Allies].Contains(source);
+    public override bool BlocksAllyThwarting=>true;
     public override bool BlocksAllyDefense(GameEngine e,GameState s,string source,string ally,string enemy)=>GameEngine.IsVillain(s,enemy);
 }
 

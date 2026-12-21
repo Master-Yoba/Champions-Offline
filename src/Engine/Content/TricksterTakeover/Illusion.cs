@@ -185,15 +185,23 @@ internal class Synergy : CardScript
     public override bool WindowAbilityEligible(GameEngine e,GameState s,string id,InterruptWindow w)=>
         s.Cards[id].Counters.GetValueOrDefault("synergy")>0 && s.Cards[id].DefinitionId switch
         {
-            "55052"=>w.Kind is WindowKind.AllyAttacking or WindowKind.AbilityAttack || w.Kind==WindowKind.BasicPower&&w.Detail=="attack",
+            "55052"=>w.Kind is WindowKind.AllyAttacking or WindowKind.AbilityAttack || w.Kind==WindowKind.BasicPower&&w.Detail=="attack"
+                || w.Kind==WindowKind.EventPlaying&&e.IsEventAction(s,w.SourceId,"attack"),
             "55053"=>w.Kind is WindowKind.CharacterDamage or WindowKind.AttackDamage && w.TargetId==s.Player.IdentityId && w.Amount>0,
-            "55054"=>w.Kind==WindowKind.AllyThwarting || w.Kind==WindowKind.BasicPower&&w.Detail=="thwart",
+            "55054"=>w.Kind==WindowKind.AllyThwarting || w.Kind==WindowKind.BasicPower&&w.Detail=="thwart"
+                || w.Kind==WindowKind.EventPlaying&&e.IsEventAction(s,w.SourceId,"thwart"),
             _=>false
         };
     public override bool ResolveWindowAbility(GameEngine e,GameState s,string id,InterruptWindow w)
     {
         s.Cards[id].Counters["synergy"]--;
-        w.Amount=s.Cards[id].DefinitionId=="55053"?Math.Max(0,w.Amount-4):w.Amount+4;
+        if(w.Kind==WindowKind.EventPlaying)
+        {
+            var key=s.Cards[id].DefinitionId=="55052"?"event:damage":"event:threat";
+            var counters=s.Cards[w.SourceId].Counters;
+            counters[key]=counters.GetValueOrDefault(key)+4;
+        }
+        else w.Amount=s.Cards[id].DefinitionId=="55053"?Math.Max(0,w.Amount-4):w.Amount+4;
         return false;
     }
     public override IEnumerable<string> ResourceAbilitySymbols(GameEngine e,GameState s,string id)=>

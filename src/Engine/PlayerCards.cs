@@ -45,7 +45,8 @@ public sealed partial class GameEngine
         // The identity, or a card of the player's other than an ally (its events and upgrades), thwarting as the identity.
         var byIdentity=source is not null&&s.Cards.ContainsKey(source)&&(source==s.Player.IdentityId||Definition(s,source).Type!="ally"&&s.Cards[source].OwnerId==s.Player.Id);
         var ids=s.Zones[Zone.SideSchemes].Where(id=>s.Cards[id].Counters.GetValueOrDefault("threat")>0&&!Script(s,id).ThreatRemovalBlocked(this,s,id)
-            &&(source is null || Script(s,id).AllowsThreatRemovalFrom(this,s,source))&&!(thwarting&&ThwartBlocked(s,id))
+            &&(source is null || Script(s,id).AllowsThreatRemovalFrom(this,s,source))
+            &&!(thwarting&&(ThwartBlocked(s,id)||Script(s,id).BlocksAllyThwarting&&s.Zones[Zone.Allies].Contains(source!)))
             // A side scheme stopping threat removal from the others (Brute Force Barricade).
             &&!s.Zones[Zone.SideSchemes].Any(o=>o!=id&&Script(s,o).BlocksOtherSchemesThreatRemoval(this,s,o,id))
             // "The engaged player cannot thwart side schemes" (Life-Size Decoy), as patrol does for the main scheme.
