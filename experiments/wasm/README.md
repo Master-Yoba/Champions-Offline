@@ -52,7 +52,7 @@ Open **Offline** in the lower left to add or switch local profiles. Each profile
 
 ### Card images
 
-Use **Get ZIP** in Offline settings to download the original card-assets ZIP from the assets-v1 release. Select the downloaded ZIP under **Install or repair card art**. The app reads the uncompressed archive incrementally and checks the pinned SHA-256 for each image. Verified images are shared across profiles. After interruption or storage eviction, use **Verify images** and select the ZIP again to repair. Keep space free for saves. The optional build flag `--with-art` bundles verified local images instead. Test the installer with `BOARD_ART_ZIP=/path/to/archive.zip node experiments/wasm/board-smoke.mjs`.
+Use **Get ZIP** in Offline settings to download the card-assets ZIP from the assets-v2 release. Select the downloaded ZIP under **Install or repair card art**. The app reads the uncompressed archive incrementally and checks the pinned SHA-256 for each image. Verified images are shared across profiles. After interruption or storage eviction, use **Verify images** and select the ZIP again to repair. Keep space free for saves. The optional build flag `--with-art` bundles verified local images instead. Test the installer with `BOARD_ART_ZIP=/path/to/archive.zip node experiments/wasm/board-smoke.mjs`.
 
 ### Android
 
@@ -138,7 +138,7 @@ Every browser test starts a temporary local server, plays a game, verifies profi
 
 Download `champions-offline-ios-unsigned.ipa` and the matching SHA-256 file from a release or the **release-ios-unsigned** artifact of the **iOS sideload IPA** workflow. Extract the workflow ZIP first. The IPA targets arm64 devices running iOS or iPadOS 17 or later. It is unsigned and needs signing at installation. Import the IPA into a sideloading tool such as AltStore Classic, SideStore or Sideloadly, and follow the tool's signing and refresh instructions. No Apple account or signing certificate is used by this build workflow.
 
-The game runs locally. Save the original assets-v1 ZIP in Files, open **Offline** in the game and choose **Install or repair card art**. This optional ZIP stays separate from the IPA. Profiles, games, Endeavor progress and cached images live in the app's local storage. Keep the same signing identity and bundle identifier when updating. Deleting the app can remove all local data.
+The game runs locally. Save the assets-v2 ZIP in Files, open **Offline** in the game and choose **Install or repair card art**. This optional ZIP stays separate from the IPA. Profiles, games, Endeavor progress and cached images live in the app's local storage. Keep the same signing identity and bundle identifier when updating. Deleting the app can remove all local data.
 
 ### Building
 

@@ -64,15 +64,16 @@ public sealed partial class GameEngine
             case EffectKind.Activate:StartActivation(s,e);break;
             case EffectKind.SelectDefender:
                 DealActivationBoost(s);
-                // A defender declared as the attack was initiated (Shieldmaiden): the defense is made, without the choice.
-                if(s.Activation!.DefenderSelected)
+                // A defense ability may change seats before the basic defense choice.
+                // An explicit declaration (Shieldmaiden) also completes that choice.
+                if(s.Activation!.DefenderId is {} declared && OtherController(s,declared) is {} defending)
+                {
+                    s.Activation.Home=s.CurrentPlayer;
+                    s.CurrentPlayer=defending;
+                }
+                if(s.Activation.DefenderSelected)
                 {
                     Prepend(s,new Effect(EffectKind.RevealBoost,s.Activation.EnemyId));
-                    if(s.Activation.DefenderId is {} declared && OtherController(s,declared) is {} defending)
-                    {
-                        s.Activation.Home=s.CurrentPlayer;
-                        s.CurrentPlayer=defending;
-                    }
                     if(s.Activation.DefenderId==s.Player.IdentityId)OpenAfterWindow(s,WindowKind.HeroDefending,s.Activation.EnemyId,s.Player.IdentityId);
                     break;
                 }
@@ -463,9 +464,11 @@ public sealed partial class GameEngine
     // initiate before responses to the minion entering (FFG rulings 129, 147; rulebook p. 3).
     private void Teamwork(GameState s,string id)
     {
-        if(!s.Zones[Zone.Minions].Contains(id)||Definition(s,id).Rules.Get(Keyword.Teamwork)?.Detail is not {} trait)return;
+        string? Team(string minion) => Definition(s,minion).Rules.Get(Keyword.Teamwork)?.Detail ??
+            s.Zones[Zone.SideSchemes].Select(c => Script(s,c).GrantedTeamwork(this,s,c,minion)).FirstOrDefault(t => t != null);
+        if(!s.Zones[Zone.Minions].Contains(id)||Team(id) is not {} trait)return;
         if(!s.Zones[Zone.Minions].Any(m=>m!=id&&HasTrait(s,m,trait)))return;
-        var team=s.Zones[Zone.Minions].Where(m=>Definition(s,m).Rules.Get(Keyword.Teamwork)?.Detail==trait).ToList();
+        var team=s.Zones[Zone.Minions].Where(m=>Team(m)==trait).ToList();
         Emit(s,"Teamwork",$"Teamwork ({trait}): {string.Join(", ",team.Select(m=>TargetName(s,m)))} activate.",id);
         Prepend(s,[.. team.SelectMany(m=>AsCharacterPlayerOf(s,s.Players.IndexOf(EngagedPlayer(s,m)),new Effect(EffectKind.Activate,m,Detail:"normal")))]);
     }

@@ -18,11 +18,11 @@
 
 A local, offline way to play *Marvel Champions: The Card Game* solo or multi-handed (2–4 heroes at one screen) in your browser. A C# rules engine runs locally on your machine with automatic saves, 32-step undo, local profiles, deck builder, game history, Classic and Arena table layouts, and villain-phase playback.
 
-**Playable content:** 61 heroes from Core through Winter Soldier (3,810 supported cards), 53 scenarios (Standard I/II/III and Expert I/II), 106 regular modular sets, and 9 full campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution, Age of Apocalypse, and Agents of S.H.I.E.L.D.). See [docs/supported-content.md](docs/supported-content.md).
+**Playable content** includes 63 heroes from Core through cooperative Civil War (4,002 supported cards), 57 scenarios (Standard I/II/III and Expert I/II), 122 regular modular sets, and 9 full campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution, Age of Apocalypse, and Agents of S.H.I.E.L.D.). See [docs/supported-content.md](docs/supported-content.md).
 
 ## Choose a download
 
-Get the app from the [latest release](https://github.com/Master-Yoba/Champions-Offline/releases/latest). Each download has a matching SHA-256 file. Card images are a separate [one-time ZIP download](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1).
+Get the app from the [latest release](https://github.com/Master-Yoba/Champions-Offline/releases/latest). Each download has a matching SHA-256 file. Card images are a separate [one-time ZIP download](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v2).
 
 **Choose the desktop launcher for LAN play.** It runs the game on one computer and opens the board in a browser. Other devices can connect to that computer and use its profiles. Choose a **standalone build** to keep the game and saves on each device. Standalone builds use WebAssembly and are experimental.
 

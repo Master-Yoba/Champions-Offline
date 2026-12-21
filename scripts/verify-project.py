@@ -180,7 +180,7 @@ for entry in supported['identities']:
 def module_pool(entry):
     scenario = scenarios[entry['scenario']]
     own = set(scenario['encounterSets']) | {s for sets in scenario['difficultySets'].values() for s in sets} | {s for v in scenario.get('villains', []) for s in v.get('encounterSets', [])} | set(scenario.get('setAsideSets', []))
-    return [m for m in supported.get('modularSets', []) if m not in own and m in entry.get('allowedModules', supported['modularSets']) and m not in entry.get('excludedModules', [])]
+    return [m for m in supported.get('modularSets', []) if m not in own and m not in scenario.get('excludedModules', []) and m in entry.get('allowedModules', supported['modularSets']) and m not in entry.get('excludedModules', [])]
 def module_choices(entry):
     if 'moduleCount' not in entry: return entry['modules']
     scenario = scenarios[entry['scenario']]
@@ -190,7 +190,7 @@ def module_choices(entry):
         require(entry['moduleCount'] + 3 <= len(available), 'Too few modular sets for four seats: ' + entry['scenario'])
     if entry.get('modulesByRule'):
         default = scenario['defaultModules']
-        require(len(set(default)) == len(default) == entry['moduleCount'] and set(default) <= set(available), 'Default modular sets outside the rule: ' + entry['scenario'])
+        require(len(set(default)) == len(default) and entry['moduleCount'] <= len(default) <= entry.get('maxModuleCount', entry['moduleCount']) and set(default) <= set(available), 'Default modular sets outside the rule: ' + entry['scenario'])
         return [list(default)]
     combos = [list(c) for c in itertools.combinations(available, entry['moduleCount'])]
     preferred = next((c for c in combos if sorted(c) == sorted(scenario.get('defaultModules', []))), None)
@@ -235,16 +235,17 @@ for entry in supported['scenarios']:
             reachable |= {c for c, card in pool.items() if card.get('set_code') == alternative['set'] and card['type_code'] in encounter_types and quantities.get(c, 1) > 0}
     # Cards the scenario starts set aside (Taskmaster's Captive allies) reach play through card effects.
     reachable |= set(scenario.get('setAside', []))
-    for stage in scenario['mainSchemeStages']:
+    for stage in set(scenario['mainSchemeStages']).union(*(scenario.get(f'mainSchemeStage{i}Options', {}).values() for i in (1, 2))):
         reachable.add(stage)
-        if stage.endswith('b') and stage[:-1] + 'a' in pool: reachable.add(stage[:-1] + 'a')
+        if not scenario.get('mainSchemeStage1Options') and stage.endswith('b') and stage[:-1] + 'a' in pool: reachable.add(stage[:-1] + 'a')
 # Every player card of a loaded pack is reachable through deck import (C4), not only precon cards.
 hero_sets = {pool[identities[e['identity']]['heroFace']]['set_code'] for e in supported['identities']}
 # A hero set's cards belong to that hero whatever their aspect (Spider-Woman's Venom Blast), as in DeckRules.
+leader_sets = {card.get('set_code') for card in pool.values() if card['type_code'] == 'leader'}
 all_hero_sets = {card.get('set_code') for card in pool.values() if card['type_code'] == 'hero'}
 for rule in supported.get('aspectEncounters', []):
     reachable |= {c for c, card in pool.items() if card.get('set_code') == rule['set']}
-reachable |= {c for c, card in pool.items() if card['type_code'] not in ('hero', 'alter_ego') and card.get('pack_code') not in encounter_only
+reachable |= {c for c, card in pool.items() if card['type_code'] not in ('hero', 'alter_ego') and card.get('pack_code') not in encounter_only and card.get('set_code') not in leader_sets
               and (card.get('faction_code') in ('aggression', 'justice', 'leadership', 'protection', 'pool', 'basic') and card.get('set_code') not in all_hero_sets - hero_sets
                    or card.get('faction_code') in ('hero', 'aggression', 'justice', 'leadership', 'protection', 'pool') and card.get('set_code') in hero_sets)}
 reachable |= {c for c, card in pool.items() if card.get('set_code') in supported['modularSets'] and card.get('text', '').startswith('Linked (')}
@@ -272,7 +273,14 @@ setups = decks * sum(len(x['difficulties']) * len(choices[x['scenario']]) for x 
 def edition_count(scenario, difficulty):
     offered = offered_alternatives(scenario, difficulty)
     return math.prod(1 + sum(a['replaces'] == group for a in offered) for group in {a['replaces'] for a in offered})
-counted = decks * sum((math.comb(len(module_pool(x)), x['moduleCount']) if x.get('modulesByRule') else len(choices[x['scenario']]))
+def encounter_count(entry):
+    scenario = scenarios[entry['scenario']]
+    pairs = math.prod(len(scenario.get(f'mainSchemeStage{i}Options', [None])) for i in (1, 2))
+    if not entry.get('modulesByRule'):
+        return pairs * len(choices[entry['scenario']])
+    sizes = range(entry['moduleCount'], entry.get('maxModuleCount', entry['moduleCount']) + 1)
+    return pairs * sum(math.comb(len(module_pool(entry)), size) for size in sizes)
+counted = decks * sum(encounter_count(x)
                       * edition_count(scenarios[x['scenario']], d) for x in supported['scenarios'] for d in x['difficulties'])
 art_summary = f'{len(art["resources"])} pinned art assets' if (art and not args.no_art) else 'art check skipped (--no-art)'
 print(f'Content verified: MVP manifest {len(definitions)} definitions/faces (40/31/5, coverage branches); {setups} listed setups ({counted} with the choices checked by rule), {len(reachable)} supported cards, legal decks, {art_summary}')

@@ -28,6 +28,22 @@ void Assert(bool value,string description){if(!value)throw new Exception(descrip
 string Put(string code,Zone zone){var id=state.Cards.Values.First(c=>c.DefinitionId==code&&c.Zone is Zone.PlayerDeck or Zone.Hand or Zone.EncounterDeck).Id;Operations.Move(state,id,zone);return id;}
 void Reset(params string[] hand){state=engine.Create("contract-m5",2);Apply(new(CommandKind.Mulligan,state.Player.Id,CardIds:[]));foreach(var id in state.Zones[Zone.Hand].ToArray())Operations.Move(state,id,Zone.PlayerDeck);foreach(var code in hand)Put(code,Zone.Hand);}
 JsonElement Player(JsonElement wire)=>wire.GetProperty("players").EnumerateObject().Single().Value;
+// A defense ability leaves an optional basic defense in the pinned client.
+{
+    state = engine.CreateSandbox("contract-defense", new("defense", "hulkling", "",
+        new("hulkling", "rhino"), Hand: ["56050"], Form: "hero"));
+    var cuts = state.Zones[Zone.Hand].Single();
+    state.Queue.Add(new(EffectKind.Activate, state.Villain.CardId, Detail: "attack-noboost"));
+    state.Acknowledgment = new(Operations.NextId(state), "Test", "Attack", []);
+    Apply(new(CommandKind.Acknowledge, state.Player.Id, DecisionId: state.Acknowledgment.Id));
+    Apply(new(CommandKind.Interrupt, state.Player.Id, cuts, DecisionId: state.Window!.Id));
+    state = engine.Restore(engine.Checkpoint(state));
+    var defense = Check().GetProperty("pendingDecision");
+    Assert(defense.GetProperty("attackAlreadyDefended").GetBoolean() &&
+        !defense.GetProperty("defenderSelected").GetBoolean() &&
+        defense.GetProperty("options").EnumerateArray().Select(o => o.GetProperty("id").GetString())
+            .SequenceEqual(["identity", "no_defend"]), "Optional basic defense lost in pinned DTO");
+}
 // C17.1 uses the ordinary hand, payment, player choice and shared scheme DTOs.
 {
     Reset();
@@ -604,6 +620,45 @@ Assert(stageCards.All(c=>c.GetProperty("type").GetString()=="MainScheme"&&c.GetP
 Assert(stagesWire.GetProperty("setAsideCount").GetInt32()==stageGroups.Sum(g=>g.GetProperty("cards").GetArrayLength()),"The set-aside count includes the stages");
 state=engine.Create("contract-rhino",2);Assert(Check().GetProperty("setAside").EnumerateArray().Select(g=>g.GetProperty("label").GetString()).SequenceEqual(new[]{"Villain Stages","Nemesis Set"}),"Rhino (one stage) has no stages group, as live");
 Console.WriteLine("Set-aside frozen DTO checks passed: main scheme stages by their A side, counted; none for a one-stage scheme.");
+
+// The selected pair survives the frozen board and session projections before public enablement.
+{
+    var scenario = engine.Catalog.Scenarios["captain-marvel-villain"];
+    var custom = GameSetup.Default with { Scenario = scenario.Id, Difficulty = "expert", Modules = scenario.DefaultModules,
+        MainSchemeStage1 = "Public Outrage", MainSchemeStage2 = "No Going Back" };
+    state = engine.Create("custom", 24, setup: custom);
+    var snapshot = Check();
+    var active = snapshot.GetProperty("mainSchemes")[0];
+    Assert(active.GetProperty("name").GetString()!.Contains("Public Outrage") && active.GetProperty("stage").GetInt32() == 1 &&
+        active.GetProperty("totalStages").GetInt32() == 2, "Custom scheme stage 1");
+    var later = snapshot.GetProperty("setAside").EnumerateArray().Single(g => g.GetProperty("label").GetString() == "Main Scheme Stages");
+    Assert(later.GetProperty("cards")[0].GetProperty("cardId").GetString() == "56124b", "Chosen second stage spoiler");
+    Assert(later.GetProperty("cards")[0].GetProperty("imageUrl").GetString()!.Contains("56124b", StringComparison.OrdinalIgnoreCase), "Playable scheme preview art");
+    var upcoming = snapshot.GetProperty("setAside").EnumerateArray().Single(g => g.GetProperty("label").GetString() == "Villain Stages");
+    Assert(upcoming.GetProperty("cards").GetArrayLength() == 1 && upcoming.GetProperty("cards")[0].GetProperty("cardId").GetString() == "56095",
+        "Leader IV belongs with villain stages");
+    var leader = snapshot.GetProperty("villain");
+    Assert(leader.GetProperty("stage").GetInt32() == 3 && leader.GetProperty("attachments")[0].GetProperty("cardId").GetString() == "56098",
+        "Expert leader and permanent attachment");
+    var session = projection.Session(engine.Restore(engine.Checkpoint(state)));
+    Assert(session.GetProperty("mainSchemeStage1").GetString() == custom.MainSchemeStage1 &&
+        session.GetProperty("mainSchemeStage2").GetString() == custom.MainSchemeStage2, "Session scheme titles");
+    foreach (var (id, permanent) in new[] { ("captain-america-villain", "56143"), ("spider-woman-villain", "56174") })
+    {
+        var resistance = engine.Catalog.Scenarios[id];
+        state = engine.Create("resistance", 24, setup: GameSetup.Default with
+        {
+            Scenario = id, Modules = resistance.DefaultModules, MainSchemeStage1 = "Going Underground",
+            MainSchemeStage2 = "Guerilla Warfare"
+        });
+        var board = Check();
+        Assert(board.GetProperty("villain").GetProperty("attachments")[0].GetProperty("cardId").GetString() == permanent,
+            "Resistance leader permanent");
+        var spoiler = board.GetProperty("setAside").EnumerateArray().Single(g => g.GetProperty("label").GetString() == "Main Scheme Stages");
+        Assert(spoiler.GetProperty("cards")[0].GetProperty("cardId").GetString() == "56201b", "Resistance stage preview");
+    }
+    Console.WriteLine("C24.1 frozen DTO checks passed for custom schemes and expert leader.");
+}
 
 // Exercise the staged support through the frozen snapshot without listing the new starter.
 state=engine.CreateSandbox("support-staff",new("support-staff","Support Staff","",new("spider-man","rhino"),Hand:[],Supports:["01091"]));

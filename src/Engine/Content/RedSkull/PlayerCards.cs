@@ -122,7 +122,7 @@ internal sealed class EarthsMightiestHeroes : CardScript
 }
 
 // Response: after you play Spider-Girl from your hand, stun and confuse a minion.
-[Card("04040")]
+[Card("04040", "56011")]
 internal sealed class SpiderGirl : CardScript
 {
     public override bool WindowAbilityEligible(GameEngine e, GameState s, string id, InterruptWindow w) => w.Kind == WindowKind.AllyPlayed && w.SourceId == id && s.Zones[Zone.Minions].Count > 0;

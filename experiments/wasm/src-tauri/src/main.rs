@@ -7,7 +7,7 @@ use tiny_http::{Header, Method, Response, Server, StatusCode};
 // IndexedDB and Cache Storage are origin-scoped. Never silently change the port
 // or open a window against another process if the normal port is occupied.
 const BOARD_PORT: u16 = 43871;
-const ART_RELEASE: &str = "https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1";
+const ART_RELEASE: &str = "https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v2";
 
 fn serve(app: tauri::AppHandle, server: Arc<Server>, host: String, testing: bool) {
     let assets = app.asset_resolver();

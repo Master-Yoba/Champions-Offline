@@ -15,7 +15,7 @@ namespace MarvelChampions.Offline.Launcher;
 
 internal sealed class MainWindow : Window
 {
-    private const string DefaultAssetsUrl = "https://github.com/Master-Yoba/Champions-Offline/releases/download/assets-v1/champions-offline-card-assets-v1.zip";
+    private const string DefaultAssetsUrl = "https://github.com/Master-Yoba/Champions-Offline/releases/download/assets-v2/champions-offline-card-assets-v2.zip";
 
     private readonly string _packageRoot;
     private readonly string _saveDir;

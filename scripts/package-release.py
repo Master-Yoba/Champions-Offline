@@ -142,7 +142,7 @@ def package_assets_only(out_dir: Path, version: str, include_future_art: bool = 
                 zf.write(p, arc)
                 added.add(arc)
                 future_count += 1
-            print(f'Included {future_count} pre-fetched future card assets (packs 33-60)')
+            print(f'Included {future_count} pre-fetched future card assets (packs 33-64)')
     sha = digest(archive)
     archive.with_suffix(archive.suffix + '.sha256').write_text(f'{sha}  {archive.name}\n')
     print(f'Card assets archive: {archive} ({len(added)} files, {archive.stat().st_size:,} bytes, sha256={sha})')
@@ -207,7 +207,7 @@ def main():
     parser.add_argument('--out-dir', default='.local/releases')
     parser.add_argument('--with-art', action='store_true', help='Bundle assets/mvp/cards/ inside the OS release archive')
     parser.add_argument('--assets-only', action='store_true', help='Only build the standalone card-assets zip')
-    parser.add_argument('--include-future-art', action='store_true', help='With --assets-only, also bundle pre-fetched packs 33-60 from .cache/live-art')
+    parser.add_argument('--include-future-art', action='store_true', help='With --assets-only, also bundle pre-fetched future packs from .cache/live-art')
     parser.add_argument('--frozen-client', action='store_true', help='Ship frozen client assemblies instead of rebuilding src/Client/')
     parser.add_argument('--no-launcher', action='store_true', help='Skip building the Avalonia GUI launcher')
     args = parser.parse_args()

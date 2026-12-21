@@ -97,7 +97,7 @@ public sealed partial class EngineAdapter
             var firstStage = villainCodes[0];
             var scenarioName = ScenarioDisplayName(scenario, firstStage);
             var cardCount = villainCodes.Count
-                + scenario.MainSchemeStages.Count
+                + scenario.AllMainSchemes.Count()
                 + encounterCards.Sum(d => Math.Max(1, d.Quantity));
             return new
             {
@@ -234,7 +234,7 @@ public sealed partial class EngineAdapter
     {
         var villainCodes = scenario.VillainList.SelectMany(v => v.Stages.Values.SelectMany(s => s)).Distinct().Where(catalog.Definitions.ContainsKey).ToList();
         var schemeCodes = new List<string>();
-        foreach (var stage in scenario.MainSchemeStages)
+        foreach (var stage in scenario.AllMainSchemes)
         {
             if (stage.EndsWith("b", StringComparison.Ordinal) && catalog.Definitions.ContainsKey(stage[..^1] + "a"))
                 schemeCodes.Add(stage[..^1] + "a");

@@ -135,18 +135,18 @@ jobs:
             ## Desktop launcher and LAN play
             1. Download the build for your platform (`win-x64.zip`, `linux-x64.tar.gz`, or `macos-universal.dmg` for Apple Silicon and Intel Macs).
             2. Launch **Marvel Champions: Offline Edition** (`ChampionsOffline.exe` on Windows, `./ChampionsOffline` on Linux, or drag `Marvel Champions Offline Edition.app` to Applications on macOS).
-            3. Click **Download Card Assets** in the launcher (or manually download `champions-offline-card-assets-v1.zip` from [assets-v1](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1) and click **Import Assets Zip...**).
+            3. Click **Download Card Assets** in the launcher (or manually download `champions-offline-card-assets-v2.zip` from [assets-v2](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v2) and click **Import Assets Zip...**).
             4. Optionally enable **Allow LAN access** and click **Start Game**.
 
             ## Standalone offline builds (experimental)
-            These run the engine locally on each device. Saves are separate from the launcher. Download the [card art ZIP](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1) and use **Offline → Install or repair card art**. Back up profiles before replacing an installation.
+            These run the engine locally on each device. Saves are separate from the launcher. Download the [card art ZIP](https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v2) and use **Offline → Install or repair card art**. Back up profiles before replacing an installation.
 
             - **Desktop** — Choose the `champions-desktop` Windows ZIP, Linux Debian package or universal macOS DMG.
             - **Android** — Install `champions-offline-android-debug.apk`. Debug signing keys can change between builds and prevent in-place updates. Uninstalling clears app data.
             - **Browser/PWA** — Serve the contents of `champions-web.zip` at the root of a dedicated HTTPS origin or localhost. Each browser stores its own games.
 
             ## iPhone and iPad
-            Download `champions-offline-ios-unsigned.ipa` for iOS or iPadOS 17 or later. Sign it using your sideloading tool and your own Apple account when installing. Download the separate assets-v1 ZIP to Files and select it under **Offline → Install or repair card art**. Keep the same signing identity and bundle ID when updating to preserve local data.
+            Download `champions-offline-ios-unsigned.ipa` for iOS or iPadOS 17 or later. Sign it using your sideloading tool and your own Apple account when installing. Download the separate assets-v2 ZIP to Files and select it under **Offline → Install or repair card art**. Keep the same signing identity and bundle ID when updating to preserve local data.
 
             ## macOS Gatekeeper (Unsigned App)
             After dragging `Marvel Champions Offline Edition.app` into **Applications**, run this once in Terminal to clear quarantine on both the launcher and embedded server:

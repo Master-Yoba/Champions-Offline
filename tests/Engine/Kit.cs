@@ -61,13 +61,36 @@ sealed class Kit(GameEngine e)
         return picked;
     }
     // The difficulty segment names any alternative sets after the difficulty: "expert+standard_ii" (C11.3).
-    public static string Name(GameSetup s) => $"{s.Identity}/{s.Deck}/{s.Scenario}/{string.Join("+", (s.AlternativeSets ?? []).Prepend(s.Difficulty))}/{(s.Modules.Count == 0 ? "none" : string.Join("+", s.Modules))}";
+    // Only explicit pairs add a suffix, leaving existing replay names stable.
+    public static string Name(GameSetup s) => $"{s.Identity}/{s.Deck}/{s.Scenario}/{string.Join("+", (s.AlternativeSets ?? []).Prepend(s.Difficulty))}/{(s.Modules.Count == 0 ? "none" : string.Join("+", s.Modules))}" +
+        (s.MainSchemeStage1 is {} first && s.MainSchemeStage2 is {} second ? $"/{first}+{second}" : "") +
+        (s.Seats is { Count: > 0 } ? "@" + string.Join(",", s.Seats.Select(p => p.Identity)) : "");
     // A setup by its Name: a listed one, or a choice the catalog checks by rule (The Hood's sets, alternative sets).
     public static GameSetup? FromName(Catalog c, string name)
     {
-        if (name.Split('/') is not [var identity, var deck, var scenario, var difficulty, var modules]) return null;
+        if (name.Split('@') is [var primary, var partners])
+        {
+            var game = FromName(c, primary);
+            if (game == null) return null;
+            var seats = new List<SeatSetup>();
+            foreach (var partner in partners.Split(','))
+            {
+                if (partner == game.Identity || seats.Any(s => s.Identity == partner) || seats.Count == 3 ||
+                    c.FirstSetup((i, _) => i == partner, game.Scenario) is not {} other) return null;
+                seats.Add(new(partner, other.Deck));
+            }
+            return game with { Seats = seats };
+        }
+        var parts = name.Split('/');
+        if (parts.Length is not (5 or 6)) return null;
+        var (identity, deck, scenario, difficulty, modules) = (parts[0], parts[1], parts[2], parts[3], parts[4]);
         var editions = difficulty.Split('+');
         var listed = c.FirstSetup((i, d) => i == identity && d == deck, scenario, d => d == editions[0]);
+        if (listed != null && parts.Length == 6)
+        {
+            if (parts[5].Split('+') is not [var first, var second]) return null;
+            listed = listed with { MainSchemeStage1 = first, MainSchemeStage2 = second };
+        }
         return listed is null ? null : c.WithChoices(listed, modules == "none" ? [] : modules.Split('+'), editions[1..]);
     }
 

@@ -114,6 +114,7 @@ public sealed partial class GameEngine
         var d=Definition(s,id);
         if(d.Type!="event"||d.Text.Contains("(attack)",StringComparison.Ordinal)&&s.Player.Status.Stunned>0||d.Text.Contains("(thwart)",StringComparison.Ordinal)&&s.Player.Status.Confused>0)return false;
         if(d.Text.Contains("(attack)",StringComparison.Ordinal)&&HeroAttackWebbed(s))return true;
+        if(d.Text.Contains("(thwart)",StringComparison.Ordinal)&&HeroAttackWebbed(s,thwart:true))return true;
         if(!Script(s,id).CannotBeCanceled && s.Zones[Zone.Minions].Any(m=>Script(s,m).CounterPlayedEvent(this,s,m,id)))return true;
         if(s.Zones[Zone.Attachments].FirstOrDefault(a=>Script(s,a).CancelsAnyPlayedEvent || s.Cards[a].AttachedTo==s.Player.IdentityId&&Script(s,a).CancelsPlayedEvents) is not {} counter)return false;
         Emit(s,"Cancel",Definition(s,counter).Name+" cancelled "+d.Name+".",counter,id);
@@ -123,10 +124,12 @@ public sealed partial class GameEngine
     }
     // Webbed Up: discarded instead of the hero's attack, then the hero is stunned. Status cards come first (the caller has
     // already let a stun cancel the attack).
-    internal bool HeroAttackWebbed(GameState s)
+    internal bool HeroAttackWebbed(GameState s,bool thwart=false)
     {
-        if(s.Zones[Zone.Attachments].FirstOrDefault(a=>s.Cards[a].AttachedTo==s.Player.IdentityId&&Script(s,a).CancelsHeroAttacks) is not {} web)return false;
-        Discard(s,web);s.Player.Status.Stunned=1;
+        if(s.Zones[Zone.Attachments].FirstOrDefault(a=>s.Cards[a].AttachedTo==s.Player.IdentityId&&(thwart ? Script(s,a).CancelsHeroThwarts : Script(s,a).CancelsHeroAttacks)) is not {} web)return false;
+        Discard(s,web);
+        if(Script(s,web).CancelsHeroThwarts){Notify(s,"ForcedInterrupt",Definition(s,web).Name+": discarded instead of the "+(thwart?"thwart":"attack")+".",web);return true;}
+        s.Player.Status.Stunned=1;
         Notify(s,"ForcedInterrupt",Definition(s,web).Name+": discarded instead of the attack; you are stunned.",web);
         return true;
     }

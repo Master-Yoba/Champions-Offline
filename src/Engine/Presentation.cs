@@ -34,5 +34,5 @@ public sealed partial class GameEngine
     public string DisplayName(GameState s, string id) => (s.Cards[id].FacedownSourceId is null ? Presentation(s.Cards[id].DefinitionId).DisplayName : null) ?? Definition(s, id).Name;
     // REC is printed on the alter-ego face; the client shows it in both forms.
     public int IdentityRecovery(GameState s) => s.Player.Form==Form.AlterEgo?Value(s,s.Player.IdentityId,Stat.Recovery):Catalog.Definitions[Identity(s).AlterEgoFace].Recovery;
-    public int MainSchemeStageNumber(GameState s) => Scenario(s).MainSchemeStages.IndexOf(s.Cards[s.MainScheme.CardId].DefinitionId) + 1;
+    public int MainSchemeStageNumber(GameState s) => Scenario(s).SelectedStages(s.Setup).IndexOf(s.Cards[s.MainScheme.CardId].DefinitionId) + 1;
 }

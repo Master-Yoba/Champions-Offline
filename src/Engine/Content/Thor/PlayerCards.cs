@@ -103,7 +103,7 @@ internal sealed class Jarnbjorn : CardScript
     // Restricted. Response: after your hero attacks an enemy, spend a [physical] resource → deal 2 damage to an enemy.
     public override int WindowAbilityCost=>1;
     public override string WindowAbilityRequiredSymbol=>"Physical";
-    public override bool WindowAbilityEligible(GameEngine e,GameState s,string id,InterruptWindow w)=>w.Kind==WindowKind.HeroAttackResolved&&e.Definition(s,w.TargetId).Type is "minion" or "villain"&&e.EnemyTargets(s).Count>0&&e.CanPaySymbol(s, "Physical", id);
+    public override bool WindowAbilityEligible(GameEngine e,GameState s,string id,InterruptWindow w)=>w.Kind==WindowKind.HeroAttackResolved&&e.Definition(s,w.TargetId).Type is "minion" or "villain" or "leader"&&e.EnemyTargets(s).Count>0&&e.CanPaySymbol(s, "Physical", id);
     public override bool ResolveWindowAbility(GameEngine e,GameState s,string id,InterruptWindow w){e.Prepend(s,new Effect(EffectKind.Target,id,Amount:2,Detail:"damage"));return false;}
     public override CardPresentation Presentation=>new(OfferDescription:"Spend a physical resource to deal 2 damage to an enemy.");
 }

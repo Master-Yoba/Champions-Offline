@@ -466,7 +466,7 @@ public sealed partial class GameEngine
         // A player's attack gains piercing or ranged from its source (Black Knight, War Machine; Arrow
         // events through Hawkeye's Bow). Piercing discards the target's tough before damage; ranged ignores retaliate.
         if(attack=="event" && s.Cards[source].Counters.Remove("event:pierce-first"))gainsPiercing=true;
-        var piercing=attack is not null&&(gainsPiercing||HasKeyword(s,source,Keyword.Piercing));
+        var piercing=attack is not null&&(gainsPiercing||HasKeyword(s,source,Keyword.Piercing))&&!PiercingBlocked(s,target);
         var ranged=attack is not null&&(spec.Ranged||HasKeyword(s,source,Keyword.Ranged)||Script(s,source).RangedAttack(s,source));
         // "Each [[Attack]] event deals 1 additional damage" (Keep Up the Pressure, defeated): a lasting ability of the
         // scheme read after it left play, added once per damage instance of the event.
@@ -531,7 +531,15 @@ public sealed partial class GameEngine
         var marked=attack is not null && (HasKeyword(s,source,Keyword.Overkill) || attack=="event" && HasKeyword(s,s.Player.IdentityId,Keyword.Overkill) || s.Zones[Zone.Upgrades].Concat(OtherPlayers(s).SelectMany(p=>s.ZonesOf(p)[Zone.Upgrades]))
             .Any(u=>Script(s,u).GrantsOverkillAgainst(s,u,target)));
         // Interrupt reductions come after the constant ones (FFG ruling 2024, Jetpack), and only when no tough card takes the hit.
-        if(fromAttack&&amount>0&&EnemyStatus(s,target).Tough==0)amount=Math.Max(0,amount-ModifierSources(s).ToList().Sum(m=>Script(s,m).AttackDamageInterruptReduction(this,s,m,target)));
+        if (fromAttack && amount > 0 && EnemyStatus(s,target).Tough == 0)
+        {
+            // Each interrupt sees the damage remaining after earlier interrupts.
+            foreach (var m in ModifierSources(s).ToList())
+            {
+                amount = Math.Max(0, amount - Script(s,m).AttackDamageInterruptReduction(this,s,m,target,amount));
+                if (amount == 0) break;
+            }
+        }
         // "Cannot take more than N damage from a single attack" (Cutthroat Ambition).
         if(fromAttack&&ModifierSources(s).Select(m=>Script(s,m).AttackDamageCap(this,s,m,target)).Where(c=>c is not null).Min() is {} cap)amount=Math.Min(amount,cap);
         // "Cannot have more than N sustained damage" (Boarding Party), "no more than 3 damage each phase" (Nimrod): a constant on the
@@ -614,12 +622,15 @@ public sealed partial class GameEngine
     private bool MinionDefeatReplaced(GameState s,string target,string source)=>
         DiscardVulnerable(s,target)||ReplaceMinionDeparture(s,target)||ResolveReplacement(CollectTriggers(s,new(EventKind.EnemyWouldBeDefeated,source,target)));
     // "Defeat a minion" by a card's ability (Nova Prime).
-    internal void DefeatByAbility(GameState s,string minion,string source)=>DefeatMinion(s,minion,source,Definition(s,source).Type is "event" or "upgrade"||source==s.Player.IdentityId);
-    private void DefeatMinion(GameState s,string target,string source,bool identityDefeat=false,bool replacementChecked=false,bool attack=false)
+    internal void DefeatByAbility(GameState s,string minion,string source,bool attack=false,bool ignoreWhenDefeated=false) =>
+        DefeatMinion(s,minion,source,Definition(s,source).Type is "event" or "upgrade"||source==s.Player.IdentityId,
+            attack:attack,ignoreWhenDefeated:ignoreWhenDefeated);
+    private void DefeatMinion(GameState s,string target,string source,bool identityDefeat=false,bool replacementChecked=false,bool attack=false,bool ignoreWhenDefeated=false)
     {
         if(!s.Zones[Zone.Minions].Contains(target))return;
         if(!replacementChecked&&MinionDefeatReplaced(s,target,source))return;
         var triggers=CollectTriggers(s,new(EventKind.EnemyDefeated,source,target,ByIdentity:identityDefeat,Attack:attack));
+        if(ignoreWhenDefeated)triggers.RemoveAll(t=>t.SourceId==target);
         Count(s,"minionsDefeated");
         // Forced interrupts resolve before the defeated minion leaves play.
         QueueTriggers(s,triggers.Where(t=>t.Type==AbilityType.ForcedInterrupt).ToList(),prepend:true);
@@ -918,7 +929,7 @@ public sealed partial class GameEngine
     private void DeckDiscardResponses(GameState s, List<string> discarded)
     {
         if (discarded.Count == 0) return;
-        var listeners = s.Zones[Zone.Supports].Any(c => Script(s, c).RespondsFromDiscard);
+        var listeners = s.Zones[Zone.Supports].Concat(s.Zones[Zone.SideSchemes]).Any(c => Script(s, c).RespondsFromDiscard);
         var effects = discarded.Where(c => s.Cards[c].Zone == Zone.PlayerDiscard && (listeners || Script(s,c).RespondsFromDiscard))
             .Select(c => new Effect(EffectKind.DeckDiscardResponses, c)).ToList();
         if (effects.Count > 0) Prepend(s, [.. effects]);

@@ -335,7 +335,7 @@ internal sealed class MusterCourage : CardScript
     }
 }
 // Action: you get +1 hand size until the end of the phase.
-[Card("12033")]
+[Card("12033", "56053")]
 internal sealed class AssessTheSituation : CardScript
 {
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)

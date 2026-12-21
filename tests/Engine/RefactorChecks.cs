@@ -6,6 +6,10 @@ static class RefactorChecks
     // Supported definitions whose printed text is handled outside a card script, and where.
     static readonly Dictionary<string, string> Unscripted = new()
     {
+        ["56020"] = "Energy: DeckRules enforces one copy per deck",
+        ["56021"] = "Genius: DeckRules enforces one copy per deck",
+        ["56022"] = "Strength: DeckRules enforces one copy per deck",
+        ["56142b"] = "ResistanceLeader.ActivationAttackBonus reads the active Secret Avengers scheme",
         ["45005"] = "Bishop.cs offers the Uniform response after Energy Absorption",
         ["45022"] = "DeckRules enforces one copy per deck",
         ["45023"] = "DeckRules enforces one copy per deck",

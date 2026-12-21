@@ -27,6 +27,41 @@ static class CycleEightFixtures
             }
             return await session.ReadAsync(s=>s);
         }
+        var shape = Stage(18, "hulkling", ["56033", "01088"], ["56032"]);
+        shape.Cards[shape.Player.IdentityId].Ready = false;
+        var replacement = Card(shape, "56033", Zone.Hand);
+        await Run(shape, new Command(CommandKind.InitiatePlay, shape.Player.Id, replacement),
+            new Command(CommandKind.PlayCard, shape.Player.Id, replacement, CardIds: [Card(shape, "01088", Zone.Hand)]));
+
+        var claws = Stage(19, "tigra", [], ["56005"]);
+        claws = await Run(claws, new Command(CommandKind.Attack, claws.Player.Id, TargetId: claws.Villain.CardId));
+        await Run(claws, new Command(CommandKind.Interrupt, claws.Player.Id, Card(claws, "56005", Zone.Upgrades),
+            DecisionId: claws.Window!.Id));
+
+        var hunt = Stage(20, "tigra", ["56007"]);
+        var hunted = Card(hunt, "56007", Zone.Hand);
+        await Run(hunt, new Command(CommandKind.InitiatePlay, hunt.Player.Id, hunted),
+            new Command(CommandKind.PlayCard, hunt.Player.Id, hunted, CardIds: []));
+
+        var tigra = engine.CreateSandbox("c2000000-0000-4000-8000-000000000021", new("tigra-ally", "Tigra", "",
+            new("spider-man", "rhino", ["bomb_scare"]), Hand: [], Form: "hero", Allies: ["01051"], Minions: ["01101"]));
+        var ally = Card(tigra, "01051", Zone.Allies);
+        var mercenary = Card(tigra, "01101", Zone.Minions);
+        tigra.Cards[ally].Damage = engine.Definition(tigra, ally).Health - 1;
+        tigra.Cards[mercenary].Damage = 1;
+        await Run(tigra, new Command(CommandKind.AllyAttack, tigra.Player.Id, ally, mercenary));
+
+        var leader = engine.Catalog.Scenarios["captain-marvel-villain"];
+        var channel = engine.Create("c2000000-0000-4000-8000-000000000022", 24,
+            setup: GameSetup.Default with { Scenario = leader.Id, Modules = leader.DefaultModules,
+                MainSchemeStage1 = "Public Outrage", MainSchemeStage2 = "No Going Back" });
+        channel = await Run(channel, new Command(CommandKind.Mulligan, channel.Player.Id, CardIds: []),
+            new Command(CommandKind.ChangeForm, channel.Player.Id));
+        channel.Cards[Card(channel, "56098", Zone.Attachments)].Counters["energy"] = 3;
+        channel = await Run(channel, new Command(CommandKind.Attack, channel.Player.Id, TargetId: channel.Villain.CardId));
+        if (channel.Activation is not { Attack: true, Overkill: true } || channel.Activation.TargetId != channel.Player.IdentityId)
+            throw new Exception("Expected directed overkill attack");
+
         // MC55 uses the same desktop-save import and undo probes as the hero packs.
         foreach(var (number,scenario) in new[]{(16,"enchantress"),(17,"god-of-lies")})
         {

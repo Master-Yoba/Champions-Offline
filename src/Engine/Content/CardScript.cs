@@ -96,6 +96,11 @@ internal abstract class CardScript
     public virtual string? HandResourceSymbol(GameEngine e, GameState s, string id) => null;
     // Every resource spent for this card must match this symbol (wild can substitute).
     public virtual string? SpendOnlySymbol=>null;
+    // A non-resource cost can open a search or engagement window before the card enters play.
+    // The script must resume the paid play after resolving the cost.
+    public virtual bool BeginAdditionalCost(GameEngine e, GameState s, string id, List<string> symbols) => false;
+    // A card can print a shorter alter-ego name than the matching ally subtitle.
+    public virtual string? UniqueAlterEgo => null;
     public virtual bool CanPlayExtra(GameEngine e,GameState s,string id)=>true;
     public virtual int PlayCostModifier(GameEngine e,GameState s,string source,string card)=>0;
     // Card `source` in play changing the cost of `card` played onto `target` (Iron Man).
@@ -305,6 +310,7 @@ internal abstract class CardScript
     public virtual bool HasStat(GameState s,string id,Stat stat)=>true;
     public virtual int ModifyStat(GameEngine e, GameState s, string source, string target, Stat stat) => 0;
     // Constant ability of card `source` (in play) giving `target` a keyword, with its value (1 for plain keywords).
+    public virtual string? GrantedTeamwork(GameEngine e, GameState s, string source, string target) => null;
     public virtual int GrantedKeyword(GameEngine e, GameState s, string source, string target, Keyword keyword) => 0;
     // A card in play making another lose a keyword, printed or gained (Physical Strain: "Magneto loses steady").
     public virtual bool RemovesKeyword(GameEngine e, GameState s, string source, string target, Keyword keyword) => false;
@@ -400,6 +406,8 @@ internal abstract class CardScript
     // An attachment on your identity discarded instead of your hero's next attack, which stuns you (Webbed Up): a basic
     // attack or an attack event.
     public virtual bool CancelsHeroAttacks => false;
+    public virtual bool CancelsHeroThwarts => false;
+    public virtual bool PreventsPiercing(GameState s, string source, string target) => false;
     public virtual void OnSideSchemeEntered(GameEngine e, GameState s, string id) { }
     // On a villain: an encounter attachment (`card`) is being revealed (Nebula: the first Technique each round gains surge).
     public virtual void OnAttachmentRevealed(GameEngine e, GameState s, string id, string card) { }
@@ -611,6 +619,7 @@ internal abstract class CardScript
     // On a card in play: a forced interrupt reducing the damage an enemy would take from an attack, after the constant
     // reductions and only when no tough card prevents it (Jetpack: the boost icons of the encounter card it discards).
     public virtual int AttackDamageInterruptReduction(GameEngine e, GameState s, string id, string target) => 0;
+    public virtual int AttackDamageInterruptReduction(GameEngine e, GameState s, string id, string target, int amount) => AttackDamageInterruptReduction(e, s, id, target);
     // On an enemy: when a character attacks it, it attacks that character first (Speed Demon); the attack's damage
     // follows, unless the attacking ally has left play.
     public virtual bool AttacksAttackerFirst => false;

@@ -48,6 +48,12 @@
       "sha256": "dbb7d36026a4324cfeca9df6bf46fe76c1eb31d7b8638012532a9249b4c186e6",
       "url": "https://marvelcdb.com/api/public/cards/core.json?encounter=1"
     },
+    "cw": {
+      "cards": 234,
+      "fetchedAt": "2026-12-21T09:28:33Z",
+      "sha256": "874bc931c2c88c2c3336c953fbbdd93fe56b1f3778b346ad98de8a34c7eea74c",
+      "url": "https://marvelcdb.com/api/public/cards/cw.json?encounter=1"
+    },
     "cyclops": {
       "cards": 36,
       "fetchedAt": "2026-12-15T15:15:36Z",

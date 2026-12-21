@@ -139,7 +139,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         return (modules,alternatives);
     }
     // The offered setup for a request's choices, starting from a listed setup of its deck, scenario and difficulty.
-    private GameSetup? Offered(GameSetup? listed,PresetRequest setup)=>listed is null||Choices(setup) is not {} choices?null:catalog.WithChoices(listed,choices.Modules,choices.Alternatives,setup.ExtraSeats?.Count);
+    private GameSetup? Offered(GameSetup? listed,PresetRequest setup)=>listed is null||Choices(setup) is not {} choices?null:catalog.WithChoices(listed with { MainSchemeStage1=setup.MainSchemeStage1, MainSchemeStage2=setup.MainSchemeStage2 },choices.Modules,choices.Alternatives,setup.ExtraSeats?.Count);
     // The pinned VT data spells this ID differently from the frozen module picker.
     // Keep the picker ID on output and accept either spelling on input.
     private static string NormalizeModuleId(string id) => id == "guerrilla-tactics" ? "guerilla-tactics" : id;
@@ -150,13 +150,15 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
     private string ModuleLabel(string m) => catalog.ClientModuleNames.GetValueOrDefault(m) ?? catalog.SetNames.GetValueOrDefault(m,m);
     public object Supported()=>new{
         optionalModules=catalog.OptionalEncounters.Keys.Select(ModuleLabel).ToArray(),
-        modulePools=OfferedScenarios.Where(sc=>sc.AllowedModules!=null).ToDictionary(sc=>VillainLabel(sc.Scenario),sc=>catalog.ModulePool(sc).Select(ModuleLabel).ToArray()),
+        modulePools=OfferedScenarios.Where(sc=>sc.AllowedModules!=null||catalog.Scenarios[sc.Scenario].ExcludedModules!=null).ToDictionary(sc=>VillainLabel(sc.Scenario),sc=>catalog.ModulePool(sc).Select(ModuleLabel).ToArray()),
         extraModulePerSeat=OfferedScenarios.Where(sc=>sc.ExtraModulePerSeat).Select(sc=>VillainLabel(sc.Scenario)).ToArray(),
         heroes=SupportedIdentities.Select(HeroName).Distinct().ToArray(),
         difficulties=OfferedScenarios.SelectMany(x=>x.Difficulties).Select(Title).Distinct().ToArray(),
         villains=OfferedScenarios.SelectMany(x=>x.Difficulties.Select(d=>catalog.Scenarios[x.Scenario].ClientName??catalog.Scenarios[x.Scenario].Name??catalog.Definitions[catalog.Scenarios[x.Scenario].VillainList[0].Stages[d][0]].Name)).Distinct().ToArray(),
         // How many modular sets each villain's scenario takes (the module picker patch keeps to it).
-        moduleCounts=catalog.ScenarioModules.ToDictionary(x=>VillainLabel(x.Key),x=>x.Value[0].Count),
+        moduleCounts=catalog.ScenarioModules.ToDictionary(x=>VillainLabel(x.Key),x=>catalog.SupportedScenarios[x.Key].MaxModuleCount??x.Value[0].Count),
+        mainSchemeOptions=OfferedScenarios.Select(sc=>catalog.Scenarios[sc.Scenario]).Where(sc=>sc.MainSchemeStage1Options!=null)
+            .ToDictionary(sc=>VillainLabel(sc.Id),sc=>new{stage1=sc.MainSchemeStage1Options!.Keys,stage2=sc.MainSchemeStage2Options!.Keys}),
         modules=OfferedModules.Select(m=>catalog.ClientModuleIds.GetValueOrDefault(m,m)).Distinct().ToArray(),
         // The alternative difficulty sets any scenario requiring Standard or Expert may use (the "II" buttons, C11.3).
         editions=catalog.AlternativeSets.Select(AlternativeName).ToArray(),
@@ -173,11 +175,13 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         if(setup.ExtraSeats is {Count:>0} seats&&seats.Select(x=>x.HeroId).Append(setup.HeroId).Distinct().Count()!=seats.Count+1)return "Each hero can be played only once in a game.";
         if(setup.ExtraSeats is {Count:>0} others&&others.FirstOrDefault(x=>SeatSetup(x,setup)==null) is {} unknown)return $"{unknown.HeroId}'s deck is not supported locally.";
         if(setup.ExtraSeats is {Count:>0} named&&named[0].FirstPlayerSeat is {} first&&(first<0||first>named.Count+1))return "Choose one of the heroes, or Random, as the first player.";
-        if(setup.MainSchemeStage1 is not null||setup.MainSchemeStage2 is not null)return "Custom main-scheme stages are not supported locally.";
+        if(catalog.Scenarios.TryGetValue(setup.VillainId??"",out var scenario)&&!scenario.AcceptsStages(setup.MainSchemeStage1,setup.MainSchemeStage2))return "Invalid main scheme stages for this scenario.";
         if(!catalog.ScenarioModules.TryGetValue(setup.VillainId??"",out var choices))return "That villain is not supported locally yet.";
         var fixedIds=FixedModules(setup.VillainId!).Select(ClientModule).ToHashSet();
         var count=choices[0].Count+(catalog.SupportedScenarios[setup.VillainId!].ExtraModulePerSeat ? setup.ExtraSeats?.Count??0 : 0);
         var picked=(setup.ModuleIds??[]).Select(NormalizeModuleId).Count(m=>m is not ("Standard" or "Expert")&&!fixedIds.Contains(m)&&!catalog.OptionalEncounters.Keys.Select(ClientModule).Contains(m)&&catalog.AlternativeSets.All(a=>AlternativeName(a)!=m));
+        if(catalog.SupportedScenarios[setup.VillainId!] is {MaxModuleCount:{} max, ModuleCount:{} min})
+            return $"{VillainLabel(setup.VillainId!)} requires {min} to {max} distinct modular sets from its allowed pool.";
         if(picked!=count)return $"{VillainLabel(setup.VillainId!)} uses exactly {count} modular set{(count==1?"":"s")}; {picked} {(picked==1?"is":"are")} chosen.";
         return "That combination of deck, villain, difficulty and modular sets is not supported locally.";
     }
@@ -302,6 +306,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         {
             PresetRequest? setup;
             try{setup=body?.Deserialize<PresetRequest>(WireJson.Requests);}catch(JsonException){return Reject(400,"Invalid setup payload");}
+            if (setup?.Competitive != null) return Reject(400,"Competitive play is unavailable locally.");
             if (setup?.DeckSlots is { Count: > 0 } || setup?.OneShotId != null || setup?.OneShotScenarioId != null)
                 return Reject(400, "Inline decks and one-shot challenges are unavailable locally. Choose a saved deck or precon.");
             if(setup?.EndeavorVtChallengeId is not null)return await HandleEndeavorAsync(request,cancellationToken,setup);
@@ -316,6 +321,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         {
             CreateLocalGameRequest? local;
             try{local=body?.Deserialize<CreateLocalGameRequest>(WireJson.Requests);}catch(JsonException){return Reject(400,"Invalid setup payload");}
+            if (local?.Competitive != null) return Reject(400,"Competitive play is unavailable locally.");
             if(local is null||!Guid.TryParse(local.GameId,out _)||local.Players is not {Count:>=2})return Reject(400,"Choose two to four heroes.");
             var seats=local.Players.Select(x=>new SeatRequest(x.HeroId,x.Aspect,x.MarvelCdbDeckId,local.FirstPlayerSeat)).ToList();
             var setup=new PresetRequest("",seats[0].HeroId,local.VillainId,WithoutTeamUpSwap(local.Modules),local.Difficulty,seats[0].DeckId??0,seats[0].Aspect??"",local.MainSchemeStage1,local.MainSchemeStage2,seats[1..]);
@@ -397,7 +403,7 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
     // A requested setup as the engine plays it: a starter or imported deck for the first seat, then each extra seat's.
     private GameSetup? ChooseSetup(PresetRequest? setup,string? owner)
     {
-        var chosen=setup is null||setup.MainSchemeStage1 is not null||setup.MainSchemeStage2 is not null||setup.ExtraSeats is {Count:>3}||setup.ModuleIds is null?null
+        var chosen=setup is null||setup.ExtraSeats is {Count:>3}||setup.ModuleIds is null?null
             :Offered(FirstSetup(setup.HeroId,d=>d.Answers(setup.DeckId)&&d.Aspect==setup.Aspect,setup.VillainId,setup.Difficulty),setup)
                 ?? ImportedSetup(setup,owner);
         if(chosen is null||setup!.ExtraSeats is not {Count:>0} extra)return chosen;

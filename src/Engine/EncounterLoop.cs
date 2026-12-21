@@ -281,6 +281,12 @@ public sealed partial class GameEngine
             (s.Activation is not {} a || !s.Zones[Zone.SideSchemes].Concat(s.Zones[Zone.Attachments]).Any(c => Script(s,c).BlocksAllyDefense(this,s,c,id,a.EnemyId))) && (AllyTax(s) is not {} tax || CanAfford(s,tax,1)) && (!Script(s,id).CannotDefend || TextBlanked(s,id));
         var others=OtherPlayers(s).Select(p=>AsPlayer(s,p,()=>(Hero:s.Player.Form==Form.Hero&&s.Cards[s.Player.IdentityId].Ready&&!IdentityCannotDefend(s)?s.Player.IdentityId:null,Allies:s.Zones[Zone.Allies].Where(Available).ToList()))).ToList();
         if(s.Activation is {} tracked&&s.Zones[Zone.Attachments].Any(c=>s.Cards[c].AttachedTo==tracked.EnemyId&&Script(s,c).PreventsDefenseOf(this,s,c)))return ["none"];
+        // After a defense ability only that hero may add a basic defense.
+        // Passing preserves the ability's defender and does not apply DEF.
+        if (s.Activation is { DefenderSelected: false, DefenderId: {} hero } active)
+            return hero == s.Player.IdentityId && s.Player.Form == Form.Hero && s.Cards[hero].Ready &&
+                !IdentityCannotDefend(s) && Script(s,active.EnemyId).CanDefendAgainst(this,s,active.EnemyId,hero)
+                ? [hero, "none"] : ["none"];
         var own=s.Zones[Zone.Allies].Where(Available).ToList();
         var ids=own.Concat(others.SelectMany(o=>o.Allies)).ToList();
         // "Must defend with an ally they control, if able" (Melter, Ramming Speed): the attacked player's own allies; with
@@ -321,7 +327,7 @@ public sealed partial class GameEngine
         // "When [this ally] defends" interrupts (Spider-UK), as it is declared the defender.
         else if(a.DefenderId is {} ally)QueueTriggers(s,CollectTriggers(s,new(EventKind.CharacterDefending,a.EnemyId,ally)),prepend:true);
     }
-    private void ResolveBoostAbility(GameState s, string id, Activation a)
+    internal void ResolveBoostAbility(GameState s, string id, Activation a)
     {
         // RR Attacks Against Allies. A defender from another seat takes damage, but
         // "you" on a boost still refers to the attacked ally's controller.
@@ -464,7 +470,8 @@ public sealed partial class GameEngine
         if(a.Delayed is {Count:>0})Prepend(s,a.Delayed.ToArray());
         if(a.EncounterCardId is null&&!prevented)Notify(s,!IsVillain(s,a.EnemyId)?"MinionComplete":!a.Attack?"SchemeComplete":"ActivationComplete",message,!a.Attack?a.BoostIds.ToArray():[]);
     }
-    public bool Piercing(GameState s,Activation a)=>a.Piercing||HasKeyword(s,a.EnemyId,Keyword.Piercing);
+    private bool PiercingBlocked(GameState s,string target)=>s.Zones[Zone.Attachments].Any(c=>Script(s,c).PreventsPiercing(s,c,target));
+    public bool Piercing(GameState s,Activation a)=>(a.Piercing||HasKeyword(s,a.EnemyId,Keyword.Piercing))&&!PiercingBlocked(s,a.TargetId);
     internal bool Ranged(GameState s,Activation a)=>a.Ranged||HasKeyword(s,a.EnemyId,Keyword.Ranged);
     private void AttackDamage(GameState s,InterruptWindow w)
     {

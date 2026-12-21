@@ -37,8 +37,28 @@ public sealed record ScenarioDefinition(string Id, Dictionary<string, List<strin
     List<string> EncounterSets, Dictionary<string, List<string>> DifficultySets, List<string> DefaultModules, Dictionary<string,int>? EncounterCardQuantities = null, string? Name = null,
     List<ScenarioVillain>? Villains = null, bool PlayerEncounterCards = true, string? ClientName = null,
     Dictionary<string, List<string>>? SeparateDecks = null, List<string>? SetAside = null, List<string>? ClientFixedModules = null,
-    List<string>? SetAsideSets = null, bool ModulesSetAside = false, bool VillainsReturn = false, bool VillainDeck = false, bool ShuffledMainSchemes = false)
+    List<string>? SetAsideSets = null, bool ModulesSetAside = false, bool VillainsReturn = false, bool VillainDeck = false, bool ShuffledMainSchemes = false,
+    Dictionary<string,string>? MainSchemeStage1Options = null, Dictionary<string,string>? MainSchemeStage2Options = null,
+    List<string>? ExcludedModules = null)
 {
+    // The pinned client sends printed titles. Keep the two small maps on the scenario,
+    // resolving a pair only when starting a game, never multiplying the setup list.
+    public IEnumerable<string> AllMainSchemes => MainSchemeStage1Options is null ? MainSchemeStages :
+        MainSchemeStage1Options.Values.Concat(MainSchemeStage2Options!.Values);
+
+    public bool AcceptsStages(string? first, string? second) =>
+        first is null && second is null ||
+        first is not null && second is not null &&
+        MainSchemeStage1Options?.ContainsKey(first) == true && MainSchemeStage2Options?.ContainsKey(second) == true;
+
+    public List<string> SelectedStages(GameSetup setup)
+    {
+        if (!AcceptsStages(setup.MainSchemeStage1, setup.MainSchemeStage2))
+            throw new InvalidDataException("Invalid main scheme selection for " + Id);
+        return setup.MainSchemeStage1 is null ? MainSchemeStages :
+            [MainSchemeStage1Options![setup.MainSchemeStage1], MainSchemeStage2Options![setup.MainSchemeStage2!]];
+    }
+
     // ShuffledMainSchemes: the later main scheme stages are shuffled at setup (Mansion Attack), so a stage's place is how many
     // came before it, not its position in MainSchemeStages.
     // VillainDeck: the villain stages are a shuffled villain deck of one-stage villains, the top one in play, the others set
@@ -102,7 +122,7 @@ public sealed record ModuleChoiceRule(string Scenario, int ModuleChoiceCount, in
 }
 
 public sealed record SupportedScenario(string Scenario, List<string> Difficulties, List<List<string>>? Modules = null, int? ModuleCount = null, List<string>? ExcludedModules = null,
-    bool ModulesByRule = false, List<string>? AllowedModules = null, bool ExtraModulePerSeat = false);
+    bool ModulesByRule = false, List<string>? AllowedModules = null, bool ExtraModulePerSeat = false, int? MaxModuleCount = null);
 // An alternative encounter set used instead of another in any scenario requiring that one (The Hood insert: Standard II
 // for Standard, Expert II for Expert). CardQuantities per difficulty override its card counts (Formidable Foe: the
 // Standard side in standard mode, the Expert side in expert). A choice checked by rule, not listed in Setups.
@@ -135,7 +155,9 @@ public sealed partial record GameSetup(string Identity, string Deck, string Scen
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<SeatSetup>? Seats = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] int FirstPlayer = 0,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<string>? AlternativeSets = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? TutorialId = null)
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? TutorialId = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? MainSchemeStage1 = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? MainSchemeStage2 = null)
 {
     // AlternativeSets: the alternative encounter sets used instead of the difficulty's own (Standard II), in catalog order.
     public const int RandomFirstPlayer = -1;
@@ -248,6 +270,16 @@ public sealed class Catalog
         if (corrections.Count > 0) throw new InvalidDataException("Card correction for a card outside the loaded packs: " + string.Join(", ", corrections.Keys));
         Identities = Load<IdentityDefinition>(bytes[1], "identities").ToDictionary(x => x.Id);
         Scenarios = Load<ScenarioDefinition>(bytes[2], "scenarios").ToDictionary(x => x.Id);
+        foreach (var sc in Scenarios.Values.Where(x => x.MainSchemeStage1Options != null || x.MainSchemeStage2Options != null))
+        {
+            bool Valid(Dictionary<string,string>? options, int index) =>
+                options != null && options.ContainsValue(sc.MainSchemeStages[index]) &&
+                options.All(pair => Definitions.TryGetValue(pair.Value, out var face) &&
+                    face.Type == "main_scheme" && face.Stage == $"{index + 1}B" && face.Name == pair.Key);
+            if (sc.MainSchemeStages.Count != 2 || sc.ShuffledMainSchemes ||
+                !Valid(sc.MainSchemeStage1Options, 0) || !Valid(sc.MainSchemeStage2Options, 1))
+                throw new InvalidDataException("Invalid main scheme options for " + sc.Id);
+        }
         Decks = Load<DeckDefinition>(bytes[3], "decks").ToDictionary(x => x.Id);
         ModuleChoiceRules = Load<ModuleChoiceRule>(bytes[2], "moduleChoiceRules").ToDictionary(r=>r.Scenario);
         supportedScenarios = supportedScenarios.Select(sc=>ModuleChoiceRules.TryGetValue(sc.Scenario,out var rule) ? rule.Apply(sc) : sc).ToList();
@@ -296,13 +328,21 @@ public sealed class Catalog
             set.UnionWith(SetAsideSetCards(identity));
             if (scenario.ModulesSetAside) set.UnionWith(ModulePool(SupportedScenarios[setup.Scenario]).SelectMany(EncounterSetCards).Select(x => x.Code));
             set.UnionWith(player.Keys.Concat(encounter.Keys).Concat(nemesis.Keys).Concat(identity.AllFaces).Concat(scenario.VillainList.SelectMany(v => v.Stages[setup.Difficulty])));
-            foreach (var stage in scenario.MainSchemeStages) { set.Add(stage); if (stage.EndsWith('b') && Definitions.ContainsKey(stage[..^1] + "a")) set.Add(stage[..^1] + "a"); }
+            foreach (var stage in scenario.AllMainSchemes)
+            {
+                set.Add(stage);
+                // The A sides of selectable schemes are rules references. Their previews use the chosen B faces.
+                if (scenario.MainSchemeStage1Options is null && stage.EndsWith('b') && Definitions.ContainsKey(stage[..^1] + "a"))
+                    set.Add(stage[..^1] + "a");
+            }
         }
         var heroSets = supportedIdentitiesList.Where(i => i.Decks.Count > 0 && supportedScenarios.Any(sc => ScenarioModules[sc.Scenario].Count > 0))
             .Select(i => Definitions[Identities[i.Identity].HeroFace].SetCode).ToHashSet();
         // A hero set's cards belong to that hero whatever their aspect (Spider-Woman's Venom Blast; DeckRules).
         var otherHeroSets = Definitions.Values.Where(d => d.Type == "hero" && !heroSets.Contains(d.SetCode)).Select(d => d.SetCode).ToHashSet();
-        set.UnionWith(Definitions.Values.Where(d => d.Type is not ("hero" or "alter_ego") && Packs.GetValueOrDefault(d.PackCode)?.PlayerCards != false
+        // Basic cards in leader sets are earned only in competitive mode.
+        var leaderSets = Definitions.Values.Where(d => d.Type == "leader").Select(d => d.SetCode).ToHashSet();
+        set.UnionWith(Definitions.Values.Where(d => !leaderSets.Contains(d.SetCode) && d.Type is not ("hero" or "alter_ego") && Packs.GetValueOrDefault(d.PackCode)?.PlayerCards != false
             && !otherHeroSets.Contains(d.SetCode) && (d.Aspect == "basic" || DeckRules.Aspects.Contains(d.Aspect) || d.Aspect == "hero" && heroSets.Contains(d.SetCode))).Select(d => d.Id));
         // Campaign mode (G2): the campaign-only cards of a pack with a campaign (Hydra Campaign, Expert Campaign sets).
         var campaigns = CampaignPlay.Load(root);
@@ -353,6 +393,9 @@ public sealed class Catalog
     // the pool without its own sets; the scenario's default combination first, then pool order.
     private IReadOnlyList<List<string>> ModuleChoices(SupportedScenario sc)
     {
+        if (sc.MaxModuleCount is {} max && (!sc.ModulesByRule || sc.ExtraModulePerSeat ||
+            sc.ModuleCount is not {} min || max < min || max > ModulePool(sc).Count))
+            throw new InvalidDataException("Invalid range of module choices for " + sc.Scenario);
         if (sc.ModuleCount is not { } count) return sc.Modules ?? throw new InvalidDataException("Scenario without module choices: " + sc.Scenario);
         var scenario = Scenarios[sc.Scenario];
         var pool = ModulePool(sc);
@@ -375,10 +418,10 @@ public sealed class Catalog
     {
         var scenario = Scenarios[sc.Scenario];
         var own = scenario.EncounterSets.Concat(scenario.DifficultySets.Values.SelectMany(x => x)).Concat(scenario.VillainList.SelectMany(v => v.EncounterSets ?? [])).Concat(scenario.SetAsideSets ?? []).ToHashSet();
-        return ModularSets.Where(m => !own.Contains(m) && (sc.AllowedModules?.Contains(m) ?? true) && !(sc.ExcludedModules?.Contains(m) ?? false)).ToList();
+        return ModularSets.Where(m => !own.Contains(m) && scenario.ExcludedModules?.Contains(m) != true && (sc.AllowedModules?.Contains(m) ?? true) && !(sc.ExcludedModules?.Contains(m) ?? false)).ToList();
     }
     private bool ModulesFit(SupportedScenario sc, IReadOnlyCollection<string> modules) =>
-        sc.ModuleCount is { } count && modules.Count == count && modules.Distinct().Count() == count && modules.All(ModulePool(sc).Contains);
+        sc.ModuleCount is { } count && modules.Count >= count && modules.Count <= (sc.MaxModuleCount ?? count) && modules.Distinct().Count() == modules.Count && modules.All(ModulePool(sc).Contains);
     // The alternative sets a scenario's difficulty may use (each set it requires that one replaces), every combination
     // with none first: standard mode [], [Standard II]; expert mode adds [Expert II] and both.
     public IReadOnlyList<List<string>> AlternativeChoices(string scenario, string difficulty)
@@ -399,6 +442,8 @@ public sealed class Catalog
     private string? Refuses(GameSetup setup, int extraSeats)
     {
         if (!SupportedScenarios.TryGetValue(setup.Scenario, out var sc) || !sc.Difficulties.Contains(setup.Difficulty)) return "That scenario and difficulty are not supported.";
+        if (!Scenarios[setup.Scenario].AcceptsStages(setup.MainSchemeStage1, setup.MainSchemeStage2))
+            return "Choose one offered main scheme for each stage.";
         string? Seat(string identity, string deck, PlayerDeckList? list) =>
             !supportedIdentities.TryGetValue(identity, out var decks) ? "That identity is not supported."
             : list is null && !decks.Contains(deck) ? "That deck is not supported." : null;

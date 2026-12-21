@@ -34,7 +34,7 @@ dotnet run --project src/Host/Host.csproj -c Release -- --root . --play --rebuil
 ```
 
 Then open <http://localhost:4174>. The card-assets zip is published with the
-`assets-v1` release; `fetch-assets.py` also accepts a local copy via
+`assets-v2` release; `fetch-assets.py` also accepts a local copy via
 `--archive`.
 
 ## Running the checks

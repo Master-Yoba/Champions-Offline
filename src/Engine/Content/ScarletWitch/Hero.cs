@@ -292,7 +292,7 @@ internal sealed class SwiftRetribution : CardScript
 [Card("15015")]
 internal sealed class TurnTheTide : CardScript
 {
-    public override bool InterruptEligible(GameEngine e, GameState s, string id, InterruptWindow w) => w.Kind == WindowKind.SchemeCleared && s.Player.Form == Form.Hero && (e.EnemyTargets(s, true).Count > 0 || s.Player.Status.Stunned > 0);
+    public override bool InterruptEligible(GameEngine e, GameState s, string id, InterruptWindow w) => w.Kind == WindowKind.SchemeCleared && (s.Player.Form == Form.Hero || GameEngine.Script(s, w.SourceId) is CivilWar.Impersonation) && (e.EnemyTargets(s, true).Count > 0 || s.Player.Status.Stunned > 0);
     public override List<string> PlayTargets(GameEngine e, GameState s, string id) => e.EnemyTargets(s, true);
     public override bool ResolveInterrupt(GameEngine e, GameState s, string id, InterruptWindow w)
     {

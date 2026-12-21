@@ -1257,3 +1257,25 @@ scheme's token list carries the two global dials. Neither global card can be
 chosen as an enemy or scheme target. The `--trickster` mode of
 `tools/Observe/cycle-eight-smoke.mjs` compares the two boards after restore
 and undo using saves 16 and 17.
+
+## Cooperative Civil War stage selection
+
+The custom Play picker starts with an empty module selection. Choose three
+or four compatible sets. The two selects submit printed titles in
+`mainSchemeStage1` and `mainSchemeStage2`. A preconstructed setup can omit
+both. The session returns those original choices after restore. The active
+scheme appears on its B face in `mainSchemes[0]` with stage 1 of 2. The
+Main Scheme Stages group in `setAside` uses the playable B face of the second choice because the A faces are setup references with incomplete art coverage.
+
+The frozen contract in `tests/Compatibility/Program.cs` uses Captain Marvel
+III with Public Outrage and No Going Back. The next villain is IV (56095),
+the second scheme is 56124b and Energy Channel (56098) appears in
+`villain.attachments`. Host smoke uses the sixth setup segment
+`/Public Outrage+No Going Back`. The equivalent Chromium WASM check uses
+
+```bash
+BOARD_SCENARIO='Captain Marvel (Civil War)' \
+BOARD_MODULES='Cape-Killer+Martial Law+Heroes for Hire+Paladin' \
+BOARD_SCHEMES='Public Outrage+No Going Back' BOARD_STAGE_TWO_ID=56124b \
+node experiments/wasm/board-smoke.mjs
+```
