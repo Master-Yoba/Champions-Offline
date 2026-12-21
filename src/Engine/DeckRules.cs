@@ -18,6 +18,8 @@ public static class DeckRules
     // RR Unique Icon: an identity's alter-ego title counts as a subtitle on both faces.
     public static bool MatchesUnique(CardDefinition left,CardDefinition right,string? leftAlterEgo=null,string? rightAlterEgo=null)
     {
+        leftAlterEgo = CardRegistry.For(left.Id).UniqueAlterEgo ?? leftAlterEgo;
+        rightAlterEgo = CardRegistry.For(right.Id).UniqueAlterEgo ?? rightAlterEgo;
         var l=new[]{left.Subname,leftAlterEgo??""}.Where(n=>n.Length>0).ToArray();
         var r=new[]{right.Subname,rightAlterEgo??""}.Where(n=>n.Length>0).ToArray();
         return l.Length==0&&r.Length==0&&left.Name==right.Name||l.Any(n=>n==right.Name||r.Contains(n))||r.Any(n=>n==left.Name||l.Contains(n));

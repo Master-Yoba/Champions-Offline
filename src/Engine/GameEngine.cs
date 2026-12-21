@@ -70,8 +70,9 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
             s.Villains.Add(new() { Key = entry.Key, Order = entry.Order, Pile = entry.EncounterSets is { Count: > 0 } ? entry.Key : null, CardId = Add(stages[0], Zone.Villain) });
             foreach (var stage in stages.Skip(1)) Add(stage, Zone.SetAside);
         }
-        s.MainScheme.CardId = Add(scenario.MainSchemeStages[0], Zone.MainScheme);
-        foreach (var stage in scenario.MainSchemeStages.Skip(1)) Add(stage, Zone.MainSchemeDeck);
+        var stagesInPlay = scenario.SelectedStages(setup);
+        s.MainScheme.CardId = Add(stagesInPlay[0], Zone.MainScheme);
+        foreach (var stage in stagesInPlay.Skip(1)) Add(stage, Zone.MainSchemeDeck);
         s.Player.MaxHealth = s.Player.Health = HitPoints(s, Definition(s, s.Player.IdentityId));
         foreach (var enemy in s.Villains) enemy.MaxHealth = enemy.Health = HitPoints(s, Definition(s, enemy.CardId));
         var scheme = Definition(s, s.MainScheme.CardId);
@@ -270,7 +271,7 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         if (s.SchemaVersion != SchemaVersion || s.RulesVersion != RulesVersion) throw new InvalidDataException("Checkpoint content/version mismatch");
         if (s.Setup is null || !Catalog.Identities.ContainsKey(s.Setup.Identity) || !Catalog.Scenarios.TryGetValue(s.Setup.Scenario, out var scenario)
             || !(s.Setup.DeckList is { } list ? DeckRules.Validate(Catalog, s.Setup.Identity, list.Aspect, list.Cards).Errors.Count == 0 : Catalog.Decks.ContainsKey(s.Setup.Deck))
-            || !scenario.Offers(s.Setup.Difficulty)) throw new InvalidDataException("Checkpoint setup is not supported");
+            || !scenario.Offers(s.Setup.Difficulty) || !scenario.AcceptsStages(s.Setup.MainSchemeStage1, s.Setup.MainSchemeStage2)) throw new InvalidDataException("Checkpoint setup is not supported");
         // Local multiplayer seats: known identities, legal decks, no hero twice, one player per seat.
         if (s.Setup.Seats is { } seats && (seats.Count > 3 || seats.Any(seat => !Catalog.Identities.ContainsKey(seat.Identity)
             || !(seat.DeckList is { } seatList ? DeckRules.Validate(Catalog, seat.Identity, seatList.Aspect, seatList.Cards).Errors.Count == 0 : Catalog.Decks.TryGetValue(seat.Deck, out var seatDeck) && seatDeck.Identity == seat.Identity))
@@ -293,6 +294,14 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
             if (c.Zone != Zone.Minions || c.OwnerId != "encounter" && !s.Players.Any(p => p.Id == c.OwnerId) || !s.Cards.TryGetValue(c.MinionSourceId!, out var role) || role.Zone != Zone.Attachments || role.AttachedTo != c.Id) throw new InvalidDataException("Invalid minion role");
         ValidateSides(s, scenario);
         if (!s.Zones[Zone.MainScheme].Contains(s.MainScheme.CardId)) throw new InvalidDataException("Missing identity, villain or scheme");
+        if (scenario.MainSchemeStage1Options != null)
+        {
+            var stages = scenario.SelectedStages(s.Setup);
+            var remaining = s.Zones[Zone.MainSchemeDeck];
+            if (remaining.Count > 1 || s.Cards[s.MainScheme.CardId].DefinitionId != stages[1 - remaining.Count] ||
+                remaining.Count == 1 && s.Cards[remaining[0]].DefinitionId != stages[1])
+                throw new InvalidDataException("Main scheme does not match the selected stages");
+        }
         if (s.Players.Any(p => p.Health < 0 || p.Health > p.MaxHealth) || s.Villains.Any(v => v.Health < 0 || v.Health > v.MaxHealth) || s.MainScheme.Threat < 0) throw new InvalidDataException("Invalid health/threat");
         if (s.Decision is { } d && (d.OwnerId != s.Player.Id || !s.Cards.ContainsKey(d.SourceId) || d.Options.Count == 0 || d.Options.Select(o => o.Id).Distinct().Count() != d.Options.Count || d.Options.Any(o => !o.Id.StartsWith(d.Id + ":", StringComparison.Ordinal)))) throw new InvalidDataException("Invalid pending decision");
         if (s.Payment is { } p && (p.OwnerId != s.Player.Id || !(p.Ability ? s.Zones[Zone.Upgrades].Concat(s.Zones[Zone.Attachments]).Concat(s.Zones[Zone.Supports]).Concat(s.Zones[Zone.Allies]).Concat(s.Zones[Zone.Identity]).Concat(s.Zones[Zone.Minions]).Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Environments]).Concat(s.Zones[Zone.MainScheme]).Concat(HandActions(s)).Concat(p.ByEffect?s.Zones[Zone.Resolving].Concat(s.Zones[Zone.Villain]).Concat(s.Zones[Zone.Boost]).Concat(s.Zones[Zone.EncounterDiscard]):[]) : p.FromDeckTop ? s.Zones[Zone.Resolving].Where(c => s.Cards[c].OwnerId == s.Player.Id && ShowsDeckTop(s)) : p.RecruitSource is not null ? AllDiscards(s) : s.Zones[Zone.Hand].Concat(DiscardPlayCards(s))).Contains(p.CardId) || s.Decision is not null)) throw new InvalidDataException("Invalid pending payment");

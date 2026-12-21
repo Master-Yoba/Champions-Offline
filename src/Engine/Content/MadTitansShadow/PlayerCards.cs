@@ -314,7 +314,7 @@ internal abstract class SpentResponse : CardScript
     }
     protected virtual void HandleOther(GameEngine e, GameState s, Effect effect) { }
 }
-[Card("21046", "25021")]
+[Card("21046", "25021", "56018")]
 internal sealed class Audacity : SpentResponse
 {
     protected override string Label => "Deal 1 damage to the villain";
@@ -340,7 +340,7 @@ internal sealed class Innovation : SpentResponse
         e.Pause(s, id, "Innovation: heal 1 damage from which ally?", Damaged(e, s).Select(a => (a, e.TargetName(s, a), new List<Effect> { new(EffectKind.Chosen, id, a, Detail: "heal") })).ToList());
     protected override void HandleOther(GameEngine e, GameState s, Effect effect) { if (effect.Detail == "heal" && s.Zones[Zone.Allies].Contains(effect.TargetId!)) e.Heal(s, effect.TargetId!, 1); }
 }
-[Card("21064","26021")]
+[Card("21064","26021", "56051")]
 internal sealed class Preservation : SpentResponse
 {
     protected override string Label => "Heal 1 damage from your hero";

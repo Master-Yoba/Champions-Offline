@@ -450,11 +450,11 @@ public sealed partial class EngineProjection(GameEngine engine)
         root["setAside"]=new JsonArray(new JsonNode?[]{
             // A villain deck (Mansion Attack) is facedown and shuffled: a spoiler group, in no telling order.
             engine.Catalog.Scenarios[s.Setup.Scenario].VillainDeck
-                ?new JsonObject{["label"]="Villain Deck",["isSpoiler"]=true,["cards"]=new JsonArray(s.Zones[Zone.SetAside].Where(id=>engine.Definition(s,id).Type=="villain"&&!engine.Presentation(s.Cards[id].DefinitionId).ConcealSetAside).OrderBy(id=>engine.Definition(s,id).Id,StringComparer.Ordinal).Select(id=>(JsonNode)Card(s,id)).ToArray())}
-                :new JsonObject{["label"]="Villain Stages",["isSpoiler"]=false,["cards"]=new JsonArray(s.Zones[Zone.SetAside].Where(id=>engine.Definition(s,id).Type=="villain"&&!engine.Presentation(s.Cards[id].DefinitionId).ConcealSetAside).Select(id=>(JsonNode)Card(s,id)).ToArray())},
+                ?new JsonObject{["label"]="Villain Deck",["isSpoiler"]=true,["cards"]=new JsonArray(s.Zones[Zone.SetAside].Where(id=>engine.Definition(s,id).Type is ("villain" or "leader")&&!engine.Presentation(s.Cards[id].DefinitionId).ConcealSetAside).OrderBy(id=>engine.Definition(s,id).Id,StringComparer.Ordinal).Select(id=>(JsonNode)Card(s,id)).ToArray())}
+                :new JsonObject{["label"]="Villain Stages",["isSpoiler"]=false,["cards"]=new JsonArray(s.Zones[Zone.SetAside].Where(id=>engine.Definition(s,id).Type is ("villain" or "leader")&&!engine.Presentation(s.Cards[id].DefinitionId).ConcealSetAside).Select(id=>(JsonNode)Card(s,id)).ToArray())},
             // Live lists later main scheme stages only when the scenario has some (not for a single-stage main scheme).
             s.Zones[Zone.MainSchemeDeck].Count==0?null:new JsonObject{["label"]="Main Scheme Stages",["isSpoiler"]=true,["cards"]=new JsonArray(s.Zones[Zone.MainSchemeDeck].Select(id=>(JsonNode)StageCard(s,id)).ToArray())},
-            new JsonObject{["label"]="Nemesis Set",["isSpoiler"]=false,["cards"]=new JsonArray(s.Zones[Zone.SetAside].Where(id=>engine.Definition(s,id).Type!="villain"&&engine.SetAsidePile(s,id) is null&&!kitSets.Contains(engine.Definition(s,id).SetCode)).OrderBy(id=>engine.Definition(s,id).Type=="minion"?0:1).Select(id=>(JsonNode)Card(s,id)).ToArray())}}
+            new JsonObject{["label"]="Nemesis Set",["isSpoiler"]=false,["cards"]=new JsonArray(s.Zones[Zone.SetAside].Where(id=>engine.Definition(s,id).Type is not ("villain" or "leader")&&engine.SetAsidePile(s,id) is null&&!kitSets.Contains(engine.Definition(s,id).SetCode)).OrderBy(id=>engine.Definition(s,id).Type=="minion"?0:1).Select(id=>(JsonNode)Card(s,id)).ToArray())}}
             // A character's set-aside kit (Iceman's Frostbite): its own pile per set, labelled with the set name; not part of the nemesis set.
             .Concat(s.Zones[Zone.SetAside].Where(id=>kitSets.Contains(engine.Definition(s,id).SetCode)).GroupBy(id=>engine.Definition(s,id).SetCode).Select(pile=>(JsonNode?)new JsonObject{["label"]=engine.Catalog.SetNames.GetValueOrDefault(pile.Key,pile.Key),["isSpoiler"]=false,["cards"]=new JsonArray(pile.Select(id=>(JsonNode)Card(s,id)).ToArray())}))
             // Set-aside piles of their own (C10.3: the Infinity Stone deck, facedown, and its discard pile), in pile order.
@@ -490,7 +490,7 @@ public sealed partial class EngineProjection(GameEngine engine)
     // Every main scheme in play (two in Tower Defense, C10.2), in stage order.
     private JsonArray MainSchemesDto(GameState s)=>new(GameEngine.MainSchemes(s).OrderBy(m=>s.Cards[m.CardId].DefinitionId,StringComparer.Ordinal).Select(m=>(JsonNode)MainSchemeDto(s,m)).ToArray());
     private JsonObject MainSchemeDto(GameState s,SchemeState m)=>Obj(new {schemeId=m.CardId,uniqueId=m.CardId,name=SchemeName(s,m.CardId),type="Main",threat=m.Threat,threatLimit=engine.MainSchemeLimit(s,m),
-        canThwart=engine.SchemeTargets(s).Contains(m.CardId)&&(GameEngine.Gliderless(s,m)||!engine.Patrolled(s)),crisis=false,assault=false,accelerationIcons=0,amplifyIcons=engine.Definition(s,m.CardId).Amplify,imageUrl=Art(s.Cards[m.CardId].DefinitionId),attachedCards=AttachedCards(s,m.CardId),tokens=s.Cards[m.CardId].Counters.Where(c=>c.Value>0&&!IsHiddenCounter(c.Key)).Select(c=>new{type=Title(c.Key),count=c.Value}).Concat(GliderTokens(s,m)),canUseAbility=engine.CanUseAbility(s,m.CardId),stage=engine.Scenario(s).ShuffledMainSchemes?engine.Scenario(s).MainSchemeStages.Count-s.Zones[Zone.MainSchemeDeck].Count:engine.Scenario(s).MainSchemeStages.IndexOf(s.Cards[m.CardId].DefinitionId)+1,totalStages=engine.Scenario(s).MainSchemeStages.Count,isFinalStage=engine.CompletionLoses(s,m.CardId)});
+        canThwart=engine.SchemeTargets(s).Contains(m.CardId)&&(GameEngine.Gliderless(s,m)||!engine.Patrolled(s)),crisis=false,assault=false,accelerationIcons=0,amplifyIcons=engine.Definition(s,m.CardId).Amplify,imageUrl=Art(s.Cards[m.CardId].DefinitionId),attachedCards=AttachedCards(s,m.CardId),tokens=s.Cards[m.CardId].Counters.Where(c=>c.Value>0&&!IsHiddenCounter(c.Key)).Select(c=>new{type=Title(c.Key),count=c.Value}).Concat(GliderTokens(s,m)),canUseAbility=engine.CanUseAbility(s,m.CardId),stage=engine.Scenario(s).ShuffledMainSchemes?engine.Scenario(s).MainSchemeStages.Count-s.Zones[Zone.MainSchemeDeck].Count:engine.Scenario(s).SelectedStages(s.Setup).IndexOf(s.Cards[m.CardId].DefinitionId)+1,totalStages=engine.Scenario(s).MainSchemeStages.Count,isFinalStage=engine.CompletionLoses(s,m.CardId)});
     // Venom Goblin: the glider counter on its scheme, and each scheme's own acceleration tokens, as typed tokens.
     private static IEnumerable<object> GliderTokens(GameState s,SchemeState m)
     {
@@ -542,7 +542,7 @@ public sealed partial class EngineProjection(GameEngine engine)
     private JsonObject StageCard(GameState s,string id)
     {
         var card=Card(s,id);var code=s.Cards[id].DefinitionId;
-        var front=code.EndsWith('b')&&engine.Catalog.Definitions.TryGetValue(code[..^1]+"a",out var a)?a:engine.Definition(s,id);
+        var front=engine.Scenario(s).MainSchemeStage1Options is null&&code.EndsWith('b')&&engine.Catalog.Definitions.TryGetValue(code[..^1]+"a",out var a)?a:engine.Definition(s,id);
         card["cardId"]=front.Id;card["name"]=(front.Name+" "+front.Stage).Trim();card["type"]="MainScheme";card["imageUrl"]=Art(front.Id);card["text"]=front.Text;card["abilityText"]=front.Text;
         return card;
     }
@@ -593,7 +593,7 @@ public sealed partial class EngineProjection(GameEngine engine)
             :s.Players.Select((p,i)=>{var seat=i==0?new SeatSetup(s.Setup.Identity,s.Setup.Deck,s.Setup.DeckList):s.Setup.Seats![i-1];var name=engine.Catalog.Definitions[engine.Catalog.Identities[seat.Identity].AlterEgoFace].Name;
                 var seatDeck=seat.DeckList is {} l?new{l.Name,l.Aspect,MarvelCdbDeckId=long.TryParse(seat.Deck,out var n)?n:0L}:new{engine.Catalog.Decks[seat.Deck].Name,engine.Catalog.Decks[seat.Deck].Aspect,MarvelCdbDeckId=(long)engine.Catalog.Decks[seat.Deck].MarvelCdbDeckId};
                 return new{userId=WireId(s,i),displayName=name,playerNumber=i+1,heroName=name,deckName=seatDeck.Name,isReady=true,isConnected=true,isHost=i==0,aspect=seatDeck.Aspect,marvelCdbDeckId=seatDeck.MarvelCdbDeckId};}).ToArray(),
-        joinCode=(string?)null,mainSchemeStage1=(string?)null,mainSchemeStage2=(string?)null,endeavorVtChallengeId=(string?)null,endeavorExpert=false,endeavorStandardTier=1,endeavorExpertTier=0,yourUserId=s.Player.Id,lfgAvailable=false,lfgPosted=false,lfgWants=(object?)null
+        joinCode=(string?)null,mainSchemeStage1=s.Setup.MainSchemeStage1,mainSchemeStage2=s.Setup.MainSchemeStage2,endeavorVtChallengeId=(string?)null,endeavorExpert=false,endeavorStandardTier=1,endeavorExpertTier=0,yourUserId=s.Player.Id,lfgAvailable=false,lfgPosted=false,lfgWants=(object?)null
         });
     }
 }

@@ -177,6 +177,14 @@ internal sealed class Puncture : CardScript
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
     {
         if (ev.Kind == EventKind.PlayerPhaseBegan && s.Cards[id].AttachedTo is {} enemy)
-            yield return new(id,AbilityType.ForcedResponse,Effects:[new(EffectKind.Discard,id,id),new(EffectKind.Damage,id,enemy,3)]);
+            yield return new(id,AbilityType.ForcedResponse,Effects:[new(EffectKind.Chosen,id,enemy)]);
+    }
+    public override void HandleEffect(GameEngine e, GameState s, Effect effect)
+    {
+        // Another copy can defeat the attached enemy before this response resolves.
+        var id = effect.SourceId;
+        if (s.Cards[id].Zone == Zone.Upgrades && s.Cards[id].AttachedTo == effect.TargetId &&
+            e.EnemyTargets(s).Contains(effect.TargetId!))
+            e.Prepend(s, new Effect(EffectKind.Discard,id,id), new Effect(EffectKind.Damage,id,effect.TargetId,3));
     }
 }

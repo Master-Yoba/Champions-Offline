@@ -244,11 +244,11 @@ internal sealed class Glob : CardScript
 // 46014 Suppressing Fire: attach to a minion. Max 1 per minion. Hero Interrupt: when you attack and defeat attached
 // minion, heal 2 damage from your hero. The EnemyDefeated event is collected while the minion is still attached, and
 // "you" is the hero, so an ally's attack does not answer.
-[Card("46014")]
+[Card("46014", "56014")]
 internal sealed class SuppressingFire : EnemyUpgrade
 {
     public override List<string> PlayTargets(GameEngine e, GameState s, string id) =>
-        s.Zones[Zone.Minions].Where(m => !s.Cards.Values.Any(u => u.Id != id && u.AttachedTo == m && u.DefinitionId == "46014")).ToList();
+        s.Zones[Zone.Minions].Where(m => !s.Cards.Values.Any(u => u.Id != id && u.AttachedTo == m && u.DefinitionId is "46014" or "56014")).ToList();
 
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)
     {

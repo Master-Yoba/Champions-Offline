@@ -321,7 +321,7 @@ public sealed partial class GameEngine
         // "When [this ally] defends" interrupts (Spider-UK), as it is declared the defender.
         else if(a.DefenderId is {} ally)QueueTriggers(s,CollectTriggers(s,new(EventKind.CharacterDefending,a.EnemyId,ally)),prepend:true);
     }
-    private void ResolveBoostAbility(GameState s, string id, Activation a)
+    internal void ResolveBoostAbility(GameState s, string id, Activation a)
     {
         // RR Attacks Against Allies. A defender from another seat takes damage, but
         // "you" on a boost still refers to the attacked ally's controller.
@@ -464,7 +464,8 @@ public sealed partial class GameEngine
         if(a.Delayed is {Count:>0})Prepend(s,a.Delayed.ToArray());
         if(a.EncounterCardId is null&&!prevented)Notify(s,!IsVillain(s,a.EnemyId)?"MinionComplete":!a.Attack?"SchemeComplete":"ActivationComplete",message,!a.Attack?a.BoostIds.ToArray():[]);
     }
-    public bool Piercing(GameState s,Activation a)=>a.Piercing||HasKeyword(s,a.EnemyId,Keyword.Piercing);
+    private bool PiercingBlocked(GameState s,string target)=>s.Zones[Zone.Attachments].Any(c=>Script(s,c).PreventsPiercing(s,c,target));
+    public bool Piercing(GameState s,Activation a)=>(a.Piercing||HasKeyword(s,a.EnemyId,Keyword.Piercing))&&!PiercingBlocked(s,a.TargetId);
     internal bool Ranged(GameState s,Activation a)=>a.Ranged||HasKeyword(s,a.EnemyId,Keyword.Ranged);
     private void AttackDamage(GameState s,InterruptWindow w)
     {

@@ -1467,6 +1467,54 @@
    "name": "Winter Soldier",
    "published": "2026-10-13",
    "file": "c22/marvelcdb-68402.json"
+  },
+  {
+   "id": 68110,
+   "identity": "hulkling",
+   "hero": "56029a",
+   "name": "Hulkling",
+   "published": "2026-10-09",
+   "file": "marvelcdb-68110.json"
+  },
+  {
+   "id": 67682,
+   "identity": "hulkling",
+   "hero": "56029a",
+   "name": "Hulkling",
+   "published": "2026-10-03",
+   "file": "marvelcdb-67682.json"
+  },
+  {
+   "id": 65114,
+   "identity": "hulkling",
+   "hero": "56029a",
+   "name": "AK77 Hulkling precon plus",
+   "published": "2026-08-21",
+   "file": "marvelcdb-65114.json"
+  },
+  {
+   "id": 68301,
+   "identity": "tigra",
+   "hero": "56001a",
+   "name": "Eye of the Tigra with face the past",
+   "published": "2026-10-11",
+   "file": "marvelcdb-68301.json"
+  },
+  {
+   "id": 68236,
+   "identity": "tigra",
+   "hero": "56001a",
+   "name": "Wow! We solved minion collecting! YIPPEEEE!",
+   "published": "2026-10-10",
+   "file": "marvelcdb-68236.json"
+  },
+  {
+   "id": 67570,
+   "identity": "tigra",
+   "hero": "56001a",
+   "name": "Tigra v 1.0",
+   "published": "2026-10-01",
+   "file": "marvelcdb-67570.json"
   }
  ]
 }

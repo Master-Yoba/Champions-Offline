@@ -469,6 +469,20 @@
       "alterEgoFace": "54001b",
       "obligation": "54027",
       "nemesisSet": "winter_soldier_nemesis"
+    },
+    {
+      "id": "hulkling",
+      "heroFace": "56029a",
+      "alterEgoFace": "56029b",
+      "obligation": "56054",
+      "nemesisSet": "hulkling_nemesis"
+    },
+    {
+      "id": "tigra",
+      "heroFace": "56001a",
+      "alterEgoFace": "56001b",
+      "obligation": "56023",
+      "nemesisSet": "tigra_nemesis"
     }
   ]
 }

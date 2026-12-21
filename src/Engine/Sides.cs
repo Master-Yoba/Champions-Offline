@@ -82,7 +82,7 @@ public sealed partial class GameEngine
     // The Wrecking Crew insert: boost cards are dealt from the active villain's deck, whichever
     // villain attacks (Held Hostage makes another villain attack).
     private static string? BoostPile(GameState s, string enemy) => s.Villain.Pile;
-    private void ShufflePile(GameState s, string? pile)
+    internal void ShufflePile(GameState s, string? pile)
     {
         var cards = s.Zones[Zone.EncounterDeck];
         if (cards.All(id => s.Cards[id].Pile == pile)) { Shuffle(s, Zone.EncounterDeck, random); return; }

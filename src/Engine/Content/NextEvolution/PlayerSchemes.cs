@@ -14,7 +14,7 @@ internal sealed class TechnovirusPurge : CardScript
             var owner = s.Players.FirstOrDefault(p => p.Id == (card.ControllerId ?? card.OwnerId));
             return owner is null || s.Cards[owner.IdentityId].DefinitionId == "40001a";
         }
-        return d.Type is not ("hero" or "alter_ego" or "ally" or "villain" or "minion") || d.Name == "Cable";
+        return d.Type is not ("hero" or "alter_ego" or "ally" or "villain" or "leader" or "minion") || d.Name == "Cable";
     }
 }
 

@@ -5,10 +5,11 @@ The playable setups are exactly those in [`content/supported.json`](../content/s
 ## Setups
 
 Every hero deck can play every scenario in Standard or Expert, with Standard II, Standard III or Expert II instead of Standard I or Expert I
-where the scenario uses them. Standard III uses Pursued by the Past to bring in your nemesis. Most scenarios take any one of the 106 regular modular sets that are not their own,
-Crossbones any three, Red Skull, Ebony Maw, Thanos, Hela, Loki, Sabretooth, Morlock Siege, On the Run, Stryfe, Four Horsemen, Apocalypse and En Sabah Nur any two, The Hood any seven, and The Wrecking Crew and The Sinister Six none:
-33,763,073 listed setups with 61 decks, and 12,495,788,734,955 with The Hood's seven-set choices and the alternative difficulty
-sets, which the host checks by rule instead of listing:
+where the scenario uses them. Standard III uses Pursued by the Past to bring in your nemesis. Most scenarios take any one of the 122 regular modular sets that are not their own,
+Crossbones any three, Red Skull, Ebony Maw, Thanos, Hela, Loki, Sabretooth, Morlock Siege, On the Run, Stryfe, Four Horsemen, Apocalypse and En Sabah Nur any two, The Hood any seven, and The Wrecking Crew and The Sinister Six none. Civil War uses three or four sets.
+There are 51,139,179 listed setups with 63 decks. Including The Hood's seven-set choices,
+Civil War module and scheme combinations and alternative difficulty sets, the host accepts
+36,051,658,960,905 setups by rule.
 
 | Hero | Deck |
 | --- | --- |
@@ -73,6 +74,8 @@ sets, which the host checks by rule instead of listing:
 | Silk / Cindy Moon | Protection starter, 40 cards (`silk-protection`, local ID 905201) |
 | Falcon / Sam Wilson | Leadership starter, 40 cards (`falcon-leadership`, local ID 905301) |
 | Winter Soldier / Bucky Barnes | Aggression starter, 40 cards (`winter-soldier-aggression`, local ID 905401) |
+| Hulkling / Teddy Altman | Protection starter, 40 cards (`hulkling-protection`, local ID 905629) |
+| Tigra / Greer Nelson | Aggression starter, 40 cards (`tigra-aggression`, local ID 905601) |
 
 Shuri and T’Challa can play together as Black Panther because their alter-egos differ.
 The Cycle 9 packs add Extreme Risk, Growing Strong, Techno and Whiteout.
@@ -131,6 +134,34 @@ Magneto can face the Magneto villain. His own nemesis is Exodus.
 | En Sabah Nur | I → II / II → III | Each stage has three forms with different abilities. |
 
 Longshot is an optional encounter ally and takes no modular slot. The setup counts exclude this optional addition and cover solo genre choices. In Sitcom, use the action on Watch Me Play to report a rule lookup.
+
+### Civil War
+
+One to four players face a leader in cooperative play. Standard uses stages I and II.
+Expert uses III and IV. Choose a first and second main scheme from the leader's side
+or select Random to have the board choose. The second scheme takes over when the
+first reaches its threat limit. Completing the second scheme ends the game in defeat.
+
+| Side | Leaders | Stage 1 | Stage 2 |
+| --- | --- | --- | --- |
+| Registration | Iron Man, Captain Marvel | Cut Off Support, S.H.I.E.L.D. Recruits, Homeland Security, Public Outrage | Negative Zone Prison, Hunting Rebel Heroes, The Initiative, No Going Back |
+| Resistance | Captain America, Spider-Woman | Gathering Support, Open Rebellion, Rallying Call, Going Underground | Secret Avengers, Neighborhood Protectors, Guerilla Warfare, Superhero Jailbreak |
+
+Each leader recommends four sets. Custom scenarios can use three or four different
+sets. You can include modules from other expansions. A leader cannot use the opposite
+side's Civil War sets. All sixteen are also available for compatible earlier scenarios.
+
+| Leader | Recommended modular sets |
+| --- | --- |
+| Iron Man | Mighty Avengers, The Initiative, Maria Hill (Civil War), Dangerous Recruits |
+| Captain Marvel | Cape-Killer, Martial Law, Heroes for Hire, Paladin |
+| Captain America | New Avengers, Secret Avengers, Namor, Atlanteans |
+| Spider-Woman | Spider-Man (Civil War), Defenders, Hell’s Kitchen (shown as Heck’s Kitchen), Cloak and Dagger |
+
+A hero can face an opposing leader with the same title. Hulkling replaces his current
+Shape when he plays another one in hero form. Tigra can attach Hunted to a minion
+and ignore its guard while she is in hero form. The Core Set Tigra ally can heal
+after defeating a minion before taking consequential damage.
 
 ### Trickster Takeover
 
@@ -254,7 +285,7 @@ Clash of the Titans) is decided by the player acting, at the same screen (decisi
 
 ## Not supported yet
 
-Other heroes and scenarios beyond MC55, modular sets beyond the 106 regular sets and three optional sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the nine supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution, Age of Apocalypse and Agents of S.H.I.E.L.D.), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
+Civil War competitive play, heroes and scenarios beyond MC56, modular sets beyond the 122 regular sets and three optional sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the nine supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution, Age of Apocalypse and Agents of S.H.I.E.L.D.), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
 
 ## Known differences from the live game
 

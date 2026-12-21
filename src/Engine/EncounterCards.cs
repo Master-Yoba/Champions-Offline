@@ -463,9 +463,11 @@ public sealed partial class GameEngine
     // initiate before responses to the minion entering (FFG rulings 129, 147; rulebook p. 3).
     private void Teamwork(GameState s,string id)
     {
-        if(!s.Zones[Zone.Minions].Contains(id)||Definition(s,id).Rules.Get(Keyword.Teamwork)?.Detail is not {} trait)return;
+        string? Team(string minion) => Definition(s,minion).Rules.Get(Keyword.Teamwork)?.Detail ??
+            s.Zones[Zone.SideSchemes].Select(c => Script(s,c).GrantedTeamwork(this,s,c,minion)).FirstOrDefault(t => t != null);
+        if(!s.Zones[Zone.Minions].Contains(id)||Team(id) is not {} trait)return;
         if(!s.Zones[Zone.Minions].Any(m=>m!=id&&HasTrait(s,m,trait)))return;
-        var team=s.Zones[Zone.Minions].Where(m=>Definition(s,m).Rules.Get(Keyword.Teamwork)?.Detail==trait).ToList();
+        var team=s.Zones[Zone.Minions].Where(m=>Team(m)==trait).ToList();
         Emit(s,"Teamwork",$"Teamwork ({trait}): {string.Join(", ",team.Select(m=>TargetName(s,m)))} activate.",id);
         Prepend(s,[.. team.SelectMany(m=>AsCharacterPlayerOf(s,s.Players.IndexOf(EngagedPlayer(s,m)),new Effect(EffectKind.Activate,m,Detail:"normal")))]);
     }

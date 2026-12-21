@@ -92,7 +92,7 @@ internal sealed class Intervention : CardScript
     public override void HandleEffect(GameEngine e, GameState s, Effect effect) => Exhaust(s, effect.TargetId!);
 }
 
-[Card("42016")]
+[Card("42016", "56048")]
 internal sealed class Taunt : CardScript
 {
     public override void OnPlayed(GameEngine e, GameState s, string id, string? target, List<string> symbols)

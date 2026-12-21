@@ -17,13 +17,13 @@ public sealed record PresetRequest(string Name, string HeroId, string VillainId,
     List<string> ModuleIds, string Difficulty, long DeckId, string Aspect,
     string? MainSchemeStage1, string? MainSchemeStage2, List<SeatRequest>? ExtraSeats,
     Dictionary<string,int>? DeckSlots = null, string? OneShotId = null, string? OneShotScenarioId = null,
-    string? EndeavorVtChallengeId = null, bool EndeavorExpert = false, int EndeavorStandardTier = 1, int EndeavorExpertTier = 0);
+    string? EndeavorVtChallengeId = null, bool EndeavorExpert = false, int EndeavorStandardTier = 1, int EndeavorExpertTier = 0, JsonElement? Competitive = null);
 // Another seat of a local multiplayer game (the client's SeatSetup). Since I9 each seat repeats the setup's first player
 // (1 is the setup's own hero).
 public sealed record SeatRequest(string HeroId, string? Aspect, long? DeckId, int? FirstPlayerSeat = null);
 // The setup screen's Multi-handed start (M1.2): the client picks the game ID and lists every seat in order.
 public sealed record CreateLocalGameRequest(string GameId, List<LocalPlayerSetup> Players, string VillainId, List<string> Modules, string Difficulty,
-    string? MainSchemeStage1 = null, string? MainSchemeStage2 = null, int? FirstPlayerSeat = null);
+    string? MainSchemeStage1 = null, string? MainSchemeStage2 = null, int? FirstPlayerSeat = null, JsonElement? Competitive = null);
 public sealed record LocalPlayerSetup(string PlayerId, string HeroId, string? Aspect, long? MarvelCdbDeckId, string? PreconId);
 // G2 campaign pages (the client's campaign contracts).
 public sealed record StartCampaignRequest(string CampaignId, bool Expert, bool DeckRestrictions, string? Name, int? StandardTier, int? ExpertTier, bool AnotherRun);

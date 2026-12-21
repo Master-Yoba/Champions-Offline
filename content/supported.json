@@ -252,7 +252,8 @@
       "name": "Winter Soldier",
       "playerCards": true
     },
-    { "code": "tt", "name": "Trickster Takeover", "playerCards": false }
+    { "code": "tt", "name": "Trickster Takeover", "playerCards": false },
+    { "code": "cw", "name": "Civil War" }
   ],
   "modularSets": [
     "bomb_scare",
@@ -360,7 +361,23 @@
     "supersonic",
     "the_leaper",
     "trickster_magic",
-    "s.h.i.e.l.d."
+    "s.h.i.e.l.d.",
+    "mighty_avengers",
+    "the_initiative",
+    "maria_hill_modular",
+    "dangerous_recruits",
+    "cape_killer",
+    "martial_law",
+    "heroes_for_hire",
+    "paladin",
+    "new_avengers",
+    "secret_avengers",
+    "namor_modular",
+    "atlanteans",
+    "spider_man_modular",
+    "defenders",
+    "hells_kitchen",
+    "cloak_and_dagger_modular"
   ],
   "identities": [
     {
@@ -727,6 +744,18 @@
       "identity": "winter-soldier",
       "decks": [
         "winter-soldier-aggression"
+      ]
+    },
+    {
+      "identity": "hulkling",
+      "decks": [
+        "hulkling-protection"
+      ]
+    },
+    {
+      "identity": "tigra",
+      "decks": [
+        "tigra-aggression"
       ]
     }
   ],
@@ -1182,6 +1211,46 @@
         "expert"
       ],
       "moduleCount": 1
+    },
+    {
+      "scenario": "iron-man-villain",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 3,
+      "maxModuleCount": 4,
+      "modulesByRule": true
+    },
+    {
+      "scenario": "captain-marvel-villain",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 3,
+      "maxModuleCount": 4,
+      "modulesByRule": true
+    },
+    {
+      "scenario": "captain-america-villain",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 3,
+      "maxModuleCount": 4,
+      "modulesByRule": true
+    },
+    {
+      "scenario": "spider-woman-villain",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 3,
+      "maxModuleCount": 4,
+      "modulesByRule": true
     }
   ],
   "clientModuleIds": {
@@ -1293,11 +1362,30 @@
     "sauron": "sauron",
     "arcade": "arcade",
     "crazy_gang": "crazy-gang",
-    "hellfire": "hellfire"
+    "hellfire": "hellfire",
+    "mighty_avengers": "mighty-avengers",
+    "the_initiative": "the-initiative",
+    "maria_hill_modular": "maria-hill-cw",
+    "dangerous_recruits": "dangerous-recruits",
+    "cape_killer": "cape-killer",
+    "martial_law": "martial-law",
+    "heroes_for_hire": "heroes-for-hire",
+    "paladin": "paladin",
+    "new_avengers": "new-avengers",
+    "secret_avengers": "secret-avengers",
+    "namor_modular": "namor",
+    "atlanteans": "atlanteans",
+    "spider_man_modular": "spiderman-cw",
+    "defenders": "defenders",
+    "hells_kitchen": "hellskitchen",
+    "cloak_and_dagger_modular": "cloak-and-dagger"
   },
   "clientModuleNames": {
     "enchantress": "Enchantress (modular)",
-    "wrecking_crew_modular": "Wrecking Crew (modular)"
+    "wrecking_crew_modular": "Wrecking Crew (modular)",
+    "maria_hill_modular": "Maria Hill (Civil War)",
+    "spider_man_modular": "Spider-Man (Civil War)",
+    "hells_kitchen": "Heck's Kitchen"
   },
   "alternativeSets": [
     {

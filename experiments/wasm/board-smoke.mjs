@@ -93,6 +93,30 @@ try {
     await page.goto(url);
   }
   for (const name of ['Build one', 'Choose a precon', process.env.BOARD_HERO || 'Spider-Man', 'Choose', process.env.BOARD_SCENARIO || 'Rhino', 'Start this scenario']) {
+    if (name === 'Start this scenario' && process.env.BOARD_SCHEMES) {
+      const pair = process.env.BOARD_SCHEMES.split('+');
+      assert.equal(pair.length, 2);
+      for (const [index, title] of pair.entries()) {
+        const picker = page.locator('.field').filter({ hasText: `Stage ${index + 1} main scheme` }).locator('select');
+        const choices = picker.locator('option:not([data-mc-excluded])');
+        await choices.nth(4).waitFor({ state: 'attached' });
+        assert.equal(await choices.count(), 5);
+        await picker.selectOption('random');
+        const rolled = await picker.inputValue();
+        assert.notEqual(rolled, 'random');
+        assert.ok((await choices.allTextContents()).includes(rolled));
+        await picker.selectOption(title);
+      }
+    }
+    if (name === 'Start this scenario' && process.env.BOARD_MODULES) {
+      await page.locator('.build__row', { has: page.locator('.build__label', { hasText: 'Modular sets' }) }).getByRole('button').first().click();
+      const sheet = page.getByRole('dialog', { name: 'Modular sets' });
+      for (const module of process.env.BOARD_MODULES.split('+'))
+        await sheet.locator('.picker__item:visible', { has: page.getByText(module, { exact: true }) }).click();
+      await sheet.focus();
+      await page.keyboard.press('Escape');
+      await sheet.waitFor({ state: 'hidden' });
+    }
     if (name === 'Start this scenario' && process.env.BOARD_STANDARD_III)
       await page.locator('.build__diff').filter({ hasText: 'Standard' }).getByRole('button', { name: 'III', exact: true }).click();
     // The landing page also has a quick-play picker above the custom scenario.
@@ -105,6 +129,18 @@ try {
   const state = () => page.evaluate(async () =>
     (await fetch('/api/game/' + location.pathname.split('/').at(-1) + '/state')).json());
   const before = await state();
+  if (process.env.BOARD_SCHEMES) {
+    const [stageOne, stageTwo] = process.env.BOARD_SCHEMES.split('+');
+    assert.ok(before.mainSchemes[0].name.includes(stageOne));
+    assert.equal(before.mainSchemes[0].totalStages, 2);
+    const later = before.setAside.find(group => group.label === 'Main Scheme Stages');
+    assert.equal(later.cards.length, 1, stageTwo);
+    if (process.env.BOARD_STAGE_TWO_ID) assert.equal(later.cards[0].cardId, process.env.BOARD_STAGE_TWO_ID);
+    if (process.env.BOARD_SCENARIO === 'Spider-Woman (Civil War)')
+      assert.ok(before.villain.attachments.some(card => card.cardId === '56174'));
+    if (process.env.BOARD_SCENARIO === 'Captain Marvel (Civil War)')
+      assert.ok(before.villain.attachments.some(card => card.cardId === '56098'));
+  }
   if (process.env.BOARD_SCENARIO === "God of Lies") {
     assert.match(before.villain.name, /^Loki the /);
     assert.equal(before.villain.health, 15);

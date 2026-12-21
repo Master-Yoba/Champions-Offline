@@ -2302,6 +2302,202 @@
         "55055": 0,
         "55034b": 0
       }
+    },
+    {
+      "id": "iron-man-villain",
+      "clientName": "Iron Man (Civil War)",
+      "excludedModules": ["new_avengers", "secret_avengers", "namor_modular", "atlanteans", "spider_man_modular", "defenders", "hells_kitchen", "cloak_and_dagger_modular"],
+      "villainStages": {
+        "standard": [
+          "56059",
+          "56060"
+        ],
+        "expert": [
+          "56061",
+          "56062"
+        ]
+      },
+      "mainSchemeStages": [
+        "56063b",
+        "56064b"
+      ],
+      "mainSchemeStage1Options": {
+        "S.H.I.E.L.D. Recruits": "56096b",
+        "Homeland Security": "56121b",
+        "Public Outrage": "56122b",
+        "Cut Off Support": "56063b"
+      },
+      "mainSchemeStage2Options": {
+        "The Initiative": "56123b",
+        "Hunting Rebel Heroes": "56097b",
+        "No Going Back": "56124b",
+        "Negative Zone Prison": "56064b"
+      },
+      "encounterSets": [
+        "iron_man_leader"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "mighty_avengers",
+        "the_initiative",
+        "maria_hill_modular",
+        "dangerous_recruits"
+      ]
+    },
+    {
+      "id": "captain-marvel-villain",
+      "clientName": "Captain Marvel (Civil War)",
+      "excludedModules": ["new_avengers", "secret_avengers", "namor_modular", "atlanteans", "spider_man_modular", "defenders", "hells_kitchen", "cloak_and_dagger_modular"],
+      "villainStages": {
+        "standard": [
+          "56092",
+          "56093"
+        ],
+        "expert": [
+          "56094",
+          "56095"
+        ]
+      },
+      "mainSchemeStages": [
+        "56096b",
+        "56097b"
+      ],
+      "mainSchemeStage1Options": {
+        "S.H.I.E.L.D. Recruits": "56096b",
+        "Homeland Security": "56121b",
+        "Public Outrage": "56122b",
+        "Cut Off Support": "56063b"
+      },
+      "mainSchemeStage2Options": {
+        "The Initiative": "56123b",
+        "Hunting Rebel Heroes": "56097b",
+        "No Going Back": "56124b",
+        "Negative Zone Prison": "56064b"
+      },
+      "encounterSets": [
+        "captain_marvel_leader"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "cape_killer",
+        "martial_law",
+        "heroes_for_hire",
+        "paladin"
+      ]
+    },
+    {
+      "id": "captain-america-villain",
+      "clientName": "Captain America (Civil War)",
+      "excludedModules": ["mighty_avengers", "the_initiative", "maria_hill_modular", "dangerous_recruits", "cape_killer", "martial_law", "heroes_for_hire", "paladin"],
+      "villainStages": {
+        "standard": [
+          "56137",
+          "56138"
+        ],
+        "expert": [
+          "56139",
+          "56140"
+        ]
+      },
+      "mainSchemeStages": [
+        "56141b",
+        "56142b"
+      ],
+      "mainSchemeStage1Options": {
+        "Gathering Support": "56141b",
+        "Rallying Call": "56199b",
+        "Open Rebellion": "56172b",
+        "Going Underground": "56200b"
+      },
+      "mainSchemeStage2Options": {
+        "Neighborhood Protectors": "56173b",
+        "Guerilla Warfare": "56201b",
+        "Secret Avengers": "56142b",
+        "Superhero Jailbreak": "56202b"
+      },
+      "encounterSets": [
+        "captain_america_leader"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "new_avengers",
+        "secret_avengers",
+        "namor_modular",
+        "atlanteans"
+      ]
+    },
+    {
+      "id": "spider-woman-villain",
+      "clientName": "Spider-Woman (Civil War)",
+      "excludedModules": ["mighty_avengers", "the_initiative", "maria_hill_modular", "dangerous_recruits", "cape_killer", "martial_law", "heroes_for_hire", "paladin"],
+      "villainStages": {
+        "standard": [
+          "56168",
+          "56169"
+        ],
+        "expert": [
+          "56170",
+          "56171"
+        ]
+      },
+      "mainSchemeStages": [
+        "56172b",
+        "56173b"
+      ],
+      "mainSchemeStage1Options": {
+        "Gathering Support": "56141b",
+        "Rallying Call": "56199b",
+        "Open Rebellion": "56172b",
+        "Going Underground": "56200b"
+      },
+      "mainSchemeStage2Options": {
+        "Neighborhood Protectors": "56173b",
+        "Guerilla Warfare": "56201b",
+        "Secret Avengers": "56142b",
+        "Superhero Jailbreak": "56202b"
+      },
+      "encounterSets": [
+        "spider_woman_leader"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "spider_man_modular",
+        "defenders",
+        "hells_kitchen",
+        "cloak_and_dagger_modular"
+      ]
     }
   ]
 }

@@ -223,7 +223,7 @@
     panel.innerHTML = `<label>Install or repair card art<input type="file" accept=".zip" id="card-zip"></label>
       <label>Localized art ZIP (RU)<input type="file" accept=".zip" id="card-zip-ru"></label>
       <button>Verify images</button> <a style="color:#9edbff" target="_blank" rel="noopener"
-      href="https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v1">Get ZIP</a>`;
+      href="https://github.com/Master-Yoba/Champions-Offline/releases/tag/assets-v2">Get ZIP</a>`;
     const input = panel.querySelector('#card-zip'), ruInput = panel.querySelector('#card-zip-ru'), check = panel.querySelector('button');
     async function run(file, lang) {
       const status = panel.parentNode.querySelector('output');

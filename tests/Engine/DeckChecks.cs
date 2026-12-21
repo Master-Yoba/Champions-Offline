@@ -100,10 +100,15 @@ static class DeckChecks
         });
         Test("Every player card of a loaded pack is supported, so deck import can reach it", () =>
         {
-            var heroSets = c.Setups.Select(s => c.Definitions[c.Identities[s.Identity].HeroFace].SetCode).ToHashSet();
+            var heroSets = c.SupportedIdentityList.Select(s => c.Definitions[c.Identities[s.Identity].HeroFace].SetCode).ToHashSet();
+            // The basic cards in a leader set belong to competitive play, outside the cooperative deck pool.
+            var leaders = c.Definitions.Values.Where(d => d.Type == "leader").Select(d => d.SetCode).ToHashSet();
+            var competitive = c.Definitions.Values.Where(d => d.Aspect == "basic" && leaders.Contains(d.SetCode)).ToList();
+            Check(competitive.Count == 16 && competitive.All(d => !c.Supported.Contains(d.Id)),
+                "All sixteen leader basics must stay out of cooperative decks");
             var otherHeroSets = c.Definitions.Values.Where(d => d.Type == "hero" && !heroSets.Contains(d.SetCode)).Select(d => d.SetCode).ToHashSet();
             var player = c.Definitions.Values.Where(d => d.Type is not ("hero" or "alter_ego") && c.Packs[d.PackCode].PlayerCards && !otherHeroSets.Contains(d.SetCode) && (d.Aspect == "basic" || DeckRules.Aspects.Contains(d.Aspect) || d.Aspect == "hero" && heroSets.Contains(d.SetCode))).ToList();
-            var missing = player.Where(d => !c.Supported.Contains(d.Id)).Select(d => d.Id + " " + d.Name).ToList();
+            var missing = player.Except(competitive).Where(d => !c.Supported.Contains(d.Id)).Select(d => d.Id + " " + d.Name).ToList();
             Check(player.Count > 0 && missing.Count == 0, "Unreachable player cards: " + string.Join(", ", missing));
         });
         Test("Encounter-only packs allow only Linked allies in play and refuse them in deck import (C6.0); a hero set's aspect cards stay with that hero (C6.6)", () =>
@@ -135,6 +140,7 @@ static class DeckChecks
             // The cycle 5 hero packs loaded encounter-only until their steps: Nova's since C13.1, Ironheart's since C13.2,
             // Spider-Ham's since C13.3, SP//dr's since C13.4.
             // Mutant Genesis loaded encounter-only until its first hero step (C14.6, Colossus).
+            // Civil War (C24.0) loads encounter-only until its first hero step (C24.2, Hulkling).
             Check(encounterOnly.SetEquals(["toafk", "hood", "mojo", "tt"]), "Encounter-only packs: " + string.Join(", ", encounterOnly));
             // SP//dr's Peni Parker is hidden from MarvelCDB's pack list on both faces; fetch-cards takes her from the full list.
             Check(c.Definitions["31002a"] is { Name: "Peni Parker", Type: "alter_ego" } && c.Definitions["31002b"] is { Name: "SP//dr", Type: "upgrade" }, "Peni Parker and her SP//dr upgrade side are pinned");
@@ -257,7 +263,7 @@ static class DeckChecks
         {
             // Starters hold at most two copies of most cards; imports may hold three and 50 cards.
             var fuzzer = new Fuzzer(e); var coverage = new Fuzzer.Coverage(); var failures = new List<string>();
-            foreach (var deck in c.Decks.Values.Where(d => c.Setups.First(s => s.Identity == d.Identity).Deck == d.Id)) // each printed starter
+            foreach (var deck in c.Decks.Values.Where(d => c.FirstSetup((identity, _) => identity == d.Identity)!.Deck == d.Id)) // each printed starter
             {
                 var cards = new Dictionary<string, int>(deck.Cards); var signature = DeckRules.Signature(c, deck.Identity);
                 // Permanent cards (Spectrum's energy forms) do not count toward the deck size.
@@ -282,7 +288,7 @@ static class DeckChecks
                     if(!DeckRules.Validate(c,deck.Identity,deck.Aspect,cards).IsValid)cards.Remove(d.Id);
                 }
                 Check(DeckRules.Validate(c, deck.Identity, deck.Aspect, cards) is { IsValid: true, Count: 50 }, deck.Identity + " stress deck is legal and full");
-                var setup = c.Setups.First(s => s.Identity == deck.Identity && s.Scenario == "klaw" && s.Difficulty == "standard") with { Deck = "2000000100", DeckList = new("Stress", deck.Aspect, cards, "test") };
+                var setup = c.FirstSetup((identity, _) => identity == deck.Identity, "klaw", difficulty => difficulty == "standard")! with { Deck = "2000000100", DeckList = new("Stress", deck.Aspect, cards, "test") };
                 foreach (var seed in Enumerable.Range(1, 10).Select(x => (uint)x))
                     if (fuzzer.Play(setup, seed, coverage) is { Passed: false } r) failures.Add($"{deck.Identity} seed {seed}: {r.Failure}");
             }

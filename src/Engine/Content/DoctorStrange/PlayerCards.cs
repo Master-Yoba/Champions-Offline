@@ -2,7 +2,7 @@ using static MarvelChampions.Local.Engine.Operations;
 using MarvelChampions.Local.Engine.Content.Thor;
 namespace MarvelChampions.Local.Engine.Content.DoctorStrange;
 
-[Card("09012")]
+[Card("09012", "56042")]
 internal sealed class BrotherVoodoo : CardScript
 {
     // Response: after Brother Voodoo enters play, search the top 5 cards of your deck for an event and
@@ -86,7 +86,7 @@ internal sealed class MomentumShift : CardScript
         e.QueueTarget(s,id,EffectKind.Damage,2,"attack",target);
     }
 }
-[Card("09019")]
+[Card("09019", "56044")]
 internal sealed class NightNurse : CardScript
 {
     // Uses (3 medical counters). Action: exhaust and remove a medical counter → heal 1 damage from a hero and discard 1

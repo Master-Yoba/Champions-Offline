@@ -18,7 +18,10 @@ public sealed partial class GameEngine
     // Printed keywords, plus keywords a card has gained (stored as a counter of that name, e.g. "surge").
     public bool HasKeyword(GameState s,string id,Keyword keyword)=>!KeywordLost(s,id,keyword)&&(PrintedRules(s,id).Has(keyword)||s.Cards[id].Counters.GetValueOrDefault(keyword.ToString().ToLowerInvariant())>0||GrantedKeyword(s,id,keyword)>0);
     // A keyword a card in play takes away (Physical Strain).
-    private bool KeywordLost(GameState s,string id,Keyword keyword)=>ModifierSources(s).Any(m=>Script(s,m).RemovesKeyword(this,s,m,id,keyword));
+    private bool KeywordLost(GameState s,string id,Keyword keyword) =>
+        ModifierSources(s).Any(m => Script(s,m).RemovesKeyword(this,s,m,id,keyword)) ||
+        s.Players.Count > 1 && OtherPlayers(s).Any(i => s.ZonesOf(i)[Zone.Identity].Any(m =>
+            Script(s,m).RemovesKeyword(this,s,m,id,keyword)));
     // A keyword's value (retaliate X): printed, plus what cards in play grant (Solid-Sound Body).
     public int KeywordValue(GameState s,string id,Keyword keyword)=>(PrintedRules(s,id).Get(keyword)?.Value??0)+GrantedKeyword(s,id,keyword);
     // Printed keywords, none while the card's text box is blank (Tech Theft).
@@ -236,6 +239,12 @@ public sealed partial class GameEngine
     }
     private void PlayPaid(GameState s,string id,string? target,List<string> symbols,bool played=true,string? controller=null)
     {
+        if (played && Script(s,id).BeginAdditionalCost(this,s,id,symbols)) return;
+        FinishPaidPlay(s,id,target,symbols,played,controller);
+    }
+
+    internal void FinishPaidPlay(GameState s,string id,string? target,List<string> symbols,bool played=true,string? controller=null)
+    {
         var d=Definition(s,id);
         if (played && d.Type=="ally" && s.Mission is {Finished:false} mission && !s.Cards[id].Counters.Remove("internal:play-area"))
         {
@@ -411,7 +420,7 @@ public sealed partial class GameEngine
         Exhaust(s,s.Player.IdentityId);
         if(attack&&s.Player.Status.Stunned>0){s.Player.Status.Stunned--;Notify(s,"ForcedInterrupt","Stunned: the attack is cancelled and stunned is removed.");}
         else if(!attack&&s.Player.Status.Confused>0)s.Player.Status.Confused--;
-        else if(attack&&HeroAttackWebbed(s)){}
+        else if(HeroAttackWebbed(s,thwart:!attack)){}
         else
         {
             // "When you use your basic attack/thwart power" interrupts (Mean Swing, Teamwork) change

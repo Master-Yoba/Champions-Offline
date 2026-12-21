@@ -159,7 +159,7 @@ internal sealed class GamoraAlly : CardScript
     public override CardPresentation Presentation => new(OfferDescription: "Discard from your deck until an event; add it to your hand.");
 }
 // Max 1 per phase. Hero Action: draw 1 card for each minion engaged with you.
-[Card("19030")]
+[Card("19030", "56015")]
 internal sealed class BringIt : CardScript
 {
     static string Limit(GameState s) => "bring-it:" + s.Phase;

@@ -130,6 +130,30 @@
     // (starting environments) are live variants the local engine does not play.
     document.querySelectorAll('.build__row').forEach(row=>{if(enText(row.querySelector(':scope > .build__label'))==='Modes')exclude(row);});
     document.querySelectorAll('details.build__more').forEach(exclude);
+    // The pinned picker also lists schemes from later packs. Keep Blazor's option nodes
+    // intact, and let the adapter validate the exact titles submitted by either launcher.
+    if(engine&&supported.mainSchemeOptions){
+      const options=supported.mainSchemeOptions[chosenVillain()];
+      for(const field of document.querySelectorAll('.field,.setup-group')){
+        const stage=/^Stage ([12]) main scheme$/i.exec(enText(field.querySelector('.t-label,.setup-label')))?.[1];
+        const allowed=options?.['stage'+stage];
+        if(!allowed)continue;
+        for(const item of field.querySelectorAll('select option'))
+          item.toggleAttribute('data-mc-excluded',item.value!=='random'&&!allowed.includes(item.value));
+      }
+      // A roll draws from the full frozen catalog. Discard out-of-pool rolls before
+      // launch, so the displayed pair and modules always match the saved game.
+      for(const panel of document.querySelectorAll('.rotate__body,.random-panel')){
+        const name=enText(panel.querySelector('.rotate__name,.daily-name'));
+        const pool=supported.mainSchemeOptions[name];
+        if(!pool)continue;
+        const modern=panel.matches('.rotate__body');
+        const stages=modern?enText(panel.querySelector('.rotate__notes')).split(' → '):[...panel.querySelectorAll('.daily-tag.theme')].map(enText);
+        const mods=modern?enText(panel.querySelector('.rotate__villain')).split(', '):[...panel.querySelectorAll('.daily-module')].map(enText);
+        if(!pool.stage1.includes(stages[0])||!pool.stage2.includes(stages[1])||mods.some(m=>!supported.modulePools[name]?.includes(m)))
+          [...panel.querySelectorAll(modern?'.rotate__acts button':'.btn-daily.ghost')].find(b=>enText(b)==='Re-roll')?.click();
+      }
+    }
     // The preserved difficulty controls already send Standard + Expert sets correctly.
     // The host lists the supported alternative editions of each difficulty set.
     document.querySelectorAll('.build__diff').forEach(group=>{
@@ -252,6 +276,15 @@
   // With one, picking another replaces the current one; with several (Crossbones: three), picking
   // beyond the count is blocked with a note. The client preselects the recommended sets.
   const chosenVillain=()=>[...document.querySelectorAll('.build__row')].find(r=>r.querySelector('.build__label')?.textContent.trim()==='Villain')?.querySelector('.build__picked')?.textContent.trim();
+  // Resolve the builder's random option within the offered set before Blazor binds it.
+  document.addEventListener('change',event=>{
+    const select=event.target;
+    if(!engine||select.value!=='random'||!select.matches?.('select'))return;
+    const field=select.closest('.field,.setup-group');
+    const stage=/^Stage ([12]) main scheme$/i.exec(field?.querySelector('.t-label,.setup-label')?.textContent.trim())?.[1];
+    const allowed=supported.mainSchemeOptions?.[chosenVillain()]?.['stage'+stage];
+    if(allowed?.length)select.value=allowed[Math.floor(Math.random()*allowed.length)];
+  },true);
   document.addEventListener('click',event=>{
     const item=event.target.closest?.('[aria-label="Modular sets"] .picker__item');
     if(!engine||!item||item.classList.contains('is-picked'))return;

@@ -306,6 +306,37 @@
       },
       "reason": "Rules Reference v1.8 errata, Magnetic Missile."
     },
+    "56019": {
+      "fields": {
+        "name": "Yellowjacket",
+        "text": "<b>Response</b>: After Yellowjacket enters play, search the top 5 cards of your deck for an upgrade and add it to your hand."
+      },
+      "reason": "Rules Reference v1.8 errata, Yellowjacket."
+    },
+    "56023": {
+      "fields": {
+        "text": "<b><i>Give to the Greer Nelson player.</i></b>\nYou may flip to alter-ego form. Choose:\n• Exhaust Greer Nelson → remove In Too Deep from the game.\n• Each minion engaged with you activates against you. If no minions activate this way, In Too Deep gains surge. Discard this card."
+      },
+      "reason": "Correct the transcription of In Too Deep in MC56."
+    },
+    "56027": {
+      "fields": {
+        "text": "<b>When Revealed</b>: Place 2 threat on the Criminal Underworld side scheme. Otherwise, find Criminal Underworld and reveal it.\n<hr />\n[star] <b>Boost</b>: Place 2 threat on the Criminal Underworld side scheme. Otherwise, this card gains [boost][boost]."
+      },
+      "reason": "Correct the transcription of Madame Masque in MC56."
+    },
+    "56073": {
+      "fields": {
+        "name": "Yellowjacket"
+      },
+      "reason": "Rules Reference v1.8 errata, Yellowjacket #73."
+    },
+    "56098": {
+      "fields": {
+        "text": "Permanent.\n<b>Forced Response</b>: After a leader, hero, or ally attacks Captain Marvel, place 1 energy counter here. Then, if there are at least 4 energy counters here, remove all of them and Captain Marvel attacks that character. This attack gains overkill."
+      },
+      "reason": "Rules Reference v1.8 errata, Energy Channel."
+    },
     "49028": {
       "fields": {
         "text": "Steady. Toughness. Villainous.\n[star] <b>Forced Response</b>: After Exodus attacks you, discard cards from the top of your deck equal to his total ATK for that attack.\n<i>(Magneto's nemesis minion.)</i>"
