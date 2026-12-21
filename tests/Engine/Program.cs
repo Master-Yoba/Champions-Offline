@@ -251,6 +251,7 @@ ShuriChecks.Register(engine,tests,root);
 SilkChecks.Register(engine,tests);
 FalconChecks.Register(engine,tests);
 WinterSoldierChecks.Register(engine,tests);
+TricksterChecks.Register(engine,tests);
 CycleNineDecks.Register(engine,tests,root,"54","winter","winter-soldier","falcon","aggression");
 UltronChecks.Register(engine,tests);
 ExpertModularChecks.Register(engine,tests);

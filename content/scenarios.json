@@ -2195,6 +2195,113 @@
         "50192",
         "50193"
       ]
+    },
+    {
+      "id": "enchantress",
+      "name": "Enchantress",
+      "villainStages": {
+        "standard": [
+          "55001",
+          "55002"
+        ],
+        "expert": [
+          "55002",
+          "55003"
+        ]
+      },
+      "mainSchemeStages": [
+        "55004b",
+        "55005b"
+      ],
+      "encounterSets": [
+        "enchantress_villain"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "trickster_magic"
+      ],
+      "clientFixedModules": [],
+      "setAside": [
+        "55006",
+        "55007a",
+        "55008a",
+        "55009a",
+        "55010a",
+        "55011a"
+      ],
+      "encounterCardQuantities": {
+        "55006": 0,
+        "55007a": 0,
+        "55008a": 0,
+        "55009a": 0,
+        "55010a": 0,
+        "55011a": 0,
+        "55007b": 0,
+        "55008b": 0,
+        "55009b": 0,
+        "55010b": 0,
+        "55011b": 0
+      }
+    },
+    {
+      "id": "god-of-lies",
+      "name": "God of Lies",
+      "villainStages": {
+        "standard": [
+          "55027a"
+        ],
+        "expert": [
+          "55027a"
+        ]
+      },
+      "mainSchemeStages": [
+        "55033b"
+      ],
+      "encounterSets": [
+        "god_of_lies"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "trickster_magic"
+      ],
+      "clientFixedModules": [],
+      "setAside": [
+        "55028a",
+        "55028b",
+        "55029a",
+        "55030a",
+        "55031a",
+        "55032a",
+        "55034a",
+        "55052",
+        "55053",
+        "55054",
+        "55055"
+      ],
+      "encounterCardQuantities": {
+        "55034a": 0,
+        "55052": 0,
+        "55053": 0,
+        "55054": 0,
+        "55055": 0,
+        "55034b": 0
+      }
     }
   ]
 }

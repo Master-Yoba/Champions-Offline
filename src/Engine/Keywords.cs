@@ -95,7 +95,7 @@ public static partial class KeywordParser
 
     // How many sentences at the start of a line are keywords (plain or valued), before any other sentence.
     private static int ParsedPrefix(List<string> sentences) =>
-        sentences.Select(x => x.TrimEnd('.')).TakeWhile(x => Plain.ContainsKey(x) || Valued().IsMatch(x) || TeamworkPattern().IsMatch(x)).Count();
+        sentences.Select(x => x.TrimEnd('.')).TakeWhile(x => Plain.ContainsKey(x) || Valued().IsMatch(x) || NamedPattern().IsMatch(x) || TeamworkPattern().IsMatch(x)).Count();
     // Split on ". " outside parentheses, so a Team-Up name containing "Ms." stays whole.
     private static List<string> Sentences(string line)
     {

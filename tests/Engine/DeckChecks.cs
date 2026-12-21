@@ -106,11 +106,19 @@ static class DeckChecks
             var missing = player.Where(d => !c.Supported.Contains(d.Id)).Select(d => d.Id + " " + d.Name).ToList();
             Check(player.Count > 0 && missing.Count == 0, "Unreachable player cards: " + string.Join(", ", missing));
         });
-        Test("An encounter-only pack's player cards stay unreachable and deck import refuses them (C6.0); a hero set's aspect cards stay with that hero (C6.6)", () =>
+        Test("Encounter-only packs allow only Linked allies in play and refuse them in deck import (C6.0); a hero set's aspect cards stay with that hero (C6.6)", () =>
         {
             var encounterOnly = c.Packs.Values.Where(p => !p.PlayerCards).Select(p => p.Code).ToHashSet();
             var cards = c.Definitions.Values.Where(d => encounterOnly.Contains(d.PackCode) && (d.Aspect == "basic" || DeckRules.Aspects.Contains(d.Aspect))).ToList();
-            Check(cards.All(d => !c.Supported.Contains(d.Id)), "Encounter-only player cards are unreachable");
+            var linked = cards.Where(d => c.Supported.Contains(d.Id)).ToList();
+            Check(linked.Select(d => d.Id).ToHashSet().SetEquals(["55063","55064","55065","55066"]),
+                "Only the four Trickster Magic allies can enter play from encounter-only packs");
+            foreach (var ally in linked)
+            {
+                var imported = new Dictionary<string, int>(c.Decks["hulk-aggression"].Cards) { [ally.Id] = 1 };
+                Check(DeckRules.Validate(c, "hulk", "aggression", imported).Errors.Any(error => error.Contains(ally.Name + " is linked")),
+                    "Deck import must reject " + ally.Name);
+            }
             // The Rise of Red Skull's player cards unlocked with Hawkeye (C6.6); Spider-Woman's aspect events wait for her.
             var venom = c.Definitions["04035"];
             Check(!c.Supported.Contains(venom.Id) || c.Setups.Any(s => s.Identity == "spider-woman"), "Venom Blast waits for Spider-Woman");
@@ -127,7 +135,7 @@ static class DeckChecks
             // The cycle 5 hero packs loaded encounter-only until their steps: Nova's since C13.1, Ironheart's since C13.2,
             // Spider-Ham's since C13.3, SP//dr's since C13.4.
             // Mutant Genesis loaded encounter-only until its first hero step (C14.6, Colossus).
-            Check(encounterOnly.SetEquals(["toafk", "hood", "mojo"]), "Encounter-only packs: " + string.Join(", ", encounterOnly));
+            Check(encounterOnly.SetEquals(["toafk", "hood", "mojo", "tt"]), "Encounter-only packs: " + string.Join(", ", encounterOnly));
             // SP//dr's Peni Parker is hidden from MarvelCDB's pack list on both faces; fetch-cards takes her from the full list.
             Check(c.Definitions["31002a"] is { Name: "Peni Parker", Type: "alter_ego" } && c.Definitions["31002b"] is { Name: "SP//dr", Type: "upgrade" }, "Peni Parker and her SP//dr upgrade side are pinned");
             // Vision's mass form: MarvelCDB lists one row (26002) with the Dense side in its back fields; fetch-cards adds both faces.

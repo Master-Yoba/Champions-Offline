@@ -251,7 +251,8 @@
       "code": "winter",
       "name": "Winter Soldier",
       "playerCards": true
-    }
+    },
+    { "code": "tt", "name": "Trickster Takeover", "playerCards": false }
   ],
   "modularSets": [
     "bomb_scare",
@@ -358,6 +359,7 @@
     "power_of_the_atom",
     "supersonic",
     "the_leaper",
+    "trickster_magic",
     "s.h.i.e.l.d."
   ],
   "identities": [
@@ -1164,9 +1166,26 @@
         "expert"
       ],
       "moduleCount": 2
+    },
+    {
+      "scenario": "enchantress",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
+    },
+    {
+      "scenario": "god-of-lies",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 1
     }
   ],
   "clientModuleIds": {
+    "trickster_magic": "trickster-magic",
     "s.h.i.e.l.d.": "shield",
     "scientist_supreme": "scientist-supreme",
     "a.i.m._abduction": "aim-abduction",

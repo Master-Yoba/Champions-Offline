@@ -27,6 +27,29 @@ static class CycleEightFixtures
             }
             return await session.ReadAsync(s=>s);
         }
+        // MC55 uses the same desktop-save import and undo probes as the hero packs.
+        foreach(var (number,scenario) in new[]{(16,"enchantress"),(17,"god-of-lies")})
+        {
+            var game=engine.Create($"c2000000-0000-4000-8000-{number:D12}",55,
+                setup:GameSetup.Default with {Scenario=scenario,Modules=["trickster_magic"]});
+            game=await Run(game,new Command(CommandKind.Mulligan,game.Player.Id,CardIds:[]));
+            if(number==16)
+            {
+                var gaze=game.Zones[Zone.Attachments].Single();
+                game.Cards[gaze].Counters["charm"]=4;
+                var temptation=Card(game,"55014",Zone.EncounterDeck);
+                Move(game,temptation,Zone.Attachments);
+                game.Cards[temptation].AttachedTo=game.Player.IdentityId;
+                await Run(game,new Command(CommandKind.UseAbility,game.Player.Id,temptation));
+            }
+            else
+            {
+                game=await Run(game,new Command(CommandKind.ChangeForm,game.Player.Id));
+                game.Villain.Health=1;
+                game.Cards[game.Villain.CardId].Counters["shatter"]=1;
+                await Run(game,new Command(CommandKind.Attack,game.Player.Id,TargetId:game.Villain.CardId));
+            }
+        }
         async Task Shuri(int n,bool capture)
         {
             var game=engine.CreateSandbox($"c2000000-0000-4000-8000-{n:D12}",new("shuri","Shuri","",
