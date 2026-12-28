@@ -16,7 +16,7 @@
 
 </div>
 
-A local, offline way to play *Marvel Champions: The Card Game* solo or multi-handed (2–4 heroes at one screen) in your browser. A C# rules engine runs locally on your machine with automatic saves, 32-step undo, local profiles, deck builder, game history, Classic and Arena table layouts, and villain-phase playback.
+A local, offline way to play *Marvel Champions: The Card Game* solo or multi-handed (2–4 heroes at one screen, with optional computer-controlled bot teammates) in your browser. A C# rules engine runs locally on your machine with automatic saves, 32-step undo, local profiles, deck builder, Endeavor mode, game history, Classic and Arena table layouts, villain-phase playback, and Russian UI/card-text localization.
 
 **Playable content** includes 63 heroes from Core through cooperative Civil War (4,002 supported cards), 57 scenarios (Standard I/II/III and Expert I/II), 122 regular modular sets, and 9 full campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution, Age of Apocalypse, and Agents of S.H.I.E.L.D.). See [docs/supported-content.md](docs/supported-content.md).
 

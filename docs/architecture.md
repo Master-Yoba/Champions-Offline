@@ -30,7 +30,8 @@ Content (src/Engine/Content, content/)  card scripts, card data snapshot, identi
 | --- | --- |
 | `src/Engine/` | Rules core. `GameEngine.cs` (create/apply/validate), `Resolution.cs` (effect queue, damage, targeting), `TimingWindows.cs` (interrupt windows), `EncounterLoop.cs` / `EncounterCards.cs` (villain phase, reveals, stages), `PlayerCards.cs` / `Payments.cs` (playing cards, abilities, resources), `Events.cs` (triggered abilities), `Keywords.cs`, `Stats.cs` (values, lasting effects), `Presentation.cs`, `Catalog.cs`, `Model.cs` |
 | `src/Engine/Content/` | `CardScript.cs` (hook points) and one class per scripted card, grouped by card set under `CoreSet/`. See its [README](../src/Engine/Content/README.md). |
-| `content/` | Game data: `supported.json` (playable setups), `identities.json`, `scenarios.json`, `decks.json`, `cards/<pack>.json` (pinned MarvelCDB snapshots). `mvp-manifest.json` and `coverage.csv` are the frozen MVP inventory, still checked by tests. |
+| `src/Bots/` | Deterministic computer-controlled hero bots (`PlannerBot`, visibility guard, deck roles, focuses) using only the engine's public API. |
+| `content/` | Game data: `supported.json` (playable setups), `identities.json`, `scenarios.json`, `decks.json`, `cards/<pack>.json` (pinned MarvelCDB snapshots), and `i18n/<lang>/` (optional localization overlays). `mvp-manifest.json` and `coverage.csv` are the frozen MVP inventory, still checked by tests. |
 | `src/Compatibility/`, `src/Host/` | Client-facing adapter, projection, saves and the web host |
 | `vendor/client/`, `client-patches/`, `assets/mvp/` | Frozen client snapshot, its bootstrap overlays, pinned card art |
 | `tests/` | Engine checks, DTO contract tests, host tests, continuity tests, browser helpers |
@@ -50,10 +51,10 @@ Content (src/Engine/Content, content/)  card scripts, card data snapshot, identi
 
 ### Content
 
-C21 has 57 heroes, 51 scenarios, nine campaigns and 3,566 supported cards.
-Use `FirstSetup` for one matchup. The 27,660,048 listed solo setups exclude
-additional choices validated by rule. A game has one to four personal zone
-lists. Use `ZonesOf` and restrict encounter queries to the active area.
+Playable totals are tracked in [supported-content.md](supported-content.md).
+Use `FirstSetup` for one matchup. Listed solo setups exclude additional
+choices validated by rule. A game has one to four personal zone lists.
+Use `ZonesOf` and restrict encounter queries to the active area.
 
 - **Card data.** `content/cards/<pack>.json` is a pinned MarvelCDB snapshot, fetched with `scripts/fetch-cards.py`. The catalog loads every card in the packs listed in `supported.json`, but only cards reachable from a supported setup (`Catalog.Supported`) may appear in a game. A pack marked `"playerCards": false` is loaded for its encounter content only; its player cards stay unreachable until its hero steps (C6.0).
 - **Setup combinations.** `supported.json` lists the modular pool (`modularSets`) and, per scenario, either explicit `modules` combinations or a `moduleCount`: any that many distinct pool sets except the scenario's own sets, as the Rules Reference allows (Modular Encounter Set). The scenario's `defaultModules` come first, then combinations in pool order. `Catalog.ScenarioModules`, `scripts/verify-project.py` and `tools/Observe/setups.mjs` expand them the same way. `Catalog.Setups` lists every combination in that order but computes each setup from its index rather than holding them (C14.0: about 3 million records would hold the host near 1 GB); lookups by identity and scenario use `Catalog.FirstSetup`.
