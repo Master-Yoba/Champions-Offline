@@ -73,7 +73,12 @@ test('I18N.1: Host serves offline /i18n/* bundles, strips upstream card-language
     const uiRu = await (await fetch(host.url + '/i18n/ru/ui.json')).json();
     assert.equal(uiRu.strings['End turn'], 'Завершить ход');
     assert.equal(uiRu.strings['Villain Phase'], 'Фаза злодея');
-    assert.ok(Array.isArray(uiRu.patterns) && uiRu.patterns.length >= 10, 'ui.json includes regex patterns');
+    assert.equal(uiRu.strings['Shared decks'], 'Общие колоды');
+    assert.equal(uiRu.strings['The board'], 'Игровой стол');
+    assert.equal(uiRu.strings['Select opening cards to replace, or keep your hand.'], 'Выберите карты для замены (муллиган) или оставьте руку.');
+    assert.ok(Object.keys(uiRu.strings).length >= 500, 'ui.json covers broad V2 client UI strings');
+    assert.ok(Array.isArray(uiRu.patterns) && uiRu.patterns.length >= 40, 'ui.json includes expanded regex patterns');
+    assert.ok(uiRu.patterns.some(p => p.translateCaptures), 'ui.json includes capture-translating patterns');
     assert.equal(uiRu.launcher.startServer, 'Запустить игру');
 
     const catRu = await (await fetch(host.url + '/i18n/ru/catalog.json')).json();
@@ -83,6 +88,13 @@ test('I18N.1: Host serves offline /i18n/* bundles, strips upstream card-language
     assert.equal(catRu.identities['spider-man'].name, 'Человек-паук');
     assert.equal(catRu.scenarios['rhino'].name, 'Носорог');
     assert.ok(bootstrapJs.includes('translateDom'), 'local-bootstrap includes safe DOM translator');
+    assert.ok(bootstrapJs.includes('data-mc-card-code'), 'local-bootstrap tracks card codes across blob/data URLs');
+    assert.ok(bootstrapJs.includes('.clv img'), 'local-bootstrap syncs inspector with Card Library viewer');
+    assert.ok(bootstrapJs.includes('mcI18nNav'), 'local-bootstrap injects top navbar language toggle');
+    assert.ok(bootstrapJs.includes('wrapMcUpright'), 'local-bootstrap preserves card codes before mcUpright rotation');
+
+    const artJs = await readFile('experiments/wasm/board-ui/art.js', 'utf8');
+    assert.ok(artJs.includes('data-mc-card-code'), 'WASM art.js preserves data-mc-card-code before blob URL replacement');
 
     // I18N.5: Localized card art (/images/cards/ru/<code>.jpg) serves local override when present and falls back to English when missing.
     const ruDir = path.join('assets', 'mvp', 'cards-ru');

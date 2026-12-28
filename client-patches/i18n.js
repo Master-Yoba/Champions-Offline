@@ -35,7 +35,7 @@
   const normalize = code => (code && validCodes().has(code) ? code : 'en');
 
   let uiLang = normalize(readStore(UI_KEY, 'en'));
-  let cardLang = normalize(readStore(CARD_KEY, 'en'));
+  let cardLang = normalize(readStore(CARD_KEY, uiLang));
   const bundles = new Map();
   const loading = new Map();
   const listeners = new Set();
@@ -95,6 +95,7 @@
         catalog: catalog ?? {},
         cards: cards?.cards ?? {},
         exactMap: buildExactMap(ui, catalog),
+        nameMap: buildNameMap(catalog, cards?.cards),
         compiledPatterns: compilePatterns(ui)
       };
       bundles.set(code, bundle);
@@ -126,13 +127,36 @@
     return map;
   }
 
+  function buildNameMap(catalog, cardsMap) {
+    const map = new Map();
+    if (catalog && typeof catalog === 'object') {
+      for (const section of ['identities', 'scenarios', 'campaigns', 'tutorials']) {
+        const group = catalog[section];
+        if (!group || typeof group !== 'object') continue;
+        for (const item of Object.values(group)) {
+          if (item && typeof item.en === 'string' && typeof item.name === 'string') {
+            map.set(item.en, item.name);
+          }
+        }
+      }
+    }
+    if (cardsMap && typeof cardsMap === 'object') {
+      for (const item of Object.values(cardsMap)) {
+        if (item && typeof item.enName === 'string' && typeof item.name === 'string' && !map.has(item.enName)) {
+          map.set(item.enName, item.name);
+        }
+      }
+    }
+    return map;
+  }
+
   function compilePatterns(ui) {
     const out = [];
     if (!ui || !Array.isArray(ui.patterns)) return out;
     for (const p of ui.patterns) {
       if (!p || typeof p.regex !== 'string' || typeof p.replace !== 'string') continue;
       try {
-        out.push({ re: new RegExp(p.regex), replace: p.replace });
+        out.push({ re: new RegExp(p.regex), replace: p.replace, translateCaptures: !!p.translateCaptures });
       } catch {}
     }
     return out;
@@ -145,16 +169,25 @@
     const str = String(raw);
     const trimmed = str.trim();
     if (!trimmed) return raw;
-    let translated = bundle.exactMap?.get(trimmed);
+    const norm = trimmed.replace(/\s+/g, ' ');
+    let translated = bundle.exactMap?.get(trimmed) ?? (norm !== trimmed ? bundle.exactMap?.get(norm) : undefined);
     if (translated === undefined && bundle.compiledPatterns) {
-      for (const { re, replace } of bundle.compiledPatterns) {
-        if (re.test(trimmed)) {
-          translated = trimmed.replace(re, replace);
+      for (const { re, replace, translateCaptures } of bundle.compiledPatterns) {
+        const m = re.exec(norm);
+        if (m) {
+          if (translateCaptures && bundle.nameMap) {
+            translated = replace.replace(/\$(\d+)/g, (_, idx) => {
+              const cap = m[Number(idx)] ?? '';
+              return bundle.nameMap.get(cap) ?? bundle.exactMap?.get(cap) ?? cap;
+            });
+          } else {
+            translated = norm.replace(re, replace);
+          }
           break;
         }
       }
     }
-    if (translated === undefined || translated === trimmed) return raw;
+    if (translated === undefined || translated === trimmed || translated === norm) return raw;
     const lead = str.slice(0, str.indexOf(trimmed));
     const trail = str.slice(str.indexOf(trimmed) + trimmed.length);
     return lead + translated + trail;
@@ -169,7 +202,7 @@
   function shouldSkipElement(el) {
     if (!el || !(el instanceof Element)) return true;
     if (SKIP_TAGS.has(el.tagName)) return true;
-    if (el.closest('#mc-i18n-inspector, #mc-i18n-search-results, [data-mc-i18n-skip], [data-mc-i18n-row], [data-mc-i18n-profile]')) return true;
+    if (el.closest('#mc-i18n-inspector, #mc-i18n-search-results, [data-mc-i18n-skip], [data-mc-i18n-row], [data-mc-i18n-profile], [data-mc-i18n-nav]')) return true;
     return false;
   }
 
@@ -259,8 +292,20 @@
 
   // Layer 2: Local-first localized card image swapping (/images/cards/<lang>/<code>.jpg with English fallback).
   const ENGLISH_CARD_RE = /\/images\/cards\/(\d{5}[A-Za-z]?)\.(?:jpg|jpeg|webp|png)$/;
+  function tagCardImage(img) {
+    if (!img || img.tagName !== 'IMG') return null;
+    const existing = img.getAttribute('data-mc-card-code');
+    if (existing) return existing;
+    const src = img.getAttribute('data-mc-en') || img.getAttribute('src');
+    const code = extractCardCode(src);
+    if (code) img.setAttribute('data-mc-card-code', code);
+    return code;
+  }
+
   function swapCardImage(img) {
-    if (cardLang === 'en' || !img || img.tagName !== 'IMG') return;
+    if (!img || img.tagName !== 'IMG') return;
+    tagCardImage(img);
+    if (cardLang === 'en') return;
     const src = img.getAttribute('src');
     if (!src || src.startsWith('data:') || src.startsWith('blob:')) return;
     const clean = src.split('?')[0];
@@ -268,6 +313,7 @@
     const m = ENGLISH_CARD_RE.exec(clean);
     if (!m) return;
     const code = m[1].toLowerCase();
+    img.setAttribute('data-mc-card-code', code);
     img.setAttribute('data-mc-en', src);
     img.setAttribute('src', `/images/cards/${cardLang}/${code}.jpg`);
   }
@@ -281,10 +327,10 @@
   }
 
   function sweepCardImages(rootNode) {
-    if (cardLang === 'en' || !rootNode) return;
+    if (!rootNode) return;
     if (rootNode.tagName === 'IMG') { swapCardImage(rootNode); return; }
     if (rootNode.querySelectorAll) {
-      rootNode.querySelectorAll('img[src*="/images/cards/"]').forEach(swapCardImage);
+      rootNode.querySelectorAll('img[src*="/images/cards/"], img[data-mc-en*="/images/cards/"]').forEach(swapCardImage);
     }
   }
 
@@ -445,6 +491,28 @@
   let inspectorEl = null;
   let inspectedCode = null;
   let inspectorDismissedCode = null;
+  let inspectorHideTimer = null;
+  let inspectorHovered = false;
+
+  function cancelInspectorHide() {
+    if (inspectorHideTimer) {
+      clearTimeout(inspectorHideTimer);
+      inspectorHideTimer = null;
+    }
+  }
+
+  function hasOpenCardModal() {
+    return !!document.querySelector('.clv img, .peek--pinned img, .peek--hover img, .card-zoom-overlay img, .card-viewer img');
+  }
+
+  function scheduleInspectorHide() {
+    cancelInspectorHide();
+    inspectorHideTimer = setTimeout(() => {
+      inspectorHideTimer = null;
+      if (inspectorHovered || hasOpenCardModal()) return;
+      hideInspector();
+    }, 220);
+  }
 
   function ensureInspector() {
     if (inspectorEl && inspectorEl.isConnected) return inspectorEl;
@@ -452,11 +520,20 @@
     inspectorEl = document.createElement('aside');
     inspectorEl.id = 'mc-i18n-inspector';
     inspectorEl.setAttribute('aria-live', 'polite');
+    inspectorEl.addEventListener('mouseenter', () => {
+      inspectorHovered = true;
+      cancelInspectorHide();
+    });
+    inspectorEl.addEventListener('mouseleave', () => {
+      inspectorHovered = false;
+      scheduleInspectorHide();
+    });
     document.body.appendChild(inspectorEl);
     return inspectorEl;
   }
 
   function hideInspector() {
+    cancelInspectorHide();
     inspectedCode = null;
     if (inspectorEl) inspectorEl.classList.remove('mc-i18n-visible');
   }
@@ -473,10 +550,15 @@
       hideInspector();
       return false;
     }
+    cancelInspectorHide();
     const panel = ensureInspector();
     inspectedCode = normalized;
     panel.dataset.cardCode = normalized;
-    if (typeof opts.clientX === 'number' && window.innerWidth > 0) {
+    const hoverPeek = document.querySelector('.peek--hover');
+    if (hoverPeek) {
+      // Place inspector opposite the enlarged hover peek so they never overlap.
+      panel.classList.toggle('mc-i18n-left', !hoverPeek.classList.contains('peek--left'));
+    } else if (typeof opts.clientX === 'number' && window.innerWidth > 0) {
       panel.classList.toggle('mc-i18n-left', opts.clientX > window.innerWidth * 0.55);
     }
     panel.textContent = '';
@@ -543,30 +625,52 @@
     return true;
   }
 
+  function codeFromImg(img) {
+    if (!img) return null;
+    return img.getAttribute('data-mc-card-code')
+      || extractCardCode(img.getAttribute('data-mc-en'))
+      || extractCardCode(img.getAttribute('src'));
+  }
+
   function codeFromElement(el) {
     if (!el || !(el instanceof Element)) return null;
-    if (el.tagName === 'IMG') {
-      return extractCardCode(el.getAttribute('data-mc-en') || el.getAttribute('src'));
+    if (el.tagName === 'IMG') return codeFromImg(el);
+    const direct = el.getAttribute('data-mc-card-code');
+    if (direct) return direct;
+    const container = el.closest?.('.card, .card-obj, [data-peek], .clv__figure, .peek__card, .peek, .db__card, .cl__card, .card-tile');
+    if (container) {
+      const containerCode = container.getAttribute('data-mc-card-code') || extractCardCode(container.getAttribute('data-peek'));
+      if (containerCode) return containerCode;
+      const cImg = container.querySelector('img[data-mc-card-code], img[data-mc-en*="/images/cards/"], img[src*="/images/cards/"]');
+      if (cImg) return codeFromImg(cImg);
     }
-    const img = el.querySelector('img[src*="/images/cards/"], img[data-mc-en*="/images/cards/"]');
-    if (img) return extractCardCode(img.getAttribute('data-mc-en') || img.getAttribute('src'));
-    const peek = el.closest?.('[data-peek]');
-    if (peek) return extractCardCode(peek.getAttribute('data-peek'));
+    const img = el.querySelector('img[data-mc-card-code], img[data-mc-en*="/images/cards/"], img[src*="/images/cards/"]');
+    if (img) return codeFromImg(img);
     return null;
   }
 
+  let modalWasOpen = false;
   function syncModalInspector() {
     if (cardLang === 'en') {
+      modalWasOpen = false;
       hideInspector();
       return;
     }
-    const modalImg = document.querySelector('.card-zoom-overlay img, .card-viewer img, .peek img');
+    const modalImg = document.querySelector('.clv img, .peek--pinned img, .peek--hover img, .card-zoom-overlay img, .card-viewer img');
     if (modalImg) {
-      const code = codeFromElement(modalImg);
+      modalWasOpen = true;
+      tagCardImage(modalImg);
+      const code = codeFromImg(modalImg);
       if (code && code !== inspectedCode) {
         inspectorDismissedCode = null;
         inspectCard(code);
+      } else if (code && inspectorEl) {
+        const hoverPeek = document.querySelector('.peek--hover');
+        if (hoverPeek) inspectorEl.classList.toggle('mc-i18n-left', !hoverPeek.classList.contains('peek--left'));
       }
+    } else if (modalWasOpen) {
+      modalWasOpen = false;
+      scheduleInspectorHide();
     }
   }
 
@@ -664,13 +768,18 @@
     });
   }
 
-  async function setUiLang(next) {
+  async function setUiLang(next, opts = {}) {
     const code = normalize(next);
+    const prevUi = uiLang;
     writeStore(UI_KEY, code);
     if (code === uiLang) return code;
     uiLang = code;
     await load(code);
     notify('ui');
+    // Keep card language synced when user changes UI language, unless card language was customized independently.
+    if (opts.syncCard !== false && cardLang === prevUi) {
+      await setCardLang(code);
+    }
     return code;
   }
 
@@ -765,17 +874,33 @@
     if (cardRow) populateRow(cardRow, 'card');
   }
 
+  function populateNavToggle(btn) {
+    const nextCode = uiLang === 'ru' ? 'en' : 'ru';
+    const currentLabel = uiLang.toUpperCase();
+    btn.textContent = currentLabel;
+    btn.title = uiLang === 'ru'
+      ? 'Язык: Русский (нажмите для переключения на English)'
+      : 'Language: English (click to switch to Русский)';
+    btn.setAttribute('aria-label', btn.title);
+    btn.dataset.mcNextLang = nextCode;
+  }
+
   function refreshSettingsControls() {
     document.querySelectorAll('[data-mc-i18n-row="ui"]').forEach(r => populateRow(r, 'ui'));
     document.querySelectorAll('[data-mc-i18n-row="card"]').forEach(r => populateRow(r, 'card'));
     document.querySelectorAll('[data-mc-i18n-profile]').forEach(populateProfileSection);
+    document.querySelectorAll('[data-mc-i18n-nav]').forEach(populateNavToggle);
+  }
+
+  function enTextOf(el) {
+    return (el?.dataset?.mcEnText ?? el?.textContent ?? '').trim();
   }
 
   function injectSettingsControls() {
     // 1. Game Settings modal: insert local UI + Card language rows next to the excluded upstream Card language row.
     document.querySelectorAll('.set__row').forEach(row => {
       if (row.dataset.mcI18nRow) return;
-      if ((row.querySelector('.set__name')?.textContent.trim() ?? '') !== 'Card language') return;
+      if (enTextOf(row.querySelector('.set__name')) !== 'Card language') return;
       const parent = row.parentElement;
       if (!parent || parent.querySelector('[data-mc-i18n-row="ui"]')) return;
       const uiRow = createSettingsRow('ui');
@@ -787,11 +912,42 @@
     // 2. Profile Edit page: insert local Language section next to the excluded upstream Card language section.
     document.querySelectorAll('section.set__group').forEach(group => {
       if (group.dataset.mcI18nProfile) return;
-      if ((group.querySelector(':scope > h3')?.textContent.trim() ?? '') !== 'Card language') return;
+      if (enTextOf(group.querySelector(':scope > h3')) !== 'Card language') return;
       const parent = group.parentElement;
       if (!parent || parent.querySelector('[data-mc-i18n-profile]')) return;
       group.insertAdjacentElement('afterend', createProfileSection());
     });
+
+    // 3. Top navigation bar: quick EN/RU toggle button in .nav__end.
+    document.querySelectorAll('.nav__end').forEach(navEnd => {
+      if (navEnd.querySelector('[data-mc-i18n-nav]')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn--quiet btn--sm';
+      btn.dataset.mcI18nNav = '1';
+      btn.style.fontWeight = '700';
+      btn.style.letterSpacing = '0.04em';
+      btn.addEventListener('click', async () => {
+        const next = uiLang === 'ru' ? 'en' : 'ru';
+        await setUiLang(next, { syncCard: false });
+        await setCardLang(next);
+      });
+      populateNavToggle(btn);
+      navEnd.insertAdjacentElement('afterbegin', btn);
+    });
+  }
+
+  // Preserve card code before upstream mcUpright rotates wide cards into data: URLs.
+  function wrapMcUpright() {
+    if (typeof window.mcUpright === 'function' && !window.mcUpright.__mcI18nWrapped) {
+      const orig = window.mcUpright;
+      const wrapped = function(img) {
+        tagCardImage(img);
+        return orig.apply(this, arguments);
+      };
+      wrapped.__mcI18nWrapped = true;
+      window.mcUpright = wrapped;
+    }
   }
 
   const ready = loadManifest().then(() => {
@@ -840,16 +996,16 @@
   });
 
   applyDocumentLang();
+  wrapMcUpright();
   const observer = new MutationObserver(mutations => {
     if (translatingDom) return;
-    if (cardLang !== 'en') {
-      for (const m of mutations) {
-        if (m.type === 'attributes' && m.target?.tagName === 'IMG') {
-          swapCardImage(m.target);
-        } else if (m.type === 'childList') {
-          for (const n of m.addedNodes) {
-            if (n instanceof Element) sweepCardImages(n);
-          }
+    wrapMcUpright();
+    for (const m of mutations) {
+      if (m.type === 'attributes' && m.target?.tagName === 'IMG') {
+        swapCardImage(m.target);
+      } else if (m.type === 'childList') {
+        for (const n of m.addedNodes) {
+          if (n instanceof Element) sweepCardImages(n);
         }
       }
     }
@@ -859,10 +1015,11 @@
   });
   const start = () => {
     if (!document.body) return;
+    wrapMcUpright();
     observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['src'] });
     injectSettingsControls();
     syncModalInspector();
-    if (cardLang !== 'en') sweepCardImages(document.body);
+    sweepCardImages(document.body);
     if (uiLang !== 'en') translateDom(document.body);
     document.addEventListener('mouseover', e => {
       if (cardLang === 'en') return;
@@ -872,6 +1029,18 @@
       if (code) {
         if (code !== inspectedCode) inspectorDismissedCode = null;
         inspectCard(code, { clientX: e.clientX });
+      } else if (inspectedCode && !hasOpenCardModal()) {
+        scheduleInspectorHide();
+      }
+    }, true);
+    document.addEventListener('click', e => {
+      if (cardLang === 'en') return;
+      const target = e.target;
+      if (inspectorEl && target instanceof Node && inspectorEl.contains(target)) return;
+      const code = codeFromElement(target);
+      if (code) {
+        inspectorDismissedCode = null;
+        inspectCard(code, { clientX: e.clientX, force: true });
       }
     }, true);
     document.addEventListener('keydown', e => {

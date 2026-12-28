@@ -122,8 +122,10 @@
       const code = locMatch[2].toLowerCase();
       return { url: `/images/cards/${code}.jpg`, lang, code };
     }
-    if (/^\/images\/cards\/[^/]+\.(jpg|webp)$/i.test(pathname)) {
-      return { url: pathname.toLowerCase().replace(/\.webp$/, '.jpg'), lang: null, code: null };
+    const baseMatch = /^\/images\/cards\/([^/]+)\.(jpg|webp|jpeg|png)$/i.exec(pathname);
+    if (baseMatch) {
+      const code = baseMatch[1].toLowerCase();
+      return { url: `/images/cards/${code}.jpg`, lang: null, code };
     }
     return null;
   }
@@ -192,8 +194,14 @@
     if (url.origin !== location.origin) return false;
     const parsed = parseCardPath(url.pathname);
     if (!parsed) return false;
+    if (parsed.code) {
+      attribute.call(image, 'data-mc-card-code', parsed.code);
+      if (!parsed.lang) attribute.call(image, 'data-mc-en', parsed.url);
+    }
+    const activeCardLang = !parsed.lang && window.mcI18n?.getCardLang?.();
+    const effectiveLang = parsed.lang || (activeCardLang && activeCardLang !== 'en' ? activeCardLang : null);
     source.set.call(image, '/card-back.svg');
-    display(image, parsed.url, parsed.lang, parsed.code);
+    display(image, parsed.url, effectiveLang, parsed.code);
     return true;
   }
 
@@ -202,7 +210,9 @@
     const match = BG_CARD_RE.exec(value);
     if (!match) return false;
     const rawPath = match[1];
-    if (!parseCardPath(rawPath)) return false;
+    const parsed = parseCardPath(rawPath);
+    if (!parsed) return false;
+    if (parsed.code) attribute.call(el, 'data-mc-card-code', parsed.code);
     const stripped = value.replace(BG_CARD_RE, 'background-image: none');
     attribute.call(el, 'style', stripped);
     displayBackground(el, rawPath);
