@@ -34,7 +34,7 @@ public enum AbilityType { ForcedInterrupt, Interrupt, ForcedResponse, Response }
 // EnemyDealtDamage: SourceId dealt TargetId (an enemy) Amount damage, as dealt, whatever it took (Attack: from an attack).
 // ExcessDamageDealt: SourceId dealt TargetId Amount damage beyond its remaining hit points, counted before tough and
 // reductions (FFG rulings June 2023, January 2026).
-internal sealed record GameEvent(EventKind Kind, string? SourceId = null, string? TargetId = null, int Amount = 0, bool ByIdentity = false, bool AtAlly = false, bool Undefended = false, bool Attack = false, int Dealt = 0, bool Against = false, string? Defender = null, List<string>? Discarded = null);
+internal sealed record GameEvent(EventKind Kind, string? SourceId = null, string? TargetId = null, int Amount = 0, bool ByIdentity = false, bool AtAlly = false, bool Undefended = false, bool Attack = false, int Dealt = 0, bool Against = false, string? Defender = null, List<string>? Discarded = null, bool FromAlterEgo = false);
 
 // A triggered ability collected for one event.
 // - Resolve: immediate resolution for forced abilities that need no player input.

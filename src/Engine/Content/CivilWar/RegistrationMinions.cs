@@ -64,7 +64,7 @@ internal sealed class Drafted : CardScript
         s.Cards[source].AttachedTo == target && stat == Stat.HitPoints ? 2 : 0;
 }
 
-[Card("56076", "56081")]
+[Card("56076", "56081", "57058")]
 internal sealed class MightyAvengers : CardScript
 {
     public override void WhenRevealed(GameEngine e, GameState s, string id)

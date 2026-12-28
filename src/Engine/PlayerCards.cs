@@ -256,6 +256,14 @@ public sealed partial class GameEngine
     internal void FinishPaidPlay(GameState s,string id,string? target,List<string> symbols,bool played=true,string? controller=null)
     {
         var d=Definition(s,id);
+        if(played&&s.Zones[Zone.Supports].FirstOrDefault(c=>Script(s,c).CancelsPlayedCards) is {} spell)
+        {
+            Move(s,id,Zone.PlayerDiscard);
+            Emit(s,"Cancel",Definition(s,spell).Name+" cancelled "+d.Name+".",spell,id);
+            Discard(s,spell);
+            Notify(s,"ForcedInterrupt",Definition(s,spell).Name+" cancelled "+d.Name+".",spell);
+            return;
+        }
         if (played && d.Type=="ally" && s.Mission is {Finished:false} mission && !s.Cards[id].Counters.Remove("internal:play-area"))
         {
             Pause(s,id,"Where do you want to play "+d.Name+"?",[

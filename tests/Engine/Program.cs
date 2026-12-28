@@ -296,6 +296,7 @@ ResistanceChecks.Register(engine,tests);
 CivilWarInteractions.Register(engine,tests);
 CivilWarReveals.Register(engine,tests);
 CivilWarBranches.Register(engine,tests);
+SynthezoidChecks.Register(engine,tests);
 HulklingChecks.Register(engine,tests);
 TigraChecks.Register(engine,tests);
 ShieldFoundationChecks.Register(engine,tests,root);

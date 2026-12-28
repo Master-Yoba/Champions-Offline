@@ -74,7 +74,7 @@ public sealed partial class GameEngine
                 foreach(var main in MainSchemes(s).ToList())
                     s.Queue.Add(new(EffectKind.AddThreat,main.CardId,main.CardId,Value(s,main.CardId,Stat.EscalationThreat)*(Definition(s,main.CardId).EscalationFixed?1:PlayerCount(s))+(Gliderless(s,main)?0:Acceleration(s))+s.Cards[main.CardId].Counters.GetValueOrDefault(SchemeAcceleration),Detail:"phase-start"));
                 // "After resolving step one of the villain phase" on the main scheme or a side scheme (Bombardment).
-                foreach(var scheme in s.Zones[Zone.MainScheme].Concat(s.Zones[Zone.SideSchemes]).Where(id=>Script(s,id).UsesVillainPhaseStepOne))s.Queue.Add(new(EffectKind.VillainPhaseStepOneEnded,scheme));
+                foreach(var scheme in s.Zones[Zone.MainScheme].Concat(s.Zones[Zone.SideSchemes]).Concat(s.Zones[Zone.Villain]).Where(id=>Script(s,id).UsesVillainPhaseStepOne))s.Queue.Add(new(EffectKind.VillainPhaseStepOneEnded,scheme));
             });
             if(areas.Count>1)s.Queue.Add(EndPerspective(s.Villain.CardId));
         }

@@ -15,18 +15,20 @@ static class CivilWarReveals
             tests.Add(($"C24.6 isolated reveals {sc.Id} {(hero ? "hero" : "alter ego")}", () =>
             {
                 var opening = e.Create("reveal", 56, setup: setup);
-                var deck = opening.Zones[Zone.EncounterDeck].Where(c => e.Definition(opening, c).PackCode == "cw")
+                var deck = opening.Zones[Zone.EncounterDeck].Where(c => e.Definition(opening, c).PackCode is "cw" or "synthezoid")
                     .DistinctBy(c => opening.Cards[c].DefinitionId).ToArray();
-                // The four printed recommendations partition the 100 encounter definitions.
-                var (start, end) = sc.Id switch
+                // The printed recommendations partition the MC56 and MC57 encounter definitions.
+                var (start, end, extra) = sc.Id switch
                 {
-                    "iron-man-villain" => (56065, 56091),
-                    "captain-marvel-villain" => (56098, 56120),
-                    "captain-america-villain" => (56143, 56167),
-                    "spider-woman-villain" => (56174, 56198),
-                    _ => throw new Exception("Missing MC56 encounter inventory")
+                    "iron-man-villain" => (56065, 56091, Array.Empty<string>()),
+                    "captain-marvel-villain" => (56098, 56120, Array.Empty<string>()),
+                    "captain-america-villain" => (56143, 56167, Array.Empty<string>()),
+                    "spider-woman-villain" => (56174, 56198, Array.Empty<string>()),
+                    "she-hulk-villain" => (57007, 57031, Array.Empty<string>()),
+                    "vision-villain" => (57047, 57073, new[] { "57046a" }),
+                    _ => throw new Exception("Missing Civil War encounter inventory")
                 };
-                var expected = Enumerable.Range(start, end - start + 1).Select(n => n.ToString()).ToHashSet();
+                var expected = Enumerable.Range(start, end - start + 1).Select(n => n.ToString()).Concat(extra).ToHashSet();
                 var setupCards = new[] { Zone.Attachments, Zone.SideSchemes }.SelectMany(z => opening.Zones[z]);
                 var found = deck.Concat(setupCards).Select(c => opening.Cards[c].DefinitionId).ToHashSet();
                 Kit.Check(found.SetEquals(expected), "Encounter inventory mismatch " +

@@ -280,7 +280,7 @@ public sealed partial class GameEngine
                     // ruling, Nov 2024: Library Labyrinth).
                     if(e.TargetId==s.MainScheme.CardId)RemoveMainSchemeThreat(s,e.SourceId,e.Amount);
                     else if(MainSchemeOf(s,e.TargetId) is {} second){var gone=RemoveThreat(second,e.Amount);Emit(s,"Threat",$"Removed {gone} threat.",e.SourceId,second.CardId,gone);}
-                    else if(s.Zones[Zone.SideSchemes].Contains(e.TargetId!)&&s.Cards[e.TargetId!].Counters.GetValueOrDefault("threat")>0)RemoveSchemeThreat(s,e.TargetId!,e.Amount,e.SourceId);
+                    else if(s.Zones[Zone.SideSchemes].Contains(e.TargetId!)&&s.Cards[e.TargetId!].Counters.GetValueOrDefault("threat")>0)RemoveSchemeThreat(s,e.TargetId!,e.Amount,e.SourceId,ignoreThwart:true);
                     break;
                 case EffectKind.RemoveThreat:
                     // An interrupt can clear the selected scheme before a committed thwart resolves.

@@ -150,34 +150,38 @@ static class CivilWarChecks
         {
             var c = engine.Catalog;
             Kit.Check(!c.Offers(GameSetup.Default with { MainSchemeStage1 = "Cut Off Support" }), "Fixed scheme rejects selection");
-            foreach (var name in new[] { "iron-man", "captain-marvel", "captain-america", "spider-woman" })
+            foreach (var name in new[] { "iron-man", "captain-marvel", "she-hulk", "captain-america", "spider-woman", "vision" })
             {
                 var sc = c.Scenarios[name + "-villain"];
                 var stages = name switch
                 {
                     "iron-man" => new[] { "56059", "56060", "56061", "56062" },
                     "captain-marvel" => ["56092", "56093", "56094", "56095"],
+                    "she-hulk" => ["57001", "57002", "57003", "57004"],
                     "captain-america" => ["56137", "56138", "56139", "56140"],
-                    _ => ["56168", "56169", "56170", "56171"]
+                    "spider-woman" => ["56168", "56169", "56170", "56171"],
+                    _ => ["57040", "57041", "57042", "57043"]
                 };
                 Kit.Check(sc.VillainStages!["standard"].Concat(sc.VillainStages["expert"]).SequenceEqual(stages),
                     "Leader decks must use I and II for Standard, III and IV for Expert");
                 var first = sc.MainSchemeStage1Options!;
                 var second = sc.MainSchemeStage2Options!;
-                var registration = name is "iron-man" or "captain-marvel";
+                var registration = name is "iron-man" or "captain-marvel" or "she-hulk";
                 string[] references = registration
-                    ? ["56063a", "56096a", "56121a", "56122a", "56064a", "56097a", "56123a", "56124a"]
-                    : ["56141a", "56172a", "56199a", "56200a", "56142a", "56173a", "56201a", "56202a"];
+                    ? ["56063a", "56096a", "56121a", "56122a", "57005a", "56064a", "56097a", "56123a", "56124a", "57006a"]
+                    : ["56141a", "56172a", "56199a", "56200a", "57044a", "56142a", "56173a", "56201a", "56202a", "57045a"];
                 foreach (var (reference, index) in references.Select((code, index) => (code, index)))
                 {
-                    var choices = index < 4 ? first : second;
+                    var choices = index < 5 ? first : second;
                     var face = reference[..^1] + "b";
-                    Kit.Check(c.Definitions[reference].Type == "main_scheme" && choices.Count == 4 &&
-                        choices[c.Definitions[face].Name] == face, "Scheme reference and playable title " + reference);
+                    var match = choices.Single(pair => string.Equals(pair.Key, c.Definitions[face].Name, StringComparison.OrdinalIgnoreCase));
+                    Kit.Check(c.Definitions[reference].Type == "main_scheme" && choices.Count == 5 &&
+                        match.Value == face, "Scheme reference and playable title " + reference);
                 }
+                var opposing = registration ? "Protect Secret Identities" : "Enforce The Law";
                 Kit.Check(!sc.AcceptsStages(first.Keys.First(), null) && !sc.AcceptsStages(null, second.Keys.First()) &&
                       !sc.AcceptsStages(second.Keys.First(), first.Keys.First()) &&
-                      !sc.AcceptsStages("Enforce The Law", second.Keys.First()), "Reject partial, reversed or later pack selections");
+                      !sc.AcceptsStages(opposing, second.Keys.First()), "Reject partial, reversed or opposing-side selections");
                 foreach (var difficulty in new[] { "standard", "expert" })
                 foreach (var (a, one) in first)
                 foreach (var (b, two) in second)

@@ -5,11 +5,11 @@ The playable setups are exactly those in [`content/supported.json`](../content/s
 ## Setups
 
 Every hero deck can play every scenario in Standard or Expert, with Standard II, Standard III or Expert II instead of Standard I or Expert I
-where the scenario uses them. Standard III uses Pursued by the Past to bring in your nemesis. Most scenarios take any one of the 122 regular modular sets that are not their own,
+where the scenario uses them. Standard III uses Pursued by the Past to bring in your nemesis. Most scenarios take any one of the 130 regular modular sets that are not their own,
 Crossbones any three, Red Skull, Ebony Maw, Thanos, Hela, Loki, Sabretooth, Morlock Siege, On the Run, Stryfe, Four Horsemen, Apocalypse and En Sabah Nur any two, The Hood any seven, and The Wrecking Crew and The Sinister Six none. Civil War uses three or four sets.
-There are 51,139,179 listed setups with 63 decks. Including The Hood's seven-set choices,
+There are 60,881,751 listed setups with 63 decks. Including The Hood's seven-set choices,
 Civil War module and scheme combinations and alternative difficulty sets, the host accepts
-36,051,658,960,905 setups by rule.
+57,346,947,472,437 setups by rule.
 
 | Hero | Deck |
 | --- | --- |
@@ -144,24 +144,30 @@ first reaches its threat limit. Completing the second scheme ends the game in de
 
 | Side | Leaders | Stage 1 | Stage 2 |
 | --- | --- | --- | --- |
-| Registration | Iron Man, Captain Marvel | Cut Off Support, S.H.I.E.L.D. Recruits, Homeland Security, Public Outrage | Negative Zone Prison, Hunting Rebel Heroes, The Initiative, No Going Back |
-| Resistance | Captain America, Spider-Woman | Gathering Support, Open Rebellion, Rallying Call, Going Underground | Secret Avengers, Neighborhood Protectors, Guerilla Warfare, Superhero Jailbreak |
+| Registration | Iron Man, Captain Marvel, She-Hulk | Cut Off Support, S.H.I.E.L.D. Recruits, Homeland Security, Public Outrage, Enforce The Law | Negative Zone Prison, Hunting Rebel Heroes, The Initiative, No Going Back, Mighty Avengers |
+| Resistance | Captain America, Spider-Woman, Vision | Gathering Support, Open Rebellion, Rallying Call, Going Underground, Protect Secret Identities | Secret Avengers, Neighborhood Protectors, Guerilla Warfare, Superhero Jailbreak, Expose Overreach |
 
 Each leader recommends four sets. Custom scenarios can use three or four different
 sets. You can include modules from other expansions. A leader cannot use the opposite
-side's Civil War sets. All sixteen are also available for compatible earlier scenarios.
+side's Civil War sets. All twenty-four sets (sixteen from Civil War plus eight from
+Synthezoid Smackdown) are also available for compatible earlier scenarios, and
+Taskmaster (Civil War) joins the Agents of S.H.I.E.L.D. Thunderbolts Elite pool.
 
 | Leader | Recommended modular sets |
 | --- | --- |
 | Iron Man | Mighty Avengers, The Initiative, Maria Hill (Civil War), Dangerous Recruits |
 | Captain Marvel | Cape-Killer, Martial Law, Heroes for Hire, Paladin |
+| She-Hulk | S.H.I.E.L.D. Ops, Thunderbolts (Civil War), Taskmaster (Civil War), Deadly Duo |
 | Captain America | New Avengers, Secret Avengers, Namor, Atlanteans |
 | Spider-Woman | Spider-Man (Civil War), Defenders, Hell’s Kitchen (shown as Heck’s Kitchen), Cloak and Dagger |
+| Vision | Young Avengers, Scarlet Twins, Moon Knight, Royal Guard |
 
 A hero can face an opposing leader with the same title. Hulkling replaces his current
 Shape when he plays another one in hero form. Tigra can attach Hunted to a minion
 and ignore its guard while she is in hero form. The Core Set Tigra ally can heal
-after defeating a minion before taking consequential damage.
+after defeating a minion before taking consequential damage. Vision Leader starts
+with his double-sided mass form attachment (Dense faceup) and flips it after step 1
+of the villain phase.
 
 ### Trickster Takeover
 
@@ -294,7 +300,7 @@ separately in `B1.8`.
 
 ## Not supported yet
 
-Civil War competitive play, heroes and scenarios beyond MC56, modular sets beyond the 122 regular sets and three optional sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the nine supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution, Age of Apocalypse and Agents of S.H.I.E.L.D.), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
+Civil War competitive play, heroes and scenarios beyond MC57, modular sets beyond the 130 regular sets and three optional sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the nine supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution, Age of Apocalypse and Agents of S.H.I.E.L.D.), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.
 
 ## Known differences from the live game
 

@@ -253,7 +253,8 @@
       "playerCards": true
     },
     { "code": "tt", "name": "Trickster Takeover", "playerCards": false },
-    { "code": "cw", "name": "Civil War" }
+    { "code": "cw", "name": "Civil War" },
+    { "code": "synthezoid", "name": "Synthezoid Smackdown", "playerCards": false }
   ],
   "modularSets": [
     "bomb_scare",
@@ -377,7 +378,15 @@
     "spider_man_modular",
     "defenders",
     "hells_kitchen",
-    "cloak_and_dagger_modular"
+    "cloak_and_dagger_modular",
+    "shield_ops",
+    "thunderbolts_modular",
+    "taskmaster_modular",
+    "deadly_duo",
+    "young_avengers",
+    "scarlet_twins",
+    "moon_knight_modular",
+    "royal_guard"
   ],
   "identities": [
     {
@@ -1251,6 +1260,26 @@
       "moduleCount": 3,
       "maxModuleCount": 4,
       "modulesByRule": true
+    },
+    {
+      "scenario": "she-hulk-villain",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 3,
+      "maxModuleCount": 4,
+      "modulesByRule": true
+    },
+    {
+      "scenario": "vision-villain",
+      "difficulties": [
+        "standard",
+        "expert"
+      ],
+      "moduleCount": 3,
+      "maxModuleCount": 4,
+      "modulesByRule": true
     }
   ],
   "clientModuleIds": {
@@ -1378,14 +1407,24 @@
     "spider_man_modular": "spiderman-cw",
     "defenders": "defenders",
     "hells_kitchen": "hellskitchen",
-    "cloak_and_dagger_modular": "cloak-and-dagger"
+    "cloak_and_dagger_modular": "cloak-and-dagger",
+    "shield_ops": "shield-ops",
+    "thunderbolts_modular": "thunderbolts-cw",
+    "taskmaster_modular": "taskmaster-cw",
+    "deadly_duo": "deadly-duo",
+    "young_avengers": "young-avengers",
+    "scarlet_twins": "scarlet-twins",
+    "moon_knight_modular": "moon-knight",
+    "royal_guard": "royal-guard"
   },
   "clientModuleNames": {
     "enchantress": "Enchantress (modular)",
     "wrecking_crew_modular": "Wrecking Crew (modular)",
     "maria_hill_modular": "Maria Hill (Civil War)",
     "spider_man_modular": "Spider-Man (Civil War)",
-    "hells_kitchen": "Heck's Kitchen"
+    "hells_kitchen": "Heck's Kitchen",
+    "thunderbolts_modular": "Thunderbolts (Civil War)",
+    "taskmaster_modular": "Taskmaster (Civil War)"
   },
   "alternativeSets": [
     {

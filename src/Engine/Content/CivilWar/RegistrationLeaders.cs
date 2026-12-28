@@ -12,6 +12,8 @@ internal abstract class CivilWarLeader : CardScript
     }
     public override bool PreventsDamage(GameEngine e, GameState s, string id, string source) =>
         s.LastingEffects.Any(x => x.SourceId == id && x.TargetId == id && x.Until == Expiry.EndOfPhase);
+    public override int ActivationAttackBonus(GameEngine e, GameState s, string id) =>
+        s.Cards[s.MainScheme.CardId].DefinitionId is "56142b" or "57006b" ? s.Activation?.DefenderId == null ? 2 : 1 : 0;
 }
 
 [Card("56059", "56060", "56061", "56062", "56072")]

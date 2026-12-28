@@ -7,7 +7,7 @@ public sealed partial class GameEngine
     {
         switch(e.Kind)
         {
-            case EffectKind.VillainPhaseStepOneEnded:if(s.Cards[e.SourceId].Zone is Zone.MainScheme or Zone.SideSchemes)Script(s,e.SourceId).AfterVillainPhaseStepOne(this,s,e.SourceId);break;
+            case EffectKind.VillainPhaseStepOneEnded:if(s.Cards[e.SourceId].Zone is Zone.MainScheme or Zone.SideSchemes or Zone.Villain)Script(s,e.SourceId).AfterVillainPhaseStepOne(this,s,e.SourceId);break;
             case EffectKind.RestoreActivation:s.Activation=e.Suspended;foreach(var gone in s.Players.Where(p=>p.Eliminated).ToList())EndActivationAgainst(s,gone);break;
             case EffectKind.IndirectDamage:BeginIndirectDamage(s,e.SourceId,e.Amount,e.Detail==AmongPlayers);break;
             case EffectKind.Divide:DivideBasicPower(s,e);break;
@@ -517,11 +517,12 @@ public sealed partial class GameEngine
     internal void SetForm(GameState s,Form form,bool responses=true)
     {
         if(!CanChangeFormByEffect(s))return;
+        var fromAlterEgo=s.Player.Form==Form.AlterEgo;
         Script(s,s.MainScheme.CardId).CharacterLeavingOrFlipping(this,s,s.Player.IdentityId);
         s.Player.Form=form;s.Cards[s.Player.IdentityId]=s.Cards[s.Player.IdentityId] with {DefinitionId=Identity(s).FaceFor(form)};
         Script(s,s.Player.IdentityId).FaceEntered(this,s,s.Player.IdentityId);
         Emit(s,"ChangeForm","Changed to "+form+".",s.Player.IdentityId);
-        if(responses)OpenAfterWindow(s,WindowKind.FormChanged,s.Player.IdentityId,s.Player.IdentityId,form.ToString());
+        if(responses)OpenAfterWindow(s,WindowKind.FormChanged,s.Player.IdentityId,s.Player.IdentityId,form.ToString(),fromAlterEgo:fromAlterEgo);
     }
     // The faces the identity may change to: the other side, or for a three-sided identity (Ant-Man) either other face.
     public List<string> FormTargets(GameState s)=>Identity(s).Faces.Where(f=>f!=s.Cards[s.Player.IdentityId].DefinitionId).ToList();
@@ -529,12 +530,13 @@ public sealed partial class GameEngine
     // face), so "after you change to this form" responds through the new face's script.
     internal void ChangeFace(GameState s,string face,bool responses=true)
     {
+        var fromAlterEgo=s.Player.Form==Form.AlterEgo;
         Script(s,s.MainScheme.CardId).CharacterLeavingOrFlipping(this,s,s.Player.IdentityId);
         s.Player.Form=face==Identity(s).AlterEgoFace?Form.AlterEgo:Form.Hero;
         s.Cards[s.Player.IdentityId]=s.Cards[s.Player.IdentityId] with {DefinitionId=face};
         Script(s,s.Player.IdentityId).FaceEntered(this,s,s.Player.IdentityId);
         Emit(s,"ChangeForm",Identity(s).SecondHeroFace is null?$"Changed to {s.Player.Form} form.":$"Changed to {FormLabel(face)}.",s.Player.IdentityId);
-        if(responses)OpenAfterWindow(s,WindowKind.FormChanged,s.Player.IdentityId,s.Player.IdentityId,s.Player.Form.ToString());
+        if(responses)OpenAfterWindow(s,WindowKind.FormChanged,s.Player.IdentityId,s.Player.IdentityId,s.Player.Form.ToString(),fromAlterEgo:fromAlterEgo);
     }
     // Ant-Man's other hero form (Resize, Swarm Tactics): a card effect, not the turn's form change.
     // With responses:false the caller queues the FormChanged after window once its whole ability has resolved.

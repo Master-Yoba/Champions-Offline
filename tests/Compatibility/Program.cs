@@ -660,6 +660,38 @@ Console.WriteLine("Set-aside frozen DTO checks passed: main scheme stages by the
     }
     Console.WriteLine("C24.1 frozen DTO checks passed for custom schemes and expert leader.");
 }
+{
+    foreach (var (id, stage1, stage2, expectedAttachment, expectedStage2) in new[]
+    {
+        ("she-hulk-villain", "Enforce The Law", "Mighty Avengers", "57007", "57006b"),
+        ("vision-villain", "Protect Secret Identities", "Expose Overreach", "57046a", "57045b")
+    })
+    {
+        var sc = engine.Catalog.Scenarios[id];
+        state = engine.Create("c25-" + id, 57, setup: GameSetup.Default with
+        {
+            Scenario = id, Modules = sc.DefaultModules, MainSchemeStage1 = stage1, MainSchemeStage2 = stage2
+        });
+        var board = Check();
+        Assert(board.GetProperty("villain").GetProperty("attachments")[0].GetProperty("cardId").GetString() == expectedAttachment,
+            $"{id} setup attachment");
+        var spoiler = board.GetProperty("setAside").EnumerateArray().Single(g => g.GetProperty("label").GetString() == "Main Scheme Stages");
+        Assert(spoiler.GetProperty("cards")[0].GetProperty("cardId").GetString() == expectedStage2, $"{id} stage 2 preview");
+        if (id == "vision-villain")
+        {
+            state = engine.Apply(state, new(CommandKind.Mulligan, state.Player.Id, CardIds: [])).State;
+            state = engine.Apply(state, new(CommandKind.EndTurn, state.Player.Id)).State;
+            while (state.Phase == Phase.Discard && state.Zones[Zone.Hand].Count > engine.HandSize(state))
+                state = engine.Apply(state, new(CommandKind.DiscardCard, state.Player.Id, state.Zones[Zone.Hand][0])).State;
+            if (state.Phase == Phase.Discard) state = engine.Apply(state, new(CommandKind.ConfirmDiscard, state.Player.Id)).State;
+            while (state.Acknowledgment is { } ack) state = engine.Apply(state, new(CommandKind.Acknowledge, state.Player.Id, DecisionId: ack.Id)).State;
+            var visionFlipped = Check();
+            Assert(visionFlipped.GetProperty("villain").GetProperty("attachments").EnumerateArray().Any(a => a.GetProperty("cardId").GetString() == "57046b"),
+                "Vision mass form projects Intangible (57046b) after Step 1 flip");
+        }
+    }
+    Console.WriteLine("C25.2 frozen DTO checks passed for She-Hulk, Vision mass form flip, and custom schemes.");
+}
 
 // Exercise the staged support through the frozen snapshot without listing the new starter.
 state=engine.CreateSandbox("support-staff",new("support-staff","Support Staff","",new("spider-man","rhino"),Hand:[],Supports:["01091"]));
