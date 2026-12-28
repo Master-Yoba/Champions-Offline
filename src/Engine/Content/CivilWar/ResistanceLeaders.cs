@@ -28,8 +28,6 @@ internal sealed class ResistanceLeader : CivilWarLeader
         a.Piercing |= amount >= 2;
         a.Overkill |= amount >= 3;
     }
-    public override int ActivationAttackBonus(GameEngine e, GameState s, string id) =>
-        s.Cards[s.MainScheme.CardId].DefinitionId == "56142b" ? s.Activation?.DefenderId == null ? 2 : 1 : 0;
 }
 
 [Card("56143")]

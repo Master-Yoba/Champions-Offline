@@ -258,6 +258,12 @@
       "sha256": "b4150d78af93c62fba9a7cb0d21797aa09f2421ee686f87d4c6f3494ca9bdf89",
       "url": "https://marvelcdb.com/api/public/cards/storm.json?encounter=1"
     },
+    "synthezoid": {
+      "cards": 88,
+      "fetchedAt": "2026-12-28T12:14:34Z",
+      "sha256": "a333680fc569994a6c998190a44909c9666e3208931be87829e8c9905c2f5da3",
+      "url": "https://marvelcdb.com/api/public/cards/synthezoid.json?encounter=1"
+    },
     "thor": {
       "cards": 35,
       "fetchedAt": "2026-09-29T09:24:48Z",

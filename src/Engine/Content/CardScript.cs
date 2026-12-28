@@ -400,6 +400,8 @@ internal abstract class CardScript
     public virtual bool DeferredAttack => false;
     public virtual bool InterruptIncomingAttack(GameEngine e, GameState s, string id, Effect damage) => false;
     public virtual bool CancelsPlayedEvents => false;
+    // An obligation in your play area that cancels the next card you play (any type), then leaves (Spellcasting).
+    public virtual bool CancelsPlayedCards => false;
     // An attachment on your identity: you cannot resolve triggered abilities in your hero's printed text box (Induced Panic;
     // GameEngine.HeroTriggersBlocked).
     public virtual bool BlocksHeroTriggeredAbilities => false;

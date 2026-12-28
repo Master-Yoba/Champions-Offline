@@ -1,7 +1,7 @@
 using static MarvelChampions.Local.Engine.Operations;
 namespace MarvelChampions.Local.Engine.Content.CivilWar;
 
-[Card("56200b")]
+[Card("56200b", "57005b")]
 internal sealed class GoingUnderground : CardScript
 {
     public override int GrantedKeyword(GameEngine e, GameState s, string source, string target, Keyword keyword) =>

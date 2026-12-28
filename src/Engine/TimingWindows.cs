@@ -98,11 +98,11 @@ public sealed partial class GameEngine
     internal bool IsEventAction(GameState s,string source,string label)=>
         (Script(s,source).PlayLabels(this,s,source) ?? Labels(Definition(s,source))).Contains(label) && !LabelCancelled(s,source);
 
-    internal void OpenAfterWindow(GameState s,WindowKind kind,string source,string target,string? detail=null,bool defeated=false,int amount=0,List<string>? paidTypes=null)
+    internal void OpenAfterWindow(GameState s,WindowKind kind,string source,string target,string? detail=null,bool defeated=false,int amount=0,List<string>? paidTypes=null,bool fromAlterEgo=false)
     {
         // Amount 1: an additional form changed (Spectrum's energy forms, Vision's mass forms: "after you change form", not "to
         // hero form").
-        if(kind==WindowKind.FormChanged)QueueTriggers(s,CollectTriggers(s,new(EventKind.FormChanged,source,target,AdditionalFormDetail(detail)?1:0)),prepend:true);
+        if(kind==WindowKind.FormChanged)QueueTriggers(s,CollectTriggers(s,new(EventKind.FormChanged,source,target,AdditionalFormDetail(detail)?1:0,FromAlterEgo:fromAlterEgo)),prepend:true);
         var w=new InterruptWindow{Kind=kind,SourceId=source,TargetId=target,Detail=detail,Defeated=defeated,Amount=amount,PaidTypes=paidTypes};
         if ((kind == WindowKind.AbilityAttack || kind == WindowKind.EventPlaying &&
             IsEventAction(s,source,"attack")) &&

@@ -1,7 +1,7 @@
 using static MarvelChampions.Local.Engine.Operations;
 namespace MarvelChampions.Local.Engine.Content.CivilWar;
 
-[Card("56063a", "56096a", "56121a", "56122a", "56141a", "56172a", "56199a", "56200a")]
+[Card("56063a", "56096a", "56121a", "56122a", "56141a", "56172a", "56199a", "56200a", "57005a", "57044a")]
 internal sealed class CivilWarSetup : CardScript
 {
     public override void SchemeSetup(GameEngine e, GameState s, string id)
@@ -63,7 +63,7 @@ internal sealed class HomelandSecurity : CardScript
         keyword == Keyword.Guard && s.Zones[Zone.Minions].Contains(target) ? 1 : 0;
 }
 
-[Card("56122b")]
+[Card("56122b", "57044b")]
 internal sealed class PublicOutrage : CardScript
 {
     public override bool UsesVillainPhaseStepOne => true;
@@ -71,7 +71,7 @@ internal sealed class PublicOutrage : CardScript
         GameEngine.EachPlayer(s, id, () => e.DiscardTopOfDeck(s, 3));
 }
 
-[Card("56124b")]
+[Card("56124b", "57045b")]
 internal sealed class NoGoingBack : CardScript
 {
     public override IEnumerable<Trigger> Triggers(GameEngine e, GameState s, string id, GameEvent ev)

@@ -5,7 +5,7 @@
       "scenario": "thunderbolts",
       "moduleChoiceCount": 1,
       "moduleChoiceCountPerPlayer": 1,
-      "moduleChoicePool": ["gravitational_pull", "hard_sound", "pale_little_spider", "power_of_the_atom", "supersonic", "the_leaper", "extreme_risk", "growing_strong", "techno", "whiteout"]
+      "moduleChoicePool": ["gravitational_pull", "hard_sound", "pale_little_spider", "power_of_the_atom", "supersonic", "the_leaper", "extreme_risk", "growing_strong", "techno", "whiteout", "taskmaster_modular"]
     }
   ],
   "scenarios": [
@@ -2306,7 +2306,7 @@
     {
       "id": "iron-man-villain",
       "clientName": "Iron Man (Civil War)",
-      "excludedModules": ["new_avengers", "secret_avengers", "namor_modular", "atlanteans", "spider_man_modular", "defenders", "hells_kitchen", "cloak_and_dagger_modular"],
+      "excludedModules": ["new_avengers", "secret_avengers", "namor_modular", "atlanteans", "spider_man_modular", "defenders", "hells_kitchen", "cloak_and_dagger_modular", "young_avengers", "scarlet_twins", "moon_knight_modular", "royal_guard"],
       "villainStages": {
         "standard": [
           "56059",
@@ -2325,13 +2325,15 @@
         "S.H.I.E.L.D. Recruits": "56096b",
         "Homeland Security": "56121b",
         "Public Outrage": "56122b",
-        "Cut Off Support": "56063b"
+        "Cut Off Support": "56063b",
+        "Enforce The Law": "57005b"
       },
       "mainSchemeStage2Options": {
         "The Initiative": "56123b",
         "Hunting Rebel Heroes": "56097b",
         "No Going Back": "56124b",
-        "Negative Zone Prison": "56064b"
+        "Negative Zone Prison": "56064b",
+        "Mighty Avengers": "57006b"
       },
       "encounterSets": [
         "iron_man_leader"
@@ -2355,7 +2357,7 @@
     {
       "id": "captain-marvel-villain",
       "clientName": "Captain Marvel (Civil War)",
-      "excludedModules": ["new_avengers", "secret_avengers", "namor_modular", "atlanteans", "spider_man_modular", "defenders", "hells_kitchen", "cloak_and_dagger_modular"],
+      "excludedModules": ["new_avengers", "secret_avengers", "namor_modular", "atlanteans", "spider_man_modular", "defenders", "hells_kitchen", "cloak_and_dagger_modular", "young_avengers", "scarlet_twins", "moon_knight_modular", "royal_guard"],
       "villainStages": {
         "standard": [
           "56092",
@@ -2374,13 +2376,15 @@
         "S.H.I.E.L.D. Recruits": "56096b",
         "Homeland Security": "56121b",
         "Public Outrage": "56122b",
-        "Cut Off Support": "56063b"
+        "Cut Off Support": "56063b",
+        "Enforce The Law": "57005b"
       },
       "mainSchemeStage2Options": {
         "The Initiative": "56123b",
         "Hunting Rebel Heroes": "56097b",
         "No Going Back": "56124b",
-        "Negative Zone Prison": "56064b"
+        "Negative Zone Prison": "56064b",
+        "Mighty Avengers": "57006b"
       },
       "encounterSets": [
         "captain_marvel_leader"
@@ -2404,7 +2408,7 @@
     {
       "id": "captain-america-villain",
       "clientName": "Captain America (Civil War)",
-      "excludedModules": ["mighty_avengers", "the_initiative", "maria_hill_modular", "dangerous_recruits", "cape_killer", "martial_law", "heroes_for_hire", "paladin"],
+      "excludedModules": ["mighty_avengers", "the_initiative", "maria_hill_modular", "dangerous_recruits", "cape_killer", "martial_law", "heroes_for_hire", "paladin", "shield_ops", "thunderbolts_modular", "taskmaster_modular", "deadly_duo"],
       "villainStages": {
         "standard": [
           "56137",
@@ -2423,13 +2427,15 @@
         "Gathering Support": "56141b",
         "Rallying Call": "56199b",
         "Open Rebellion": "56172b",
-        "Going Underground": "56200b"
+        "Going Underground": "56200b",
+        "Protect Secret Identities": "57044b"
       },
       "mainSchemeStage2Options": {
         "Neighborhood Protectors": "56173b",
         "Guerilla Warfare": "56201b",
         "Secret Avengers": "56142b",
-        "Superhero Jailbreak": "56202b"
+        "Superhero Jailbreak": "56202b",
+        "Expose Overreach": "57045b"
       },
       "encounterSets": [
         "captain_america_leader"
@@ -2453,7 +2459,7 @@
     {
       "id": "spider-woman-villain",
       "clientName": "Spider-Woman (Civil War)",
-      "excludedModules": ["mighty_avengers", "the_initiative", "maria_hill_modular", "dangerous_recruits", "cape_killer", "martial_law", "heroes_for_hire", "paladin"],
+      "excludedModules": ["mighty_avengers", "the_initiative", "maria_hill_modular", "dangerous_recruits", "cape_killer", "martial_law", "heroes_for_hire", "paladin", "shield_ops", "thunderbolts_modular", "taskmaster_modular", "deadly_duo"],
       "villainStages": {
         "standard": [
           "56168",
@@ -2472,13 +2478,15 @@
         "Gathering Support": "56141b",
         "Rallying Call": "56199b",
         "Open Rebellion": "56172b",
-        "Going Underground": "56200b"
+        "Going Underground": "56200b",
+        "Protect Secret Identities": "57044b"
       },
       "mainSchemeStage2Options": {
         "Neighborhood Protectors": "56173b",
         "Guerilla Warfare": "56201b",
         "Secret Avengers": "56142b",
-        "Superhero Jailbreak": "56202b"
+        "Superhero Jailbreak": "56202b",
+        "Expose Overreach": "57045b"
       },
       "encounterSets": [
         "spider_woman_leader"
@@ -2497,6 +2505,111 @@
         "defenders",
         "hells_kitchen",
         "cloak_and_dagger_modular"
+      ]
+    },
+    {
+      "id": "she-hulk-villain",
+      "clientName": "She-Hulk (Civil War)",
+      "excludedModules": ["new_avengers", "secret_avengers", "namor_modular", "atlanteans", "spider_man_modular", "defenders", "hells_kitchen", "cloak_and_dagger_modular", "young_avengers", "scarlet_twins", "moon_knight_modular", "royal_guard"],
+      "villainStages": {
+        "standard": [
+          "57001",
+          "57002"
+        ],
+        "expert": [
+          "57003",
+          "57004"
+        ]
+      },
+      "mainSchemeStages": [
+        "57005b",
+        "57006b"
+      ],
+      "mainSchemeStage1Options": {
+        "Enforce The Law": "57005b",
+        "S.H.I.E.L.D. Recruits": "56096b",
+        "Homeland Security": "56121b",
+        "Public Outrage": "56122b",
+        "Cut Off Support": "56063b"
+      },
+      "mainSchemeStage2Options": {
+        "Mighty Avengers": "57006b",
+        "The Initiative": "56123b",
+        "Hunting Rebel Heroes": "56097b",
+        "No Going Back": "56124b",
+        "Negative Zone Prison": "56064b"
+      },
+      "encounterSets": [
+        "she_hulk_leader"
+      ],
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "shield_ops",
+        "thunderbolts_modular",
+        "taskmaster_modular",
+        "deadly_duo"
+      ]
+    },
+    {
+      "id": "vision-villain",
+      "clientName": "Vision (Civil War)",
+      "excludedModules": ["mighty_avengers", "the_initiative", "maria_hill_modular", "dangerous_recruits", "cape_killer", "martial_law", "heroes_for_hire", "paladin", "shield_ops", "thunderbolts_modular", "taskmaster_modular", "deadly_duo"],
+      "villainStages": {
+        "standard": [
+          "57040",
+          "57041"
+        ],
+        "expert": [
+          "57042",
+          "57043"
+        ]
+      },
+      "mainSchemeStages": [
+        "57044b",
+        "57045b"
+      ],
+      "mainSchemeStage1Options": {
+        "Protect Secret Identities": "57044b",
+        "Gathering Support": "56141b",
+        "Rallying Call": "56199b",
+        "Open Rebellion": "56172b",
+        "Going Underground": "56200b"
+      },
+      "mainSchemeStage2Options": {
+        "Expose Overreach": "57045b",
+        "Neighborhood Protectors": "56173b",
+        "Guerilla Warfare": "56201b",
+        "Secret Avengers": "56142b",
+        "Superhero Jailbreak": "56202b"
+      },
+      "encounterSets": [
+        "vision_leader"
+      ],
+      "encounterCardQuantities": {
+        "57046b": 0
+      },
+      "difficultySets": {
+        "standard": [
+          "standard"
+        ],
+        "expert": [
+          "standard",
+          "expert"
+        ]
+      },
+      "defaultModules": [
+        "young_avengers",
+        "scarlet_twins",
+        "moon_knight_modular",
+        "royal_guard"
       ]
     }
   ]

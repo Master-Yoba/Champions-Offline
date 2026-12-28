@@ -104,8 +104,8 @@ static class DeckChecks
             // The basic cards in a leader set belong to competitive play, outside the cooperative deck pool.
             var leaders = c.Definitions.Values.Where(d => d.Type == "leader").Select(d => d.SetCode).ToHashSet();
             var competitive = c.Definitions.Values.Where(d => d.Aspect == "basic" && leaders.Contains(d.SetCode)).ToList();
-            Check(competitive.Count == 16 && competitive.All(d => !c.Supported.Contains(d.Id)),
-                "All sixteen leader basics must stay out of cooperative decks");
+            Check(competitive.Count == 24 && competitive.All(d => !c.Supported.Contains(d.Id)),
+                "All twenty-four leader basics must stay out of cooperative decks");
             var otherHeroSets = c.Definitions.Values.Where(d => d.Type == "hero" && !heroSets.Contains(d.SetCode)).Select(d => d.SetCode).ToHashSet();
             var player = c.Definitions.Values.Where(d => d.Type is not ("hero" or "alter_ego") && c.Packs[d.PackCode].PlayerCards && !otherHeroSets.Contains(d.SetCode) && (d.Aspect == "basic" || DeckRules.Aspects.Contains(d.Aspect) || d.Aspect == "hero" && heroSets.Contains(d.SetCode))).ToList();
             var missing = player.Except(competitive).Where(d => !c.Supported.Contains(d.Id)).Select(d => d.Id + " " + d.Name).ToList();
@@ -141,7 +141,7 @@ static class DeckChecks
             // Spider-Ham's since C13.3, SP//dr's since C13.4.
             // Mutant Genesis loaded encounter-only until its first hero step (C14.6, Colossus).
             // Civil War (C24.0) loads encounter-only until its first hero step (C24.2, Hulkling).
-            Check(encounterOnly.SetEquals(["toafk", "hood", "mojo", "tt"]), "Encounter-only packs: " + string.Join(", ", encounterOnly));
+            Check(encounterOnly.SetEquals(["toafk", "hood", "mojo", "tt", "synthezoid"]), "Encounter-only packs: " + string.Join(", ", encounterOnly));
             // SP//dr's Peni Parker is hidden from MarvelCDB's pack list on both faces; fetch-cards takes her from the full list.
             Check(c.Definitions["31002a"] is { Name: "Peni Parker", Type: "alter_ego" } && c.Definitions["31002b"] is { Name: "SP//dr", Type: "upgrade" }, "Peni Parker and her SP//dr upgrade side are pinned");
             // Vision's mass form: MarvelCDB lists one row (26002) with the Dense side in its back fields; fetch-cards adds both faces.

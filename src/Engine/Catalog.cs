@@ -282,7 +282,7 @@ public sealed class Catalog
             bool Valid(Dictionary<string,string>? options, int index) =>
                 options != null && options.ContainsValue(sc.MainSchemeStages[index]) &&
                 options.All(pair => Definitions.TryGetValue(pair.Value, out var face) &&
-                    face.Type == "main_scheme" && face.Stage == $"{index + 1}B" && face.Name == pair.Key);
+                    face.Type == "main_scheme" && face.Stage == $"{index + 1}B" && string.Equals(face.Name, pair.Key, StringComparison.OrdinalIgnoreCase));
             if (sc.MainSchemeStages.Count != 2 || sc.ShuffledMainSchemes ||
                 !Valid(sc.MainSchemeStage1Options, 0) || !Valid(sc.MainSchemeStage2Options, 1))
                 throw new InvalidDataException("Invalid main scheme options for " + sc.Id);
