@@ -293,7 +293,7 @@ public sealed partial class EngineProjection(GameEngine engine)
             identityModeLabel=hero&&identity.SecondHeroFace is not null?engine.FormMode(s.Cards[s.Player.IdentityId].DefinitionId):null,
             heroTitle=$"{engine.Catalog.Definitions[identity.HeroFace].Name} ({engine.Catalog.Definitions[identity.AlterEgoFace].Name})",
             aspect=string.IsNullOrEmpty(aspect)?"basic":aspect.Split('/')[0],
-            playerId=WireId(s,index),playerName=$"Player {index+1}",heroName=engine.DisplayName(s,s.Player.IdentityId),playerNumber=index+1,isActivePlayer=s.Players.Count>1?index==current:s.Phase==Phase.Player,isEliminated=s.Player.Eliminated,
+            playerId=WireId(s,index),playerName=s.Setup.IsBotSeat(index)?"Computer":$"Player {index+1}",heroName=engine.DisplayName(s,s.Player.IdentityId),playerNumber=index+1,isActivePlayer=s.Players.Count>1?index==current:s.Phase==Phase.Player,isEliminated=s.Player.Eliminated,
             identityCardId=s.Cards[s.Player.IdentityId].DefinitionId,identityUniqueId=s.Player.IdentityId,isHeroForm=hero,isTextBoxBlanked=GameEngine.TextBlanked(s,s.Player.IdentityId),
             health=s.Player.Health,maxHealth=s.Player.MaxHealth,attack=hero?engine.Value(s,s.Player.IdentityId,Stat.Attack):0,thwart=hero?engine.ThwartValue(s):0,defense=hero?engine.Value(s,s.Player.IdentityId,Stat.Defense):0,recovery=engine.IdentityRecovery(s),handSize=engine.HandSize(s),
             ready=s.Cards[s.Player.IdentityId].Ready||s.Activation is {BoostIds.Count:0}&&s.Activation.DefenderId==s.Player.IdentityId&&s.Window?.Kind==WindowKind.AttackDamage,stunned=status.Stunned>0,confused=status.Confused>0,tough=status.Tough>0,
@@ -399,7 +399,7 @@ public sealed partial class EngineProjection(GameEngine engine)
             accelerationTokens=s.Counters.GetValueOrDefault("acceleration"),totalAccelerationThreat=engine.Acceleration(s),
             encounterDeckCount=deck.Count+pendingBoost.Count,encounterDiscardCount=s.Zones[Zone.EncounterDiscard].Count+shownBoost.Count,
             victoryDisplayCount=s.Zones[Zone.VictoryDisplay].Count,setAsideCount=s.Zones[Zone.SetAside].Count+s.Zones[Zone.MainSchemeDeck].Count,dealtEncounterCardsCount=shownDealt,dealtBoostCardsCount=s.Activation is {Attack:false}?s.Zones[Zone.Boost].Count:0,canPeekEncounterTop=GameEngine.EncounterTopVisible(s),
-            currentPlayerNumber=s.CurrentPlayer+1,playerCount=s.Players.Count,firstPlayerNumber=s.FirstPlayer+1,isLocalMultiplayer=s.Players.Count>1,viewerPlayerId=s.Players.Count>1?null:s.Player.Id,availableActionsAreByRequest=false,
+            currentPlayerNumber=s.CurrentPlayer+1,playerCount=s.Players.Count,firstPlayerNumber=s.FirstPlayer+1,isLocalMultiplayer=s.Players.Count>1&&!s.Setup.HasBots,viewerPlayerId=ViewerId(s),availableActionsAreByRequest=false,
             undoneSteps,undoHistory=s.UndoHistory.Select(step=>new { description=step.Description,seat=step.Seat,blockedReason=(string?)null }),
             canUndo=s.UndoDescription is not null,undoDescription=s.UndoDescription,undoBlockedReason=s.UndoDescription is not null?null:s.Phase==Phase.GameOver?"Finished games cannot be undone.":"No action to undo.",pendingAcknowledgment=(object?)null,
             pendingUpgradePayment=(object?)null,gameStats=GameStats(s),altArt=(object?)null,localRevision=s.Revision,stateSequence=s.Revision+1,
@@ -597,8 +597,22 @@ public sealed partial class EngineProjection(GameEngine engine)
             // Local multiplayer: each seat with its identity and deck.
             :s.Players.Select((p,i)=>{var seat=i==0?new SeatSetup(s.Setup.Identity,s.Setup.Deck,s.Setup.DeckList):s.Setup.Seats![i-1];var name=engine.Catalog.Definitions[engine.Catalog.Identities[seat.Identity].AlterEgoFace].Name;
                 var seatDeck=seat.DeckList is {} l?new{l.Name,l.Aspect,MarvelCdbDeckId=long.TryParse(seat.Deck,out var n)?n:0L}:new{engine.Catalog.Decks[seat.Deck].Name,engine.Catalog.Decks[seat.Deck].Aspect,MarvelCdbDeckId=(long)engine.Catalog.Decks[seat.Deck].MarvelCdbDeckId};
-                return new{userId=WireId(s,i),displayName=name,playerNumber=i+1,heroName=name,deckName=seatDeck.Name,isReady=true,isConnected=true,isHost=i==0,aspect=seatDeck.Aspect,marvelCdbDeckId=seatDeck.MarvelCdbDeckId};}).ToArray(),
-        joinCode=(string?)null,mainSchemeStage1=s.Setup.MainSchemeStage1,mainSchemeStage2=s.Setup.MainSchemeStage2,endeavorVtChallengeId=(string?)null,endeavorExpert=false,endeavorStandardTier=1,endeavorExpertTier=0,yourUserId=s.Player.Id,lfgAvailable=false,lfgPosted=false,lfgWants=(object?)null
+                var display=s.Setup.IsBotSeat(i)?$"{name} (computer)":name;
+                return new{userId=WireId(s,i),displayName=display,playerNumber=i+1,heroName=name,deckName=seatDeck.Name,isReady=true,isConnected=true,isHost=i==0,aspect=seatDeck.Aspect,marvelCdbDeckId=seatDeck.MarvelCdbDeckId};}).ToArray(),
+        joinCode=(string?)null,mainSchemeStage1=s.Setup.MainSchemeStage1,mainSchemeStage2=s.Setup.MainSchemeStage2,endeavorVtChallengeId=(string?)null,endeavorExpert=false,endeavorStandardTier=1,endeavorExpertTier=0,yourUserId=ViewerId(s)??s.Player.Id,lfgAvailable=false,lfgPosted=false,lfgWants=(object?)null
         });
+    }
+    // B1.6: in bot games, use BoardV2's online view with ViewerPlayerId pinned to a human seat
+    // (switching only between human seats when 2+ humans play with bots, never to a bot seat).
+    private static string? ViewerId(GameState s)
+    {
+        if (s.Players.Count == 1) return s.Player.Id;
+        if (!s.Setup.HasBots) return null;
+        if (!s.Setup.IsBotSeat(s.CurrentPlayer)) return WireId(s, s.CurrentPlayer);
+        for (var i = 0; i < s.Players.Count; i++)
+            if (!s.Players[i].Eliminated && !s.Setup.IsBotSeat(i)) return WireId(s, i);
+        for (var i = 0; i < s.Players.Count; i++)
+            if (!s.Setup.IsBotSeat(i)) return WireId(s, i);
+        return WireId(s, 0);
     }
 }

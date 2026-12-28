@@ -173,7 +173,7 @@ internal sealed class FuryPreparation : CardScript
     {
         Intel.Add(e,s,effect.SourceId,effect.Amount);
         var window = effect.Resume!;
-        window.Amount -= effect.Amount;
+        window.Amount = Math.Max(0, window.Amount - effect.Amount);
         e.Prepend(s,BlackWidow.Preparation.Resolved(effect.SourceId),new Effect(EffectKind.ResumeWindow,effect.SourceId,Resume:window));
     }
 }

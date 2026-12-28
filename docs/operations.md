@@ -154,6 +154,14 @@ With a local profile signed in, **Campaigns** on the home page lists The Rise of
 
 Decks built in the Decks tab are saved with imported decks in `<data-dir>/decks/` (one `<ref>.json` each, owned by the profile). History is read from the saved games themselves, so it needs no files of its own: forgetting a game keeps it in History, and removing its save removes it. Games saved before this release show no length.
 
+### Computer-controlled seats
+
+In Multi-handed setup, seats 2–4 can be toggled to **Computer** with a starting focus (`Balanced`, `Threat`, `Villain`, `Minions`, or `Protect`); seat 1 always stays human. During a game, each computer seat's panel in the top seat bar includes a focus picker that applies from its next move and survives saves and undo.
+
+- **Pacing:** The host pauses `800 ms` between computer moves by default; pass `--bot-delay-ms <ms>` (for example `--bot-delay-ms 0` in automated tests) to adjust it.
+- **Undo & concession:** Human **Undo** rewinds to before the human's last action (skipping over any computer moves in between and restoring focus changes), and **Concede** remains available to the human at any time.
+- **Bot tests & smoke:** `npm run bots -- --bot planner --golden --strict-golden --fairness --determinism` runs the tactical, fairness, and determinism suites; `npm run smoke:bots` runs the Playwright browser smoke with a human + computer seat.
+
 ## Tests
 
 Run from the repository root with the pinned Node selected.

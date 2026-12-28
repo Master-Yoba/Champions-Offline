@@ -189,6 +189,24 @@ static class KlawChecks
             Check(s.Zones[Zone.EncounterDiscard].Contains(body) && e.KeywordValue(s, s.Villain.CardId, Keyword.Retaliate) == 0, "Discarded; retaliate gone");
         });
 
+        Test("C2 Klaw mixed payment reserves wild resources for missing symbols", () =>
+        {
+            var s = Hero(27);
+            var converter = Attach(ref s, "01118");
+            kit.ClearHand(s);
+            var wild = kit.Put(s, "01020", Zone.Hand);
+            var energy = kit.Put(s, "01088", Zone.Hand);
+            var genius = kit.Put(s, "01089", Zone.Hand);
+            s = kit.Apply(s, new(CommandKind.UseAbility, s.Player.Id, converter));
+            var sources = e.PaymentSources(s, converter).OrderByDescending(x => x.Id == wild).ToList();
+            var pending = s.Payment!;
+            var plan = e.BuildPayment(s, converter, pending.Cost, pending.Required, sources);
+            Check(plan != null && plan.Cards.ToHashSet().SetEquals([wild, energy, genius]),
+                "A wild listed first still fills the missing physical symbol");
+            s = kit.Apply(s, MoveCommands.Pay(s.Player.Id, converter, plan!));
+            Check(s.Zones[Zone.EncounterDiscard].Contains(converter), "The generated payment removes the attachment");
+        });
+
         Test("C2 Sonic Converter: +1 ATK; Klaw stuns the character he damages", () =>
         {
             var s = Hero(28); Attach(ref s, "01118"); Stack(s, "01186", "01186");

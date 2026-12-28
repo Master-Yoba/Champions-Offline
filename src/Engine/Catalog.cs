@@ -157,14 +157,21 @@ public sealed partial record GameSetup(string Identity, string Deck, string Scen
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<string>? AlternativeSets = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? TutorialId = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? MainSchemeStage1 = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? MainSchemeStage2 = null)
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? MainSchemeStage2 = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] List<BotSeatSetup>? Bots = null)
 {
     // AlternativeSets: the alternative encounter sets used instead of the difficulty's own (Standard II), in catalog order.
     public const int RandomFirstPlayer = -1;
     // The setup as one seat would build its own player deck, obligation and nemesis set.
-    public GameSetup ForSeat(SeatSetup seat) => this with { Identity = seat.Identity, Deck = seat.Deck, DeckList = seat.DeckList, Campaign = seat.Campaign, Seats = null };
+    public GameSetup ForSeat(SeatSetup seat) => this with { Identity = seat.Identity, Deck = seat.Deck, DeckList = seat.DeckList, Campaign = seat.Campaign, Seats = null, Bots = null };
     public int PlayerCount => 1 + (Seats?.Count ?? 0);
+    public bool HasBots => Bots is { Count: > 0 };
+    // seatIndex is 0-based (matching GameState.CurrentPlayer); BotSeatSetup.Seat is 1-based (2..4).
+    public bool IsBotSeat(int seatIndex) => Bots is { Count: > 0 } && Bots.Any(b => b.Seat == seatIndex + 1);
+    public string BotFocusFor(int seatIndex) => Bots?.FirstOrDefault(b => b.Seat == seatIndex + 1)?.Focus ?? "Balanced";
 }
+// A computer-controlled seat (B1.5): 1-based seat number (2..4) and starting focus ("Balanced", "Threat", "Villain", "Minions", "Protect").
+public sealed record BotSeatSetup(int Seat, string Focus = "Balanced");
 // Another player's identity and deck (a precon deck, or an imported deck list).
 // Campaign: this seat's campaign chapter setup (M1.6: its added and removed cards, hit points, a dealt encounter card).
 public sealed record SeatSetup(string Identity, string Deck, PlayerDeckList? DeckList = null,

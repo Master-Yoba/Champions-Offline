@@ -106,9 +106,10 @@ public sealed partial class EngineAdapter
         int Stat(string key) => s.Stats?.GetValueOrDefault(key) ?? 0;
         var damage = Sum("Damage", e => Type(e.TargetId) is "villain" or "minion"); var threat = Sum("Thwart");
         var played = s.Events.Where(e => e.Kind == "PlayCard" && e.SourceId is not null && s.Cards.ContainsKey(e.SourceId)).Select(e => engine.Definition(s, e.SourceId!)).ToList();
-        // The first seat's hero stands for the game, as on live; local multiplayer (M1.2) lists every seat's hero.
+        // The first seat's hero stands for the game, as on live; local multiplayer (M1.2) lists every seat's hero,
+        // and B1.6 labels computer-controlled seats as "<Hero> (computer)".
         var first = s.Players[0]; var status = first.Status; var villainState = s.Villain;
-        var heroes = new[] { hero }.Concat((s.Setup.Seats ?? []).Select(x => HeroName(x.Identity))).ToArray();
+        var heroes = new[] { hero }.Concat((s.Setup.Seats ?? []).Select((x, idx) => s.Setup.IsBotSeat(idx + 1) ? $"{HeroName(x.Identity)} (computer)" : HeroName(x.Identity))).ToArray();
         var summary = new Dictionary<string, object?>
         {
             ["id"] = Guid.TryParse(s.GameId, out var guid) ? guid : Guid.Empty, ["gameSessionId"] = s.GameId, ["result"] = s.Result, ["resultMessage"] = s.BoundaryReason ?? "", ["totalTurns"] = s.Turn,

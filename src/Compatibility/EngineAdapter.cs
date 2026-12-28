@@ -5,7 +5,7 @@ using MarvelChampions.Local.Engine;
 
 namespace MarvelChampions.Local.Compatibility;
 
-public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionAccess
+public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionAccess, IDisposable
 {
     // PlayerIds: each seat as the client names it (local_N in local multiplayer).
     private sealed record Session(string Owner, IReadOnlyList<string> PlayerIds, SessionCoordinator Coordinator);
@@ -23,19 +23,60 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
     private readonly LocalCampaignStore? campaignStore;
     private readonly IReadOnlyList<CampaignDefinition> campaignDefinitions;
     private readonly string? profileDataRoot;
+    private readonly BotSessionDriver botDriver;
     // decksDirectory null: no imported decks (tests); marvelCdb null: no network access at all; campaignsDirectory
     // null: no campaigns (G2).
-    public EngineAdapter(string root, IGameStatePublisher publisher, uint? fixedSeed = null, LocalSaveStore? store = null, string? decksDirectory = null, MarvelCdbDecks? marvelCdb = null, string? campaignsDirectory = null)
+    public EngineAdapter(string root, IGameStatePublisher publisher, uint? fixedSeed = null, LocalSaveStore? store = null, string? decksDirectory = null, MarvelCdbDecks? marvelCdb = null, string? campaignsDirectory = null,
+        int botMoveDelayMs = BotSessionDriver.DefaultDelayMs, Bots.IBot? bot = null, string? botEvidenceDir = null)
     {
         this.root=root;engine = new(new Catalog(root)); projection = new(engine); this.publisher = publisher; this.fixedSeed = fixedSeed;this.store=store;
         decks=decksDirectory is null?null:new LocalDeckStore(decksDirectory,engine.Catalog);this.marvelCdb=marvelCdb??new MarvelCdbDecks(null);
         campaignStore=campaignsDirectory is null?null:new LocalCampaignStore(campaignsDirectory);campaignDefinitions=CampaignPlay.Load(root).Where(c=>CampaignPlay.Supported(c.Id)).ToList();
         profileDataRoot=decksDirectory is not null?Path.GetDirectoryName(Path.GetFullPath(decksDirectory)):campaignsDirectory is not null?Path.GetDirectoryName(Path.GetFullPath(campaignsDirectory)):null;
+        botDriver=new BotSessionDriver(engine, bot, botMoveDelayMs, botEvidenceDir ?? Path.Combine(root, ".local", "evidence", "b1"));
         foreach(var saved in store?.Load(saved=>{var restored=engine.Restore(saved.Session.Current);if(restored.GameId!=saved.GameId)throw new InvalidDataException("Save game identity mismatch");_ = new SessionCoordinator(engine,restored,saved:saved.Session);})??[]){
             var state=engine.Restore(saved.Session.Current);
             if(state.GameId!=saved.GameId)throw new InvalidDataException("Save game identity mismatch");
             var coordinator=Coordinator(state,saved.Owner,saved.Session);sessions[state.GameId]=new(saved.Owner,ClientIds(state),coordinator);
+            if(state.Setup.HasBots&&state.Phase!=Phase.GameOver&&!saved.Session.Forgotten&&state.Setup.IsBotSeat(state.CurrentPlayer))
+                KickBots(state.GameId,coordinator);
         }
+    }
+    public void Dispose()=>botDriver.Dispose();
+    private void KickBots(string gameId,SessionCoordinator coordinator)=>botDriver.Kick(gameId,coordinator,s=>publisher.PublishAsync(gameId,projection.Snapshot(s)));
+    public async Task WaitForBotsAsync(string gameId,string? owner,CancellationToken cancellationToken=default)
+    {
+        var session=Find(gameId,owner);if(session is null)return;
+        await botDriver.WaitIdleAsync(gameId,session.Coordinator,cancellationToken);
+    }
+    public string? BotErrorFor(string gameId)=>botDriver.ErrorFor(gameId);
+    public async Task<object?> GetBotsAsync(string gameId,string? owner,CancellationToken cancellationToken=default)
+    {
+        var session=Find(gameId,owner);if(session is null)return null;
+        var focuses=await session.Coordinator.ReadBotFocusesAsync(cancellationToken);
+        return await session.Coordinator.ReadAsync<object>(s=>new
+        {
+            bots=(s.Setup.Bots??[]).OrderBy(b=>b.Seat).Select(b=>new{seat=b.Seat,playerId=EngineProjection.WireId(s,b.Seat-1),focus=focuses.GetValueOrDefault(b.Seat,b.Focus)}).ToArray(),
+            botError=botDriver.ErrorFor(gameId),
+        },cancellationToken);
+    }
+    public async Task<(int Status,object Payload)> SetBotFocusAsync(string gameId,string? owner,int seat,string? focus,CancellationToken cancellationToken=default)
+    {
+        var session=Find(gameId,owner);if(session is null)return (404,new{error="Local game not found for this browser"});
+        if(string.IsNullOrWhiteSpace(focus)||!Bots.BotSettings.TryParseFocus(focus,out var parsed))
+            return (400,new{error="Unknown focus. Use Balanced, Threat, Villain, Minions, or Protect."});
+        try
+        {
+            var focuses=await session.Coordinator.SetBotFocusAsync(seat,parsed.ToString(),cancellationToken);
+            var payload=await session.Coordinator.ReadAsync<object>(s=>new
+            {
+                bots=(s.Setup.Bots??[]).OrderBy(b=>b.Seat).Select(b=>new{seat=b.Seat,playerId=EngineProjection.WireId(s,b.Seat-1),focus=focuses.GetValueOrDefault(b.Seat,b.Focus)}).ToArray(),
+                botError=botDriver.ErrorFor(gameId),
+            },cancellationToken);
+            return (200,payload);
+        }
+        catch(ArgumentException ex){return (400,new{error=ex.Message});}
+        catch(InvalidOperationException ex){return (409,new{error=ex.Message});}
     }
     // Playtest positions (host --sandbox): read from content/sandbox on each request, so edits apply without a restart.
     // A group named after the position's hero is a hero group; others (villains, modular sets) are encounter groups.
@@ -76,7 +117,8 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
     public async Task<object?> Progress(string id,string? owner)
     {
         var session=Find(id,owner);if(session is null)return null;
-        return await session.Coordinator.ReadAsync<object>(s=>new{stage=s.Revision,saved=store is not null,savedAt=session.Coordinator.SavedAt,complete=s.Phase==Phase.GameOver,canEndTurn=s.Phase==Phase.Player&&s.Payment is null&&s.Decision is null&&s.Window is null&&s.Acknowledgment is null,instruction=s.BoundaryReason ?? s.Acknowledgment?.Message ?? (s.Phase==Phase.Mulligan?"Keep or replace opening cards.":s.Decision?.Prompt ?? (s.Payment is { } p ? "Pay for "+engine.Definition(s,p.CardId).Name+" or cancel." : s.Phase==Phase.Discard?"Discard any unwanted cards, then draw up and ready.":s.Phase==Phase.Villain?"Resolve the villain and encounter prompts.":"Play your turn, then end turn to resolve the villain phase."))});
+        var botError=botDriver.ErrorFor(id);
+        return await session.Coordinator.ReadAsync<object>(s=>new{stage=s.Revision,saved=store is not null,savedAt=session.Coordinator.SavedAt,complete=s.Phase==Phase.GameOver,botActing=s.Phase!=Phase.GameOver&&s.Setup.IsBotSeat(s.CurrentPlayer),botError,canEndTurn=s.Phase==Phase.Player&&!s.Setup.IsBotSeat(s.CurrentPlayer)&&s.Payment is null&&s.Decision is null&&s.Window is null&&s.Acknowledgment is null,instruction=botError ?? s.BoundaryReason ?? s.Acknowledgment?.Message ?? (s.Phase!=Phase.GameOver&&s.Setup.IsBotSeat(s.CurrentPlayer)?"Waiting for computer player...":s.Phase==Phase.Mulligan?"Keep or replace opening cards.":s.Decision?.Prompt ?? (s.Payment is { } p ? "Pay for "+engine.Definition(s,p.CardId).Name+" or cancel." : s.Phase==Phase.Discard?"Discard any unwanted cards, then draw up and ready.":s.Phase==Phase.Villain?"Resolve the villain and encounter prompts.":"Play your turn, then end turn to resolve the villain phase."))});
     }
     public async Task<string?> Checkpoint(string id,string? owner)
     {
@@ -316,17 +358,27 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
             var (id,refused)=await CreateGameAsync(owner,chosen,cancellationToken);
             return id is null?refused!:Reply(200,new PresetResponse(id));
         }
-        // Multi-handed (M1.2): the same choice as play-preset, under the game ID the client picked; it opens /game/{id}.
+        // Multi-handed (M1.2 + B1.5 bot seats): the same choice as play-preset, under the game ID the client picked; it opens /game/{id}.
         if(method=="POST"&&path=="/api/game/local")
         {
             CreateLocalGameRequest? local;
             try{local=body?.Deserialize<CreateLocalGameRequest>(WireJson.Requests);}catch(JsonException){return Reject(400,"Invalid setup payload");}
             if (local?.Competitive != null) return Reject(400,"Competitive play is unavailable locally.");
             if(local is null||!Guid.TryParse(local.GameId,out _)||local.Players is not {Count:>=2})return Reject(400,"Choose two to four heroes.");
+            if(local.Players[0].IsBot)return Reject(400,"Seat 1 must be human.");
+            var botSeats=new List<BotSeatSetup>();
+            for(var bi=1;bi<local.Players.Count;bi++)
+            {
+                if(!local.Players[bi].IsBot)continue;
+                if(!Bots.BotSettings.TryParseFocus(local.Players[bi].BotFocus,out var parsedFocus))
+                    return Reject(400,$"Unknown bot focus '{local.Players[bi].BotFocus}'. Use Balanced, Threat, Villain, Minions, or Protect.");
+                botSeats.Add(new(bi+1,parsedFocus.ToString()));
+            }
             var seats=local.Players.Select(x=>new SeatRequest(x.HeroId,x.Aspect,x.MarvelCdbDeckId,local.FirstPlayerSeat)).ToList();
             var setup=new PresetRequest("",seats[0].HeroId,local.VillainId,WithoutTeamUpSwap(local.Modules),local.Difficulty,seats[0].DeckId??0,seats[0].Aspect??"",local.MainSchemeStage1,local.MainSchemeStage2,seats[1..]);
             var chosen=ChooseSetup(setup,owner);
             if(chosen is null||string.IsNullOrEmpty(owner))return Reject(400,Unsupported(setup));
+            if(botSeats.Count>0)chosen=chosen with { Bots=botSeats };
             if(sessions.ContainsKey(local.GameId))return Reject(409,"That game already exists.");
             var (id,refused)=await CreateGameAsync(owner,chosen,cancellationToken,local.GameId);
             return id is null?refused!:new(200,await sessions[id].Coordinator.ReadAsync(projection.Snapshot,cancellationToken));
@@ -353,7 +405,11 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         if(method=="GET"&&parts.Length==3)return new(200,await session.Coordinator.ReadAsync(projection.Session,cancellationToken));
         if(method=="GET"&&parts.Length==4&&parts[3]=="state")return new(200,await session.Coordinator.ReadAsync(projection.Snapshot,cancellationToken));
         // The seat acting now: the client's id for it (local_N in local multiplayer) and the engine's.
-        var (wire,acting)=await session.Coordinator.ReadAsync(s=>(EngineProjection.WireId(s,s.CurrentPlayer),s.Player.Id),cancellationToken);
+        var (wire,acting,isBotActing,undoActor)=await session.Coordinator.ReadAsync(s=>(
+            EngineProjection.WireId(s,s.CurrentPlayer),
+            s.Player.Id,
+            s.Phase!=Phase.GameOver&&s.Setup.IsBotSeat(s.CurrentPlayer),
+            s.Setup.HasBots&&s.Setup.IsBotSeat(s.CurrentPlayer)?s.Players[0].Id:s.Player.Id),cancellationToken);
         if(method=="POST"&&parts.Length==4&&parts[3]=="undo"){
             if(body is not null)return Reject(400,"Undo has no request body");
             int steps=1;
@@ -361,13 +417,18 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
                 (!int.TryParse(count,System.Globalization.NumberStyles.None,System.Globalization.CultureInfo.InvariantCulture,out steps)
                  || steps<1 || steps>SessionCoordinator.UndoLimit))
                 return Reject(400,$"Choose between 1 and {SessionCoordinator.UndoLimit} actions to undo.");
-            var undone=await session.Coordinator.UndoAsync(acting,request.ExpectedRevision,s=>publisher.PublishAsync(gameId,projection.Snapshot(s)),cancellationToken,steps);
+            botDriver.ClearError(gameId);
+            var undone=await session.Coordinator.UndoAsync(undoActor,request.ExpectedRevision,s=>publisher.PublishAsync(gameId,projection.Snapshot(s)),cancellationToken,steps);
+            if(undone.Accepted&&undone.State.Setup.HasBots&&undone.State.Phase!=Phase.GameOver&&undone.State.Setup.IsBotSeat(undone.State.CurrentPlayer))
+                KickBots(gameId,session.Coordinator);
             return undone.Accepted?new(200,projection.Snapshot(undone.State,steps)):Reject(409,undone.Error!);
         }
         var continuation=parts.Length==5&&parts[3]=="villain-phase"&&parts[4]=="continue";
         // The client's Settings menu concedes with no request body (G2: a conceded campaign chapter replays).
         var concede=parts.Length==4&&parts[3]=="concede";
         if(method!="POST"||(!continuation&&!concede&&(parts.Length!=4||body is null)))return Reject(405,"Unsupported operation");
+        // B1.5: refuse human gameplay commands while a computer seat is acting (undo and concede stay with the human).
+        if(isBotActing&&!concede)return Reject(409,"Waiting for computer player to finish its move.");
         Command command;
         try{
             if((continuation||concede)&&body is not null)throw new RuleViolation((concede?"Concede":"Continuation")+" has no request body");
@@ -394,6 +455,8 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         catch(Exception error) when(error is JsonException or RuleViolation or InvalidOperationException){return Reject(400,error.Message);}
         if(request.ExpectedRevision is {} revision)command=command with{ExpectedRevision=revision};
         var outcome=await session.Coordinator.ExecuteAsync(command,s=>publisher.PublishAsync(gameId,projection.Snapshot(s)),cancellationToken);
+        if(outcome.Accepted&&outcome.State.Setup.HasBots&&outcome.State.Phase!=Phase.GameOver&&outcome.State.Setup.IsBotSeat(outcome.State.CurrentPlayer))
+            KickBots(gameId,session.Coordinator);
         return outcome.Accepted?new(200,projection.Snapshot(outcome.State)):Reject(409,outcome.Error!);
     }
     // The I9 client adds the "team-up-swap" mode to multi-handed setups by default (the builder's Modes row, hidden
@@ -410,7 +473,15 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
         var seats=extra.Select(x=>SeatSetup(x,setup,owner)).ToList();
         // I9: every seat repeats the first player the setup screen chose (seat 1 is this setup's own hero; 0 is Random).
         var first=extra[0].FirstPlayerSeat is 0?GameSetup.RandomFirstPlayer:(extra[0].FirstPlayerSeat??1)-1;
-        return seats.Any(x=>x is null)||seats.Select(x=>x!.Identity).Append(chosen.Identity).Distinct().Count()!=seats.Count+1||first<GameSetup.RandomFirstPlayer||first>seats.Count?null:chosen with {Seats=seats.Select(x=>x!).ToList(),FirstPlayer=first};
+        if(seats.Any(x=>x is null)||seats.Select(x=>x!.Identity).Append(chosen.Identity).Distinct().Count()!=seats.Count+1||first<GameSetup.RandomFirstPlayer||first>seats.Count)return null;
+        var botSeats=new List<BotSeatSetup>();
+        for(var bi=0;bi<extra.Count;bi++)
+        {
+            if(!extra[bi].IsBot)continue;
+            if(!Bots.BotSettings.TryParseFocus(extra[bi].BotFocus,out var parsedFocus))return null;
+            botSeats.Add(new(bi+2,parsedFocus.ToString()));
+        }
+        return chosen with {Seats=seats.Select(x=>x!).ToList(),FirstPlayer=first,Bots=botSeats.Count>0?botSeats:null};
     }
     private async Task<(string? Id,CompatibilityReply? Refused)> CreateGameAsync(string owner,GameSetup setup,CancellationToken cancellationToken,string? requestedId=null)
     {
@@ -422,7 +493,10 @@ public sealed partial class EngineAdapter : ICompatibilityAdapter, IGameSessionA
             var id=requestedId??Guid.NewGuid().ToString();var seed=fixedSeed??BitConverter.ToUInt32(RandomNumberGenerator.GetBytes(4));
             var state=engine.Create(id,seed,setup:setup);var coordinator=Coordinator(state,owner);
             await coordinator.InitializeAsync();
-            sessions[id]=new(owner,ClientIds(state),coordinator);return (id,null);
+            sessions[id]=new(owner,ClientIds(state),coordinator);
+            if(state.Setup.HasBots&&state.Phase!=Phase.GameOver&&state.Setup.IsBotSeat(state.CurrentPlayer))
+                KickBots(id,coordinator);
+            return (id,null);
         }
         finally{creation.Release();}
     }

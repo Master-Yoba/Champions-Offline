@@ -111,6 +111,35 @@ static class OpenQuestionsChecks
             s.Cards[guard].AssignedTo=s.Players[1].Id;
             Check(e.EnemyTargets(s,attack:true).Contains(s.Villain.CardId),"Engaged with player 2: player 1 can attack the villain");
         });
+        Test("Advanced Ultron Drone replacement uses the engaged player's deck after a teammate defeats it",()=>
+        {
+            var s=Two("ultron","under_attack");
+            var target=k.Put(s,"01143",Zone.Minions);
+            s.Cards[target].AssignedTo=s.Players[1].Id;
+            var top=s.ZonesOf(1)[Zone.PlayerDeck][0];
+            s=Settle(Run(s,new Effect(EffectKind.Damage,s.Player.IdentityId,target,4)));
+            Check(s.CurrentPlayer==0&&s.Zones[Zone.Minions].Contains(top)&&GameEngine.EngagedPlayer(s,top)==s.Players[1],
+                "The second player receives their own replacement Drone");
+        });
+        Test("Ultron Repair Sequence and Swarm Attack only use the resolving player's Drones",()=>
+        {
+            var s=Two("ultron","under_attack");
+            s=Settle(k.Apply(Fresh(s),new(CommandKind.ChangeForm,s.Player.Id)));
+            Check(s.Zones[Zone.Minions].Count==2,"A starting Drone for each player");
+            s.Villain.Health-=10;
+            var hp=s.Villain.Health;
+            var repair=k.Put(s,"01146",Zone.EncounterDeck);
+            s=Settle(e.RevealEncounter(Fresh(s),repair));
+            Check(s.Villain.Health==hp+2,"Only the current player's Drone heals on reveal");
+            var boost=Fresh(s);
+            k.Top(boost,Zone.EncounterDeck,"01146");
+            boost=Settle(e.ActivateEnemy(Fresh(boost),boost.Villain.CardId,true));
+            Check(boost.Villain.Health==hp+3,"Only one Drone heals on boost");
+            var health=s.Players.Select(p=>p.Health).ToArray();
+            var swarm=k.Put(s,"01147",Zone.EncounterDeck);
+            s=Settle(e.RevealEncounter(Fresh(s),swarm));
+            Check(s.Players[0].Health==health[0]-1&&s.Players[1].Health==health[1],"Only one Drone attacks");
+        });
         Test("E13 Ultron II counts the Drones engaged with the player he attacks, not every Drone (RR v1.8 FAQ)",()=>
         {
             var s=Two("ultron","under_attack");foreach(var p in s.Players)p.Health=p.MaxHealth=50;
@@ -122,6 +151,15 @@ static class OpenQuestionsChecks
             int Drones(GameState g,int p)=>g.Zones[Zone.Minions].Count(m=>g.Cards[m].FacedownSourceId is not null&&GameEngine.EngagedPlayer(g,m)==g.Players[p]);
             Check(Drones(s,0)==2&&Drones(s,1)==2,$"Two Drones engaged with each player: {Drones(s,0)}, {Drones(s,1)}");
             var atk=e.Value(s,s.Villain.CardId,Stat.Attack);var hp=s.Players[0].Health;k.Top(s,Zone.EncounterDeck,"01186");
+            var defended=Fresh(s);
+            var partner=defended.Players[1];
+            partner.Form=Form.Hero;
+            defended.Cards[partner.IdentityId]=defended.Cards[partner.IdentityId] with {DefinitionId="01019a",Ready=true};
+            var defense=e.Value(defended,partner.IdentityId,Stat.Defense);
+            defended=Settle(e.ActivateEnemy(defended,defended.Villain.CardId,true),partner.IdentityId);
+            Check(defended.CurrentPlayer==0&&defended.Players[0].Health==hp,"Return to the attacked seat after a cross-seat defense");
+            Check(Drones(defended,0)==3&&Drones(defended,1)==2&&50-defended.Players[1].Health==atk+3-defense,
+                "Ultron II still counts the original target's Drones when a teammate defends");
             s=Settle(e.ActivateEnemy(Fresh(s),s.Villain.CardId,true));
             Check(Drones(s,0)==3,"His interrupt engaged a third Drone with player 1");
             Check(hp-s.Players[0].Health==atk+3,$"Base {atk} plus player 1's 3 Drones: took {hp-s.Players[0].Health}");

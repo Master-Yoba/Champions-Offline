@@ -360,6 +360,7 @@ NightcrawlerChecks.Register(engine,tests);
 MagnetoHeroChecks.Register(engine,tests);
 AuditChecks.Register(engine,tests);
 R8Checks.Register(engine,tests);
+PendingMovesChecks.Register(engine,tests);
 DecklistChecks.Register(engine,tests,root);
 if(Array.IndexOf(args,"--filter") is var filterIndex && filterIndex>=0)tests=tests.Where(t=>t.Name.Contains(args[filterIndex+1],StringComparison.OrdinalIgnoreCase)).ToList();
 // --shard I/N: splits checks across N processes (either round-robin by default, or balanced LPT when --shard-timings is passed).

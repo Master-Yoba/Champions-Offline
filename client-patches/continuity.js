@@ -10,6 +10,30 @@
     const url=new URL(input instanceof Request?input.url:input,location.href);
     const match=url.pathname.match(/^\/api\/game\/([a-f0-9-]+)\//);
     const method=init?.method??(input instanceof Request?input.method:'GET');
+    // B1.6: attach Computer seat flags and starting focus onto multi-handed game creation requests
+    // (both /api/game/local players[] and /api/challenge/play-preset extraSeats[]).
+    // Blazor WASM HttpClient sends JSON bodies as Uint8Array/ArrayBuffer, not just strings.
+    if(url.origin===location.origin&&(url.pathname==='/api/game/local'||url.pathname==='/api/challenge/play-preset')&&method.toUpperCase()==='POST'&&init?.body&&window.__mcBotSeatConfig){
+      try{
+        const raw=typeof init.body==='string'?init.body:(init.body instanceof ArrayBuffer||ArrayBuffer.isView(init.body))?new TextDecoder().decode(init.body):null;
+        if(raw){
+          const payload=JSON.parse(raw);
+          let changed=false;
+          if(Array.isArray(payload?.players)){
+            for(let i=1;i<payload.players.length;i++){
+              const cfg=window.__mcBotSeatConfig[i+1];
+              if(cfg?.isBot){payload.players[i].isBot=true;payload.players[i].botFocus=cfg.botFocus||'Balanced';changed=true;}
+            }
+          }else if(Array.isArray(payload?.extraSeats)){
+            for(let i=0;i<payload.extraSeats.length;i++){
+              const cfg=window.__mcBotSeatConfig[i+2];
+              if(cfg?.isBot){payload.extraSeats[i].isBot=true;payload.extraSeats[i].botFocus=cfg.botFocus||'Balanced';changed=true;}
+            }
+          }
+          if(changed)init={...init,body:JSON.stringify(payload)};
+        }
+      }catch{/* Leave non-JSON bodies untouched. */}
+    }
     if(url.origin===location.origin&&match&&method.toUpperCase()==='POST'&&revisions.has(match[1])){
       const headers=new Headers(init?.headers??(input instanceof Request?input.headers:undefined));headers.set('X-Local-Revision',String(revisions.get(match[1])));init={...init,headers};
     }

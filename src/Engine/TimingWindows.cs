@@ -212,6 +212,7 @@ public sealed partial class GameEngine
                     w.Amount-=Script(s,redirect).RedirectSchemeThreat(this,s,redirect,w.Amount);
                 s.Window=new(){Id=NextId(s),Kind=WindowKind.ThreatPlacement,SourceId=w.SourceId,TargetId=w.TargetId,Amount=w.Amount};RefreshWindow(s);break;
             case WindowKind.ThreatPlacement:
+                w.Amount=Math.Max(0,w.Amount);
                 if(MainSchemeOf(s,w.TargetId) is {} placedOn){PlaceThreat(placedOn,w.Amount);if(placedOn.Threat>=MainSchemeLimit(s,placedOn))CheckSchemeCompletion(s,placedOn);}
                 else s.Cards[w.TargetId].Counters["threat"]=s.Cards[w.TargetId].Counters.GetValueOrDefault("threat")+w.Amount;
                 Emit(s,"Threat",$"Placed {w.Amount} threat.",w.SourceId,w.TargetId,w.Amount);

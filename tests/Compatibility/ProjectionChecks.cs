@@ -98,4 +98,78 @@ internal static class ProjectionChecks
             throw new Exception("Playback reused an event sequence after undo");
         Console.WriteLine("I14 frozen DTO checks passed for threat changes, restart, undo and replay.");
     }
+
+    public static async Task Bots(GameEngine engine, EngineProjection projection, string root)
+    {
+        static void Require(bool ok, string why) { if (!ok) throw new Exception(why); }
+        PinnedSnapshot Read(GameState s) => projection.Snapshot(s).Deserialize<PinnedSnapshot>(WireJson.Web)!;
+
+        // 1 human + 1 bot: online view pinned to human seat 1, bot named Computer & connected, hand visible.
+        var setup2p = new GameSetup("spider-man", "spider-man-justice-core", "rhino", "standard", ["bomb_scare"],
+            Seats: [new("captain-marvel", "captain-marvel-leadership-core")],
+            Bots: [new(2, "Balanced")]);
+        var s = engine.Create(Guid.NewGuid().ToString(), 1, setup: setup2p);
+        var snap1 = Read(s);
+        Require(!snap1.IsLocalMultiplayer, "Bot game must project isLocalMultiplayer=false for online view");
+        Require(snap1.ViewerPlayerId == "local_1", $"Expected viewerPlayerId=local_1, got {snap1.ViewerPlayerId}");
+        var botSeat = snap1.Players["local_2"];
+        Require(botSeat.PlayerName == "Computer", $"Expected bot playerName=Computer, got {botSeat.PlayerName}");
+        Require(botSeat.IsConnected, "Bot seat must project isConnected=true");
+        Require(botSeat.Hand is { Count: > 0 }, "Bot seat hand should be populated for read-only viewing");
+
+        // During the bot's turn, viewer stays pinned to human seat 1.
+        s = engine.Apply(s, new(CommandKind.Mulligan, s.Player.Id, CardIds: [])).State;
+        Require(s.CurrentPlayer == 1, "Expected seat 2 (bot) active for mulligan");
+        var snapBotTurn = Read(s);
+        Require(!snapBotTurn.IsLocalMultiplayer && snapBotTurn.ViewerPlayerId == "local_1", "Viewer must stay on human seat during bot turn");
+
+        var sessionDto = projection.Session(s);
+        Require(sessionDto.GetProperty("yourUserId").GetString() == "local_1", "Session yourUserId should be human seat");
+        Require(sessionDto.GetProperty("players")[1].GetProperty("displayName").GetString()!.EndsWith(" (computer)"),
+            "Session displayName should mark bot seat");
+
+        // 2 humans + 1 bot: viewer switches between human seats 1 and 2, never to bot seat 3.
+        var setup3p = new GameSetup("spider-man", "spider-man-justice-core", "rhino", "standard", ["bomb_scare"],
+            Seats: [new("iron-man", "iron-man-aggression-core"), new("captain-marvel", "captain-marvel-leadership-core")],
+            Bots: [new(3, "Threat")]);
+        var s3 = engine.Create(Guid.NewGuid().ToString(), 1, setup: setup3p);
+        Require(Read(s3).ViewerPlayerId == "local_1", "3P: seat 1 human should be viewer");
+        s3.CurrentPlayer = 1;
+        Require(Read(s3).ViewerPlayerId == "local_2", "3P: seat 2 human should become viewer");
+        s3.CurrentPlayer = 2;
+        Require(Read(s3).ViewerPlayerId == "local_1", "3P: bot seat 3 must not become viewer");
+
+        // History lists bot seats as "<Hero> (computer)".
+        var owner = "b16-history-owner";
+        var smDeck = engine.Catalog.Decks["spider-man-justice-core"].MarvelCdbDeckId;
+        var cmDeck = engine.Catalog.Decks["captain-marvel-leadership-core"].MarvelCdbDeckId;
+        using var adapter = new EngineAdapter(root, new NoopPublisher(), fixedSeed: 1, botMoveDelayMs: 0);
+        var gid = Guid.NewGuid().ToString();
+        var create = await adapter.HandleAsync(new("POST", "/api/game/local", JsonSerializer.SerializeToElement(new
+        {
+            gameId = gid,
+            players = new object[]
+            {
+                new { playerId = "local_1", heroId = "Spider-Man", aspect = "justice", marvelCdbDeckId = smDeck, isBot = false },
+                new { playerId = "local_2", heroId = "Captain Marvel", aspect = "leadership", marvelCdbDeckId = cmDeck, isBot = true, botFocus = "Villain" },
+            },
+            villainId = "rhino",
+            modules = new[] { "Standard", "bomb-scare" },
+            difficulty = "Standard",
+            firstPlayerSeat = 1,
+        }, WireJson.Web), owner), CancellationToken.None);
+        Require(create.StatusCode == 200, "Create bot game failed: " + create.Payload);
+        var concede = await adapter.HandleAsync(new("POST", $"/api/game/{gid}/concede", null, owner), CancellationToken.None);
+        Require(concede.StatusCode == 200, "Concede failed");
+        var hist = await adapter.HandleAsync(new("GET", "/api/games", null, owner), CancellationToken.None);
+        Require(hist.StatusCode == 200, "History GET failed");
+        var heroes = hist.Payload.GetProperty("games")[0].GetProperty("heroNames").EnumerateArray().Select(x => x.GetString()).ToArray();
+        Require(heroes.Length == 2 && heroes[1] == "Captain Marvel (computer)", "History should label bot seat: " + string.Join(", ", heroes));
+        Console.WriteLine("B1.6 frozen DTO projection and History checks passed for bot seats.");
+    }
+
+    private sealed class NoopPublisher : IGameStatePublisher
+    {
+        public Task PublishAsync(string gameId, JsonElement snapshot) => Task.CompletedTask;
+    }
 }

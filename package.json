@@ -7,6 +7,7 @@
   },
   "scripts": {
     "start": "./scripts/run-local.sh",
+    "clean": "./scripts/clean.sh",
     "verify": "python3 scripts/verify-project.py && node tools/Refactor/content-literals.mjs",
     "test": "node --test tests/Browser/*.test.mjs",
     "observe": "node tools/Observe/cli.mjs",
@@ -33,6 +34,8 @@
     "package": "python3 scripts/package-local.py",
     "accept:offline": "python3 tools/Offline/accept.py",
     "gate": "node tools/Refactor/gate.mjs",
+    "bots": "node tools/Bots/run.mjs",
+    "smoke:bots": "./scripts/build-host.sh && node tools/Observe/bots-smoke.mjs",
     "fuzz": "./scripts/dotnet.sh restore tests/Engine/EngineTests.csproj --locked-mode --nologo && ./scripts/dotnet.sh build tests/Engine/EngineTests.csproj --no-restore --maxcpucount:1 --nologo && node tools/Refactor/fuzz.mjs",
     "smoke:she-hulk": "./scripts/build-host.sh && node tools/Observe/she-hulk-smoke.mjs",
     "smoke:captain-marvel": "./scripts/build-host.sh && node tools/Observe/captain-marvel-smoke.mjs",

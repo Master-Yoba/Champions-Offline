@@ -20,6 +20,31 @@ static class MultiplayerChecks
         string Name(GameState s,int p)=>e.Definition(s,s.Players[p].IdentityId).Name;
         string JsonSetup(GameSetup setup)=>System.Text.Json.JsonSerializer.Serialize(setup);
 
+        Test("First Aid heals another seat's identity or ally in the same game area",()=>
+        {
+            var s=Start();
+            var partner=s.Players[1];
+            var ally=s.Cards.Values.First(c=>c.OwnerId==partner.Id&&c.DefinitionId=="01020").Id;
+            AsPlayer(s,1,()=>Move(s,ally,Zone.Allies));
+            s.Cards[ally].Damage=1;
+            partner.Health--;
+            var aid=s.Cards.Values.First(c=>c.OwnerId==s.Player.Id&&c.DefinitionId=="01086").Id;
+            if(!s.Zones[Zone.Hand].Contains(aid)) Move(s,aid,Zone.Hand);
+            var cost=s.Zones[Zone.Hand].First(id=>id!=aid);
+            foreach(var target in new[]{partner.IdentityId,ally})
+            {
+                Check(e.PlayTargets(s,aid).Contains(target),"Partner target missing");
+                var play=Apply(s,new(CommandKind.InitiatePlay,s.Player.Id,aid,target));
+                var healed=k.Settle(Apply(play,new(CommandKind.PlayCard,s.Player.Id,aid,CardIds:[cost])));
+                Check(healed.Players[1].Health==partner.MaxHealth-(target==ally?1:0)
+                    &&healed.Cards[ally].Damage==(target==ally?0:1),"Only the chosen character heals, capped at max");
+                Check(healed.CurrentPlayer==0&&healed.Player.Health==s.Player.Health,"Acting seat unchanged");
+            }
+            partner.Area=1;
+            Check(!e.HealTargets(s).Contains(ally)&&!e.HealTargets(s).Contains(partner.IdentityId),"Other area excluded");
+            partner.Area=null;partner.Eliminated=true;
+            Check(!e.HealTargets(s).Contains(ally)&&!e.HealTargets(s).Contains(partner.IdentityId),"Eliminated seat excluded");
+        });
         Test("setup: each player's identity, deck and hand are their own; both obligations in the encounter deck, both nemesis sets aside; hit points and threat limits per player",()=>
         {
             var s=e.Create("mp",7,setup:Two());

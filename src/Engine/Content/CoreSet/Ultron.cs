@@ -5,11 +5,12 @@ internal static class Drones
 {
     public const string Environment="01140";
     public static List<string> InPlay(GameEngine e,GameState s)=>s.Zones[Zone.Minions].Where(id=>e.HasTrait(s,id,"Drone")).ToList();
+    public static IEnumerable<string> Engaged(GameEngine e,GameState s,PlayerState player)=>InPlay(e,s).Where(id=>GameEngine.EngagedPlayer(s,id)==player);
     // The Drones engaged with the player an attack was initiated against (another player may be defending).
     public static int EngagedWithAttacked(GameEngine e,GameState s)
     {
         var attacked=s.Players[s.Activation?.Home??s.CurrentPlayer];
-        return InPlay(e,s).Count(id=>GameEngine.EngagedPlayer(s,id)==attacked);
+        return Engaged(e,s,attacked).Count();
     }
     public static void Put(GameEngine e,GameState s)
     {
@@ -110,7 +111,9 @@ internal sealed class AdvancedUltronDrone : CardScript
 {
     public override IEnumerable<Trigger> Triggers(GameEngine e,GameState s,string id,GameEvent ev)
     {
-        if(ev.Kind==EventKind.EnemyDefeated&&ev.TargetId==id)yield return new(id,AbilityType.ForcedInterrupt,Resolve:()=>Drones.Put(e,s));
+        if(ev.Kind!=EventKind.EnemyDefeated||ev.TargetId!=id)yield break;
+        var engaged=s.Players.IndexOf(GameEngine.EngagedPlayer(s,id));
+        yield return new(id,AbilityType.ForcedInterrupt,Resolve:()=>GameEngine.AsPlayerFor(s,engaged,id,()=>Drones.Put(e,s)));
     }
 }
 [Card("01144","01144a","01144b","01144c")]
@@ -153,12 +156,12 @@ internal sealed class RepairSequence : CardScript
 {
     public override void WhenRevealed(GameEngine e,GameState s,string id)
     {
-        var amount=Math.Min(s.Villain.MaxHealth-s.Villain.Health,2*Drones.InPlay(e,s).Count);
+        var amount=Math.Min(s.Villain.MaxHealth-s.Villain.Health,2*Drones.Engaged(e,s,s.Player).Count());
         if(amount==0)e.Surge(s,id);else e.Heal(s,s.Villain.CardId,amount);
     }
     public override void OnBoostRevealed(GameEngine e,GameState s,string id,Activation a)
     {
-        var amount=Math.Min(s.Villain.MaxHealth-s.Villain.Health,Drones.InPlay(e,s).Count);
+        var amount=Math.Min(s.Villain.MaxHealth-s.Villain.Health,Drones.Engaged(e,s,s.Player).Count());
         if(amount>0)e.Heal(s,s.Villain.CardId,amount);
     }
 }
@@ -168,7 +171,7 @@ internal sealed class SwarmAttack : CardScript
     public override void WhenRevealed(GameEngine e,GameState s,string id)
     {
         s.Cards[id].Counters.Remove("internal:attacks");
-        var drones=s.Player.Form==Form.Hero?Drones.InPlay(e,s):[];
+        var drones=s.Player.Form==Form.Hero?Drones.Engaged(e,s,s.Player):[];
         e.Prepend(s,drones.Select(d=>new Effect(EffectKind.Activate,d,id,Detail:"attack")).Append(new Effect(EffectKind.Chosen,id)).ToArray());
     }
     public override void AfterActivation(GameEngine e,GameState s,string id,Activation a,bool asBoost){if(!asBoost)s.Cards[id].Counters["internal:attacks"]=1;}

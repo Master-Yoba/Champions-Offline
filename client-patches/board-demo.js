@@ -17,6 +17,11 @@
     .mc-deckfile { display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font:13px/1.4 system-ui; }
     .mc-deckfile__status { color:#b3261e; }
     .mc-deckfile__status.is-ok { color:inherit;opacity:.75; }
+    .mc-bot-setup { display:inline-flex;align-items:center;gap:8px;margin-left:8px;font:13px/1.3 system-ui; }
+    .mc-bot-setup label { display:inline-flex;align-items:center;gap:4px;cursor:pointer;white-space:nowrap; }
+    .mc-bot-setup select,.mc-bot-focus { background:rgba(20,24,33,.92);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:4px;padding:2px 6px;font:12px/1.3 system-ui;cursor:pointer; }
+    .mc-bot-setup select:disabled { opacity:.4;cursor:not-allowed; }
+    .mc-bot-focus { margin-top:3px;max-width:100%; }
     #mc-demo-guide { position:fixed;top:0;left:0;right:0;z-index:100000;background:#17263b;color:#fff;
       padding:9px 18px;font:14px/1.4 system-ui;border-bottom:2px solid #e1b85c;display:flex;gap:16px;align-items:center; }
     #mc-demo-guide a { color:#f4d48b;white-space:nowrap; }
@@ -74,6 +79,7 @@
       if(engine)fetch('/__local/sandbox/positions').then(r=>r.ok?r.json():[]).then(positions=>{if(!positions.length)return;const link=document.createElement('a');link.href='/__local/sandbox';link.textContent='Sandbox';restart.before(link);}).catch(()=>{});
     }
     if(engine)document.querySelectorAll('.build__deckentry,.newdeck .startline').forEach(deckFileImport);
+    if(engine){botSetupControls();botBoardControls();}
     if(location.pathname!==lastPath){lastPath=location.pathname;lastStage=null;canEndTurn=false;step.textContent=location.pathname.startsWith('/game/')?'Loading…':engine?'Choose a precon, paste a MarvelCDB deck link, or import a deck file, then pick any scenario to play solo or multi-handed.':'Choose Spider-Man, then Rhino. Fixed solo setup: Justice · Standard I · Bomb Scare. No game engine yet.';}
     fitGuide();
     // Local profiles (G1, engine modes): sign in, profile page, Cards library, Records, Trophies and Nameplates.
@@ -267,6 +273,85 @@
       }catch(error){status.className='mc-deckfile__status';status.textContent=error.message;}
     });
     box.append(pick,file,status);entry.after(box);
+  }
+  // B1.6: Computer-controlled extra seats on the setup screen (seat 1 stays human) and in-game focus picker on SeatBar.
+  const botFocuses=['Balanced','Threat','Villain','Minions','Protect'];
+  window.__mcBotSeatConfig=window.__mcBotSeatConfig||{};
+  let botCache={gameId:null,bots:[],loading:false};
+  function botSetupControls(){
+    const buildRows=[...document.querySelectorAll('.build__seat')];
+    const v2Rows=[...document.querySelectorAll('.hand-seat:not(.is-friend)')];
+    const legacyRows=[...document.querySelectorAll('.extra-seat')];
+    const seen=new Set();
+    const attach=(row,seat)=>{
+      seen.add(seat);
+      if(row.querySelector('.mc-bot-setup'))return;
+      const cfg=window.__mcBotSeatConfig[seat]??{isBot:false,botFocus:'Balanced'};
+      window.__mcBotSeatConfig[seat]=cfg;
+      const wrap=document.createElement('span');wrap.className='mc-bot-setup';wrap.dataset.mcBotSeat=String(seat);
+      const lbl=document.createElement('label');
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!cfg.isBot;cb.setAttribute('aria-label',`Hero ${seat} Computer`);
+      const txt=document.createElement('span');txt.textContent='Computer';
+      lbl.append(cb,txt);
+      const sel=document.createElement('select');sel.setAttribute('aria-label',`Hero ${seat} focus`);sel.disabled=!cb.checked;
+      for(const f of botFocuses){const opt=document.createElement('option');opt.value=f;opt.textContent=f;if(f===cfg.botFocus)opt.selected=true;sel.append(opt);}
+      cb.addEventListener('change',()=>{cfg.isBot=cb.checked;sel.disabled=!cb.checked;});
+      sel.addEventListener('change',()=>{cfg.botFocus=sel.value;});
+      wrap.append(lbl,sel);
+      (row.querySelector('.hand-seat__acts')??row).append(wrap);
+    };
+    buildRows.forEach((row,idx)=>attach(row,idx+2));
+    v2Rows.forEach((row,idx)=>attach(row,idx+2));
+    for(const row of legacyRows){
+      const label=row.querySelector('.extra-seat-label')?.textContent?.trim()??'';
+      const m=/^Hero\s+([234])$/i.exec(label);
+      if(m)attach(row,Number(m[1]));
+    }
+    if(buildRows.length>0||v2Rows.length>0||legacyRows.length>0){
+      for(const k of Object.keys(window.__mcBotSeatConfig))if(!seen.has(Number(k)))delete window.__mcBotSeatConfig[k];
+    }
+  }
+  function botBoardControls(){
+    const match=location.pathname.match(/^\/game\/([a-f0-9-]+)$/);
+    if(!match){botCache={gameId:null,bots:[],loading:false};return;}
+    const gameId=match[1];
+    if(botCache.gameId!==gameId&&!botCache.loading){
+      botCache={gameId,bots:[],loading:true};
+      fetch('/__local/game/'+gameId+'/bots').then(r=>r.ok?r.json():null).then(data=>{
+        if(botCache.gameId!==gameId)return;
+        botCache={gameId,bots:data?.bots??[],loading:false};
+        botBoardControls();
+      }).catch(()=>{if(botCache.gameId===gameId)botCache.loading=false;});
+      return;
+    }
+    if(!botCache.bots.length)return;
+    const seatNodes=[...document.querySelectorAll('.seatbar .seat, .seats .seat, [class*="seatbar"] [class*="seat"]')].filter(el=>el.querySelector('.seat__who,.seat__player-name'));
+    const byBot=new Map(botCache.bots.map(b=>[b.seat,b]));
+    seatNodes.forEach((node,idx)=>{
+      const seatNum=idx+1;
+      const bot=byBot.get(seatNum);
+      if(!bot)return;
+      const host=node.querySelector('.seat__who')??node;
+      let sel=host.querySelector('.mc-bot-focus');
+      if(!sel){
+        sel=document.createElement('select');sel.className='mc-bot-focus';sel.dataset.mcBotFocusSeat=String(bot.seat);
+        sel.setAttribute('aria-label',`Seat ${bot.seat} computer focus`);
+        for(const f of botFocuses){const opt=document.createElement('option');opt.value=f;opt.textContent=f;sel.append(opt);}
+        sel.addEventListener('click',e=>e.stopPropagation());
+        sel.addEventListener('pointerdown',e=>e.stopPropagation());
+        sel.addEventListener('change',async e=>{
+          e.stopPropagation();
+          const chosen=sel.value;
+          sel.disabled=true;
+          try{
+            const r=await fetch('/__local/game/'+gameId+'/bot-focus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seat:bot.seat,focus:chosen})});
+            if(r.ok){const updated=await r.json();botCache={gameId,bots:updated?.bots??botCache.bots,loading:false};}
+          }finally{sel.disabled=false;}
+        });
+        host.append(sel);
+      }
+      if(document.activeElement!==sel&&sel.value!==bot.focus)sel.value=bot.focus;
+    });
   }
   new MutationObserver(update).observe(document.documentElement,{childList:true,subtree:true});
   const optionalModule=name=>supported.optionalModules?.includes(name);

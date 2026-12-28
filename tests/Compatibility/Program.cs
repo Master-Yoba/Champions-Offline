@@ -10,6 +10,7 @@ if(args.Length==3 && args[1]=="--cycle-eight-fixtures") { await CycleEightFixtur
 if(args.Length==3 && args[1]=="--response-fixture") { await ResponseFixture.Write(engine,args[2]); return; }
 int snapshots=0;
 ProjectionChecks.Run(engine, projection);
+await ProjectionChecks.Bots(engine, projection, root);
 // The interrupt selector prints option text verbatim: no card markup or icon tokens.
 void PlainOptions(JsonElement wire){if(wire.TryGetProperty("pendingDecision",out var d)&&d.ValueKind==JsonValueKind.Object&&d.TryGetProperty("interruptOptions",out var options)&&options.ValueKind==JsonValueKind.Array)
     foreach(var o in options.EnumerateArray())foreach(var key in new[]{"description","abilityText"})if(o.TryGetProperty(key,out var v)&&v.ValueKind==JsonValueKind.String&&System.Text.RegularExpressions.Regex.IsMatch(v.GetString()!,@"<[a-z/]|\[[a-z_]+\]|\[\["))throw new Exception("Markup in interrupt option "+key+": "+v.GetString());}

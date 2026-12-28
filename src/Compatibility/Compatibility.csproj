@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><RootNamespace>MarvelChampions.Local.Compatibility</RootNamespace></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../Engine/Engine.csproj" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Engine/Engine.csproj" />
+    <ProjectReference Include="../Bots/Bots.csproj" />
+  </ItemGroup>
 </Project>

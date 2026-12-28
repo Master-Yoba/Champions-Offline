@@ -1279,3 +1279,38 @@ BOARD_MODULES='Cape-Killer+Martial Law+Heroes for Hire+Paladin' \
 BOARD_SCHEMES='Public Outrage+No Going Back' BOARD_STAGE_TWO_ID=56124b \
 node experiments/wasm/board-smoke.mjs
 ```
+
+## Computer-controlled seats (B1.0)
+
+Read from the Dec 2026 client (`src/Client/Client/.../BoardV2.cs`, `SeatBar.cs`, `GameRoom.cs`, `Play.cs`).
+
+### Online-style board projection (`BoardV2` & `GameRoom`)
+
+- `BoardV2.Online` is `PlayerCount > 1 && !IsLocalMultiplayer`.
+- `GameRoom.ResolveMyPlayerIdAsync` (`GameRoom.cs:891–899`): when `IsLocalMultiplayer` is `false` and `ViewerPlayerId` is a valid key in `Players`, the client keeps `Me` pinned to `ViewerPlayerId` instead of switching to `local_<CurrentPlayerNumber>`.
+  - With **1 human + 1–3 bots**: project `isLocalMultiplayer: false` and `viewerPlayerId: <human seat id>`.
+  - With **2+ humans + bots**: project `isLocalMultiplayer: false` and set `viewerPlayerId` to the active (or most recently acting) human seat so the view switches between human seats and never to a bot seat.
+- `WaitingOnSeat` (`BoardV2.cs:696–736`): when `Online` is `true`, returns the seat owning `PendingDecision` (if `OwnerPlayerNumber != Me.PlayerNumber`), or the `IsActivePlayer` seat during `ActivePayment` or `IsDiscardPhase` when `!IsActingSeat`.
+- `WaitingBody` (`BoardV2.cs:6986–7155`) renders the waiting banner using `waitingOn.PlayerName`, `waitingOn.HeroName`, and `waitingOn.IsConnected`:
+  - `DefendDecision`: `"<AttackerName> attacks <HeroName>"` / `"Waiting for <PlayerName> to declare a defender or take the hit."` (and still surfaces inline `"Offer to defend?"` options when `MyDefendOptions` is populated).
+  - Other `PendingDecision`: `"Waiting for <PlayerName> (<HeroName>)"` plus `"<HeroName> is choosing: <Prompt>"`.
+  - `ActivePayment`: `"Paying for a card"`.
+  - `IsDiscardPhase`: `"Discarding down and drawing up. Your turn to draw comes next."`
+- `IsConnected`: **must be `true` for bot seats**. When `false`, `SeatBar` shows an `"offline"` badge and `WaitingBody` renders `.waiting__dot.is-off` plus `"Lost connection. Their turn passes automatically if they do not return."`
+- `PlayerName`: rendered in `SeatBar` (`.seat__player-name` directly under `HeroName`), in `ActingBeatLabel` (`"<HeroName> · <PlayerName>"` when `PlayerName != HeroName`), and in `WaitingBody` (`"Waiting for <PlayerName> (<HeroName>)"`). Using `"Computer"` for `PlayerName` avoids duplicating the hero name in all three places (e.g., `"Spider-Man · Computer"` and `"Waiting for Computer (Spider-Man)"`).
+- **Bot hand visibility (`BoardV2.cs:4683–4745`):** When viewing a non-`Me` seat (`!ViewingMine`), if `Viewing.Hand` is populated, `BoardV2` natively renders it in a read-only `HandFan` (`Enabled = false, Resting = true`). If `Viewing.Hand` is empty, it renders `CardBack` with `Viewing.HandCount`. Populating `Hand` for bot seats therefore supports RR table-talk visibility with no client changes.
+- **Narration & log:** `ActingBeatLabel` and `beats` captions automatically reflect the active seat's `HeroName` / `PlayerName`.
+
+### Setup screen & in-game focus controls (client patches + local routes)
+
+- **Setup screen (`Play.cs:1640–1771`, `SeatRows.cs:240–425`, legacy `Play.cs:3506–3560`):**
+  - Multi-handed extra seats render as `.build__seat` rows inside the Custom Scenario modal, `.hand-seat:not(.is-friend)` rows on the V2 home page (`SeatRows`), and `.extra-seat` rows (`"Hero 2"`..`"Hero 4"`) in legacy Play. `client-patches/board-demo.js` injects a `"Computer"` checkbox and focus `<select>` (`Balanced`, `Threat`, `Villain`, `Minions`, `Protect`, enabled when Computer is checked) on all three row shapes (seat 1 stays human).
+  - `client-patches/continuity.js` intercepts both `POST /api/game/local` (`players[]`) and `POST /api/challenge/play-preset` (`extraSeats[]`) — decoding Blazor WASM's `Uint8Array`/`ArrayBuffer` JSON request bodies via `TextDecoder` — and attaches optional `isBot` (`bool`) and `botFocus` (`string?`) to the configured extra seats. `WireContracts.LocalPlayerSetup` and `WireContracts.SeatRequest` accept both fields as optional (defaulting to `false` / `null`).
+- **In-game board focus control (`SeatBar.cs:60–160`):**
+  - Each seat renders in `SeatBar` inside `.seats > .seat` with `.seat__who` and `.seat__player` (`.seat__player-name`).
+  - `client-patches/board-demo.js` renders a compact focus picker (`.mc-bot-focus`) for each bot seat on its `SeatBar` panel (stopping click/pointerdown propagation so changing focus does not switch viewed boards), backed by two local host routes:
+    - `GET /__local/game/{id}/bots` → `{ bots: [{ seat, playerId, focus }], botError }`
+    - `POST /__local/game/{id}/bot-focus` with `{ seat, focus }` → updates the bot seat's focus from its next move, persists it in the session checkpoint with the current revision, and returns `{ bots: [...], botError }`.
+- **History & session display:**
+  - `EngineAdapter.History.cs` labels computer seats in `heroNames` as `"<Hero> (computer)"`, and `EngineProjection.Session()` labels their `displayName` as `"<Alter-Ego> (computer)"`.
+

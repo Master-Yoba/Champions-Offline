@@ -712,7 +712,7 @@ public sealed partial class GameEngine
     internal void Heal(GameState s,string target,int amount)
     {
         Require(HealTargets(s).Contains(target),"Target has no healable damage");
-        if(target==s.Player.IdentityId)s.Player.Health=Math.Min(s.Player.MaxHealth,s.Player.Health+amount);
+        if(s.Players.FirstOrDefault(p=>p.IdentityId==target) is {} player)player.Health=Math.Min(player.MaxHealth,player.Health+amount);
         else if(VillainOf(s,target) is {} villain)villain.Health=Math.Min(villain.MaxHealth,villain.Health+amount);
         else s.Cards[target].Damage=Math.Max(0,s.Cards[target].Damage-amount);
         Emit(s,"Heal",$"Healed {TargetName(s,target)}.",target,target,amount);

@@ -96,7 +96,8 @@ sealed class Fuzzer(GameEngine e)
     // Every command that should be accepted in this state, weighted to keep games moving.
     internal List<Candidate> Candidates(GameState s, Random rng, bool sensible)
     {
-        var p = s.Player.Id; var list = new List<Candidate>();
+        var pending = e.DescribePending(s);
+        var p = pending.PlayerId; var list = new List<Candidate>();
         var urgent = s.MainScheme.Threat >= Math.Max(1, s.MainScheme.Limit - 4) || s.Zones[Zone.SideSchemes].Count > 0;
         var hurt = s.Player.Health * 2 <= s.Player.MaxHealth;
         int Sensible(CommandKind kind, int weight) => !sensible ? weight : kind switch
@@ -110,149 +111,120 @@ sealed class Fuzzer(GameEngine e)
             _ => weight,
         };
         void Add(Command c, string label, int weight = 1, int factor = 1) { var w = Sensible(c.Kind, weight) * factor; if (w > 0) list.Add(new(c, w, label)); }
-        if (s.Phase == Phase.Mulligan)
+        switch (pending.Kind)
         {
-            var keep = s.Zones[Zone.Hand].Where(_ => rng.Next(3) == 0).Where(c => e.Discardable(s, c)).ToList();
-            Add(new(CommandKind.Mulligan, p, CardIds: keep), "Mulligan"); return list;
-        }
-        if (s.Acknowledgment is { } ack)
-        {
-            Add(new(CommandKind.Acknowledge, p, DecisionId: ack.Id), "Acknowledge:" + ack.Kind);
-            if (ack.Kind == "BoostReveal" && s.Activation is { DefenderSelected: true } a) Add(new(CommandKind.Defend, p, TargetId: "confirm", DecisionId: a.Id), "ConfirmDefense");
-            return list;
-        }
-        if (s.Decision is { } d)
-        {
-            if(d.IndirectAmount is {} amount)
+            case PendingMoveKind.GameOver:
+                return list;
+            case PendingMoveKind.Mulligan:
             {
-                var allocation=new Dictionary<string,int>();var targets=e.AllocationTargets(s,d);
-                var left=Math.Min(amount,targets.Values.Sum());
-                // A divided amount (Giant Wasp) goes point by point to random targets.
-                if(d.Continuation==EffectKind.Divide){var keys=targets.Keys.ToList();for(;left>0;left--){var t=keys[rng.Next(keys.Count)];allocation[t]=allocation.GetValueOrDefault(t)+1;}}
-                else foreach(var pair in targets.OrderBy(_=>rng.Next())){var n=Math.Min(left,pair.Value);allocation[pair.Key]=n;left-=n;}
-                Add(new(CommandKind.Choose,p,DecisionId:d.Id,ChoiceId:System.Text.Json.JsonSerializer.Serialize(allocation)),"IndirectDamage");return list;
-            }
-            if (d.MaxSelections > 1)
-            {
-                // Random subset within the allowed count, sent as the client does (comma-joined).
-                var count = rng.Next(d.MinSelections, d.MaxSelections + 1);
-                Add(new(CommandKind.Choose, p, DecisionId: d.Id, ChoiceId: string.Join(",", d.Options.OrderBy(_ => rng.Next()).Take(count).Select(o => o.Id))), "ChooseMany:" + d.Continuation);
+                var discardable = pending.DiscardableHandCards.ToHashSet();
+                var keep = s.Zones[Zone.Hand].Where(_ => rng.Next(3) == 0).Where(discardable.Contains).ToList();
+                Add(MoveCommands.Mulligan(p, keep), "Mulligan");
                 return list;
             }
-            foreach (var o in d.Options) Add(new(CommandKind.Choose, p, DecisionId: d.Id, ChoiceId: o.Id), "Choose:" + d.Continuation);
-            return list;
-        }
-        if (s.Activation?.AwaitingDefender == true)
-        {
-            foreach (var id in e.Defenders(s)) Add(new(CommandKind.Defend, p, TargetId: id, DecisionId: s.Activation.Id), "Defend:" + (id == "none" ? "none" : id == s.Player.IdentityId ? "hero" : "ally"), sensible && id == s.Player.IdentityId ? 6 : 1);
-            return list;
-        }
-        if (s.Window is { } w)
-        {
-            Add(new(CommandKind.Interrupt, p, DecisionId: w.Id), "Interrupt:pass", 2);
-            foreach (var o in e.WindowOptions(s))
-                if (!o.FromHand && o.Cost==0) Add(new(CommandKind.Interrupt, p, SourceId: o.CardId, DecisionId: w.Id), "Ability:" + e.Definition(s, o.CardId).Name, 3);
-                else if (Payment(s, o.CardId, o.Cost, o.Required, rng, sensible) is { } pay)
-                    Add(new(CommandKind.Interrupt, p, SourceId: o.CardId, DecisionId: w.Id, CardIds: pay.Cards, ResourceAbilityIds: pay.Abilities), "Interrupt:" + e.Definition(s, o.CardId).Name, 3);
-            return list;
-        }
-        if (s.Payment is { } pending)
-        {
-            Add(new(CommandKind.CancelPayment, p), "CancelPayment");
-            if (Payment(s, pending.CardId, pending.Cost, pending.Required, rng, sensible, pending.Variable && !pending.Ability) is { } pay)
+            case PendingMoveKind.Acknowledgment:
             {
-                var command = new Command(CommandKind.PlayCard, p, pending.CardId, CardIds: pay.Cards, ResourceAbilityIds: pay.Abilities);
-                // A paid card that then pays for a discard-pile target (Make the Call costing more
-                // under Physical Toll): overpaying can leave that target unaffordable, which the engine
-                // rightly rejects. Offer only a payment that leaves enough. The target can be in any player's discard pile, and a
-                // free Make the Call can be overpaid too (C14.1: three players).
-                var discardTarget = pending.TargetId is { } t && Enumerable.Range(0, s.Players.Count).Any(i => s.ZonesOf(i)[Zone.PlayerDiscard].Contains(t));
-                // A cost part checked after the resources (War Machine's ammo, which a Gauntlet Gun can supply): try it too.
-                if (!discardTarget && !e.HasPaidRequirement(s, pending.CardId) || e.Apply(e.Restore(e.Checkpoint(s)), command).Accepted)
-                    Add(command, "Pay:" + (pending.Ability ? "ability" : "card"), 8);
+                var ack = pending.Acknowledgment!;
+                Add(MoveCommands.Acknowledge(p, ack.Id), "Acknowledge:" + ack.Kind);
+                if (pending.ConfirmDefenseActivationId is { } confirmId) Add(MoveCommands.ConfirmDefense(p, confirmId), "ConfirmDefense");
+                return list;
             }
-            return list;
-        }
-        if (s.Phase == Phase.Discard)
-        {
-            foreach (var id in s.Zones[Zone.Hand].Where(c => e.Discardable(s, c))) Add(new(CommandKind.DiscardCard, p, id), "DiscardCard");
-            if (s.Zones[Zone.Hand].Count <= e.HandSize(s) || !s.Zones[Zone.Hand].Any(c => e.Discardable(s, c))) Add(new(CommandKind.ConfirmDiscard, p), "ConfirmDiscard", 3);
-            return list;
-        }
-        foreach (var a in e.LegalActions(s))
-        {
-            switch (a.Kind)
+            case PendingMoveKind.IndirectAllocation:
             {
-                case CommandKind.Attack: case CommandKind.Thwart: case CommandKind.AllyAttack: case CommandKind.AllyThwart:
-                    foreach (var t in a.Targets ?? []) Add(new(a.Kind, p, a.SourceId, t), a.Kind.ToString(), a.Kind is CommandKind.Attack or CommandKind.AllyAttack ? 4 : 2, sensible && t == s.Villain.CardId ? 3 : 1);
-                    break;
-                case CommandKind.InitiatePlay:
-                    var targets = e.PlayTargets(s, a.SourceId!);
-                    var played = e.Definition(s, a.SourceId!);
-                    Add(new(CommandKind.InitiatePlay, p, a.SourceId, targets.Count > 0 && rng.Next(2) == 0 ? targets[rng.Next(targets.Count)] : null), "Play:" + played.Type, 3, sensible && played.Type == "event" ? 3 : 1);
-                    break;
-                case CommandKind.UseAbility:
-                    Add(new(CommandKind.UseAbility, p, a.SourceId, AbilityIndex: a.AbilityIndex), "Ability:" + e.Definition(s, a.SourceId!).Name, 2);
-                    break;
-                case CommandKind.EndTurn: Add(new(CommandKind.EndTurn, p), "EndTurn", 2); break;
-                // A three-sided identity (Ant-Man) names the face to change to.
-                case CommandKind.ChangeForm when a.Targets is { Count: > 0 }:
-                    foreach (var t in a.Targets) Add(new(a.Kind, p, TargetId: t), a.Kind.ToString(), 1);
-                    break;
-                default: Add(new(a.Kind, p, a.SourceId), a.Kind.ToString()); break;
+                var d = pending.Decision!;
+                var allocation = new Dictionary<string, int>();
+                var targets = pending.AllocationTargets!;
+                var left = Math.Min(d.IndirectAmount!.Value, targets.Values.Sum());
+                // A divided amount (Giant Wasp) goes point by point to random targets.
+                if (d.Continuation == EffectKind.Divide)
+                {
+                    var keys = targets.Keys.ToList();
+                    for (; left > 0; left--) { var t = keys[rng.Next(keys.Count)]; allocation[t] = allocation.GetValueOrDefault(t) + 1; }
+                }
+                else foreach (var pair in targets.OrderBy(_ => rng.Next())) { var n = Math.Min(left, pair.Value); allocation[pair.Key] = n; left -= n; }
+                Add(MoveCommands.AllocateIndirect(p, d.Id, allocation), "IndirectDamage");
+                return list;
             }
+            case PendingMoveKind.Decision:
+            {
+                var d = pending.Decision!;
+                if (d.MaxSelections > 1)
+                {
+                    // Random subset within the allowed count, sent as the client does (comma-joined).
+                    var count = rng.Next(d.MinSelections, d.MaxSelections + 1);
+                    Add(MoveCommands.ChooseMany(p, d.Id, d.Options.OrderBy(_ => rng.Next()).Take(count).Select(o => o.Id)), "ChooseMany:" + d.Continuation);
+                    return list;
+                }
+                foreach (var o in d.Options) Add(MoveCommands.Choose(p, d.Id, o.Id), "Choose:" + d.Continuation);
+                return list;
+            }
+            case PendingMoveKind.Defend:
+                foreach (var id in pending.Defenders!) Add(MoveCommands.Defend(p, pending.ActivationId!, id), "Defend:" + (id == "none" ? "none" : id == s.Player.IdentityId ? "hero" : "ally"), sensible && id == s.Player.IdentityId ? 6 : 1);
+                return list;
+            case PendingMoveKind.Window:
+            {
+                var w = pending.Window!;
+                Add(MoveCommands.PassWindow(p, w.Id), "Interrupt:pass", 2);
+                foreach (var o in pending.WindowOptions!)
+                    if (!o.FromHand && o.Cost == 0) Add(MoveCommands.TriggerWindow(p, w.Id, o.CardId), "Ability:" + e.Definition(s, o.CardId).Name, 3);
+                    else if (Payment(s, o.CardId, o.Cost, o.Required, rng, sensible) is { } pay)
+                        Add(MoveCommands.TriggerWindow(p, w.Id, o.CardId, pay), "Interrupt:" + e.Definition(s, o.CardId).Name, 3);
+                return list;
+            }
+            case PendingMoveKind.Payment:
+            {
+                var payState = pending.Payment!;
+                Add(MoveCommands.CancelPayment(p), "CancelPayment");
+                if (Payment(s, payState.CardId, payState.Cost, payState.Required, rng, sensible, payState.Variable && !payState.Ability) is { } pay)
+                {
+                    var command = MoveCommands.Pay(p, payState.CardId, pay);
+                    if (e.ValidatePaymentCommand(s, payState, command))
+                        Add(command, "Pay:" + (payState.Ability ? "ability" : "card"), 8);
+                }
+                return list;
+            }
+            case PendingMoveKind.Discard:
+                foreach (var id in pending.DiscardableHandCards) Add(MoveCommands.DiscardCard(p, id), "DiscardCard");
+                if (pending.CanConfirmDiscard) Add(MoveCommands.ConfirmDiscard(p), "ConfirmDiscard", 3);
+                return list;
+            case PendingMoveKind.Actions:
+                foreach (var a in pending.Actions!)
+                {
+                    switch (a.Kind)
+                    {
+                        case CommandKind.Attack: case CommandKind.Thwart: case CommandKind.AllyAttack: case CommandKind.AllyThwart:
+                            foreach (var t in a.Targets ?? []) Add(MoveCommands.Action(p, a, t), a.Kind.ToString(), a.Kind is CommandKind.Attack or CommandKind.AllyAttack ? 4 : 2, sensible && t == s.Villain.CardId ? 3 : 1);
+                            break;
+                        case CommandKind.InitiatePlay:
+                            var targets = e.PlayTargets(s, a.SourceId!);
+                            var played = e.Definition(s, a.SourceId!);
+                            Add(MoveCommands.Action(p, a, targets.Count > 0 && rng.Next(2) == 0 ? targets[rng.Next(targets.Count)] : null), "Play:" + played.Type, 3, sensible && played.Type == "event" ? 3 : 1);
+                            break;
+                        case CommandKind.UseAbility:
+                            Add(MoveCommands.Action(p, a), "Ability:" + e.Definition(s, a.SourceId!).Name, 2);
+                            break;
+                        case CommandKind.EndTurn: Add(MoveCommands.Action(p, a), "EndTurn", 2); break;
+                        // A three-sided identity (Ant-Man) names the face to change to.
+                        case CommandKind.ChangeForm when a.Targets is { Count: > 0 }:
+                            foreach (var t in a.Targets) Add(MoveCommands.Action(p, a, t), a.Kind.ToString(), 1);
+                            break;
+                        default: Add(MoveCommands.Action(p, a), a.Kind.ToString()); break;
+                    }
+                }
+                return list;
         }
         return list;
     }
 
     // Resource cards from hand (never the paid card) and resource abilities, added in random
     // order until the cost (or the required symbol count) is met. Null when unaffordable.
-    private (List<string> Cards, List<string> Abilities)? Payment(GameState s, string payingFor, int cost, string? required, Random rng, bool sensible = false, bool variable = false)
+    private PaymentPlan? Payment(GameState s, string payingFor, int cost, string? required, Random rng, bool sensible = false, bool variable = false)
     {
-        var sources = s.Zones[Zone.Hand].Where(id => id != payingFor)
-            .Select(id => (Id: id, Ability: false, Symbols: e.HandResources(s,id).SelectMany(r => Enumerable.Repeat(r.Symbol, r.Amount * e.ResourceValue(s, id, payingFor) / Math.Max(1, e.HandResources(s,id).Sum(x => x.Amount)))).ToList()))
-            // One entry per source, with every resource it generates (Pepper Potts: several).
-            .Concat(e.ResourceAbilities(s,payingFor).GroupBy(a => a.Id).Select(g => (Id: g.Key, Ability: true, Symbols: g.Select(a => a.Symbol).ToList())))
-            .Where(x => x.Symbols.Count > 0 && (e.RequiredPlaySymbol(s,payingFor) is not {} only||x.Symbols.All(v=>v==only||v=="Wild"))).OrderBy(x => sensible && (x.Ability || e.Definition(s, x.Id).Type == "resource") ? 0 : 1).ThenBy(_ => rng.Next()).ToList();
-        if(required=="Different")
-        {
-            for(var i=0;i<sources.Count;i++)for(var j=i;j<sources.Count;j++)
-            {
-                var chosen=i==j?new[]{sources[i]}:new[]{sources[i],sources[j]};var pool=chosen.SelectMany(x=>x.Symbols).ToList();
-                if(pool.Count>=2&&(pool.Contains("Wild")||pool.Distinct().Count()>1))return(chosen.Where(x=>!x.Ability).Select(x=>x.Id).ToList(),chosen.Where(x=>x.Ability).Select(x=>x.Id).ToList());
-            }
-            return null;
-        }
-        bool Counts(string symbol) => required is null || symbol == required || symbol == "Wild";
-        var cards = new List<string>(); var abilities = new List<string>(); var paid = 0;
-        // RR Requirement (Resources): first a source for each listed symbol (exact, else wild), then the rest of the cost.
-        if (required is null && e.RequiredResources(s, payingFor) is { } requirement)
-        {
-            var left = sources.ToList();
-            foreach (var symbol in requirement.Split(','))
-            {
-                var pick = left.FirstOrDefault(x => x.Symbols.Contains(symbol)); if (pick.Id is null) pick = left.FirstOrDefault(x => x.Symbols.Contains("Wild"));
-                if (pick.Id is null) return null;
-                left.Remove(pick); (pick.Ability ? abilities : cards).Add(pick.Id); paid += pick.Symbols.Count;
-            }
-            sources = left;
-        }
-        var exhausted = new HashSet<string>();
-        foreach (var source in sources)
-        {
-            // A variable cost ("spend X") keeps adding sources at random past its minimum.
-            if (paid >= cost && ((cost > 0 && !variable) || rng.Next(4) != 0)) break;
-            var useful = source.Symbols.Count(Counts);
-            if (useful == 0) continue;
-            var costs = source.Ability ? new List<string>{GameEngine.ResourceCard(source.Id)} : s.Cards[source.Id].PaymentExhaustions ?? [];
-            if (costs.Any(exhausted.Contains)) continue;
-            exhausted.UnionWith(costs);
-            (source.Ability ? abilities : cards).Add(source.Id); paid += useful;
-        }
-        // A zero-cost event targeting a discard-pile card has a further payment for that
-        // target. Do not burn the resources needed by that cost as optional overpayment.
-        if(cost==0&&e.PlayTargets(s,payingFor).Any(id=>s.Zones[Zone.PlayerDiscard].Contains(id))) return ([], []);
-        return paid >= cost ? (cards, abilities) : null;
+        var ordered = e.PaymentSources(s, payingFor)
+            .OrderBy(x => sensible && (x.IsAbility || e.Definition(s, x.Id).Type == "resource") ? 0 : 1)
+            .ThenBy(_ => rng.Next())
+            .ToList();
+        return e.BuildPayment(s, payingFor, cost, required, ordered, variable, () => rng.Next(4) == 0);
     }
 
     // Invalid commands must be rejected without touching state.

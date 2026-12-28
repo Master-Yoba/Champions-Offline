@@ -283,6 +283,15 @@ with a hero or ally ([M1.3](history/progress/m1.3.md)). Card text naming players
 each hero's obligation resolved by its player ([M1.4](history/progress/m1.4.md)). A tie the first player decides (Breakout,
 Clash of the Titans) is decided by the player acting, at the same screen (decision D035).
 
+**Computer-controlled heroes (`B1`):** in Multi-handed setup, seats 2–4 can be toggled to **Computer** (seat 1 stays
+human) with a starting **Focus** (`Balanced`, `Threat`, `Villain`, `Minions`, or `Protect`). Each computer seat plans
+its own turns, out-of-turn windows, defenses, mulligans, and discards through standard engine commands without reading
+hidden zones. During play, the board uses the online-style single-viewer layout pinned to the active human seat, labels
+bot seats `<Hero> (computer)` in the seat bar and History, and lets the player change any bot's focus from its seat bar
+(taking effect on its next move). Save, Resume, and 32-step human-level Undo work across bot turns and focus changes,
+and `--bot-delay-ms <ms>` adjusts pacing (default `800 ms`). Computer seats in multi-handed campaign chapters are tracked
+separately in `B1.8`.
+
 ## Not supported yet
 
 Civil War competitive play, heroes and scenarios beyond MC56, modular sets beyond the 122 regular sets and three optional sets; The Wrecking Crew's mixed A/B and extreme (A, then B) difficulty variants; Heroic mode; online multiplayer and online campaign runs; deck sharing, public replays, records and trophies; MC4DB import; campaigns beyond the nine supported campaigns (The Rise of Red Skull, The Galaxy's Most Wanted, The Mad Titan's Shadow, Sinister Motives, Mutant Genesis, MojoMania, NeXt Evolution, Age of Apocalypse and Agents of S.H.I.E.L.D.), challenge runs; online accounts and sharing; redo; loading saves from checkpoint schema 5 or older.

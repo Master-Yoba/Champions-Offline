@@ -16,6 +16,7 @@ var quarantine = false;
 var sandbox = false;
 var rebuiltClient = false;
 uint? engineSeed = null;
+int botDelayMs = BotSessionDriver.DefaultDelayMs;
 string? dataDirectory = null;
 // The only internet access: MarvelCDB deck import by ID/URL (docs/progress/c4.md).
 string? marvelCdbUrl = MarvelCdbDecks.DefaultBaseUrl;
@@ -37,6 +38,7 @@ for (var i = 0; i < args.Length; i++)
         case "--marvelcdb-url": marvelCdbUrl = new Uri(args[++i], UriKind.Absolute).ToString(); break;
         case "--no-marvelcdb": marvelCdbUrl = null; break;
         case "--engine-seed": engineSeed = uint.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
+        case "--bot-delay-ms": botDelayMs = int.Parse(args[++i], System.Globalization.CultureInfo.InvariantCulture); break;
         default: throw new ArgumentException($"Unknown option: {args[i]}");
     }
 }
@@ -70,7 +72,7 @@ else if (engineEnabled)
     var saves=dataDirectory??Path.Combine(projectRoot,".local","saves");
     builder.Services.AddSingleton(_=>new LocalSaveStore(saves,quarantine));
     builder.Services.AddSingleton(service => new EngineAdapter(projectRoot, service.GetRequiredService<IGameStatePublisher>(), engineSeed,service.GetRequiredService<LocalSaveStore>(),
-        Path.Combine(saves,"decks"), new MarvelCdbDecks(marvelCdbUrl is null ? null : MarvelCdbDecks.CreateClient(marvelCdbUrl)), Path.Combine(saves,"campaigns")));
+        Path.Combine(saves,"decks"), new MarvelCdbDecks(marvelCdbUrl is null ? null : MarvelCdbDecks.CreateClient(marvelCdbUrl)), Path.Combine(saves,"campaigns"), botDelayMs));
     builder.Services.AddSingleton<ICompatibilityAdapter>(service => service.GetRequiredService<EngineAdapter>());
     builder.Services.AddSingleton<IGameSessionAccess>(service => service.GetRequiredService<EngineAdapter>());
     builder.Services.AddSingleton(_ => new LocalProfileStore(Path.Combine(saves, "profiles")));
@@ -149,6 +151,23 @@ if (engineEnabled)
         await driver.DeleteDeckAsync(reference, owners.Resolve(context), context.RequestAborted) ? Results.Ok(new { deleted = true }) : Results.NotFound());
     app.MapGet("/__local/engine/{gameId}", async (string gameId, HttpContext context, EngineAdapter driver) =>
         await driver.Progress(gameId, owners.Resolve(context)) is { } progress ? Results.Ok(progress) : Results.NotFound());
+    app.MapGet("/__local/game/{gameId}/bots", async (string gameId, HttpContext context, EngineAdapter driver) =>
+        await driver.GetBotsAsync(gameId, owners.Resolve(context), context.RequestAborted) is { } bots ? Results.Ok(bots) : Results.NotFound());
+    app.MapPost("/__local/game/{gameId}/bot-focus", async (string gameId, HttpContext context, EngineAdapter driver) =>
+    {
+        if (!context.Request.HasJsonContentType()) return Results.Problem(statusCode: 415, title: "Only JSON payloads are supported");
+        int seat; string? focus;
+        try
+        {
+            using var doc = await JsonDocument.ParseAsync(context.Request.Body, cancellationToken: context.RequestAborted);
+            if (!doc.RootElement.TryGetProperty("seat", out var sProp) || sProp.ValueKind != JsonValueKind.Number || !sProp.TryGetInt32(out seat))
+                return Results.BadRequest(new { error = "Missing numeric seat" });
+            focus = doc.RootElement.TryGetProperty("focus", out var fProp) && fProp.ValueKind == JsonValueKind.String ? fProp.GetString() : null;
+        }
+        catch (JsonException) { return Results.BadRequest(new { error = "Malformed JSON" }); }
+        var (status, payload) = await driver.SetBotFocusAsync(gameId, owners.Resolve(context), seat, focus, context.RequestAborted);
+        return Results.Json(payload, statusCode: status);
+    });
     // Empty unless --sandbox: the client patch shows its Sandbox link only when positions exist.
     app.MapGet("/__local/sandbox/positions", (EngineAdapter driver) => Results.Ok(sandbox ? driver.SandboxPositions() : Array.Empty<object>()));
     if(sandbox)

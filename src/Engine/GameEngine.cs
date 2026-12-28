@@ -313,9 +313,15 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
         if (s.Commands.Count != s.Revision || s.Commands.Where((c, i) => c.Revision != i + 1).Any()) throw new InvalidDataException("Command log/revision mismatch");
         if (s.Events.Where((e, i) => e.Sequence != i + 1).Any()) throw new InvalidDataException("Event sequence mismatch");
     }
-    public Transition Apply(GameState authoritative, Command command)
+    public Transition Apply(GameState authoritative, Command command) =>
+        ApplyInternal(authoritative, Restore(Checkpoint(authoritative)), command, validate: true);
+
+    // Fast in-memory trial application for read-only lookahead (same rules, skips JSON round-trip & Validate).
+    public Transition TryApply(GameState authoritative, Command command) =>
+        ApplyInternal(authoritative, authoritative.DeepClone(), command, validate: false);
+
+    private Transition ApplyInternal(GameState authoritative, GameState s, Command command, bool validate)
     {
-        var s = Restore(Checkpoint(authoritative));
         try
         {
             Require(command.PlayerId == s.Player.Id, "Command belongs to another player");
@@ -405,7 +411,8 @@ public sealed partial class GameEngine(Catalog catalog, IRandomSource? random = 
                 s.Payment = pending with { FromDeckTop = true };
             }
             s.Revision++; s.Commands.Add(new(s.Revision, command, s.Random.Position));
-            Validate(s); return new(true, s, null);
+            if (validate) Validate(s);
+            return new(true, s, null);
         }
         catch (RuleViolation error) { return new(false, authoritative, error.Message); }
     }

@@ -440,6 +440,7 @@ Test("C6.2 environment resource choice and delay survive durable restart, undo a
  var again=await coordinator.ExecuteAsync(Answer(undo.State));Check(again.Accepted&&Outcome(again.State)==Outcome(first.State),"Restored response replay matches");
  Check(again.State.Cards[again.State.MainScheme.CardId].Counters["delay"]==5&&again.State.Zones[Zone.Environments].Single()==environment,"Delay and physical environment preserved");
 });
+MarvelChampions.Local.Continuity.BotSessionChecks.Register(engine, Test, Check);
 var results=new List<object>();var failures=0;foreach(var(name,run)in tests){try{await run();results.Add(new{name,passed=true});Console.WriteLine("PASS "+name);}catch(Exception e){failures++;results.Add(new{name,passed=false});Console.Error.WriteLine("FAIL "+name+"\n"+e);}}
 var evidenceDirectory=Environment.GetEnvironmentVariable("MC_EVIDENCE_DIR")??".local/evidence";Directory.CreateDirectory(evidenceDirectory);
 File.WriteAllText(Path.Combine(evidenceDirectory,"m8-continuity-tests.json"),JsonSerializer.Serialize(new{checkedAtUtc=DateTime.UtcNow,passed=failures==0,checks=results},new JsonSerializerOptions{WriteIndented=true})+"\n");Environment.ExitCode=failures==0?0:1;

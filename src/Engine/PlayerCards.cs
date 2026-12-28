@@ -80,7 +80,12 @@ public sealed partial class GameEngine
     public List<string> HealTargets(GameState s)
     {
         var ids=s.Zones[Zone.Allies].Concat(s.Zones[Zone.Minions]).Where(id=>s.Cards[id].Damage>0).ToList();
-        if(s.Player.Health<s.Player.MaxHealth) ids.Insert(0,s.Player.IdentityId);
+        if(!s.Player.Eliminated&&s.Player.Health<s.Player.MaxHealth) ids.Insert(0,s.Player.IdentityId);
+        foreach(var player in AreaPlayers(s).Where(p=>p!=s.Player))
+        {
+            if(player.Health<player.MaxHealth) ids.Add(player.IdentityId);
+            ids.AddRange(s.ZonesOf(s.Players.IndexOf(player))[Zone.Allies].Where(id=>s.Cards[id].Damage>0));
+        }
         ids.AddRange(VillainsInPlay(s).Where(v=>v.Health<v.MaxHealth&&v.Health>0).OrderBy(v=>v.Order).Select(v=>v.CardId));
         // "[He] cannot be healed by player card effects" (Protect the Senator).
         ids.RemoveAll(id=>ModifierSources(s).Any(m=>Script(s,m).BlocksHealing(this,s,m,id)));
